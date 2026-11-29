@@ -98,6 +98,7 @@ The layouts are designed for 128 px and scaled on the 240 px screen, and the tex
 
 * `led/blink/` — basic LED blink
 * `button/set_led_on/` — toggle the RGB LEDs with the A, B and MENU buttons
+* `button/tap_counter/` — count the taps of the seven buttons for 20 s, live on the screen (firmware v0.38.7 or later)
 * `basic/PWM/Servo_Sweep/` — sweep a servo motor with PWM
 * `ble/beacon/` to `ble/trilateration/` — BLE localization path, from a beacon to indoor positioning (see `ble/README.md`)
 * `ble/STeaMi_adv/` — share distance readings between boards through BLE advertising
