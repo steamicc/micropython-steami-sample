@@ -69,6 +69,19 @@ def forget_taps():
         buttons.get_presses(name)
 
 
+def read_taps(counts):
+    # Add the taps of each button since the last read. Returns True if a
+    # count changed.
+    changed = False
+    for i, name in enumerate(NAMES):
+        n = buttons.get_presses(name)
+        if n:
+            counts[i] += n
+            changed = True
+            print("{} +{} (total {})".format(name, n, counts[i]))
+    return changed
+
+
 def count_taps():
     # Read every button until the end of the window, redraw when a count
     # changed or when the seconds left changed. Returns the counts.
@@ -80,13 +93,12 @@ def count_taps():
     while True:
         elapsed = ticks_diff(ticks_ms(), start)
         if elapsed >= WINDOW_MS:
+            # A last read: taps made during the last redraw or pause are
+            # still in the window.
+            read_taps(counts)
             return counts
-        for i, name in enumerate(NAMES):
-            n = buttons.get_presses(name)
-            if n:
-                counts[i] += n
-                changed = True
-                print("{} +{} (total {})".format(name, n, counts[i]))
+        if read_taps(counts):
+            changed = True
         left = (WINDOW_MS - elapsed + 999) // 1000  # whole seconds, rounded up
         if changed or left != shown_left:
             draw_counts("{} s left".format(left), counts, "Tap away!", LIGHT)
