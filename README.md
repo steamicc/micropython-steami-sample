@@ -1,6 +1,6 @@
 # MicroPython STeaMi Sample
 
-A collection of MicroPython sample scripts for the **STeaMi** board (STM32WB55). These examples show LED control, button input, BLE communication, battery consumption measurement, small games and multi-board scenarios, for STEAM education and embedded experimentation.
+A collection of MicroPython sample scripts for the **STeaMi** board (STM32WB55). These examples show LED control, button input, BLE communication, battery consumption measurement, sound measurement with the microphone, small games and multi-board scenarios, for STEAM education and embedded experimentation.
 
 Driver-specific examples (sensors, OLED screen, D-PAD, etc.) live next to their driver in [micropython-steami-lib](https://github.com/steamicc/micropython-steami-lib/tree/main/lib), in each `lib/<driver>/examples/` folder.
 
@@ -19,7 +19,8 @@ micropython-steami-sample/
 ├── game/       # Mini games (dino, snake, tic-tac-toe)
 ├── led/        # LED control
 ├── robot/      # Keyestudio KS4034F robot car
-└── scenario/   # Multi-board BLE scenarios (peripherals and relays)
+├── scenario/   # Multi-board BLE scenarios (peripherals and relays)
+└── sound/      # Microphone: sound meter, clap switch, tuner, buzzer self-test
 ```
 
 Each example is a folder containing a `main.py` script and the helper modules it imports (`pins.py`, etc.). Some groups (`battery/`, `scenario/scenario_3/`) share a `pins.py` in their parent folder: copy it next to `main.py` (or mount the parent folder) before running the example.
@@ -29,8 +30,10 @@ Each example is a folder containing a `main.py` script and the helper modules it
 ## ✅ Requirements
 
 * **Hardware**: STeaMi board, any release (V1a, V1b or V1c)
-* **Firmware**: the STeaMi MicroPython firmware **v0.31.0 or later** (`steami-micropython-firmware-vX.Y.Z.hex`) from the [micropython-steami-lib releases](https://github.com/steamicc/micropython-steami-lib/releases); the latest is [v0.31.3](https://github.com/steamicc/micropython-steami-lib/releases/tag/v0.31.3). It includes the drivers, the `steami` layer (with `steami.Screen`) and `aioble`.
+* **Firmware**: the STeaMi MicroPython firmware **v0.31.0 or later** (`steami-micropython-firmware-vX.Y.Z.hex`) from the [micropython-steami-lib releases](https://github.com/steamicc/micropython-steami-lib/releases); the latest is [v0.44.0](https://github.com/steamicc/micropython-steami-lib/releases/tag/v0.44.0). It includes the drivers, the `steami` layer (with `steami.Screen`) and `aioble`.
 * **Tooling**: [mpremote](https://docs.micropython.org/en/latest/reference/mpremote.html) (official MicroPython tool)
+
+The `sound/` examples use the microphone through `steami.Microphone` and need **v0.44.0 or later** (see [`sound/README.md`](sound/README.md)).
 
 The examples that draw on the screen space their text with `SCREEN.text_height()`, which first ships in [v0.31.0](https://github.com/steamicc/micropython-steami-lib/releases/tag/v0.31.0). On v0.30.x they stop with `AttributeError: text_height`; before v0.30.0, `steami.Screen` does not exist yet and `from steami import Screen` fails with an `ImportError`.
 
@@ -102,3 +105,4 @@ The layouts are designed for 128 px and scaled on the 240 px screen, and the tex
 * `game/dinoSteam/` — a simple endless runner game
 * `battery/` — measure the current drawn by each peripheral
 * `scenario/` — multi-board BLE mesh scenarios
+* `sound/` — sound meter, clap switch, tuner and buzzer self-test with the microphone (see `sound/README.md`)
