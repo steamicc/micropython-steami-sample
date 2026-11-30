@@ -2,6 +2,7 @@
 name = "micropython-steami-sample"
 version = "0.1.0"
 description = "MicroPython sample scripts for the STeaMi board."
+license = "GPL-3.0-or-later"
 
 [dependency-groups]
 # Lint tooling, installed with `pip install --group dev`.
