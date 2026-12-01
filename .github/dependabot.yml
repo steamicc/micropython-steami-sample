@@ -35,3 +35,8 @@ updates:
       # Same ruff version across the steamicc organisation (lint.yml and
       # pyproject.toml): moved everywhere at once, by hand.
       - dependency-name: "ruff"
+      # A major version often breaks its plugins, its API or its output and
+      # blocks the whole grouped pull request: it is moved by hand. Security
+      # updates are not affected.
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
