@@ -1,6 +1,6 @@
 """
 Bibliothèque MicroPython pour le robot Keyestudio KS4034F
-Portage de la bibliothèque MakeCode originale
+Inspirée de la bibliothèque MakeCode de Keyestudio (référence, pas un portage)
 """
 
 from machine import I2C

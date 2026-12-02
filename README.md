@@ -114,4 +114,4 @@ The layouts are designed for 128 px and scaled on the 240 px screen, and the tex
 
 The samples are licensed under the [GNU General Public License v3.0 or later](LICENSE) (`GPL-3.0-or-later`), like [micropython-steami-lib](https://github.com/steamicc/micropython-steami-lib).
 
-`robot/KS4034F/` is a MicroPython port of the Keyestudio MakeCode library for the KS4034F robot car (see [`robot/KS4034F/README.md`](robot/KS4034F/README.md)). The license of that original library is still to be confirmed.
+`robot/KS4034F/` is a MicroPython driver for the Keyestudio KS4034F robot car, inspired by the Keyestudio MakeCode library, which is cited as a reference (it is not a port of it). It is GPL-3.0-or-later like the rest of the samples.
