@@ -1,6 +1,6 @@
 # Bibliothèque MicroPython pour Keyestudio KS4034F
 
-Portage MicroPython de la bibliothèque MakeCode pour le robot Keyestudio KS4034F.
+Bibliothèque MicroPython pour le robot Keyestudio KS4034F, écrite en s'inspirant de la bibliothèque MakeCode de Keyestudio, citée en référence.
 
 ## Installation
 
@@ -246,4 +246,4 @@ finally:
 
 ## Licence
 
-Portage basé sur la bibliothèque MakeCode originale de Keyestudio.
+GPL-3.0-or-later, comme le reste du dépôt. La bibliothèque MakeCode de Keyestudio a servi de référence : ce code s'en inspire, ce n'en est pas un portage.
