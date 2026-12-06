@@ -168,8 +168,8 @@ async def tache_affichage():
         a = choisir()
         ecran.clear()
         ecran.title("Référence BLE")
-        ligne("Carte", 30, GRAY)
-        ligne(releve(t_carte, h_carte), 39)
+        ligne("Carte", 38, GRAY)
+        ligne(releve(t_carte, h_carte), 47)
         if a is None:
             ligne("Xiaomi ?", 60, GRAY)
             ligne("recherche...", 70, DARK)
@@ -180,15 +180,15 @@ async def tache_affichage():
             # La carte chauffe : son humidité se compare à celle de l'air de référence
             # ramené à la température de la carte (Tc)
             h_ramenee = humidity_at(t_ref, h_ref, t_carte)
-            ligne(c["nom"] or a[-8:], 52, GRAY)
-            ligne(releve(t_ref, h_ref), 61)
-            ligne("HR à Tc " + ("--%" if h_ramenee is None else f"{h_ramenee:.1f}%"), 70, GRAY)
-            ligne("Ecart", 82, GRAY)
+            ligne(c["nom"] or a[-8:], 58, GRAY)
+            ligne(releve(t_ref, h_ref), 67)
+            ligne("HR à Tc " + ("--%" if h_ramenee is None else f"{h_ramenee:.1f}%"), 76, GRAY)
+            ligne("Ecart", 87, GRAY)
             ligne(
                 ecart(t_carte, t_ref, "{:+.1f}C") + " " + ecart(h_carte, h_ramenee, "{:+.1f}%"),
-                91,
+                96,
             )
-            ligne("{}dB {}s".format(c["rssi"], maintenant() - c["vu"]), 104, DARK)
+            ligne("{}dB {}s".format(c["rssi"], maintenant() - c["vu"]), 107, DARK)
             if maintenant() - dernier_csv >= PERIODE_CSV_S:
                 dernier_csv = maintenant()
                 print(
