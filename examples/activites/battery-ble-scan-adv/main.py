@@ -1,166 +1,181 @@
-from pins import *  # BATTERY.current(), SCREEN (begin() avant les imports BLE : il alloue 40 Ko)
-import bluetooth
-import uasyncio as asyncio
-import aioble
-import struct
-import urandom
-from time import ticks_ms
+"""Activité « Consommation du scan et des annonces BLE ».
 
-# === Initialisation BLE ===
+Mesure en boucle le courant moyen de la batterie (10 mesures, une toutes les 0,5 s) :
+  T : témoin, sans scan ni annonce ;
+  S : pendant un scan actif, qui affiche sur la console série la valeur reçue des
+      autres cartes STeaMi-xxxx ;
+  A : pendant une annonce non connectable (toutes les 150 ms) qui envoie une valeur
+      aléatoire de 0 à 100.
+S et A commencent par 2 s de stabilisation. L'écran affiche le nom de la carte,
+STeaMi- suivi des 2 derniers octets de son adresse, et les 3 moyennes.
+
+Matériel : jauge de batterie BQ27441, radio BLE et écran de la carte.
+
+Format de l'annonce : le nom complet (0x09), puis la donnée constructeur (0xFF) de
+2 octets, un int16 petit-boutiste sans identifiant de fabricant. Les cartes MicroPython
+et Arduino se comprennent.
+
+Le scan et l'annonce tournent dans une tâche asyncio pendant les mesures, et s'arrêtent
+à la fin de la série : S et A sont bien prises pendant le scan et pendant l'annonce.
+
+Mesures valables sur batterie, USB débranché : avec l'USB, la jauge voit la charge
+(courant positif). Le courant est négatif en décharge, le programme change son signe
+pour afficher une consommation positive.
+
+Firmware STeaMi MicroPython v0.63.3 ou plus récent.
+"""
+
+import asyncio
+import random
+import struct
+
+from show_lines import show_lines
+from steami import Battery, Screen
+
+ecran = Screen()
+ecran.begin()  # en premier : l'image prend beaucoup de mémoire
+batterie = Battery()
+
+import aioble  # noqa: E402  (après ecran.begin() : le tampon de l'écran est alloué d'un bloc)
+import bluetooth  # noqa: E402
+
+DUREE_SCAN_S = 20  # le scan est arrêté à la fin de la mesure
+DUREE_ANNONCE_MS = 20000  # l'annonce couvre toute la fenêtre de mesure (~7 s)
+N_MESURES = 10  # nombre de mesures pour la moyenne
+
 ble = bluetooth.BLE()
 ble.active(True)
+suffixe = "".join(f"{b:02X}" for b in ble.config("mac")[1][-2:])
+nom_carte = f"STeaMi-{suffixe}"
+print("Device name:", nom_carte)
 
-mac_bytes = ble.config("mac")[1]
-mac_suffix = "".join(f"{b:02X}" for b in mac_bytes[-2:])
-device_name = f"STeaMi-{mac_suffix}"
-print("Device name:", device_name)
-
-# === Paramètres ===
-SCAN_DURATION = 20  # secondes (le scan est arrêté à la fin de la mesure)
-ADV_TIMEOUT = 20000  # ms (l'annonce couvre toute la fenêtre de mesure, ~7 s)
-N_MEASURES = 10  # nombre de mesures pour la moyenne
-
-devices_distances = {}
+valeur_annonce = 0
 
 
-# Asynchrone : le scan ou l'annonce tourne dans une tâche pendant les mesures.
-async def measure_average(n=N_MEASURES, action_before=None, action_after=None):
-    values = []
-    if action_before:
-        action_before()
+async def mesurer_moyenne(avant=None, apres=None):
+    """Moyenne de N_MESURES lectures du courant, une toutes les 0,5 s. Quand `avant`
+    est donnée, la série commence par 2 s de stabilisation."""
+    valeurs = []
+    if avant:
+        avant()
         await asyncio.sleep(2)  # stabilisation
-
-    for _ in range(n):
-        val = -BATTERY.current()  # négatif en décharge : consommation positive
-        values.append(val)
+    for _ in range(N_MESURES):
+        valeurs.append(-batterie.current())  # négatif en décharge : consommation positive
         await asyncio.sleep(0.5)
-
-    if action_after:
-        action_after()
-
-    return sum(values) / len(values) if values else 0
+    if apres:
+        apres()
+    return sum(valeurs) / len(valeurs)
 
 
-# --- Fonctions auxiliaires BLE ---
-def advertising_payload(name=None, manufacturer_data=None):
-    payload = bytearray()
-    if name:
-        name_bytes = name.encode()
-        payload += bytes((len(name_bytes) + 1, 0x09)) + name_bytes
-    if manufacturer_data:
-        payload += bytes((len(manufacturer_data) + 1, 0xFF)) + manufacturer_data
-    return payload
+def trame_annonce(nom, donnee):
+    """Trame d'annonce : le nom complet (0x09), puis la donnée constructeur (0xFF)."""
+    nom_octets = nom.encode()
+    trame = bytearray(bytes((len(nom_octets) + 1, 0x09)) + nom_octets)
+    trame += bytes((len(donnee) + 1, 0xFF)) + donnee
+    return trame
 
 
-def extract_manufacturer_data(adv_bytes):
+def donnee_constructeur(trame):
+    """La donnée constructeur (0xFF) d'une trame reçue, ou None."""
     i = 0
-    while i < len(adv_bytes):
-        length = adv_bytes[i]
-        if length == 0:
+    while i < len(trame):
+        longueur = trame[i]
+        if longueur == 0:
             break
-        type_ = adv_bytes[i + 1]
-        if type_ == 0xFF:
-            return adv_bytes[i + 2 : i + 1 + length]
-        i += 1 + length
+        if trame[i + 1] == 0xFF:
+            return trame[i + 2 : i + 1 + longueur]
+        i += 1 + longueur
     return None
 
 
-# --- Scan en tâche de fond ---
-async def scan_task():
+async def tache_scan():
+    """Scan actif : affiche la valeur reçue des autres cartes STeaMi-xxxx."""
     async with aioble.scan(
-        SCAN_DURATION * 1000, interval_us=30000, window_us=30000, active=True
+        DUREE_SCAN_S * 1000, interval_us=30000, window_us=30000, active=True
     ) as scanner:
-        async for result in scanner:
-            name = result.name()
-            if name and name.startswith("STeaMi") and name != device_name:
-                man_data = extract_manufacturer_data(result.adv_data)
-                if man_data and len(man_data) == 2:
-                    (distance,) = struct.unpack("h", man_data)
-                    devices_distances[name] = (distance, ticks_ms())
-                    print(f"Received from {name}: {distance}")
+        async for resultat in scanner:
+            nom = resultat.name()
+            if nom and nom.startswith("STeaMi") and nom != nom_carte:
+                donnee = donnee_constructeur(resultat.adv_data)
+                if donnee and len(donnee) == 2:
+                    (valeur,) = struct.unpack("h", donnee)
+                    print(f"Received from {nom}: {valeur}")
 
 
-# --- Annonce en tâche de fond (données random) ---
-async def adv_task():
-    # Générer une donnée random à envoyer (entre 0 et 100)
-    random_data = urandom.getrandbits(8) % 101  # 0 à 100
-    man_data = struct.pack("h", random_data)
-    adv_payload = advertising_payload(name=device_name, manufacturer_data=man_data)
-
+async def tache_annonce():
+    """Annonce non connectable, avec une valeur aléatoire de 0 à 100."""
+    trame = trame_annonce(nom_carte, struct.pack("h", valeur_annonce))
     try:
         await aioble.advertise(
-            interval_us=150_000, adv_data=adv_payload, connectable=False, timeout_ms=ADV_TIMEOUT
+            interval_us=150_000, adv_data=trame, connectable=False, timeout_ms=DUREE_ANNONCE_MS
         )
-        print(f"Advertisement done. Sent random value: {random_data}")
     except asyncio.TimeoutError:
-        print("Advertisement timeout (non-connectable).")
+        pass
 
 
-# --- Tâche BLE ---
-async def ble_task():
+def afficher_ecart(nom, courant, temoin):
+    print(f"{nom}{courant:.2f} mA soit {courant - temoin:.2f} mA d'ecart du temoin")
+
+
+async def main():
     while True:
         print("BLE Task: Starting scan...")
 
-        # --- Mesure consommation témoin ---
-        SCREEN.clear()
-        show_lines(["Mesure en", "cours ..."])
-        SCREEN.show()
-        curr_baseline = await measure_average()
-        print(f"[Conso TEMOIN] {curr_baseline:.2f} mA")
+        # Témoin
+        ecran.clear()
+        show_lines(ecran, ["Mesure en", "cours ..."])
+        ecran.show()
+        temoin = await mesurer_moyenne()
+        print(f"[Conso TEMOIN] {temoin:.2f} mA")
 
-        # Mesure consommation en réception (scan) : le scan tourne pendant la mesure
-        task = asyncio.create_task(scan_task())
+        # Réception : le scan tourne pendant la mesure
+        tache = None
 
-        def start_scan():
+        def debut_scan():
+            nonlocal tache
             print(">> SCAN start")
+            tache = asyncio.create_task(tache_scan())
 
-        def stop_scan():
+        def fin_scan():
             print(">> SCAN stop")
-            task.cancel()
+            tache.cancel()
 
-        curr_scan = await measure_average(action_before=start_scan, action_after=stop_scan)
-        print(
-            f"[Conso SCAN] {curr_scan:.2f} mA soit {curr_scan - curr_baseline:.2f} mA d'ecart du temoin"
-        )
+        scan = await mesurer_moyenne(debut_scan, fin_scan)
+        afficher_ecart("[Conso SCAN] ", scan, temoin)
         await asyncio.sleep(1)
 
-        # Mesure consommation en émission (advertising) : l'annonce tourne pendant la mesure
-        task = asyncio.create_task(adv_task())
-
-        def start_adv():
+        # Émission : l'annonce tourne pendant la mesure
+        def debut_annonce():
+            nonlocal tache
+            global valeur_annonce
             print(">> ADV start")
+            valeur_annonce = random.getrandbits(8) % 101  # 0 à 100
+            tache = asyncio.create_task(tache_annonce())
 
-        def stop_adv():
+        def fin_annonce():
             print(">> ADV stop")
-            task.cancel()
+            tache.cancel()
+            print(f"Advertisement done. Sent random value: {valeur_annonce}")
 
-        curr_adv = await measure_average(action_before=start_adv, action_after=stop_adv)
-        print(
-            f"[Conso ADV] {curr_adv:.2f} mA soit {curr_adv - curr_baseline:.2f} mA d'ecart du temoin"
-        )
+        annonce = await mesurer_moyenne(debut_annonce, fin_annonce)
+        afficher_ecart("[Conso ADV] ", annonce, temoin)
         await asyncio.sleep(2)
 
-        # Affichage des consommations
-        SCREEN.clear()
+        ecran.clear()
         show_lines(
+            ecran,
             [
-                f"{device_name}",
-                f"T : {curr_baseline:.2f} mA",
-                f"S : {curr_scan:.2f} mA",
-                f"A : {curr_adv:.2f} mA",
-            ]
+                nom_carte,
+                f"T : {temoin:.2f} mA",
+                f"S : {scan:.2f} mA",
+                f"A : {annonce:.2f} mA",
+            ],
         )
-        SCREEN.show()
+        ecran.show()
 
-        await asyncio.sleep(5)  # Pause avant la prochaine itération
-
-        SCREEN.clear()  # Effacer l'écran
-        SCREEN.show()  # Mettre à jour l'affichage
-
-
-# --- Main ---
-async def main():
-    await asyncio.gather(ble_task())
+        await asyncio.sleep(5)  # avant la prochaine série
+        ecran.clear()
+        ecran.show()
 
 
 asyncio.run(main())

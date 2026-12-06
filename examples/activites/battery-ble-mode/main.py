@@ -1,123 +1,130 @@
-from pins import *  # pour BATTERY.current() et SCREEN si dispo
+"""Activité « Consommation des annonces BLE ».
 
-import bluetooth
-import aioble
-import uasyncio as asyncio
-import urandom
+Mesure en boucle le courant moyen de la batterie (10 mesures, une toutes les 0,5 s,
+après 1 s de stabilisation) :
+  T     : témoin, sans annonce ;
+  ADV R : annonce BLE rapide (toutes les 100 ms, nom STM32WB55_FAST) ;
+  ADV L : annonce BLE lente (toutes les 1 s, nom STM32WB55_SLOW).
+Chaque annonce, non connectable, porte une valeur aléatoire (0 à 255) en donnée
+constructeur : 2 octets petit-boutistes sans identifiant de fabricant, comme
+`struct.pack("h", ...)`. Les 3 moyennes s'affichent à l'écran, puis la série
+recommence 5 s plus tard.
+
+Matériel : jauge de batterie BQ27441, radio BLE et écran de la carte.
+
+Les annonces tournent dans une tâche asyncio pendant les mesures, et s'arrêtent à la
+fin de chaque série : chaque mesure commence sans l'annonce précédente. L'annonce
+dure plus longtemps que la fenêtre de mesure (environ 6 s), pour que toute la série
+soit prise pendant l'annonce.
+
+Mesures valables sur batterie, USB débranché : avec l'USB, la jauge voit la charge
+(courant positif). Le courant est négatif en décharge, le programme change son signe
+pour afficher une consommation positive.
+
+Firmware STeaMi MicroPython v0.63.3 ou plus récent.
+"""
+
+import asyncio
+import random
 import struct
 
-# ==========================
-# CONFIGURATION
-# ==========================
-N_MEASURES = 10  # nombre de mesures par scénario
-ADV_MS = 10_000  # durée des annonces : couvre la fenêtre de mesure (~6 s)
+from show_lines import show_lines
+from steami import Battery, Screen
+
+ecran = Screen()
+ecran.begin()  # en premier : l'image prend beaucoup de mémoire
+batterie = Battery()
+
+import aioble  # noqa: E402  (après ecran.begin() : le tampon de l'écran est alloué d'un bloc)
+import bluetooth  # noqa: E402
+
+N_MESURES = 10  # nombre de mesures par série
+DUREE_ANNONCE_MS = 10_000  # couvre la fenêtre de mesure (~6 s)
+
+tache_annonce = None
 
 
-# --- Fonction de mesure ---
-# Asynchrone : les annonces BLE tournent dans une tâche pendant les mesures.
-async def measure_average(n=N_MEASURES, action_before=None, action_after=None):
-    values = []
-    if action_before:
-        action_before()
-        await asyncio.sleep(1)  # stabilisation
-
-    for _ in range(n):
-        val = -BATTERY.current()  # négatif en décharge : consommation positive
-        values.append(val)
+async def mesurer_moyenne(avant=None, apres=None):
+    """Moyenne de N_MESURES lectures du courant, une toutes les 0,5 s, après 1 s de
+    stabilisation. `avant` et `apres` sont appelées avant et après la série."""
+    valeurs = []
+    if avant:
+        avant()
+    await asyncio.sleep(1)  # stabilisation
+    for _ in range(N_MESURES):
+        valeurs.append(-batterie.current())  # négatif en décharge : consommation positive
         await asyncio.sleep(0.5)
-
-    if action_after:
-        action_after()
-
-    return sum(values) / len(values) if values else 0
+    if apres:
+        apres()
+    return sum(valeurs) / len(valeurs)
 
 
-adv_task = None
-
-
-async def advertise(label, interval_us):
-    print(f">> Advertising {label} ({interval_us // 1000} ms interval)")
-    adv_payload = aioble.advertising_payload(
-        name=f"STM32WB55_{label}", manufacturer_data=struct.pack("h", urandom.getrandbits(8))
+async def annoncer(nom, intervalle_us):
+    """Annonce non connectable sous ce nom, avec une valeur aléatoire (0 à 255)."""
+    trame = aioble.advertising_payload(
+        name=nom, manufacturer_data=struct.pack("h", random.getrandbits(8))
     )
     try:
         await aioble.advertise(
-            interval_us=interval_us, adv_data=adv_payload, connectable=False, timeout_ms=ADV_MS
+            interval_us=intervalle_us,
+            adv_data=trame,
+            connectable=False,
+            timeout_ms=DUREE_ANNONCE_MS,
         )
     except asyncio.TimeoutError:
         pass
 
 
-def start_adv_fast():
-    global adv_task
-    adv_task = asyncio.create_task(advertise("FAST", 100_000))  # 100 ms
+def demarrer_annonce(nom, intervalle_us):
+    global tache_annonce
+    tache_annonce = asyncio.create_task(annoncer(nom, intervalle_us))
 
 
-def start_adv_slow():
-    global adv_task
-    adv_task = asyncio.create_task(advertise("SLOW", 1_000_000))  # 1 seconde
+def arreter_annonce():
+    if tache_annonce:
+        tache_annonce.cancel()
 
 
-def stop_adv():
-    # Arrête les annonces : chaque mesure commence sans l'annonce précédente
-    if adv_task:
-        adv_task.cancel()
-
-
-# --- Ligne de résultat pour l'affichage sur OLED ---
-def result_line(title, val):
-    return f"{title}: {val:.1f} mA"
+def afficher_ecart(nom, courant, temoin):
+    print(f"{nom}{courant:.2f} mA soit {courant - temoin:.2f} mA d'ecart du temoin")
 
 
 async def main():
+    ble = bluetooth.BLE()
     while True:
-        # ==========================
-        # TEST 1 : Consommation témoin
-        # ==========================
-        def baseline_action():
-            print(">> TEMOIN (repos)")
+        # Test 1 : témoin
+        print(">> TEMOIN (repos)")
+        temoin = await mesurer_moyenne()
+        print(f"[TEMOIN] Consommation : {temoin:.2f} mA")
 
-        curr_baseline = await measure_average(action_before=baseline_action)
-        print(f"[TEMOIN] Consommation : {curr_baseline:.2f} mA")
-
-        # ==========================
-        # TEST 2 : Advertising rapide
-        # ==========================
-        ble = bluetooth.BLE()
+        # Test 2 : annonce rapide
         ble.active(True)
 
-        curr_adv_fast = await measure_average(action_before=start_adv_fast, action_after=stop_adv)
-        print(
-            f"[ADV RAPIDE] Consommation : {curr_adv_fast:.2f} mA soit {curr_adv_fast - curr_baseline:.2f} mA d'ecart du temoin"
-        )
+        def annonce_rapide():
+            print(">> Advertising rapide (100ms interval)")
+            demarrer_annonce("STM32WB55_FAST", 100_000)
 
-        # ==========================
-        # TEST 3 : Advertising lent
-        # ==========================
-        curr_adv_slow = await measure_average(action_before=start_adv_slow, action_after=stop_adv)
-        print(
-            f"[ADV LENT] Consommation : {curr_adv_slow:.2f} mA soit {curr_adv_slow - curr_baseline:.2f} mA d'ecart du temoin"
-        )
+        rapide = await mesurer_moyenne(annonce_rapide, arreter_annonce)
+        afficher_ecart("[ADV RAPIDE] Consommation : ", rapide, temoin)
 
-        # ==========================
-        # Résumé affichage OLED
-        # ==========================
-        SCREEN.clear()
+        # Test 3 : annonce lente
+        def annonce_lente():
+            print(">> Advertising lent (1s interval)")
+            demarrer_annonce("STM32WB55_SLOW", 1_000_000)
 
+        lente = await mesurer_moyenne(annonce_lente, arreter_annonce)
+        afficher_ecart("[ADV LENT] Consommation : ", lente, temoin)
+
+        ecran.clear()
         show_lines(
-            [
-                result_line("T", curr_baseline),
-                result_line("ADV R", curr_adv_fast),
-                result_line("ADV L", curr_adv_slow),
-            ]
+            ecran,
+            [f"T: {temoin:.1f} mA", f"ADV R: {rapide:.1f} mA", f"ADV L: {lente:.1f} mA"],
         )
+        ecran.show()
 
-        SCREEN.show()
-
-        # Pause avant nouvelle série de mesures
-        await asyncio.sleep(5)
-        SCREEN.clear()
-        SCREEN.show()
+        await asyncio.sleep(5)  # avant une nouvelle série de mesures
+        ecran.clear()
+        ecran.show()
         ble.active(False)
 
 
