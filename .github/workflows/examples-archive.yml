@@ -21,8 +21,10 @@ name: Examples archive
 # published. The zip is always uploaded as a workflow artifact before any
 # write; a manual run with dry_run stops there.
 #
-# Downstream: nothing is triggered. The bot of the wiki that pins the archive
-# comes with phase 2: no `gh workflow run` nor `repository_dispatch` here.
+# Downstream: once the release is published, the wiki bot that pins the
+# archive (steamicc/wiki_steami, suivre-programmes-sample.yml) is triggered
+# with an App token limited to wiki_steami (Actions: write). A missing token
+# or a failed trigger only warns: the bot's daily cron takes over.
 
 on:
   workflow_call:
@@ -206,3 +208,35 @@ jobs:
             gh release edit "$TAG" -R "$REPO" --draft=false --latest=false
           fi
           echo "::notice::Release ${TAG} published in ${REPO}."
+
+      # The wiki bot reads /releases/latest: trigger it only once the release
+      # is published. Never fails the job.
+      - name: Token for the downstream bots
+        id: downstream_token
+        if: ${{ !inputs.dry_run }}
+        continue-on-error: true   # without a token we warn and the crons take over
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ secrets.RELEASE_APP_ID }}
+          private-key: ${{ secrets.RELEASE_APP_SECRET }}
+          owner: steamicc
+          repositories: wiki_steami          # the repositories of the targets, comma-separated
+          permission-actions: write
+
+      - name: Trigger the downstream bots
+        if: ${{ !inputs.dry_run }}
+        continue-on-error: true   # a failed trigger never fails the publication
+        env:
+          GH_TOKEN: ${{ steps.downstream_token.outputs.token }}
+          TOKEN_OUTCOME: ${{ steps.downstream_token.outcome }}
+        run: |
+          if [ "$TOKEN_OUTCOME" != success ]; then
+            echo "::warning::App token unavailable: the downstream bots will run on their cron."
+            exit 0
+          fi
+          # One target per "<repo> <bot>" string; a failed target does not stop the next ones.
+          for target in "wiki_steami suivre-programmes-sample.yml"; do
+            read -r repo workflow <<<"$target"
+            gh workflow run "$workflow" -R "steamicc/$repo" \
+              || echo "::warning::Bot $workflow of steamicc/$repo not triggered: its cron will take over (check the App's Actions write permission and its installation on this repository)."
+          done
