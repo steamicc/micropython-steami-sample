@@ -8,7 +8,7 @@ Chaque flèche du D-PAD joue une note sur le buzzer, tant qu'elle est tenue :
 Avec deux boutons ou plus tenus en même temps, la note du premier bouton de la liste (UP, RIGHT,
 DOWN, LEFT) est jouée une octave plus haut. Le bouton MENU arrête le piano. La console série
 (`mpremote`) écrit chaque nouvelle note :
-  Note : UP - 262 Hz (octave grave)
+  Note : UP - 262 Hz (octave basse)
 Ctrl-C arrête aussi le programme, et le buzzer est alors coupé.
 
 Matériel : le D-PAD de la carte (expandeur MCP23009E sur le bus I2C interne, `0x20`), le bouton
@@ -34,7 +34,7 @@ if not boutons.begin():
 # Les flèches, dans l'ordre où le premier bouton tenu donne la note.
 NOMS = ("UP", "RIGHT", "DOWN", "LEFT")
 
-# Octave grave (Hz)
+# Octave basse (Hz)
 NOTES_GRAVES = {
     "UP": 262,  # do4
     "RIGHT": 294,  # ré4
@@ -42,7 +42,7 @@ NOTES_GRAVES = {
     "LEFT": 349,  # fa4
 }
 
-# Octave aiguë (Hz)
+# Octave haute (Hz)
 NOTES_AIGUES = {
     "UP": 523,  # do5
     "RIGHT": 587,  # ré5
@@ -64,9 +64,9 @@ def choisir_frequence(appuyes):
     nom = appuyes[0]
 
     if len(appuyes) >= 2:
-        return NOTES_AIGUES[nom], nom, "aigu"
+        return NOTES_AIGUES[nom], nom, "haute"
 
-    return NOTES_GRAVES[nom], nom, "grave"
+    return NOTES_GRAVES[nom], nom, "basse"
 
 
 def attendre_relachement_menu():
@@ -83,7 +83,7 @@ def piano():
     print("RIGHT -> ré")
     print("DOWN  -> mi")
     print("LEFT  -> fa")
-    print("Deux boutons ou plus -> octave plus aiguë")
+    print("Deux flèches ou plus -> octave supérieure")
     print("MENU  -> quitter")
     print()
 

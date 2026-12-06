@@ -7,7 +7,7 @@ s'arrête à la première erreur :
     UP
     LEFT
 
-  À vous :
+  À répéter :
 Chaque direction de la séquence reste affichée 500 ms. Le score est le nombre de séquences
 refaites sans erreur, écrit à la fin de la partie ; le programme se termine alors.
 
@@ -74,12 +74,12 @@ while True:
         print(" ", element)
         sleep_ms(500)
 
-    print("\nÀ vous :")
+    print("\nÀ répéter :")
     reussi = True
 
     for attendu in sequence:
         recu = attendre_bouton()
-        print("Vous avez appuyé sur :", recu)
+        print("Appui :", recu)
         if recu != attendu:
             reussi = False
             break

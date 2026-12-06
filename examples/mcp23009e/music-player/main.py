@@ -130,7 +130,7 @@ def lecteur_de_musique():
         print("L'expandeur MCP23009E (I2C 0x20) n'a pas répondu.")
         return
 
-    print("Lecteur de musique — UP : Tetris, DOWN : Mario, LEFT : Zelda, RIGHT : Pokemon.")
+    print("Lecteur de mélodies — UP : Tetris, DOWN : Mario, LEFT : Zelda, RIGHT : Pokémon.")
 
     try:
         while True:
