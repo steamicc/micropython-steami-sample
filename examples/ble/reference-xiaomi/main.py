@@ -65,7 +65,7 @@ ecran.begin()
 import aioble  # noqa: E402  (après ecran.begin() : le tampon de l'écran est alloué d'un bloc)
 
 CIBLE = ""  # "" : le plus proche ; sinon une adresse MAC ou un nom BLE
-OUBLI_S = 30  # s : un capteur muet depuis plus longtemps n'est plus choisi
+OUBLI_S = 60  # s : un capteur muet depuis plus longtemps n'est plus choisi (trames par à-coups)
 PERIODE_CSV_S = 5  # s
 MAX_CAPTEURS = 20  # borne la mémoire quand beaucoup de capteurs sont à portée
 HYSTERESIS = 6  # dB : un autre capteur doit être nettement plus fort pour remplacer le suivi
