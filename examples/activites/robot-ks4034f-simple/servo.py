@@ -1,31 +1,34 @@
 """
-Software servo for the STeaMi board, the MicroPython counterpart of the Arduino
-Servo library: it drives a hobby servo from any pin, with or without a timer
-channel.
+Servo logiciel pour la carte STeaMi, équivalent MicroPython de la bibliothèque Servo
+d'Arduino : il pilote un servo de loisir depuis n'importe quelle broche, avec ou sans
+canal de timer.
 
-Timer 2 runs at 50 Hz. Its update interrupt raises the pin at the start of each
-20 ms period, and an output-compare interrupt on channel 1 lowers it after the
-pulse width (1000 us at -90 degrees, 1500 us at 0, 2000 us at +90). Timer 1 is
-left to the buzzer (steami.tone). Interrupt latency adds a few microseconds of
-jitter, well below what a hobby servo resolves.
+Le Timer 2 tourne à 50 Hz. Son interruption de mise à jour monte la broche au début de
+chaque période de 20 ms, et une interruption de comparaison de sortie sur le canal 1 la
+baisse après la largeur d'impulsion (1000 us à -90 degrés, 1500 us à 0, 2000 us à +90). Le
+Timer 1 reste au buzzer (steami.tone). La latence des interruptions ajoute quelques
+microsecondes de gigue, bien en dessous de ce qu'un servo de loisir distingue.
 
-Usage:
+Module commun : la version de référence est dans `modules/`, chaque exemple en garde une
+copie (voir `modules/README.md`).
+
+Utilisation :
     from servo import Servo
     servo = Servo("P0")
-    servo.angle(45)        # or servo.write_us(1750)
-    servo.detach()         # stop the pulses: the servo goes limp
+    servo.angle(45)        # ou servo.write_us(1750)
+    servo.detach()         # arrête les impulsions : le servo n'est plus tenu
 """
 
 from pyb import Pin, Timer
 
-FREQ_HZ = 50  # the standard servo frame: one pulse every 20 ms
+FREQ_HZ = 50  # la trame standard d'un servo : une impulsion toutes les 20 ms
 PERIOD_US = 1_000_000 // FREQ_HZ
 MIN_US = 1000
 MAX_US = 2000
 
 
 def angle_to_us(angle):
-    """Pulse width in microseconds for an angle from -90 to +90 degrees."""
+    """Largeur d'impulsion en microsecondes pour un angle de -90 à +90 degrés."""
     angle = max(-90, min(90, angle))
     return 1500 + angle * 500 // 90
 
@@ -39,21 +42,22 @@ class Servo:
         self._ticks_per_us = 0
         self._compare = 0
 
-    # Interrupt handlers: no allocation, no float.
+    # Gestionnaires d'interruption : ni allocation, ni flottant.
     def _rise(self, _timer):
         self._pin.value(1)
-        # A new width takes effect here, at the start of a period: changing the
-        # compare value mid-pulse could miss the falling edge for a whole frame.
+        # Une nouvelle largeur prend effet ici, au début d'une période : changer la valeur
+        # de comparaison en cours d'impulsion pourrait manquer le front descendant pendant
+        # toute une trame.
         self._channel.compare(self._compare)
 
     def _fall(self, _timer):
         self._pin.value(0)
 
     def write_us(self, pulse_us):
-        """Set the pulse width, clamped to 1000-2000 us. Starts the pulses on first use."""
+        """Fixe la largeur d'impulsion, bornée à 1000-2000 us. Démarre les impulsions au premier appel."""
         pulse_us = max(MIN_US, min(MAX_US, int(pulse_us)))
         if self._timer is None:
-            # The first compare value needs the timer's tick rate.
+            # La première valeur de comparaison demande la cadence du timer.
             self._timer = Timer(self._timer_id, freq=FREQ_HZ)
             self._ticks_per_us = (self._timer.period() + 1) / PERIOD_US
             self._compare = int(pulse_us * self._ticks_per_us)
@@ -65,11 +69,11 @@ class Servo:
             self._compare = int(pulse_us * self._ticks_per_us)
 
     def angle(self, angle):
-        """Move to an angle from -90 to +90 degrees."""
+        """Va à un angle de -90 à +90 degrés."""
         self.write_us(angle_to_us(angle))
 
     def detach(self):
-        """Stop the pulses and release the timer: the servo no longer holds its position."""
+        """Arrête les impulsions et libère le timer : le servo ne tient plus sa position."""
         if self._timer is not None:
             self._timer.callback(None)
             self._timer.deinit()
