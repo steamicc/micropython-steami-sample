@@ -19,19 +19,12 @@ Firmware STeaMi MicroPython v0.63.3 ou plus récent.
 from ks4034f import KS4034F, LedCount, LedState
 from time import sleep
 
-# Initialiser le robot
+# Initialiser le robot : begin() est appelé dans main().
 robot = KS4034F()
-if not robot.begin():
-    print("Robot KS4034F introuvable (pas de réponse à l'adresse I2C 0x30)")
-    raise SystemExit
 
 # Paramètres de scan
 SCAN_ANGLES = [-90, -60, -30, 0, 30, 60, 90]
 MIN_SAFE_DISTANCE = 30  # cm
-
-print("Démonstration scanner ultrason")
-print("Le robot scanne son environnement et évite les obstacles")
-print("Appuyez sur Ctrl+C pour arrêter\n")
 
 
 def scanner_environnement():
@@ -99,83 +92,96 @@ def tourner_vers(target_angle):
         print("Continuer tout droit")
 
 
-try:
-    # Clignoter les LEDs pour indiquer le démarrage
-    for _ in range(3):
-        robot.set_led(LedCount.LEFT, LedState.ON)
-        robot.set_led(LedCount.RIGHT, LedState.ON)
-        sleep(0.2)
-        robot.set_led(LedCount.LEFT, LedState.OFF)
-        robot.set_led(LedCount.RIGHT, LedState.OFF)
-        sleep(0.2)
+def main():
+    if not robot.begin():
+        print("Robot KS4034F introuvable (pas de réponse à l'adresse I2C 0x30)")
+        return
 
-    cycle = 0
-    while True:
-        cycle += 1
-        print(f"\n{'=' * 50}")
-        print(f"Cycle {cycle}")
-        print(f"{'=' * 50}")
+    print("Démonstration scanner ultrason")
+    print("Le robot scanne son environnement et évite les obstacles")
+    print("Appuyez sur Ctrl+C pour arrêter\n")
 
-        # Scanner l'environnement
-        distances = scanner_environnement()
-
-        # Trouver la meilleure direction
-        best_angle, best_distance = meilleure_direction(distances)
-
-        # Décider de l'action
-        if best_distance < MIN_SAFE_DISTANCE:
-            # Tout est bloqué - reculer et rescanner
-            print(f"\nObstacles partout (< {MIN_SAFE_DISTANCE}cm)")
-            print("Action: Reculer et tourner")
-
+    try:
+        # Clignoter les LEDs pour indiquer le démarrage
+        for _ in range(3):
             robot.set_led(LedCount.LEFT, LedState.ON)
             robot.set_led(LedCount.RIGHT, LedState.ON)
-
-            robot.move_backward(40)
-            sleep(1)
-            robot.turn_right(50)
-            sleep(1)
-            robot.stop()
-
+            sleep(0.2)
             robot.set_led(LedCount.LEFT, LedState.OFF)
             robot.set_led(LedCount.RIGHT, LedState.OFF)
+            sleep(0.2)
 
-        else:
-            # Voie dégagée - tourner vers la meilleure direction et avancer
-            print(f"\nVoie dégagée à {best_angle}°")
+        cycle = 0
+        while True:
+            cycle += 1
+            print(f"\n{'=' * 50}")
+            print(f"Cycle {cycle}")
+            print(f"{'=' * 50}")
 
-            # Indiquer la direction avec les LEDs
-            if best_angle < 0:
+            # Scanner l'environnement
+            distances = scanner_environnement()
+
+            # Trouver la meilleure direction
+            best_angle, best_distance = meilleure_direction(distances)
+
+            # Décider de l'action
+            if best_distance < MIN_SAFE_DISTANCE:
+                # Tout est bloqué - reculer et rescanner
+                print(f"\nObstacles partout (< {MIN_SAFE_DISTANCE}cm)")
+                print("Action: Reculer et tourner")
+
                 robot.set_led(LedCount.LEFT, LedState.ON)
-                robot.set_led(LedCount.RIGHT, LedState.OFF)
-            elif best_angle > 0:
-                robot.set_led(LedCount.LEFT, LedState.OFF)
                 robot.set_led(LedCount.RIGHT, LedState.ON)
-            else:
+
+                robot.move_backward(40)
+                sleep(1)
+                robot.turn_right(50)
+                sleep(1)
+                robot.stop()
+
                 robot.set_led(LedCount.LEFT, LedState.OFF)
                 robot.set_led(LedCount.RIGHT, LedState.OFF)
 
-            # Tourner vers la meilleure direction
-            tourner_vers(best_angle)
+            else:
+                # Voie dégagée - tourner vers la meilleure direction et avancer
+                print(f"\nVoie dégagée à {best_angle}°")
 
-            # Avancer
-            print("Action: Avancer")
-            robot.move_forward(40)
-            sleep(2)
-            robot.stop()
+                # Indiquer la direction avec les LEDs
+                if best_angle < 0:
+                    robot.set_led(LedCount.LEFT, LedState.ON)
+                    robot.set_led(LedCount.RIGHT, LedState.OFF)
+                elif best_angle > 0:
+                    robot.set_led(LedCount.LEFT, LedState.OFF)
+                    robot.set_led(LedCount.RIGHT, LedState.ON)
+                else:
+                    robot.set_led(LedCount.LEFT, LedState.OFF)
+                    robot.set_led(LedCount.RIGHT, LedState.OFF)
 
-            robot.set_led(LedCount.LEFT, LedState.OFF)
-            robot.set_led(LedCount.RIGHT, LedState.OFF)
+                # Tourner vers la meilleure direction
+                tourner_vers(best_angle)
 
-        sleep(0.5)
+                # Avancer
+                print("Action: Avancer")
+                robot.move_forward(40)
+                sleep(2)
+                robot.stop()
 
-except KeyboardInterrupt:
-    print("\n\nArrêt demandé par l'utilisateur")
+                robot.set_led(LedCount.LEFT, LedState.OFF)
+                robot.set_led(LedCount.RIGHT, LedState.OFF)
 
-finally:
-    # Retourner le servo au centre et tout éteindre
-    robot.set_servo_angle(0)
-    robot.set_led(LedCount.LEFT, LedState.OFF)
-    robot.set_led(LedCount.RIGHT, LedState.OFF)
-    robot.cleanup()
-    print("Robot arrêté proprement")
+            sleep(0.5)
+
+    except KeyboardInterrupt:
+        print("\n\nArrêt demandé par l'utilisateur")
+
+    finally:
+        # Retourner le servo au centre et tout éteindre
+        robot.set_servo_angle(0)
+        robot.set_led(LedCount.LEFT, LedState.OFF)
+        robot.set_led(LedCount.RIGHT, LedState.OFF)
+        robot.cleanup()
+        print("Robot arrêté proprement")
+
+
+if __name__ == "__main__":
+    main()

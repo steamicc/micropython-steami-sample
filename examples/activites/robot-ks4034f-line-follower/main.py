@@ -21,101 +21,108 @@ Firmware STeaMi MicroPython v0.63.3 ou plus récent.
 from ks4034f import KS4034F, LineTrackingSensor, LedCount, LedState
 from time import sleep
 
-# Initialiser le robot
+# Initialiser le robot : begin() est appelé dans main().
 robot = KS4034F()
-if not robot.begin():
-    print("Robot KS4034F introuvable (pas de réponse à l'adresse I2C 0x30)")
-    raise SystemExit
 
 # Vitesses
 FORWARD_SPEED = 30
 TURN_SPEED = 25
 
-print("Démonstration suivi de ligne")
-print("Le robot suit une ligne noire")
-print("Appuyez sur Ctrl+C pour arrêter\n")
 
-try:
-    # Allumer les LEDs pour indiquer que le programme est actif
-    robot.set_led(LedCount.LEFT, LedState.ON)
-    robot.set_led(LedCount.RIGHT, LedState.ON)
-    sleep(0.5)
-    robot.set_led(LedCount.LEFT, LedState.OFF)
-    robot.set_led(LedCount.RIGHT, LedState.OFF)
+def main():
+    if not robot.begin():
+        print("Robot KS4034F introuvable (pas de réponse à l'adresse I2C 0x30)")
+        return
 
-    while True:
-        # Lire les trois capteurs
-        left = robot.read_line_sensor(LineTrackingSensor.LEFT)
-        center = robot.read_line_sensor(LineTrackingSensor.CENTER)
-        right = robot.read_line_sensor(LineTrackingSensor.RIGHT)
+    print("Démonstration suivi de ligne")
+    print("Le robot suit une ligne noire")
+    print("Appuyez sur Ctrl+C pour arrêter\n")
 
-        # Afficher l'état des capteurs (0 = noir, 1 = blanc)
-        print(f"L:{left} C:{center} R:{right}", end=" -> ")
+    try:
+        # Allumer les LEDs pour indiquer que le programme est actif
+        robot.set_led(LedCount.LEFT, LedState.ON)
+        robot.set_led(LedCount.RIGHT, LedState.ON)
+        sleep(0.5)
+        robot.set_led(LedCount.LEFT, LedState.OFF)
+        robot.set_led(LedCount.RIGHT, LedState.OFF)
 
-        # Logique de suivi de ligne
-        # 0 = ligne noire détectée, 1 = blanc
+        while True:
+            # Lire les trois capteurs
+            left = robot.read_line_sensor(LineTrackingSensor.LEFT)
+            center = robot.read_line_sensor(LineTrackingSensor.CENTER)
+            right = robot.read_line_sensor(LineTrackingSensor.RIGHT)
 
-        if center == 0:
-            # Ligne au centre - aller tout droit
-            print("Tout droit")
-            robot.move_forward(FORWARD_SPEED)
-            robot.set_led(LedCount.LEFT, LedState.OFF)
-            robot.set_led(LedCount.RIGHT, LedState.OFF)
+            # Afficher l'état des capteurs (0 = noir, 1 = blanc)
+            print(f"L:{left} C:{center} R:{right}", end=" -> ")
 
-        elif left == 0 and center == 1 and right == 1:
-            # Ligne à gauche - corriger à gauche
-            print("Correction à gauche")
-            robot.turn_left(TURN_SPEED)
-            robot.set_led(LedCount.LEFT, LedState.ON)
-            robot.set_led(LedCount.RIGHT, LedState.OFF)
+            # Logique de suivi de ligne
+            # 0 = ligne noire détectée, 1 = blanc
 
-        elif right == 0 and center == 1 and left == 1:
-            # Ligne à droite - corriger à droite
-            print("Correction à droite")
-            robot.turn_right(TURN_SPEED)
-            robot.set_led(LedCount.LEFT, LedState.OFF)
-            robot.set_led(LedCount.RIGHT, LedState.ON)
+            if center == 0:
+                # Ligne au centre - aller tout droit
+                print("Tout droit")
+                robot.move_forward(FORWARD_SPEED)
+                robot.set_led(LedCount.LEFT, LedState.OFF)
+                robot.set_led(LedCount.RIGHT, LedState.OFF)
 
-        elif left == 0 and center == 0:
-            # Ligne à gauche et au centre - virage serré à gauche
-            print("Virage à gauche")
-            robot.turn_left(TURN_SPEED + 5)
-            robot.set_led(LedCount.LEFT, LedState.ON)
-            robot.set_led(LedCount.RIGHT, LedState.OFF)
+            elif left == 0 and center == 1 and right == 1:
+                # Ligne à gauche - corriger à gauche
+                print("Correction à gauche")
+                robot.turn_left(TURN_SPEED)
+                robot.set_led(LedCount.LEFT, LedState.ON)
+                robot.set_led(LedCount.RIGHT, LedState.OFF)
 
-        elif right == 0 and center == 0:
-            # Ligne à droite et au centre - virage serré à droite
-            print("Virage à droite")
-            robot.turn_right(TURN_SPEED + 5)
-            robot.set_led(LedCount.LEFT, LedState.OFF)
-            robot.set_led(LedCount.RIGHT, LedState.ON)
+            elif right == 0 and center == 1 and left == 1:
+                # Ligne à droite - corriger à droite
+                print("Correction à droite")
+                robot.turn_right(TURN_SPEED)
+                robot.set_led(LedCount.LEFT, LedState.OFF)
+                robot.set_led(LedCount.RIGHT, LedState.ON)
 
-        elif left == 0 and right == 0:
-            # Ligne des deux côtés - peut être un croisement ou une fin
-            print("Intersection ou fin")
-            robot.move_forward(FORWARD_SPEED)
-            robot.set_led(LedCount.LEFT, LedState.ON)
-            robot.set_led(LedCount.RIGHT, LedState.ON)
+            elif left == 0 and center == 0:
+                # Ligne à gauche et au centre - virage serré à gauche
+                print("Virage à gauche")
+                robot.turn_left(TURN_SPEED + 5)
+                robot.set_led(LedCount.LEFT, LedState.ON)
+                robot.set_led(LedCount.RIGHT, LedState.OFF)
 
-        else:
-            # Aucune ligne détectée - arrêter
-            print("Ligne perdue - Arrêt")
-            robot.stop()
-            robot.set_led(LedCount.LEFT, LedState.ON)
-            robot.set_led(LedCount.RIGHT, LedState.ON)
-            sleep(0.5)
-            robot.set_led(LedCount.LEFT, LedState.OFF)
-            robot.set_led(LedCount.RIGHT, LedState.OFF)
-            sleep(0.5)
+            elif right == 0 and center == 0:
+                # Ligne à droite et au centre - virage serré à droite
+                print("Virage à droite")
+                robot.turn_right(TURN_SPEED + 5)
+                robot.set_led(LedCount.LEFT, LedState.OFF)
+                robot.set_led(LedCount.RIGHT, LedState.ON)
 
-        sleep(0.05)  # Petit délai pour la stabilité
+            elif left == 0 and right == 0:
+                # Ligne des deux côtés - peut être un croisement ou une fin
+                print("Intersection ou fin")
+                robot.move_forward(FORWARD_SPEED)
+                robot.set_led(LedCount.LEFT, LedState.ON)
+                robot.set_led(LedCount.RIGHT, LedState.ON)
 
-except KeyboardInterrupt:
-    print("\n\nArrêt demandé par l'utilisateur")
+            else:
+                # Aucune ligne détectée - arrêter
+                print("Ligne perdue - Arrêt")
+                robot.stop()
+                robot.set_led(LedCount.LEFT, LedState.ON)
+                robot.set_led(LedCount.RIGHT, LedState.ON)
+                sleep(0.5)
+                robot.set_led(LedCount.LEFT, LedState.OFF)
+                robot.set_led(LedCount.RIGHT, LedState.OFF)
+                sleep(0.5)
 
-finally:
-    # Éteindre les LEDs et arrêter le robot
-    robot.set_led(LedCount.LEFT, LedState.OFF)
-    robot.set_led(LedCount.RIGHT, LedState.OFF)
-    robot.cleanup()
-    print("Robot arrêté proprement")
+            sleep(0.05)  # Petit délai pour la stabilité
+
+    except KeyboardInterrupt:
+        print("\n\nArrêt demandé par l'utilisateur")
+
+    finally:
+        # Éteindre les LEDs et arrêter le robot
+        robot.set_led(LedCount.LEFT, LedState.OFF)
+        robot.set_led(LedCount.RIGHT, LedState.OFF)
+        robot.cleanup()
+        print("Robot arrêté proprement")
+
+
+if __name__ == "__main__":
+    main()
