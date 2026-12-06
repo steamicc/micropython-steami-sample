@@ -74,16 +74,21 @@ def test_sibling_file_and_package_are_accepted(tmp_path: Path) -> None:
     assert problems(tmp_path) == []
 
 
-def test_parent_folder_file_is_accepted(tmp_path: Path) -> None:
+def test_parent_folder_file_is_refused(tmp_path: Path) -> None:
     write(tmp_path, "battery/central/main.py", "from pins import *\n")
     write(tmp_path, "battery/pins.py", "X = 1\n")
-    assert problems(tmp_path) == []
+    found = problems(tmp_path)
+    assert len(found) == 1
+    assert "battery/central/main.py:1" in found[0]
 
 
-def test_grandparent_file_is_refused(tmp_path: Path) -> None:
-    write(tmp_path, "a/b/c/main.py", "import pins\n")
-    write(tmp_path, "a/pins.py", "X = 1\n")
-    assert len(problems(tmp_path)) == 1
+def test_reference_modules_are_not_checked_alone(tmp_path: Path) -> None:
+    write(tmp_path, "modules/base.py", "import pins\n")
+    write(tmp_path, "led/main.py", "import base\n")
+    write(tmp_path, "led/base.py", "import pins\n")
+    found = problems(tmp_path)
+    assert len(found) == 1
+    assert "led/base.py:1" in found[0]
 
 
 def test_file_of_another_folder_is_refused(tmp_path: Path) -> None:
