@@ -112,7 +112,7 @@ ALPHA = 0.15  # Exponential smoothing: 0.0=max smooth, 1.0=no filter
 MIN_MOVE_CM = 15  # Ignore position changes smaller than this
 
 # === Buttons ===
-i2c = I2C(1)
+i2c = I2C("I2CINT")
 reset_expander = Pin("RST_EXPANDER", Pin.OUT)
 mcp = MCP23009E(i2c, address=MCP23009_I2C_ADDR, reset_pin=reset_expander)
 for btn in [MCP23009_BTN_UP, MCP23009_BTN_DOWN, MCP23009_BTN_RIGHT, MCP23009_BTN_LEFT]:
