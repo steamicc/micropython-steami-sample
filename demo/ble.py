@@ -73,15 +73,16 @@ async def display_receive(results):
 
     result_index = 0
     while True:
-        print(f"{result_index+1}/{len(results)}: {results[result_index]}")
-
         SCREEN.clear()
         SCREEN.title("RESULTS", WHITE)
         if not results:
             print("Aucun résultat à afficher.")
             display_line("No results", 50)
+            SCREEN.show()
+            await asyncio.sleep(2)
             return
         else :
+            print(f"{result_index+1}/{len(results)}: {results[result_index]}")
             display_line(f"{result_index+1}/{len(results)}", 32)
             mac_address = ''.join(['%02x' % b for b in results[result_index].device.addr]).upper()
             display_line("MAC address:", 44)

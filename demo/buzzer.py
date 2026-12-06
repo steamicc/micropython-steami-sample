@@ -34,8 +34,8 @@ def tone(pin, freq, duration_ms):
         time.sleep_us(half_period)
 
 def play_song(song):
-    start = time.ticks_ms()
     duration_total = sum(duration for _, duration in song)
+    played = 0
     center_x, center_y = SCREEN.center
     radius = SCREEN.radius - SCREEN.u(2)
 
@@ -43,16 +43,14 @@ def play_song(song):
         tone(SPEAKER, freq, duration)
         time.sleep_ms(30)
 
-        # Calcul du pourcentage de progression
-        elapsed = time.ticks_diff(time.ticks_ms(), start)
-        percent = min(elapsed / duration_total, 1.0)
+        # Progression selon les durées des notes jouées : le temps écoulé
+        # compte aussi les pauses et le dessin, et couperait la fin du morceau.
+        played += duration
+        percent = min(played / duration_total, 1.0)
 
         # Dessine la progression circulaire
         draw_progress_arc(SCREEN, center_x, center_y, radius, percent)
         SCREEN.show()
-
-        if elapsed >= duration_total:
-            break
 
 def play_sound(sound_index):
     if sound_index == 0:
