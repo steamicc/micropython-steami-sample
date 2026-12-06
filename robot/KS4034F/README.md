@@ -4,7 +4,7 @@ Bibliothèque MicroPython pour le robot Keyestudio KS4034F, écrite en s'inspira
 
 ## Installation
 
-Copiez le fichier `ks4034f.py` sur votre carte micro:bit ou autre carte compatible MicroPython.
+Copiez les fichiers `ks4034f.py` et `servo.py` sur la carte STeaMi (ou montez ce dossier avec `mpremote mount .`).
 
 ## Utilisation de base
 
@@ -77,6 +77,8 @@ robot.set_servo_angle(0)    # Centre
 robot.set_servo_angle(90)   # Droite
 robot.set_servo_angle(-90)  # Gauche
 ```
+
+Le servo de la tourelle est sur P0. P0 (PC4) n'a pas de canal de timer : le module `servo.py` produit les impulsions par interruptions du Timer 2 (une impulsion de 1 à 2 ms toutes les 20 ms), comme la bibliothèque `Servo` d'Arduino. Le Timer 1 reste au buzzer.
 
 ### Capteur ultrason
 
@@ -178,12 +180,12 @@ Si votre câblage est différent, vous pouvez personnaliser les pins :
 ```python
 robot = KS4034F(
     i2c_bus="I2CEXT",       # Bus I2C externe (I2C3)
-    servo_pin=14,           # Pin du servo
-    trig_pin=15,            # Pin trigger ultrason
-    echo_pin=16,            # Pin echo ultrason
-    line_left_pin=3,        # Pin capteur gauche
-    line_center_pin=4,      # Pin capteur centre
-    line_right_pin=10       # Pin capteur droit
+    servo_pin="P0",         # Pin du servo
+    trig_pin="P15",         # Pin trigger ultrason
+    echo_pin="P16",         # Pin echo ultrason
+    line_left_pin="P3",     # Pin capteur gauche
+    line_center_pin="P4",   # Pin capteur centre
+    line_right_pin="P10"    # Pin capteur droit
 )
 ```
 
@@ -213,12 +215,12 @@ Le robot utilise un contrôleur STC15 à l'adresse I2C `0x30` pour contrôler le
 
 | Fonction | Pin |
 |----------|-----|
-| Servo | 14 |
-| Ultrason Trigger | 15 |
-| Ultrason Echo | 16 |
-| Ligne Gauche | 3 |
-| Ligne Centre | 4 |
-| Ligne Droite | 10 |
+| Servo | P0 |
+| Ultrason Trigger | P15 |
+| Ultrason Echo | P16 |
+| Ligne Gauche | P3 |
+| Ligne Centre | P4 |
+| Ligne Droite | P10 |
 
 ## Nettoyage
 
