@@ -207,6 +207,7 @@ def main():
     print("\nPour utiliser dans le REPL:")
     print(">>> from main import *")
     print(">>> robot = KS4034F()")
+    print(">>> robot.begin()  # arrête les moteurs, False si le robot ne répond pas")
     print("\nPuis appelez les fonctions de test:")
     print(">>> tester_moteurs(robot)")
     print(">>> tester_mouvements(robot)")
@@ -224,6 +225,9 @@ def main():
 
     # Initialiser le robot
     robot = KS4034F()
+    if not robot.begin():
+        print("Robot KS4034F introuvable (pas de réponse à l'adresse I2C 0x30)")
+        return
 
     try:
         # Exécuter automatiquement tous les tests de base

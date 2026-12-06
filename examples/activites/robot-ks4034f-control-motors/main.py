@@ -18,6 +18,9 @@ from time import sleep
 
 # Initialiser le robot
 robot = KS4034F()
+if not robot.begin():
+    print("Robot KS4034F introuvable (pas de réponse à l'adresse I2C 0x30)")
+    raise SystemExit
 
 print("Test des 4 moteurs du robot KS4034F")
 

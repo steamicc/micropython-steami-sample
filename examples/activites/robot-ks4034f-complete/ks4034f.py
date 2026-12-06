@@ -15,6 +15,8 @@ Utilisation de base :
 
     from ks4034f import KS4034F
     robot = KS4034F()
+    if not robot.begin():  # arrête les moteurs ; False si le robot ne répond pas
+        raise SystemExit
     try:
         robot.move_forward(50)  # vitesse de 0 à 100 %
         robot.turn_left(50)
@@ -178,6 +180,22 @@ class KS4034F:
             LineTrackingSensor.CENTER: Pin(line_center_pin, Pin.IN),
             LineTrackingSensor.RIGHT: Pin(line_right_pin, Pin.IN),
         }
+
+    def begin(self):
+        """
+        Arrête les moteurs et dit si le contrôleur STC15 répond
+
+        Le STC15 garde la dernière consigne après un reset de la carte : begin() arrête les
+        moteurs au démarrage. Équivalent de `bool begin()` du pilote Arduino.
+
+        Returns:
+            True si le STC15 répond, False sinon (robot absent ou éteint)
+        """
+        try:
+            self.stop()
+        except OSError:
+            return False
+        return True
 
     def _i2c_write(self, reg, value):
         """
