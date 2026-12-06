@@ -5,13 +5,26 @@ description = "MicroPython sample scripts for the STeaMi board."
 license = "GPL-3.0-or-later"
 
 [dependency-groups]
-# Lint tooling, installed with `pip install --group dev`.
-# Keep the ruff pin in sync with .github/workflows/lint.yml.
-dev = ["ruff==0.17.6"]
+# Lint tooling, installed with `pip install --group dev` (also by
+# .github/workflows/lint.yml, which therefore needs no other pin).
+# mpy-cross: the version of MicroPython built into the STeaMi firmware
+# (1.29.0 on the branch stm32-steami-rev1d-final of
+# https://github.com/steamicc/micropython-steami). Move it with the firmware.
+dev = [
+    "mpy-cross==1.29.0.post2",
+    "pytest==9.2.0",
+    "ruff==0.17.6",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["scripts/tests"]
 
 [tool.ruff]
 line-length = 99
 target-version = "py310"
+
+[tool.ruff.format]
+# The defaults of ruff format (double quotes, spaces, line-length above).
 
 [tool.ruff.lint]
 select = ["E", "F", "W"]
