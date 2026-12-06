@@ -1,137 +1,128 @@
-"""BLE beacon advertising example using aioble and OLED screen.
+"""Balise BLE.
 
-Broadcasts a BLE advertisement containing the board name and a live
-temperature reading. The beacon is visible
-from any BLE scanner app (nRF Connect, LightBlue, etc.).
+La carte annonce en BLE son nom STeaMi-XXXX (fin de son adresse MAC) et sa température
+dans les données fabricant d'une annonce non connectable. L'écran montre la température
+et le nom annoncé. Une application de scan BLE (nRF Connect, LightBlue...) lit la trame.
 
-Hardware:
-    - STM32WB55 BLE radio
-    - Round OLED/LCD screen, chosen by steami for the board release:
-      SSD1327 128x128 on V1a/V1b, GC9A01 240x240 on V1c
-    - Temperature sensor, chosen by steami for the board release:
-      WSEN-HIDS on V1a/V1b, BME280 on V1c
+Matériel : radio BLE, capteur de température (WSEN-HIDS sur V1a et V1b, BME280 sur V1c,
+choisi par la couche `steami`) et écran de la carte (SSD1327 128x128 sur V1a et V1b,
+GC9A01 240x240 sur V1c).
 
-BLE payload:
-    - Flags: LE General Discoverable, BR/EDR not supported
-    - Complete Local Name: "STeaMi-XXXX" (last 2 bytes of MAC address)
-    - Manufacturer Specific Data: company ID 0xFFFF (reserved for tests),
-      then the temperature as a little-endian int16 (x100, in 0.01 C)
+Trame d'annonce, la même octet pour octet qu'en Arduino (ble-beacon) :
+  - drapeaux (0x01) : 0x06, LE General Discoverable, BR/EDR non pris en charge ;
+  - nom complet (0x09) : « STeaMi-XXXX » (les deux derniers octets de l'adresse MAC) ;
+  - données fabricant (0xFF) : l'identifiant 0xFFFF (réservé aux essais), puis la
+    température x 100 (centièmes de degré) en int16 petit-boutiste.
+Dans nRF Connect, une carte à 21,37 °C donne 0xFFFF comme fabricant et 0x5908 comme
+données : 0x0859 = 2137.
+
+À observer : la balise apparaît dans l'application sous son nom STeaMi-XXXX ; chauffer le
+capteur avec un doigt change les données fabricant en moins d'une seconde.
+
+Parcours de localisation BLE : c'est la première étape. La suivante, ble-rssi-proximity,
+mesure la force du signal (RSSI) de telles annonces.
+
+Firmware STeaMi MicroPython v0.63.3 ou plus récent.
 """
 
-import bluetooth
+import asyncio
 import struct
-import uasyncio as asyncio
 
-import aioble
 from steami import Screen, Temperature
 
-# === Display ===
-# begin() first: the frame buffer needs a large block of RAM.
-screen = Screen()
-screen.begin()
+# begin() en premier : l'image de l'écran demande un gros bloc de RAM.
+ecran = Screen()
+ecran.begin()
 
-# === BLE setup ===
+import aioble  # noqa: E402
+import bluetooth  # noqa: E402
+
+# === BLE ===
 ble = bluetooth.BLE()
 ble.active(True)
 
-mac_bytes = ble.config("mac")[1]
-mac_suffix = "".join(f"{b:02X}" for b in mac_bytes[-2:])
-DEVICE_NAME = f"STeaMi-{mac_suffix}"
-print("Device name:", DEVICE_NAME)
+suffixe = "".join(f"{b:02X}" for b in ble.config("mac")[1][-2:])
+NOM_APPAREIL = f"STeaMi-{suffixe}"
+print("Device name:", NOM_APPAREIL)
 
-# === Sensor ===
-temperature_sensor = Temperature()
+# === Capteur ===
+capteur_temperature = Temperature()
 
-# === BLE parameters ===
-ADV_INTERVAL_US = 200_000  # 200 ms between advertisements
-ADV_TIMEOUT_MS = 500  # advertise for 500 ms per cycle
-SENSOR_INTERVAL_MS = 1000  # read sensor every 1 second
+# === Paramètres ===
+INTERVALLE_ANNONCE_US = 200_000  # 200 ms entre deux annonces
+DUREE_ANNONCE_MS = 500  # une annonce dure 500 ms par cycle
+PERIODE_CAPTEUR_MS = 1000  # lecture du capteur chaque seconde
 
-# Manufacturer Specific Data must start with a 16-bit company identifier.
-# 0xFFFF is reserved by the Bluetooth SIG for tests and prototypes.
-COMPANY_ID = 0xFFFF
+# Les données fabricant commencent par un identifiant de société de 16 bits.
+# 0xFFFF est réservé par le Bluetooth SIG aux essais et aux prototypes.
+ID_FABRICANT = 0xFFFF
 
-# === Shared state ===
+# === État partagé ===
 temperature = 0.0
 
 
-def build_adv_payload(name, temp_raw):
-    """Build a BLE advertising payload.
+def construire_trame(nom, temp_brute):
+    """Construit la trame d'annonce : drapeaux, nom complet, données fabricant.
 
-    Each field is encoded as: length (1 byte), type (1 byte), data.
-    The length counts the type byte plus the data.
-
-    Contains:
-        - Flags (type 0x01)
-        - Complete Local Name (type 0x09)
-        - Manufacturer Specific Data (type 0xFF): company ID, then
-          temperature x100 as int16
+    Chaque champ : longueur (type + données), type, données.
     """
-    payload = bytearray()
+    trame = bytearray()
 
-    # Flags: 0x02 = LE General Discoverable, 0x04 = BR/EDR not supported
-    payload += bytes((2, 0x01, 0x06))
+    # Drapeaux : 0x02 = LE General Discoverable, 0x04 = BR/EDR non pris en charge
+    trame += bytes((2, 0x01, 0x06))
 
-    # Complete Local Name
-    name_bytes = name.encode()
-    payload += bytes((len(name_bytes) + 1, 0x09)) + name_bytes
+    # Nom complet
+    nom_octets = nom.encode()
+    trame += bytes((len(nom_octets) + 1, 0x09)) + nom_octets
 
-    # Manufacturer Specific Data: BLE is little-endian ("<"), so the
-    # company ID (uint16 "H") and the temperature (int16 "h") use "<Hh".
-    man_data = struct.pack("<Hh", COMPANY_ID, temp_raw)
-    payload += bytes((len(man_data) + 1, 0xFF)) + man_data
+    # Données fabricant, petit-boutistes : identifiant (uint16) puis température (int16)
+    donnees = struct.pack("<Hh", ID_FABRICANT, temp_brute)
+    trame += bytes((len(donnees) + 1, 0xFF)) + donnees
 
-    return payload
+    return trame
 
 
-async def sensor_task():
-    """Read the temperature every second."""
+async def tache_capteur():
+    """Lit la température chaque seconde."""
     global temperature
     while True:
-        value = temperature_sensor.read()
-        # read() returns nan when no sensor answers: keep the last value.
-        if value == value:
-            temperature = value
-        await asyncio.sleep_ms(SENSOR_INTERVAL_MS)
+        valeur = capteur_temperature.read()
+        # read() renvoie nan quand aucun capteur ne répond : garder la dernière valeur.
+        if valeur == valeur:
+            temperature = valeur
+        await asyncio.sleep_ms(PERIODE_CAPTEUR_MS)
 
 
-async def ble_task():
-    """Advertise BLE beacon with device name and temperature."""
+async def tache_ble():
+    """Annonce le nom de la carte et la température."""
     while True:
-        # Encode temperature as int16 (multiply by 100 to keep 2 decimals)
-        temp_raw = int(temperature * 100)
-        adv_payload = build_adv_payload(DEVICE_NAME, temp_raw)
-
+        # La température passe en int16 (x 100 pour garder 2 décimales).
+        trame = construire_trame(NOM_APPAREIL, int(temperature * 100))
         try:
             await aioble.advertise(
-                interval_us=ADV_INTERVAL_US,
-                adv_data=adv_payload,
+                interval_us=INTERVALLE_ANNONCE_US,
+                adv_data=trame,
                 connectable=False,
-                timeout_ms=ADV_TIMEOUT_MS,
+                timeout_ms=DUREE_ANNONCE_MS,
             )
         except asyncio.TimeoutError:
-            pass  # Normal: non-connectable advertisement timeout
-
+            pass  # normal : fin de l'annonce non connectable
         await asyncio.sleep_ms(100)
 
 
-async def display_task():
-    """Update OLED display with current beacon state."""
+async def tache_affichage():
+    """Met l'écran à jour."""
     while True:
-        screen.clear()
-        screen.title("BLE BEACON")
-        screen.value(f"{temperature:.1f}", unit="C")
-        screen.subtitle(DEVICE_NAME, "Advertising")
-        screen.show()
+        ecran.clear()
+        ecran.title("BLE BEACON")
+        ecran.value(f"{temperature:.1f}", unit="C")
+        ecran.subtitle(NOM_APPAREIL, "Advertising")
+        ecran.show()
         await asyncio.sleep_ms(500)
 
 
 async def main():
-    await asyncio.gather(
-        sensor_task(),
-        ble_task(),
-        display_task(),
-    )
+    await asyncio.gather(tache_capteur(), tache_ble(), tache_affichage())
 
 
 asyncio.run(main())
