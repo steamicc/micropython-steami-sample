@@ -1,109 +1,103 @@
-"""BLE RSSI proximity detector example using aioble and OLED screen.
+"""Détecteur de proximité BLE.
 
-Two STeaMi boards run this same file:
-    - Hold button UP during the 10-second startup window → BEACON mode
-    - Release button UP → SCANNER mode (default)
+Deux cartes font tourner le même programme. Pendant le compte à rebours de 10 s du
+démarrage, tenir le bouton UP du D-PAD fait de la carte la balise « Beacon_M1 ». Sinon
+elle devient le scanner, qui moyenne le RSSI de la balise (2 mesures) et l'affiche en
+jauge de proximité de 0 à 100 %.
 
-The scanner reads the RSSI of the beacon and maps it to a proximity level
-displayed as a gauge on the round OLED. RSSI is averaged over N samples
-to reduce noise while keeping fast response.
+Matériel : 2 cartes STeaMi (n'importe quelle révision), radio BLE, bouton UP du D-PAD et
+écran de la carte.
 
-Hardware:
-    - 2 x STM32WB55 BLE radio
-    - Round OLED/LCD screen (SSD1327 128x128 on V1a/V1b, GC9A01 240x240 on V1c)
-    - MCP23009E D-PAD (button UP used for mode selection)
+La balise annonce le nom seul, en annonce non connectable : la même trame qu'en Arduino
+(ble-rssi-proximity), donc une balise MicroPython et un scanner Arduino se comprennent,
+et l'inverse. Beacon_M1 est aussi la première balise de ble-hot-cold, ble-room-mapper et
+ble-trilateration : une carte laissée en mode balise sert à tous ces programmes.
 
-Learning goals:
-    - BLE scanning with aioble
-    - RSSI as a proxy for distance
-    - Signal averaging to reduce noise
+Fonctionnement :
+  - le scanner garde les annonces nommées Beacon_M1 et moyenne les RSSI_SAMPLES dernières
+    valeurs de RSSI pour réduire le bruit ;
+  - la moyenne est ramenée linéairement de RSSI_MIN (-90 dBm, loin) à RSSI_MAX (-30 dBm,
+    contre la balise) sur 0 à 100 % ;
+  - la jauge devient rouge au-dessus de 70 %.
+
+À observer : éloigner les cartes fait baisser la jauge, mais pas linéairement avec la
+distance (le RSSI est logarithmique) ; une main ou un corps entre les cartes fait baisser
+le RSSI sans changer la distance ; augmenter RSSI_SAMPLES stabilise l'affichage mais le
+rend plus lent.
+
+Parcours de localisation BLE : deuxième étape, après ble-beacon (trame d'une balise).
+La suivante, ble-hot-cold, lisse la mesure et ajoute un retour sonore.
+
+Firmware STeaMi MicroPython v0.63.3 ou plus récent.
 """
 
-import uasyncio as asyncio
+import asyncio
 from time import sleep_ms
 
-import aioble
-from machine import I2C, Pin
-from mcp23009e import MCP23009E
-from mcp23009e.const import (
-    MCP23009_BTN_UP,
-    MCP23009_DIR_INPUT,
-    MCP23009_I2C_ADDR,
-    MCP23009_LOGIC_LOW,
-    MCP23009_PULLUP,
-)
-from steami import Screen
+from steami import Buttons, Screen
 from steami_screen import GRAY, LIGHT, RED
 
-# === Display ===
-# begin() first: the frame buffer needs a large block of RAM.
-screen = Screen()
-screen.begin()
+# begin() en premier : l'image de l'écran demande un gros bloc de RAM.
+ecran = Screen()
+ecran.begin()
 
-# Same name as the first beacon of the hot_cold, room_mapper and
-# trilateration examples: one beacon board serves all of them.
-BEACON_NAME = "Beacon_M1"
+import aioble  # noqa: E402
 
-# === Buttons ===
-i2c = I2C("I2CINT")
-reset_expander = Pin("RST_EXPANDER", Pin.OUT)
-mcp = MCP23009E(i2c, address=MCP23009_I2C_ADDR, reset_pin=reset_expander)
-mcp.setup(MCP23009_BTN_UP, MCP23009_DIR_INPUT, pullup=MCP23009_PULLUP)
+# Même nom que la première balise de ble-hot-cold, ble-room-mapper et ble-trilateration :
+# une seule carte balise sert à tous.
+NOM_BALISE = "Beacon_M1"
 
-# === BLE parameters ===
-ADV_INTERVAL_US = 50_000  # 50ms beacon interval for fast detection
-ADV_TIMEOUT_MS = 100  # Short advertising window
-SCAN_DURATION_MS = 500  # Very short scan bursts for fast response
-RSSI_SAMPLES = 2  # Few samples for fast reaction
-RSSI_MIN = -90  # dBm considered far
-RSSI_MAX = -30  # dBm considered very close
+# === Boutons ===
+boutons = Buttons()
+boutons.begin()
 
-# === Mode selection window ===
-MODE_SELECTION_S = 10
+# === Paramètres BLE ===
+INTERVALLE_ANNONCE_US = 50_000  # une annonce toutes les 50 ms : détection rapide
+DUREE_ANNONCE_MS = 100  # fenêtre d'annonce courte
+DUREE_SCAN_MS = 500  # scans très courts : réaction rapide
+RSSI_SAMPLES = 2  # peu de mesures : réaction rapide
+RSSI_MIN = -90  # dBm : loin
+RSSI_MAX = -30  # dBm : tout près
 
-# === Shared state ===
-rssi_samples = []
-current_rssi = RSSI_MIN
+# === Fenêtre de choix du mode ===
+CHOIX_MODE_S = 10
 
-
-def build_adv_payload(name):
-    """Build a minimal BLE advertising payload with device name."""
-    payload = bytearray()
-    name_bytes = name.encode()
-    payload += bytes((len(name_bytes) + 1, 0x09)) + name_bytes
-    return payload
+# === État partagé ===
+mesures_rssi = []
+rssi_courant = RSSI_MIN
 
 
-def rssi_to_proximity(rssi):
-    """Map RSSI value to a 0-100 proximity percentage."""
-    clamped = max(RSSI_MIN, min(RSSI_MAX, rssi))
-    return int((clamped - RSSI_MIN) / (RSSI_MAX - RSSI_MIN) * 100)
+def construire_trame(nom):
+    """Trame minimale : le nom complet seul."""
+    nom_octets = nom.encode()
+    return bytearray(bytes((len(nom_octets) + 1, 0x09)) + nom_octets)
 
 
-def rssi_to_color(proximity):
-    """Return display color based on proximity level."""
-    if proximity > 70:
+def rssi_vers_proximite(rssi):
+    """Ramène le RSSI à une proximité de 0 à 100 %."""
+    borne = max(RSSI_MIN, min(RSSI_MAX, rssi))
+    return int((borne - RSSI_MIN) / (RSSI_MAX - RSSI_MIN) * 100)
+
+
+def couleur_proximite(proximite):
+    """Couleur de la jauge selon la proximité."""
+    if proximite > 70:
         return RED
-    elif proximity > 40:
+    if proximite > 40:
         return LIGHT
-    else:
-        return GRAY
+    return GRAY
 
 
-def select_mode():
-    """Show a 10-second countdown and detect button UP to select mode."""
+def choisir_mode():
+    """Compte à rebours de 10 s : UP tenu à la fin d'une seconde choisit la balise."""
     print("Hold UP button for BEACON mode, release for SCANNER mode.")
-    for remaining in range(MODE_SELECTION_S, 0, -1):
-        screen.clear()
-        screen.title("SELECT MODE")
-        screen.subtitle(
-            "UP: BEACON",
-            "else: SCANNER",
-            f"{remaining}s...",
-        )
-        screen.show()
+    for reste in range(CHOIX_MODE_S, 0, -1):
+        ecran.clear()
+        ecran.title("SELECT MODE")
+        ecran.subtitle("UP: BEACON", "else: SCANNER", f"{reste}s...")
+        ecran.show()
         sleep_ms(1000)
-        if mcp.get_level(MCP23009_BTN_UP) == MCP23009_LOGIC_LOW:
+        if boutons.is_pressed("UP"):
             print("Button UP held -> BEACON mode")
             return True
     print("Button UP released -> SCANNER mode")
@@ -111,104 +105,88 @@ def select_mode():
 
 
 # =============================================================================
-# === BEACON MODE =============================================================
+# === MODE BALISE =============================================================
 # =============================================================================
 
 
-async def beacon_ble_task():
-    """Advertise as BEACON_NAME continuously."""
-    adv_payload = build_adv_payload(BEACON_NAME)
-    print(f"Beacon mode: advertising as {BEACON_NAME}")
+async def tache_ble_balise():
+    """Annonce NOM_BALISE sans arrêt."""
+    trame = construire_trame(NOM_BALISE)
+    print(f"Beacon mode: advertising as {NOM_BALISE}")
     while True:
         try:
             await aioble.advertise(
-                interval_us=ADV_INTERVAL_US,
-                adv_data=adv_payload,
+                interval_us=INTERVALLE_ANNONCE_US,
+                adv_data=trame,
                 connectable=False,
-                timeout_ms=ADV_TIMEOUT_MS,
+                timeout_ms=DUREE_ANNONCE_MS,
             )
         except asyncio.TimeoutError:
             pass
 
 
-async def beacon_display_task():
-    """Show beacon status on OLED."""
+async def tache_affichage_balise():
+    """Montre l'état de la balise à l'écran."""
     while True:
-        screen.clear()
-        screen.title("BEACON")
-        screen.subtitle(BEACON_NAME, "Broadcasting")
-        screen.show()
+        ecran.clear()
+        ecran.title("BEACON")
+        ecran.subtitle(NOM_BALISE, "Broadcasting")
+        ecran.show()
         await asyncio.sleep_ms(1000)
 
 
-async def run_beacon():
-    await asyncio.gather(
-        beacon_ble_task(),
-        beacon_display_task(),
-    )
+async def lancer_balise():
+    await asyncio.gather(tache_ble_balise(), tache_affichage_balise())
 
 
 # =============================================================================
-# === SCANNER MODE ============================================================
+# === MODE SCANNER ============================================================
 # =============================================================================
 
 
-def average_rssi(rssi):
-    """Add a sample and return the mean of the last RSSI_SAMPLES samples."""
-    rssi_samples.append(rssi)
-    if len(rssi_samples) > RSSI_SAMPLES:
-        rssi_samples.pop(0)
-    return sum(rssi_samples) // len(rssi_samples)
+def moyenne_rssi(rssi):
+    """Ajoute une mesure et renvoie la moyenne des RSSI_SAMPLES dernières."""
+    mesures_rssi.append(rssi)
+    if len(mesures_rssi) > RSSI_SAMPLES:
+        mesures_rssi.pop(0)
+    return sum(mesures_rssi) // len(mesures_rssi)
 
 
-async def scanner_ble_task():
-    global current_rssi
-    display_counter = 0
+async def tache_ble_scanner():
+    global rssi_courant
+    compteur_affichage = 0
     while True:
         async with aioble.scan(
-            SCAN_DURATION_MS,
-            interval_us=10000,
-            window_us=10000,
-            active=True,
+            DUREE_SCAN_MS, interval_us=10000, window_us=10000, active=True
         ) as scanner:
-            async for result in scanner:
-                if result.name() == BEACON_NAME:
-                    current_rssi = average_rssi(result.rssi)
-                    print(f"RSSI: {result.rssi} dBm, average: {current_rssi} dBm")
-                    display_counter += 1
-                    if display_counter >= 3:
-                        display_counter = 0
-                        proximity = rssi_to_proximity(current_rssi)
-                        color = rssi_to_color(proximity)
-                        screen.clear()
-                        screen.title("PROXIMITY")
-                        screen.gauge(proximity, min_val=0, max_val=100, color=color)
-                        screen.value(str(current_rssi), unit="dBm")
-                        screen.subtitle(f"{proximity}%")
-                        screen.show()
-
-
-async def run_scanner():
-    await scanner_ble_task()
+            async for resultat in scanner:
+                if resultat.name() == NOM_BALISE:
+                    rssi_courant = moyenne_rssi(resultat.rssi)
+                    print(f"RSSI: {resultat.rssi} dBm, average: {rssi_courant} dBm")
+                    compteur_affichage += 1
+                    # L'écran est redessiné toutes les 3 réceptions de la balise.
+                    if compteur_affichage >= 3:
+                        compteur_affichage = 0
+                        proximite = rssi_vers_proximite(rssi_courant)
+                        ecran.clear()
+                        ecran.title("PROXIMITY")
+                        ecran.gauge(
+                            proximite, min_val=0, max_val=100, color=couleur_proximite(proximite)
+                        )
+                        ecran.value(str(rssi_courant), unit="dBm")
+                        ecran.subtitle(f"{proximite}%")
+                        ecran.show()
 
 
 # =============================================================================
-# === ENTRY POINT =============================================================
+# === POINT D'ENTRÉE ==========================================================
 # =============================================================================
 
-is_beacon = select_mode()
+est_balise = choisir_mode()
 
-if is_beacon:
-    screen.clear()
-    screen.title("BEACON MODE")
-    screen.subtitle("Starting...")
-    screen.show()
-    sleep_ms(1000)
-    asyncio.run(run_beacon())
-else:
-    screen.clear()
-    screen.title("SCANNER MODE")
-    screen.subtitle("Starting...")
-    screen.show()
-    sleep_ms(1000)
-    asyncio.run(run_scanner())
+ecran.clear()
+ecran.title("BEACON MODE" if est_balise else "SCANNER MODE")
+ecran.subtitle("Starting...")
+ecran.show()
+sleep_ms(1000)
+asyncio.run(lancer_balise() if est_balise else tache_ble_scanner())

@@ -1,126 +1,142 @@
-import bluetooth
-import uasyncio as asyncio
-import aioble
+"""Activité « Réseau de cartes qui partagent leur distance en BLE ».
+
+Chaque carte mesure une distance avec son capteur VL53L1X, l'annonce en BLE sous le nom
+STeaMi- suivi des 2 derniers octets de son adresse, écoute les autres cartes STeaMi et
+affiche sa distance et celles des 4 cartes entendues le plus récemment.
+
+Matériel : capteur de distance VL53L1X, radio BLE et écran de la carte. Il faut au moins
+2 cartes pour voir un échange ; toutes font tourner le même programme (la version Arduino
+aussi : même trame).
+
+Cycle radio, répété : 200 ms d'écoute, 250 ms de pause, 200 ms d'annonce non connectable
+(toutes les 150 ms), 200 ms de pause. La trame est le nom complet (0x09), puis des
+données fabricant (0xFF) de 2 octets : la distance en mm, int16 petit-boutiste, sans
+identifiant de fabricant (-1 quand le capteur ne voit rien). La console série
+(`mpremote`) affiche chaque distance reçue, en mm.
+
+Si la radio ne répond pas (« BLE timeout »), mettre à jour la pile sans fil de la carte
+(https://steamicc.github.io/steami-tools/webusb-wireless-stack/index.html) : après la
+mise à jour, `bluetooth.BLE().active(True)` doit renvoyer True.
+
+Firmware STeaMi MicroPython v0.63.3 ou plus récent.
+"""
+
+import asyncio
 import struct
 from time import ticks_ms
-from pins import *  # Assure-toi que DISTANCE et SCREEN sont bien définis ici
 
-# === Initialisation BLE ===
+from steami import Distance, Screen
+
+ecran = Screen()
+ecran.begin()  # en premier : l'image prend beaucoup de mémoire
+capteur = Distance()
+
+import aioble  # noqa: E402  (après ecran.begin() : le tampon de l'écran est alloué d'un bloc)
+import bluetooth  # noqa: E402
+
 ble = bluetooth.BLE()
 ble.active(True)
+suffixe = "".join(f"{b:02X}" for b in ble.config("mac")[1][-2:])
+nom_carte = f"STeaMi-{suffixe}"
+print("Device name:", nom_carte)
 
-mac_bytes = ble.config("mac")[1]
-mac_suffix = "".join(f"{b:02X}" for b in mac_bytes[-2:])
-device_name = f"STeaMi-{mac_suffix}"
-print("Device name:", device_name)
+# Durées du cycle radio
+DUREE_ECOUTE_MS = 200
+DUREE_ANNONCE_MS = 200
+INTERVALLE_ANNONCE_US = 150_000
 
-# === Paramètres du BLE ===
-SCAN_DURATION = 200  # Durée de la recherche en secondes
-ADV_TIMEOUT = 200  # Durée de l'annonce en ms
-
-# === Données locales et des autres appareils ===
-local_distance = 0
-devices_distances = {}  # {device_name: (distance, last_seen_ms)}
+distance_locale = 0  # en mm
+cartes = {}  # {nom: (distance en mm, ticks_ms de la dernière réception)}
 
 
-# === Fonctions auxiliaires ===
-def advertising_payload(name=None, manufacturer_data=None):
-    payload = bytearray()
-    if name:
-        name_bytes = name.encode()
-        payload += bytes((len(name_bytes) + 1, 0x09)) + name_bytes
-    if manufacturer_data:
-        payload += bytes((len(manufacturer_data) + 1, 0xFF)) + manufacturer_data
-    return payload
+def trame_annonce(nom, donnee):
+    """Trame d'annonce : le nom complet (0x09), puis la donnée constructeur (0xFF)."""
+    nom_octets = nom.encode()
+    trame = bytearray(bytes((len(nom_octets) + 1, 0x09)) + nom_octets)
+    trame += bytes((len(donnee) + 1, 0xFF)) + donnee
+    return trame
 
 
-def extract_manufacturer_data(adv_bytes):
+def donnee_constructeur(trame):
+    """La donnée constructeur (0xFF) d'une trame reçue, ou None."""
     i = 0
-    while i < len(adv_bytes):
-        length = adv_bytes[i]
-        if length == 0:
+    while i < len(trame):
+        longueur = trame[i]
+        if longueur == 0:
             break
-        type_ = adv_bytes[i + 1]
-        if type_ == 0xFF:
-            return adv_bytes[i + 2 : i + 1 + length]
-        i += 1 + length
+        if trame[i + 1] == 0xFF:
+            return trame[i + 2 : i + 1 + longueur]
+        i += 1 + longueur
     return None
 
 
-# === Tâches ===
-async def ble_task():
+def centrer_x(gabarit):
+    """x qui centre un texte de la longueur de gabarit (8 px par caractère)."""
+    return (ecran.width - len(gabarit) * 8) // 2
+
+
+async def tache_ble():
     while True:
         print("BLE Task: Starting scan...")
         async with aioble.scan(
-            SCAN_DURATION, interval_us=30000, window_us=30000, active=True
+            DUREE_ECOUTE_MS, interval_us=30000, window_us=30000, active=True
         ) as scanner:
             print("BLE Task: Scanning...")
-            async for result in scanner:
-                name = result.name()
-                if name and name.startswith("STeaMi") and name != device_name:
-                    man_data = extract_manufacturer_data(result.adv_data)
-                    if man_data and len(man_data) == 2:
-                        (distance,) = struct.unpack("h", man_data)
-                        devices_distances[name] = (distance, ticks_ms())
-                        print(f"Received from {name}: {distance} cm")
+            async for resultat in scanner:
+                nom = resultat.name()
+                if nom and nom.startswith("STeaMi") and nom != nom_carte:
+                    donnee = donnee_constructeur(resultat.adv_data)
+                    if donnee and len(donnee) == 2:
+                        (mm,) = struct.unpack("<h", donnee)
+                        cartes[nom] = (mm, ticks_ms())
+                        print(f"Received from {nom}: {mm} mm")
 
-        # purge_old_devices()
-        await asyncio.sleep_ms(SCAN_DURATION + 50)
+        await asyncio.sleep_ms(DUREE_ECOUTE_MS + 50)
 
         print("BLE Task: Advertising...")
-        man_data = struct.pack("h", local_distance)
-        adv_payload = advertising_payload(name=device_name, manufacturer_data=man_data)
+        trame = trame_annonce(nom_carte, struct.pack("<h", int(distance_locale)))
         try:
             await aioble.advertise(
-                interval_us=150_000,
-                adv_data=adv_payload,
+                interval_us=INTERVALLE_ANNONCE_US,
+                adv_data=trame,
                 connectable=False,
-                timeout_ms=ADV_TIMEOUT,
+                timeout_ms=DUREE_ANNONCE_MS,
             )
-            print("Advertisement done.")
         except asyncio.TimeoutError:
             print("Advertisement timeout (non-connectable).")
 
         await asyncio.sleep_ms(200)
 
 
-async def sensor_task():
-    global local_distance
+async def tache_capteur():
+    global distance_locale
     while True:
-        local_distance = DISTANCE.read()
+        distance_locale = capteur.read()  # en mm ; -1 sans mesure
         await asyncio.sleep(1)
 
 
-async def display_task():
+async def tache_affichage():
     while True:
-        SCREEN.clear()
+        ecran.clear()
 
-        # Nom de l'appareil + distance locale
-        SCREEN.text(device_name, "N")
-        SCREEN.text(f"Me: {local_distance}", (text_x_center_position("Me: XXX"), SCREEN.u(34)))
+        # Nom de la carte et distance locale
+        ecran.text(nom_carte, "N")
+        ecran.text(f"Me: {distance_locale}", (centrer_x("Me: XXX"), ecran.u(34)))
 
-        # Affichage des appareils les plus récemment vus
-        recent_devices = sorted(
-            devices_distances.items(),
-            key=lambda item: item[1][1],  # tri par last_seen_ms
-            reverse=True,
-        )[:4]
+        # Les cartes entendues le plus récemment
+        recentes = sorted(cartes.items(), key=lambda c: c[1][1], reverse=True)[:4]
+        y = ecran.u(50)
+        hauteur_ligne = ecran.text_height() + ecran.u(2)
+        for nom, (mm, _) in recentes:
+            ecran.text(f"{nom[-4:]}: {mm}", (centrer_x("XXXX: XXX"), y))
+            y += hauteur_ligne
 
-        y = SCREEN.u(50)
-        line_h = SCREEN.text_height() + SCREEN.u(2)  # hauteur d'une ligne + marge
-        for name, (dist, _) in recent_devices:
-            SCREEN.text(f"{name[-4:]}: {dist}", (text_x_center_position("XXXX: XXX"), y))
-            y += line_h
-
-        SCREEN.show()
+        ecran.show()
         await asyncio.sleep(0.2)
 
 
-# === Programme principal ===
-
-
 async def main():
-    await asyncio.gather(sensor_task(), ble_task(), display_task())
+    await asyncio.gather(tache_capteur(), tache_ble(), tache_affichage())
 
 
 asyncio.run(main())
