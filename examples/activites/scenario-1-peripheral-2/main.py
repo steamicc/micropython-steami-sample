@@ -1,116 +1,137 @@
-import bluetooth
-import uasyncio as asyncio
-import aioble
+"""Activité « Scénario 1 : actionneur » (STeaMi-A).
+
+Réseau de 3 cartes sans connexion : le capteur STeaMi-S annonce une distance, le relais
+STeaMi-R la transforme en commande, l'actionneur STeaMi-A allume une LED. Les autres
+cartes : scenario-1-peripheral-1 (capteur) et scenario-1-relay (relais), chacune dans son
+dossier. Il faut 3 cartes pour essayer le scénario 1.
+
+Cet actionneur écoute 500 ms. Quand un STeaMi-R annonce une commande d'un octet, il
+allume 200 ms la LED verte (commande 1 : présence proche, au plus 300 mm) ou la LED rouge
+(commande 0 : loin, ou rien à portée). Il garde aussi les distances (2 octets) des cartes
+STeaMi qu'il entend directement. L'écran montre les 3 dernières cartes entendues et le
+courant de la batterie ; la console série (`mpremote`) suit le scan et les commandes.
+
+Matériel : jauge de batterie BQ27441, LED, radio BLE et écran de la carte.
+
+Les trames sont celles des croquis Arduino de mêmes noms (nom complet, puis donnée
+constructeur sans identifiant de fabricant, sans Flags) : des cartes MicroPython et
+Arduino peuvent se mélanger dans un même scénario.
+
+Lancer depuis le dossier du programme : `mpremote mount . run main.py`. Si la radio ne
+répond pas (« BLE timeout »), mettre à jour la pile sans fil de la carte
+(https://steamicc.github.io/steami-tools/webusb-wireless-stack/index.html) : après la
+mise à jour, `bluetooth.BLE().active(True)` doit renvoyer True.
+
+Firmware STeaMi MicroPython v0.63.3 ou plus récent.
+"""
+
+import asyncio
 import struct
 from time import ticks_ms
-from pins import *
+
+from steami import Battery, Led, Screen
+
+ecran = Screen()
+ecran.begin()  # en premier : l'image prend beaucoup de mémoire
+batterie = Battery()
+leds = Led()
+
+import aioble  # noqa: E402  (après ecran.begin() : le tampon de l'écran est alloué d'un bloc)
+import bluetooth  # noqa: E402
 
 ble = bluetooth.BLE()
 ble.active(True)
 
-device_name = "STeaMi-A"
-print("Device name:", device_name)
+NOM_CARTE = "STeaMi-A"
+print("Device name:", NOM_CARTE)
 
-SCAN_DURATION = 500
-ADV_TIMEOUT = 500
+DUREE_SCAN_MS = 500
 
-devices_distances = {}
-forwarded_presence = None
-energy_current = 0  # en mA
-
-
-def advertising_payload(name=None, manufacturer_data=None):
-    payload = bytearray()
-    if name:
-        name_bytes = name.encode()
-        payload += bytes((len(name_bytes) + 1, 0x09)) + name_bytes
-    if manufacturer_data:
-        payload += bytes((len(manufacturer_data) + 1, 0xFF)) + manufacturer_data
-    return payload
+cartes = {}  # {nom: (valeur, ticks_ms de la dernière réception)}
+presence = None  # dernière commande reçue d'un relais, ou None
+courant = 0  # courant moyen de la batterie, en mA
 
 
-def extract_manufacturer_data(adv_bytes):
+def donnee_constructeur(trame):
+    """La donnée constructeur (0xFF) d'une trame reçue, ou None."""
     i = 0
-    while i < len(adv_bytes):
-        length = adv_bytes[i]
-        if length == 0:
+    while i < len(trame):
+        longueur = trame[i]
+        if longueur == 0:
             break
-        type_ = adv_bytes[i + 1]
-        if type_ == 0xFF:
-            return adv_bytes[i + 2 : i + 1 + length]
-        i += 1 + length
+        if trame[i + 1] == 0xFF:
+            return trame[i + 2 : i + 1 + longueur]
+        i += 1 + longueur
     return None
 
 
-def text_x_center(text):
-    return max((SCREEN.width - len(text) * 8) // 2, 0)
+def centrer_x(gabarit):
+    """x qui centre un texte de la longueur de gabarit (8 px par caractère)."""
+    return max((ecran.width - len(gabarit) * 8) // 2, 0)
 
 
-async def ble_task():
-    global forwarded_presence
+async def tache_ble():
+    global presence
     while True:
         print("BLE Task: Starting scan...")
         async with aioble.scan(
-            SCAN_DURATION, interval_us=30000, window_us=30000, active=True
+            DUREE_SCAN_MS, interval_us=30000, window_us=30000, active=True
         ) as scanner:
             print("BLE Task: Scanning...")
-            async for result in scanner:
-                name = result.name()
-                if name and name.startswith("STeaMi") and name != device_name:
-                    man_data = extract_manufacturer_data(result.adv_data)
-                    if man_data and len(man_data) == 2:
-                        (distance,) = struct.unpack("h", man_data)
-                        devices_distances[name] = (distance, ticks_ms())
-                        print(f"Received from {name}: {distance} mm")
-                    if man_data and len(man_data) == 1 and name.startswith("STeaMi-R"):
-                        forwarded_presence = man_data
-                        print(f"Received presence from {name}: {forwarded_presence}")
+            async for resultat in scanner:
+                nom = resultat.name()
+                if nom and nom.startswith("STeaMi") and nom != NOM_CARTE:
+                    donnee = donnee_constructeur(resultat.adv_data)
+                    if donnee and len(donnee) == 2:
+                        (distance,) = struct.unpack("h", donnee)
+                        cartes[nom] = (distance, ticks_ms())
+                        print(f"Received from {nom}: {distance} mm")
+                    if donnee and len(donnee) == 1 and nom.startswith("STeaMi-R"):
+                        presence = donnee
+                        print(f"Received presence from {nom}: {presence}")
 
-        await asyncio.sleep_ms(SCAN_DURATION + 50)
+        await asyncio.sleep_ms(DUREE_SCAN_MS + 50)
 
-        if forwarded_presence is not None:
-            if forwarded_presence == b"\x01":
-                LED_GREEN.on()
+        if presence is not None:
+            if presence == b"\x01":
+                leds.on(Led.GREEN)
                 print("Presence detected!")
             else:
-                LED_RED.on()
+                leds.on(Led.RED)
                 print("No presence detected.")
             await asyncio.sleep_ms(200)
-            LED_RED.off()
-            LED_GREEN.off()
-            forwarded_presence = None
+            leds.off()
+            presence = None
 
 
-async def energy_task():
-    global energy_current
+async def tache_energie():
+    global courant
     while True:
-        energy_current = BATTERY.current()
+        courant = batterie.current()
         await asyncio.sleep(1)
 
 
-async def display_task():
+async def tache_affichage():
     while True:
-        SCREEN.clear()
-        SCREEN.text(device_name, "N")
+        ecran.clear()
+        ecran.text(NOM_CARTE, "N")
 
-        recent_devices = sorted(
-            devices_distances.items(), key=lambda item: item[1][1], reverse=True
-        )[:3]
+        recentes = sorted(cartes.items(), key=lambda c: c[1][1], reverse=True)[:3]
 
-        # One text cell height plus a margin between two lines
-        y = SCREEN.u(36)
-        step = SCREEN.text_height() + SCREEN.u(2)
-        for name, (dist, _) in recent_devices:
-            SCREEN.text(f"{name[-4:]}: {dist}", (text_x_center("XXXX: XXX"), y))
-            y += step
+        # Une hauteur de texte plus une marge entre deux lignes
+        y = ecran.u(36)
+        pas = ecran.text_height() + ecran.u(2)
+        for nom, (valeur, _) in recentes:
+            ecran.text(f"{nom[-4:]}: {valeur}", (centrer_x("XXXX: XXX"), y))
+            y += pas
 
-        SCREEN.text(f"I: {energy_current:.1f} mA", (text_x_center("I: XX.X mA"), y + SCREEN.u(5)))
-        SCREEN.show()
+        ecran.text(f"I: {courant:.1f} mA", (centrer_x("I: XX.X mA"), y + ecran.u(5)))
+        ecran.show()
         await asyncio.sleep(0.5)
 
 
 async def main():
-    await asyncio.gather(ble_task(), display_task(), energy_task())
+    await asyncio.gather(tache_ble(), tache_affichage(), tache_energie())
 
 
 asyncio.run(main())

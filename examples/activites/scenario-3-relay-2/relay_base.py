@@ -1,17 +1,20 @@
-"""Relay node of scenario 3.
+"""Nœud relais du scénario 3.
 
-A relay listens to every node, and re-advertises under its own name each new
-message, with one more hop. Together the relays form a mesh: a message from
-P1 reaches P2 even when P2 is out of range of P1.
+Module commun : la version de référence est dans `modules/`, chaque exemple en garde une
+copie (voir `modules/README.md`).
+
+Un relais écoute tous les nœuds et réannonce sous son propre nom chaque nouveau message,
+avec un relais de plus (hop). Ensemble, les relais forment un maillage : un message de P1
+arrive à P2 même quand P2 est hors de portée de P1.
 """
 
-import uasyncio as asyncio
+import asyncio
+
 import aioble
 from mesh import MAX_HOPS, NODES, decode, encode, is_new
-from pins import *
 
-SCAN_MS = 800  # Listen for 800 ms...
-ADV_MS = 300  # ...then re-advertise each new message for 300 ms
+SCAN_MS = 800  # Écouter 800 ms...
+ADV_MS = 300  # ...puis réannoncer chaque nouveau message 300 ms
 
 
 async def ble_task(device_name):
@@ -19,7 +22,7 @@ async def ble_task(device_name):
     last_seq = {}
 
     while True:
-        # === Collect the new messages ===
+        # === Collecter les nouveaux messages ===
         to_forward = []
         async with aioble.scan(
             SCAN_MS, interval_us=30000, window_us=30000, active=True
@@ -36,7 +39,7 @@ async def ble_task(device_name):
                     continue
                 to_forward.append(message)
 
-        # === Forward them, one more hop ===
+        # === Les réannoncer, avec un relais de plus ===
         for src, dst, seq, hop, value in to_forward:
             print(f"{device_name} relays {value} mm from {src} to {dst} (hop {hop + 1})")
             try:
@@ -47,20 +50,21 @@ async def ble_task(device_name):
                     timeout_ms=ADV_MS,
                 )
             except asyncio.TimeoutError:
-                pass  # Normal end of a non-connectable advertisement
+                pass  # Fin normale d'une annonce non connectable
 
 
-async def display_task(name):
+async def display_task(screen, name):
     while True:
-        SCREEN.clear()
-        SCREEN.text(name, "N")
-        # 15 characters: on the middle row, where the circle is widest
+        screen.clear()
+        screen.text(name, "N")
+        # 15 caractères : sur la ligne du milieu, là où le cercle est le plus large
         label = "Relay mesh node"
-        y = (SCREEN.height - SCREEN.text_height()) // 2
-        SCREEN.text(label, ((SCREEN.width - len(label) * 8) // 2, y))
-        SCREEN.show()
+        y = (screen.height - screen.text_height()) // 2
+        screen.text(label, ((screen.width - len(label) * 8) // 2, y))
+        screen.show()
         await asyncio.sleep(0.5)
 
 
-async def run(device_name):
-    await asyncio.gather(ble_task(device_name), display_task(device_name))
+async def run(device_name, screen):
+    """Lance le relais : screen = Screen de la carte."""
+    await asyncio.gather(ble_task(device_name), display_task(screen, device_name))

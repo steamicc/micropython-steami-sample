@@ -1,4 +1,59 @@
-import uasyncio as asyncio
-from relay_base import run
+"""Activité « Scénario 3 : relais R2 » (maillage de 3 périphériques et 3 relais).
 
-asyncio.run(run("STeaMi-R2"))
+Maillage BLE de 6 cartes, sans point central : 3 périphériques (STeaMi-P1, P2, P3) et
+3 relais (STeaMi-R1, R2, R3). Chaque périphérique mesure une distance avec son capteur
+VL53L1X et l'envoie au périphérique suivant de la chaîne (P1 -> P2 -> P3 -> P1). Les
+relais retransmettent les messages de façon distribuée : un message arrive même quand son
+destinataire est hors de portée de l'émetteur.
+
+Les 6 cartes, un dossier chacun, à lancer chacune sur sa carte :
+  scenario-3-peripheral-1  P1  réagit à P3, LED verte
+  scenario-3-peripheral-2  P2  réagit à P1, LED rouge
+  scenario-3-peripheral-3  P3  réagit à P2, LED bleue
+  scenario-3-relay-1, scenario-3-relay-2, scenario-3-relay-3  R1, R2, R3  relais
+Il faut 6 cartes pour le scénario complet (3 au minimum pour voir passer un message : un
+périphérique émetteur, un relais, un périphérique destinataire). Chaque dossier contient
+sa copie de mesh.py et de peripheral_base.py ou relay_base.py. Des cartes MicroPython et
+Arduino (croquis scenario-3-*) peuvent se mélanger : les trames sont identiques.
+
+Format des messages : une annonce BLE tient en 31 octets au plus, donc le message est
+codé en binaire dans les données fabricant, derrière l'identifiant 0xFFFF (réservé aux
+essais) :
+  src    uint8  émetteur d'origine (rang dans NODES : 0 = P1 ... 5 = R3)
+  dst    uint8  destinataire
+  seq    uint8  numéro de séquence de l'émetteur, de 0 à 255 puis recommence
+  hop    uint8  nombre de relais traversés
+  value  int16  distance en mm
+Ces 6 octets sont masqués par un XOR avec une clé commune : ce n'est pas un vrai
+chiffrement, il suffit de connaître la clé, ou d'essayer les 256 valeurs. Avec le nom du
+nœud et les Flags, l'annonce fait 24 octets. Le format est dans mesh.py. hop augmente à
+chaque relais : au-delà de MAX_HOPS (3), le message n'est plus retransmis, ce qui évite
+les boucles infinies.
+
+Ce relais, STeaMi-R2 : il écoute 800 ms toutes les cartes du maillage, puis réannonce
+300 ms sous son nom chaque nouveau message, avec un relais de plus (hop). Il retient le
+dernier numéro de séquence de chaque émetteur pour ignorer les messages déjà vus, et jette
+un message déjà passé par 3 relais. Par exemple, le message de P1 est reçu par le relais à
+portée, qui le retransmet ; les deux autres le retransmettent à leur tour s'ils ne l'ont
+pas déjà vu. L'écran montre son nom et « Relay mesh node » ; la console série
+(`mpremote`) suit les messages relayés :
+  Relay STeaMi-R2 active
+  STeaMi-R2 relays 250 mm from STeaMi-P1 to STeaMi-P2 (hop 1)
+
+Matériel : radio BLE et écran de la carte.
+
+Lancer depuis le dossier du programme : `mpremote mount . run main.py`.
+
+Firmware STeaMi MicroPython v0.63.3 ou plus récent.
+"""
+
+import asyncio
+
+from steami import Screen
+
+ecran = Screen()
+ecran.begin()  # en premier : l'image prend beaucoup de mémoire
+
+from relay_base import run  # noqa: E402  (après ecran.begin() : le tampon est alloué d'un bloc)
+
+asyncio.run(run("STeaMi-R2", ecran))
