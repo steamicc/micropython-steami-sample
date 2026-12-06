@@ -2,7 +2,7 @@
 
 Mesure en boucle le courant moyen de la batterie (10 mesures, une toutes les 0,5 s,
 après 1 s de stabilisation) :
-  T     : témoin, sans annonce ;
+  T     : témoin, radio allumée mais sans annonce ;
   ADV R : annonce BLE rapide (toutes les 100 ms, nom STM32WB55_FAST) ;
   ADV L : annonce BLE lente (toutes les 1 s, nom STM32WB55_SLOW).
 Chaque annonce, non connectable, porte une valeur aléatoire (0 à 255) en donnée
@@ -11,6 +11,9 @@ constructeur : 2 octets petit-boutistes sans identifiant de fabricant, comme
 recommence 5 s plus tard.
 
 Matériel : jauge de batterie BQ27441, radio BLE et écran de la carte.
+
+Le témoin est pris radio allumée, sans annonce : le BLE est activé au démarrage, avant
+le témoin.
 
 Les annonces tournent dans une tâche asyncio pendant les mesures, et s'arrêtent à la
 fin de chaque série : chaque mesure commence sans l'annonce précédente. L'annonce
@@ -91,6 +94,7 @@ def afficher_ecart(nom, courant, temoin):
 
 async def main():
     ble = bluetooth.BLE()
+    ble.active(True)  # radio allumée dès le témoin, comme les annonces qui suivent
     while True:
         # Test 1 : témoin
         print(">> TEMOIN (repos)")
@@ -98,8 +102,6 @@ async def main():
         print(f"[TEMOIN] Consommation : {temoin:.2f} mA")
 
         # Test 2 : annonce rapide
-        ble.active(True)
-
         def annonce_rapide():
             print(">> Advertising rapide (100ms interval)")
             demarrer_annonce("STM32WB55_FAST", 100_000)
@@ -125,7 +127,6 @@ async def main():
         await asyncio.sleep(5)  # avant une nouvelle série de mesures
         ecran.clear()
         ecran.show()
-        ble.active(False)
 
 
 asyncio.run(main())
