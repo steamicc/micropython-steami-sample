@@ -1,6 +1,17 @@
-"""
-Exemple d'utilisation du capteur ultrason
-Évitement d'obstacles simple
+"""Activité « Robot KS4034F : évitement d'obstacles ».
+
+Le robot avance à 35 %. Sous 20 cm (SAFE_DISTANCE), il allume ses LED, s'arrête, recule
+0,5 s puis tourne à droite 0,7 s. La distance s'affiche sur la console série toutes les
+200 ms. Une distance de 0 (pas d'écho) compte comme une voie libre, et sans écho le capteur
+redonne sa dernière mesure valide.
+
+Matériel : robot Keyestudio KS4034F (voiture 4 roues) branché sur le connecteur de la
+carte STeaMi.
+
+Lancer depuis le dossier du programme : `mpremote mount . run main.py`. Ctrl+C arrête le
+robot. Le pilote est ks4034f.py (avec servo.py), documenté dans sa docstring.
+
+Firmware STeaMi MicroPython v0.63.3 ou plus récent.
 """
 
 from ks4034f import KS4034F, LedCount, LedState
@@ -8,6 +19,9 @@ from time import sleep
 
 # Initialiser le robot
 robot = KS4034F()
+if not robot.begin():
+    print("Robot KS4034F introuvable (pas de réponse à l'adresse I2C 0x30)")
+    raise SystemExit
 
 # Distance de sécurité en cm
 SAFE_DISTANCE = 20

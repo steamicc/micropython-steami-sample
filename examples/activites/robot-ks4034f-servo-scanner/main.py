@@ -1,6 +1,19 @@
-"""
-Exemple de scanner avec servo et capteur ultrason
-Le robot scanne son environnement et trouve le chemin le plus dégagé
+"""Activité « Robot KS4034F : radar à ultrason ».
+
+Le servo tourne le capteur de -90° à +90° (7 angles) ; la console série montre un
+histogramme des distances. Le robot pivote vers l'angle le plus dégagé puis avance 2 s ; si
+tout est à moins de 30 cm, il recule et tourne. Les LED du robot montrent la direction
+choisie. En cas d'égalité, la première direction (la plus à gauche) est choisie. Le pivot
+est estimé au temps (1 s pour 90° à 50 %).
+
+Matériel : robot Keyestudio KS4034F (voiture 4 roues) branché sur le connecteur de la
+carte STeaMi.
+Le servo de la tourelle est sur P0, piloté en logiciel par servo.py (Timer 2).
+
+Lancer depuis le dossier du programme : `mpremote mount . run main.py`. Ctrl+C arrête le
+robot. Le pilote est ks4034f.py (avec servo.py), documenté dans sa docstring.
+
+Firmware STeaMi MicroPython v0.63.3 ou plus récent.
 """
 
 from ks4034f import KS4034F, LedCount, LedState
@@ -8,6 +21,9 @@ from time import sleep
 
 # Initialiser le robot
 robot = KS4034F()
+if not robot.begin():
+    print("Robot KS4034F introuvable (pas de réponse à l'adresse I2C 0x30)")
+    raise SystemExit
 
 # Paramètres de scan
 SCAN_ANGLES = [-90, -60, -30, 0, 30, 60, 90]
@@ -18,7 +34,7 @@ print("Le robot scanne son environnement et évite les obstacles")
 print("Appuyez sur Ctrl+C pour arrêter\n")
 
 
-def scan_environment():
+def scanner_environnement():
     """
     Scanne l'environnement et retourne les distances à chaque angle
     Returns: dict {angle: distance}
@@ -44,7 +60,7 @@ def scan_environment():
     return distances
 
 
-def find_best_direction(distances):
+def meilleure_direction(distances):
     """
     Trouve la meilleure direction (la plus dégagée)
     Returns: angle de la meilleure direction
@@ -58,7 +74,7 @@ def find_best_direction(distances):
     return best_angle, best_distance
 
 
-def turn_to_angle(target_angle):
+def tourner_vers(target_angle):
     """
     Tourne le robot vers l'angle cible
     """
@@ -101,10 +117,10 @@ try:
         print(f"{'=' * 50}")
 
         # Scanner l'environnement
-        distances = scan_environment()
+        distances = scanner_environnement()
 
         # Trouver la meilleure direction
-        best_angle, best_distance = find_best_direction(distances)
+        best_angle, best_distance = meilleure_direction(distances)
 
         # Décider de l'action
         if best_distance < MIN_SAFE_DISTANCE:
@@ -140,7 +156,7 @@ try:
                 robot.set_led(LedCount.RIGHT, LedState.OFF)
 
             # Tourner vers la meilleure direction
-            turn_to_angle(best_angle)
+            tourner_vers(best_angle)
 
             # Avancer
             print("Action: Avancer")

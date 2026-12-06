@@ -1,13 +1,31 @@
-"""
-Exemple complet d'utilisation de la bibliothèque KS4034F
-Démontre toutes les fonctionnalités du robot
+"""Activité « Robot KS4034F : banc de test complet ».
+
+Teste toutes les fonctions du robot : moteurs, mouvements, LED, servo, capteurs de ligne,
+ultrason, et deux démonstrations (évitement d'obstacles, suivi de ligne), 20 s chacune.
+Au démarrage, `run_all_tests()` est lancé ; comme dans l'original, seul le test du servo y
+est actif (les autres y sont en commentaire). Pour les autres, importer le programme dans
+le REPL et appeler les fonctions : tester_moteurs(robot), tester_mouvements(robot),
+tester_leds(robot), tester_servo(robot), tester_suivi_ligne(robot),
+tester_ultrason(robot), demo_evitement(robot), demo_suivi_ligne(robot).
+
+Le servo seul (sans robot) s'essaie avec servo.py : `Servo("P0").angle(0)`. Ce programme
+écrit aussi sur le bus I2C du robot (cleanup() arrête les moteurs) et échoue sans lui.
+
+Matériel : robot Keyestudio KS4034F (voiture 4 roues) branché sur le connecteur de la
+carte STeaMi.
+Le servo de la tourelle est sur P0, piloté en logiciel par servo.py (Timer 2).
+
+Lancer depuis le dossier du programme : `mpremote mount . run main.py`. Ctrl+C arrête le
+robot. Le pilote est ks4034f.py (avec servo.py), documenté dans sa docstring.
+
+Firmware STeaMi MicroPython v0.63.3 ou plus récent.
 """
 
 from ks4034f import KS4034F, MotorPosition, MotorDirection, LineTrackingSensor, LedCount, LedState
 from time import sleep
 
 
-def test_motors(robot):
+def tester_moteurs(robot):
     """Test des moteurs individuels"""
     print("Test des moteurs individuels...")
 
@@ -31,7 +49,7 @@ def test_motors(robot):
         sleep(0.5)
 
 
-def test_movements(robot):
+def tester_mouvements(robot):
     """Test des mouvements de base"""
     print("\nTest des mouvements de base...")
 
@@ -50,7 +68,7 @@ def test_movements(robot):
         sleep(1)
 
 
-def test_leds(robot):
+def tester_leds(robot):
     """Test des LEDs colorées"""
     print("\nTest des LEDs...")
 
@@ -77,7 +95,7 @@ def test_leds(robot):
     robot.set_led(LedCount.RIGHT, LedState.OFF)
 
 
-def test_servo(robot):
+def tester_servo(robot):
     """Test du servo moteur"""
     print("\nTest du servo...")
 
@@ -89,7 +107,7 @@ def test_servo(robot):
         sleep(1)
 
 
-def test_line_tracking(robot):
+def tester_suivi_ligne(robot):
     """Test des capteurs de suivi de ligne"""
     print("\nTest des capteurs de ligne (10 lectures)...")
 
@@ -108,7 +126,7 @@ def test_line_tracking(robot):
         sleep(0.5)
 
 
-def test_ultrasonic(robot):
+def tester_ultrason(robot):
     """Test du capteur ultrason"""
     print("\nTest du capteur ultrason (10 mesures)...")
 
@@ -118,7 +136,7 @@ def test_ultrasonic(robot):
         sleep(0.5)
 
 
-def demo_obstacle_avoidance(robot):
+def demo_evitement(robot):
     """Démonstration d'évitement d'obstacles"""
     print("\nDémonstration évitement d'obstacles (20 secondes)...")
     print("Le robot avance et évite les obstacles")
@@ -147,7 +165,7 @@ def demo_obstacle_avoidance(robot):
     print("Démonstration terminée")
 
 
-def demo_line_following(robot):
+def demo_suivi_ligne(robot):
     """Démonstration de suivi de ligne"""
     print("\nDémonstration suivi de ligne (20 secondes)...")
     print("Le robot suit une ligne noire")
@@ -187,17 +205,18 @@ def main():
     print("=== Test complet du robot KS4034F ===\n")
     print("Ce fichier est conçu pour être utilisé de manière interactive.")
     print("\nPour utiliser dans le REPL:")
-    print(">>> from example_complete import *")
+    print(">>> from main import *")
     print(">>> robot = KS4034F()")
+    print(">>> robot.begin()  # arrête les moteurs, False si le robot ne répond pas")
     print("\nPuis appelez les fonctions de test:")
-    print(">>> test_motors(robot)")
-    print(">>> test_movements(robot)")
-    print(">>> test_leds(robot)")
-    print(">>> test_servo(robot)")
-    print(">>> test_line_tracking(robot)")
-    print(">>> test_ultrasonic(robot)")
-    print(">>> demo_obstacle_avoidance(robot)")
-    print(">>> demo_line_following(robot)")
+    print(">>> tester_moteurs(robot)")
+    print(">>> tester_mouvements(robot)")
+    print(">>> tester_leds(robot)")
+    print(">>> tester_servo(robot)")
+    print(">>> tester_suivi_ligne(robot)")
+    print(">>> tester_ultrason(robot)")
+    print(">>> demo_evitement(robot)")
+    print(">>> demo_suivi_ligne(robot)")
     print(">>> run_all_tests(robot)  # Tous les tests sauf démos")
     print("\nN'oubliez pas d'appeler robot.cleanup() à la fin!")
     print("\n" + "=" * 50)
@@ -206,6 +225,9 @@ def main():
 
     # Initialiser le robot
     robot = KS4034F()
+    if not robot.begin():
+        print("Robot KS4034F introuvable (pas de réponse à l'adresse I2C 0x30)")
+        return
 
     try:
         # Exécuter automatiquement tous les tests de base
@@ -226,12 +248,12 @@ def main():
 
 def run_all_tests(robot):
     """Exécute tous les tests (sans les démos)"""
-    # test_motors(robot)
-    # test_movements(robot)
-    # test_leds(robot)
-    test_servo(robot)
-    # test_line_tracking(robot)
-    # test_ultrasonic(robot)
+    # tester_moteurs(robot)
+    # tester_mouvements(robot)
+    # tester_leds(robot)
+    tester_servo(robot)
+    # tester_suivi_ligne(robot)
+    # tester_ultrason(robot)
 
 
 # Point d'entrée

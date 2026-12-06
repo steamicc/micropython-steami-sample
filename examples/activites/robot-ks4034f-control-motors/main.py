@@ -1,6 +1,16 @@
-"""
-Exemple simplifié utilisant la bibliothèque KS4034F
-Test de tous les moteurs individuellement
+"""Activité « Robot KS4034F : test des 4 moteurs ».
+
+Chaque moteur tourne 1 s en avant puis 1 s en arrière à 25 %, un par un (avant-droit M1,
+avant-gauche M2, arrière-droit M3, arrière-gauche M4), puis le robot s'arrête. Utile
+pour vérifier le câblage et le sens de rotation de chaque roue.
+
+Matériel : robot Keyestudio KS4034F (voiture 4 roues) branché sur le connecteur de la
+carte STeaMi.
+
+Lancer depuis le dossier du programme : `mpremote mount . run main.py`. Ctrl+C arrête le
+robot. Le pilote est ks4034f.py (avec servo.py), documenté dans sa docstring.
+
+Firmware STeaMi MicroPython v0.63.3 ou plus récent.
 """
 
 from ks4034f import KS4034F, MotorPosition, MotorDirection
@@ -8,6 +18,9 @@ from time import sleep
 
 # Initialiser le robot
 robot = KS4034F()
+if not robot.begin():
+    print("Robot KS4034F introuvable (pas de réponse à l'adresse I2C 0x30)")
+    raise SystemExit
 
 print("Test des 4 moteurs du robot KS4034F")
 
