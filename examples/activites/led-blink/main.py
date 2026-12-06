@@ -1,104 +1,91 @@
-import pyb
+"""Activité « Faire clignoter les LED » : toutes les combinaisons de la LED RVB, en boucle.
+
+Fait clignoter en boucle chaque LED seule (rouge, verte, bleue), puis chaque paire (rouge
+et verte, rouge et bleue, verte et bleue), puis les trois ensemble. Chaque étape dure une
+seconde : une demi-seconde allumée, une demi-seconde éteinte. L'écran affiche « LED
+Allumée(s) » et la ou les couleurs allumées, au centre. Les LED sont éteintes quand le
+programme s'arrête (Ctrl-C avec `mpremote`).
+
+Matériel : la LED RVB (trois LED, allumées ou éteintes sans variation d'intensité) et
+l'écran de la carte (SSD1327 128x128 sur V1a et V1b, GC9A01 rond 240x240 sur V1c). Aucun
+montage.
+
+Le texte est centré ligne par ligne et passe à la ligne entre deux mots quand il est trop
+large ; sur l'écran rond de 240 px, une marge le garde dans le cercle. Les lignes sont
+placées avec `u()`, `k` et `text_height()` de l'écran : la même mise en page sert les deux
+tailles d'écran. Les accents sont dessinés par la police sur 240 px et ramenés à la lettre
+simple par la bibliothèque sur 128 px.
+
+Firmware STeaMi MicroPython v0.63.3 ou plus récent.
+
+Lancer depuis le dossier du programme : `mpremote mount . run main.py`.
+"""
+
 from time import sleep
-from steami import Screen
 
-# Initialisation de l'affichage (au plus tôt : la mémoire de l'image est allouée ici)
-SCREEN = Screen()
-SCREEN.begin()
+from steami import Led, Screen
 
-# Initialisation des LEDs
-led_red = pyb.LED(1)
-led_green = pyb.LED(2)
-led_blue = pyb.LED(3)
-delay = 0.5
+DUREE_S = 0.5  # allumé puis éteint, chacun
 
-# Texte : cellules de 8 px de large et SCREEN.text_height() de haut (8x8 sur
-# 128 px, Spleen 8x16 sur 240 px) ; une ligne toutes les hauteurs de cellule
-# + 2k px (10 sur 128 px, 20 sur 240 px). Le titre est en u(50), la liste
-# deux lignes plus bas.
-LINE = SCREEN.text_height() + 2 * SCREEN.k
-TOP = SCREEN.u(50)
+# L'écran en premier : la mémoire de l'image est allouée ici.
+ecran = Screen()
+ecran.begin()
+
+leds = Led()
+
+# Une ligne de texte toutes les hauteurs de caractère + 2k px ; le titre en u(50), la
+# liste deux lignes plus bas.
+LIGNE = ecran.text_height() + 2 * ecran.k
+HAUT = ecran.u(50)
+CARACTERE = 8  # largeur d'un caractère, en pixels, sur les deux écrans
 
 
-# Fonctions pour faire clignoter une LED
-def blink_led(led, couleur):
-    SCREEN.clear()
-    draw_text("LED Allumée(s)", TOP)
-    draw_text(f"- LED {couleur}", TOP + 2 * LINE)
-    SCREEN.show()
-
-    led.on()
-    sleep(delay)
-    led.off()
-    sleep(delay)
-
-
-# Fonction pour faire clignoter deux LEDs
-def blink_two_leds(led1, led2, couleur1, couleur2):
-    SCREEN.clear()
-    draw_text("LED Allumée(s)", TOP)
-    draw_text(f"- LED {couleur1}", TOP + 2 * LINE)
-    draw_text(f"- LED {couleur2}", TOP + 3 * LINE)
-    SCREEN.show()
-
-    led1.on()
-    led2.on()
-    sleep(delay)
-    led1.off()
-    led2.off()
-    sleep(delay)
-
-
-# Fonction pour faire clignoter toutes les LEDs
-def blink_all_leds():
-
-    SCREEN.clear()
-    draw_text("LED Allumée(s)", TOP)
-    draw_text("Toutes les LEDs", TOP + 2 * LINE)
-    SCREEN.show()
-
-    led_red.on()
-    led_green.on()
-    led_blue.on()
-    sleep(delay)
-    led_red.off()
-    led_green.off()
-    led_blue.off()
-    sleep(delay)
-
-
-# Fonction pour afficher le texte avec retour à la ligne et centrage automatique.
-# Les accents sont dessinés par la police Spleen sur 240 px et ramenés à la
-# lettre simple par la bibliothèque sur 128 px.
-def draw_text(text, y_start):
-    screen_width = SCREEN.width
-    if SCREEN.k > 1:
-        # Marge pour rester dans le cercle de l'écran rond
-        screen_width -= SCREEN.u(10)
-    char_width = 8
-    words = text.split(" ")
-    line = ""
-    y = y_start
-    for word in words:
-        if len(line + word) * char_width > screen_width:
-            x = (SCREEN.width - len(line.rstrip()) * char_width) // 2
-            SCREEN.text(line.rstrip(), (x, y))
-            y += LINE
-            line = word + " "
+def ecrire(texte, y_debut):
+    """Texte centré, avec retour à la ligne entre les mots."""
+    largeur = ecran.width
+    if ecran.k > 1:
+        largeur -= ecran.u(10)  # marge pour rester dans le cercle de l'écran rond
+    ligne = ""
+    y = y_debut
+    for mot in texte.split(" "):
+        if ligne and (len(ligne) + 1 + len(mot)) * CARACTERE > largeur:
+            ecran.text(ligne, ((ecran.width - len(ligne) * CARACTERE) // 2, y))
+            y += LIGNE
+            ligne = mot
         else:
-            line += word + " "
-    # Affiche la dernière ligne
-    x = (SCREEN.width - len(line.rstrip()) * char_width) // 2
-    SCREEN.text(line.rstrip(), (x, y))
+            ligne = ligne + " " + mot if ligne else mot
+    ecran.text(ligne, ((ecran.width - len(ligne) * CARACTERE) // 2, y))
 
 
-while True:
-    blink_led(led_red, "Rouge")
-    blink_led(led_green, "Vert")
-    blink_led(led_blue, "Bleu")
+def afficher(*lignes):
+    ecran.clear()
+    ecrire("LED Allumée(s)", HAUT)
+    for i, ligne in enumerate(lignes):
+        ecrire(ligne, HAUT + (2 + i) * LIGNE)
+    ecran.show()
 
-    blink_two_leds(led_red, led_green, "Rouge", "Vert")
-    blink_two_leds(led_red, led_blue, "Rouge", "Bleu")
-    blink_two_leds(led_green, led_blue, "Vert", "Bleu")
 
-    blink_all_leds()
+def clignoter(couleurs, noms):
+    """Allume les LED, attend, les éteint et attend encore."""
+    afficher(*noms)
+    for couleur in couleurs:
+        leds.on(couleur)
+    sleep(DUREE_S)
+    for couleur in couleurs:
+        leds.off(couleur)
+    sleep(DUREE_S)
+
+
+ROUGE = (Led.RED, "- LED Rouge")
+VERTE = (Led.GREEN, "- LED Vert")
+BLEUE = (Led.BLUE, "- LED Bleu")
+
+try:
+    while True:
+        for led in (ROUGE, VERTE, BLEUE):
+            clignoter((led[0],), (led[1],))
+        for a, b in ((ROUGE, VERTE), (ROUGE, BLEUE), (VERTE, BLEUE)):
+            clignoter((a[0], b[0]), (a[1], b[1]))
+        clignoter((Led.RED, Led.GREEN, Led.BLUE), ("Toutes les LEDs",))
+finally:
+    leds.off()
