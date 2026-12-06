@@ -7,8 +7,13 @@ accepted when its top-level module is:
 
   - a MicroPython built-in module of the firmware (BUILTIN below);
   - a module frozen in the firmware (FROZEN below);
-  - a .py file or a package of the same folder as the program, or of its parent
-    folder (the shared `pins.py` of some groups, and the copies of `modules/`).
+  - a .py file or a package of the same folder as the program: every example
+    is standalone, so a local module is a file next to the `main.py` (the copies
+    of the reference modules of `modules/` included). The parent folder does not
+    count.
+
+The reference modules of `modules/` are not checked on their own: their imports
+are checked through the copies the examples hold.
 
 Anything else (a PC-only module, a driver that is not frozen, a typo) is listed
 and the script exits with 1. The standard library only, so that it runs
@@ -137,7 +142,7 @@ FROZEN = frozenset(
 )
 
 # Folders that do not hold board code.
-SKIPPED_DIRS = frozenset({"scripts", "node_modules", "__pycache__", "build", "dist"})
+SKIPPED_DIRS = frozenset({"scripts", "modules", "node_modules", "__pycache__", "build", "dist"})
 
 
 def is_skipped(path: Path, root: Path) -> bool:
@@ -146,11 +151,8 @@ def is_skipped(path: Path, root: Path) -> bool:
 
 
 def is_local(name: str, folder: Path) -> bool:
-    """A sibling file or package of `folder`, or of its parent folder."""
-    for base in (folder, folder.parent):
-        if (base / f"{name}.py").is_file() or (base / name / "__init__.py").is_file():
-            return True
-    return False
+    """A file or a package of `folder`, the folder of the program."""
+    return (folder / f"{name}.py").is_file() or (folder / name / "__init__.py").is_file()
 
 
 def imported_modules(tree: ast.AST) -> list[tuple[int, str]]:
