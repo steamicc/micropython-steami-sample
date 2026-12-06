@@ -84,6 +84,8 @@ Ces 6 octets sont masqués par un **XOR** avec une clé commune. Ce n’est pas 
 
 ```python
 KEY = 0x5A
+
+
 def xor_encrypt(data):
     return bytes(b ^ KEY for b in data)
 ```
@@ -153,7 +155,7 @@ DISTANCE = ...  # Objet avec .read()
 LED_RED = ...
 LED_GREEN = ...
 LED_BLUE = ...
-display = ...   # Objet OLED/I2C
+display = ...  # Objet OLED/I2C
 ```
 
 ---

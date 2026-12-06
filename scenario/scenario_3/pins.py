@@ -24,6 +24,7 @@ SPEAKER = Pin("SPEAKER", Pin.OUT_PP)
 # (V1a, V1b or V1c). Creating them touches no hardware.
 DISTANCE = Distance()  # DISTANCE.read(): distance in mm
 
+
 async def wait_for_button():
     while True:
         if A_BUTTON.value() == 0:
@@ -37,9 +38,11 @@ async def wait_for_button():
             return "MENU"
         await asyncio.sleep(0.1)
 
+
 def display_menu(list, index):
     SCREEN.menu(list, index)
 
+
 def text_x_center_position(text):
-    x_position = (SCREEN.width - len(text) * 8) // 2 # Center the text
+    x_position = (SCREEN.width - len(text) * 8) // 2  # Center the text
     return x_position

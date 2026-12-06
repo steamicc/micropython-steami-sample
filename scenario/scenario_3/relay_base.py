@@ -21,7 +21,9 @@ async def ble_task(device_name):
     while True:
         # === Collect the new messages ===
         to_forward = []
-        async with aioble.scan(SCAN_MS, interval_us=30000, window_us=30000, active=True) as scanner:
+        async with aioble.scan(
+            SCAN_MS, interval_us=30000, window_us=30000, active=True
+        ) as scanner:
             async for result in scanner:
                 name = result.name()
                 if not name or name == device_name or name not in NODES:

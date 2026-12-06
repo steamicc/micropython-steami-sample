@@ -109,10 +109,10 @@ EMA_ALPHA = 0.4
 # =============================================================================
 # === BLE / TIMING PARAMETERS =================================================
 # =============================================================================
-ADV_INTERVAL_US = 50_000   # beacon advertising interval (50 ms)
-ADV_TIMEOUT_MS = 100       # short window per advertise() call
-SCAN_DURATION_MS = 200     # scan burst -- shorter = more reactive
-SIGNAL_TIMEOUT_MS = 3000   # declare signal lost after this many ms with no packet
+ADV_INTERVAL_US = 50_000  # beacon advertising interval (50 ms)
+ADV_TIMEOUT_MS = 100  # short window per advertise() call
+SCAN_DURATION_MS = 200  # scan burst -- shorter = more reactive
+SIGNAL_TIMEOUT_MS = 3000  # declare signal lost after this many ms with no packet
 DISPLAY_INTERVAL_MS = 150  # OLED refresh rate (decoupled from BLE scan)
 
 MODE_SELECTION_S = 10  # auto-confirm countdown
@@ -129,19 +129,19 @@ ZONE_HOT = 75
 ZONE_HYSTERESIS = 8
 
 _ZONE_DATA = [
-    ("COLD",     BLUE,   "sad"),
-    ("WARM",     YELLOW, "sleeping"),
-    ("HOT",      RED,    "happy"),
-    ("BURNING!", RED,    "love"),
+    ("COLD", BLUE, "sad"),
+    ("WARM", YELLOW, "sleeping"),
+    ("HOT", RED, "happy"),
+    ("BURNING!", RED, "love"),
 ]
 
 # Beep patterns per zone: (frequency Hz, single-beep duration ms, beep count, gap between beeps ms)
 # Rhythm changes make zones unmistakable even with eyes closed.
 _ZONE_BEEP = [
-    (440,  80, 1,  0),   # COLD    -- one low slow beep
-    (660, 100, 1,  0),   # WARM    -- one medium beep
-    (880,  70, 2, 80),   # HOT     -- da-dum  da-dum
-    (1200, 55, 3, 50),   # BURNING -- rapid triple burst
+    (440, 80, 1, 0),  # COLD    -- one low slow beep
+    (660, 100, 1, 0),  # WARM    -- one medium beep
+    (880, 70, 2, 80),  # HOT     -- da-dum  da-dum
+    (1200, 55, 3, 50),  # BURNING -- rapid triple burst
 ]
 
 # Time to wait AFTER each beep group before the next one (ms).

@@ -5,3 +5,7 @@ ble_secrets.json
 .mypy_cache/
 .ruff_cache/
 __pycache__/
+.pytest_cache/
+
+# Node tooling (husky, commitlint)
+node_modules/

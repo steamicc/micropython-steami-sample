@@ -7,6 +7,7 @@ def display_pressed(button):
     SCREEN.text(button, "CENTER", WHITE)
     SCREEN.show()
 
+
 async def button_menu():
     SCREEN.clear()
     SCREEN.title("BUTTON", WHITE)

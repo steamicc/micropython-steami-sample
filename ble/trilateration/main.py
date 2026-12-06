@@ -399,9 +399,7 @@ async def mobile_display_task():
 
         # Compute distances from smoothed RSSI
         distances = {
-            name: rssi_to_distance(rssi[name], name)
-            for name in BEACON_NAMES
-            if name in rssi
+            name: rssi_to_distance(rssi[name], name) for name in BEACON_NAMES if name in rssi
         }
 
         # Trilaterate and filter

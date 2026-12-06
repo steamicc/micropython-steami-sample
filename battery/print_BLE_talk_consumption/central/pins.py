@@ -39,12 +39,14 @@ async def wait_for_button():
             return "MENU"
         await asyncio.sleep(0.1)
 
+
 def display_menu(devices, index):
     if not devices:
         SCREEN.text("No device", "CENTER")
         return
-    names = [d.name() if hasattr(d, 'name') else str(d) for d in devices]
+    names = [d.name() if hasattr(d, "name") else str(d) for d in devices]
     SCREEN.menu(names, index)
+
 
 def text_x_center_position(text):
     x_position = (SCREEN.width - len(text) * 8) // 2  # Center the text (8 px cells)

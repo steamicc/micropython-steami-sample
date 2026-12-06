@@ -47,9 +47,7 @@ def encode(name, src, dst, seq, hop, value):
     src is the node that created the message: a relay forwards it under its
     own name, but keeps src, so that the others can recognise a duplicate.
     """
-    message = struct.pack(
-        _MESSAGE, NODES.index(src), NODES.index(dst), seq & 0xFF, hop, value
-    )
+    message = struct.pack(_MESSAGE, NODES.index(src), NODES.index(dst), seq & 0xFF, hop, value)
     man_data = struct.pack("<H", COMPANY_ID) + xor_encrypt(message)
     name = name.encode()
     payload = bytearray()

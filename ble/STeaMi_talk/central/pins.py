@@ -23,6 +23,7 @@ SPEAKER = Pin("SPEAKER", Pin.OUT_PP)
 # (V1a, V1b or V1c). Creating them touches no hardware.
 DISTANCE = Distance()  # DISTANCE.read(): distance in mm
 
+
 async def wait_for_button():
     while True:
         if A_BUTTON.value() == 0:
@@ -36,11 +37,12 @@ async def wait_for_button():
             return "MENU"
         await asyncio.sleep(0.1)
 
+
 def display_menu(devices, index):
     if not devices:
         SCREEN.text("No device", "CENTER")
         return
-    names = [d.name() if hasattr(d, 'name') else str(d) for d in devices]
+    names = [d.name() if hasattr(d, "name") else str(d) for d in devices]
     # Sans le prefixe commun : sur 240 px, "> STeaMi-XXXX" serait coupe
-    names = [n[len("STeaMi-"):] if n.startswith("STeaMi-") else n for n in names]
+    names = [n[len("STeaMi-") :] if n.startswith("STeaMi-") else n for n in names]
     SCREEN.menu(names, index)

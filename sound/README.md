@@ -35,7 +35,7 @@ the program, then create the microphone:
 from steami import Microphone, Screen
 
 screen = Screen()
-screen.begin()       # the frame first, while the RAM is in one piece
+screen.begin()  # the frame first, while the RAM is in one piece
 
 mic = Microphone()
 mic.begin()

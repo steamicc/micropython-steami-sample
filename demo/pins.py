@@ -42,11 +42,13 @@ async def wait_for_button():
             return "MENU"
         await asyncio.sleep(0.1)
 
+
 def display_menu(name, list, index):
     SCREEN.clear()
     SCREEN.title(name, WHITE)
     SCREEN.menu(list, index)
     SCREEN.show()
+
 
 def display_line(text, y, color=WHITE):
     """Draw text centred on row y (in 128 px units), cut to fit the screen.

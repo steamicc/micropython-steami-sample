@@ -1,12 +1,58 @@
 name: Lint
-on: [push, pull_request]
+
+# The name of the job is the required status check of the ruleset on main:
+# keep it stable.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   lint:
+    name: lint
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.15.2"
-      - run: pip install ruff==0.17.6
-      - run: ruff check .
+
+      # ruff, mpy-cross and pytest, pinned in pyproject.toml.
+      - name: Install the tools
+        run: python -m pip install --group dev
+
+      - name: Lint
+        run: ruff check .
+
+      - name: Check the format
+        run: ruff format --check .
+
+      # mpy-cross is the compiler of the MicroPython of the firmware (version
+      # pinned in pyproject.toml): a file it refuses cannot run on the board.
+      # scripts/ is Python for the PC and is not compiled.
+      - name: Compile every example with mpy-cross
+        run: |
+          mpy-cross --version
+          out="$(mktemp -d)"
+          status=0
+          while IFS= read -r -d '' file; do
+            mpy-cross -o "$out/out.mpy" "$file" || { echo "::error file=$file::mpy-cross refuses this file."; status=1; }
+          done < <(find . -name '*.py' -not -path './scripts/*' -not -path './node_modules/*' -not -path './.*' -print0 | sort -z)
+          exit "$status"
+
+      - name: Check the imports
+        run: python scripts/check-imports.py
+
+      - name: Check the copies of the common modules
+        run: python scripts/sync-modules.py --check
+
+      - name: Test the scripts
+        run: python -m pytest -q

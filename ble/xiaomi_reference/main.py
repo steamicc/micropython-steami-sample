@@ -18,11 +18,11 @@ from steami import Humidity, Screen, Temperature
 from steami_screen import DARK, GRAY, WHITE
 from xiaomi_ble import decode, humidity_at
 
-TARGET = ""        # "": the nearest one; otherwise a MAC address or a BLE name
-FORGET = 30        # s: a sensor silent for longer is no longer chosen
-CSV_PERIOD = 5     # s
-MAX_SENSORS = 20   # bounds the memory when many sensors are in range
-HYSTERESIS = 6     # dB: another sensor must be clearly stronger to replace the followed one
+TARGET = ""  # "": the nearest one; otherwise a MAC address or a BLE name
+FORGET = 30  # s: a sensor silent for longer is no longer chosen
+CSV_PERIOD = 5  # s
+MAX_SENSORS = 20  # bounds the memory when many sensors are in range
+HYSTERESIS = 6  # dB: another sensor must be clearly stronger to replace the followed one
 
 # The screen first: its frame is allocated by begin(), before the heap fragments.
 SCREEN = Screen()
@@ -33,7 +33,7 @@ humidity = Humidity()
 temperature.begin()
 humidity.begin()
 
-sensors = {}     # address -> {"name", "rssi", "seen", "m"}
+sensors = {}  # address -> {"name", "rssi", "seen", "m"}
 followed = None  # address of the displayed sensor
 start = time.ticks_ms()
 
@@ -57,8 +57,11 @@ def remember(address, name, rssi, m):
 
 def choose():
     global followed
-    alive = [a for a in sensors
-             if now() - sensors[a]["seen"] <= FORGET and sensors[a]["m"].get("temperature") is not None]
+    alive = [
+        a
+        for a in sensors
+        if now() - sensors[a]["seen"] <= FORGET and sensors[a]["m"].get("temperature") is not None
+    ]
     if TARGET:
         target = TARGET.upper()
         for a in alive:
@@ -139,13 +142,30 @@ async def display():
             line(reading(t_ref, h_ref), 61)
             line("RH at Tb " + ("--%" if h_at is None else f"{h_at:.1f}%"), 70, GRAY)
             line("Difference", 82, GRAY)
-            line(difference(t_board, t_ref, "{:+.1f}C") + " " + difference(h_board, h_at, "{:+.1f}%"), 91)
+            line(
+                difference(t_board, t_ref, "{:+.1f}C")
+                + " "
+                + difference(h_board, h_at, "{:+.1f}%"),
+                91,
+            )
             line("{}dB {}s".format(s["rssi"], now() - s["seen"]), 104, DARK)
             if now() - last_csv >= CSV_PERIOD:
                 last_csv = now()
-                print(";".join((str(now()), a, str(s["rssi"]), m["format"],
-                                number(t_ref), number(h_ref), number(t_board), number(h_board),
-                                number(h_at))))
+                print(
+                    ";".join(
+                        (
+                            str(now()),
+                            a,
+                            str(s["rssi"]),
+                            m["format"],
+                            number(t_ref),
+                            number(h_ref),
+                            number(t_board),
+                            number(h_board),
+                            number(h_at),
+                        )
+                    )
+                )
         SCREEN.show()
         await asyncio.sleep(1)
 

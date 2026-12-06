@@ -9,8 +9,10 @@ A_BUTTON = Pin("A_BUTTON", Pin.IN, Pin.PULL_UP)
 B_BUTTON = Pin("B_BUTTON", Pin.IN, Pin.PULL_UP)
 MENU_BUTTON = Pin("MENU_BUTTON", Pin.IN, Pin.PULL_UP)
 
+
 def toggle(pin):
     pin.value(not pin.value())
+
 
 while True:
     if A_BUTTON.value() == 0:

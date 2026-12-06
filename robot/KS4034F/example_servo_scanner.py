@@ -96,9 +96,9 @@ try:
     cycle = 0
     while True:
         cycle += 1
-        print(f"\n{'='*50}")
+        print(f"\n{'=' * 50}")
         print(f"Cycle {cycle}")
-        print(f"{'='*50}")
+        print(f"{'=' * 50}")
 
         # Scanner l'environnement
         distances = scan_environment()

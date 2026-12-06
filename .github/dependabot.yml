@@ -1,7 +1,9 @@
 # Dependabot: monthly version updates, one grouped pull request per
 # ecosystem, plus the security updates enabled in the repository settings.
 # Nothing is merged automatically: each pull request is reviewed by hand.
-# Commit and title: "chore(deps): bump ...".
+#
+# Commit and title "chore(deps): bump ...": chore never releases.
+# scripts/check-pr-title.sh accepts this title for Dependabot only.
 version: 2
 updates:
   - package-ecosystem: github-actions
@@ -20,6 +22,24 @@ updates:
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
 
+  - package-ecosystem: npm
+    # package.json: husky and commitlint.
+    directory: "/"
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: "chore(deps)"
+    groups:
+      npm:
+        patterns: ["*"]
+    ignore:
+      # A major version often breaks its plugins, its API or its output and
+      # blocks the whole grouped pull request: it is moved by hand. Security
+      # updates are not affected.
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+
   - package-ecosystem: pip
     # pyproject.toml: the dev dependency group.
     directory: "/"
@@ -32,9 +52,12 @@ updates:
       pip:
         patterns: ["*"]
     ignore:
-      # Same ruff version across the steamicc organisation (lint.yml and
-      # pyproject.toml): moved everywhere at once, by hand.
+      # Same ruff version across the steamicc organisation (pyproject.toml):
+      # moved everywhere at once, by hand.
       - dependency-name: "ruff"
+      # mpy-cross must match the MicroPython version of the STeaMi firmware
+      # (see pyproject.toml): moved by hand when the firmware moves.
+      - dependency-name: "mpy-cross"
       # A major version often breaks its plugins, its API or its output and
       # blocks the whole grouped pull request: it is moved by hand. Security
       # updates are not affected.
