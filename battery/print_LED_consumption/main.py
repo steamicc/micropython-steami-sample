@@ -10,7 +10,7 @@ def measure_average(n=N_MEASURES, action_before=None, action_after=None):
         action_before()
         sleep(2)  # stabilisation
     for _ in range(n):
-        val = BATTERY.current()  # mesure courant
+        val = -BATTERY.current()  # négatif en décharge : consommation positive
         values.append(val)
         sleep(1)
     if action_after:

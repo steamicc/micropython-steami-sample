@@ -2,7 +2,7 @@
 
 Ce dossier contient une série de programmes MicroPython permettant de **mesurer la consommation électrique** de la carte STeaMi dans différents scénarios d’utilisation (BLE, capteurs, périphériques).
 
-Les scripts relèvent le courant consommé (en mA) avec la jauge de batterie BQ27441 (`BATTERY.current()`, couche `steami`) et affichent les résultats sur la console et l’écran OLED.
+Les scripts relèvent le courant consommé (en mA, positif en décharge : `BATTERY.current()` est négatif en décharge et les scripts changent son signe) avec la jauge de batterie BQ27441 (`BATTERY.current()`, couche `steami`) et affichent les résultats sur la console et l’écran OLED.
 
 ---
 
@@ -12,7 +12,7 @@ Ce programme mesure la consommation en trois phases :
 
 1. **Baseline (repos)** – sans activité BLE  
 2. **Advertising rapide** – intervalle 100 ms  
-3. **Advertising lent + lightsleep** – intervalle 1 s + mise en sommeil  
+3. **Advertising lent** – intervalle 1 s  
 
 Résultats imprimés et affichés sur l’écran OLED.
 
@@ -43,15 +43,15 @@ Il mesure la consommation moyenne lors de :
 
 ### 🛠 Mesure Buzzer
 
-Active le buzzer de la carte et mesure la consommation pendant un cycle d’activation/désactivation.  
+Active le buzzer de la carte (`steami.tone()`, firmware v0.37.0 ou plus récent) à plusieurs fréquences et mesure la consommation pendant que le son est joué.  
 Permet de connaître le surcoût énergétique lié au signal sonore.
 
 ---
 
 ### 🛠 Mesure Capteur Distance
 
-Lit périodiquement la distance (capteur ToF / ultrason).  
-Compare consommation **repos vs mesure active**.
+Lit périodiquement la distance (capteur ToF VL53L1X).  
+Compare consommation **capteur non démarré** (mesurée une seule fois, avant le premier `DISTANCE.read()`) et **mesure continue active**.
 
 ---
 
