@@ -34,7 +34,7 @@ def _in_circle(text, y, h):
     """True when text, centered, its cells h px high from row y, fits the circle."""
     cy = SCREEN.center[1]
     dy = max(abs(y - cy), abs(y + h - 1 - cy))
-    return (len(text) * 8) ** 2 + 4 * dy * dy <= 4 * SCREEN.radius ** 2
+    return (len(text) * 8) ** 2 + 4 * dy * dy <= 4 * SCREEN.radius**2
 
 
 def show_lines(lines, gap=2):

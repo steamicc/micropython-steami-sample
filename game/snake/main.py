@@ -5,7 +5,7 @@ from pins import *
 from steami_screen import DARK, LIGHT, RED, WHITE
 
 # Constantes
-GRID_SIZE = 4 # taille d'une case
+GRID_SIZE = 4  # taille d'une case
 CENTER_X = 64
 CENTER_Y = 64
 RADIUS = 64  # rayon du cercle
@@ -30,23 +30,27 @@ A_BUTTON = Pin("A_BUTTON", Pin.IN, Pin.PULL_UP)
 B_BUTTON = Pin("B_BUTTON", Pin.IN, Pin.PULL_UP)
 MENU_BUTTON = Pin("MENU_BUTTON", Pin.IN, Pin.PULL_UP)
 
+
 # Attendre qu'un bouton soit pressé
 async def wait_for_button(button):
     while button.value() != 0:
         await asyncio.sleep(0.02)
 
+
 # Dessine une case si elle est dans le cercle
 def draw_cell(x, y, color=WHITE):
-    px = x * GRID_SIZE + GRID_SIZE//2
-    py = y * GRID_SIZE + GRID_SIZE//2
-    if sqrt((px - CENTER_X)**2 + (py - CENTER_Y)**2) <= RADIUS:
+    px = x * GRID_SIZE + GRID_SIZE // 2
+    py = y * GRID_SIZE + GRID_SIZE // 2
+    if sqrt((px - CENTER_X) ** 2 + (py - CENTER_Y) ** 2) <= RADIUS:
         SCREEN.rect(ORIGIN_X + x * CELL, ORIGIN_Y + y * CELL, CELL, CELL, color, fill=True)
+
 
 # Vérifie si la case est dans le cercle
 def in_circle(x, y):
-    px = x * GRID_SIZE + GRID_SIZE//2
-    py = y * GRID_SIZE + GRID_SIZE//2
-    return sqrt((px - CENTER_X)**2 + (py - CENTER_Y)**2) <= RADIUS
+    px = x * GRID_SIZE + GRID_SIZE // 2
+    py = y * GRID_SIZE + GRID_SIZE // 2
+    return sqrt((px - CENTER_X) ** 2 + (py - CENTER_Y) ** 2) <= RADIUS
+
 
 # Ecran de menu
 async def menu_screen():
@@ -56,6 +60,7 @@ async def menu_screen():
     SCREEN.show()
     await wait_for_button(MENU_BUTTON)
     await asyncio.sleep(0.2)
+
 
 # Ecran de jeu
 async def game_screen():
@@ -95,7 +100,6 @@ async def game_screen():
         elif B_BUTTON.value() == 0 and direction == LEFT:
             direction = DOWN
 
-
         # Déplacement du serpent
         head_x, head_y = snake[0]
         dx, dy = direction
@@ -128,7 +132,7 @@ async def game_screen():
         SCREEN.text("{}".format(score), "S", DARK)
 
         # Dessine serpent
-        for (x, y) in snake:
+        for x, y in snake:
             draw_cell(x, y, WHITE)
 
         # Dessine pomme
@@ -136,6 +140,7 @@ async def game_screen():
 
         SCREEN.show()
         await asyncio.sleep(0.15)  # vitesse du jeu
+
 
 async def game_over_screen(score):
     SCREEN.clear()
@@ -147,11 +152,13 @@ async def game_over_screen(score):
     await wait_for_button(MENU_BUTTON)
     await asyncio.sleep(0.2)
 
+
 async def main():
     await menu_screen()
     while True:
         score = await game_screen()
         await game_over_screen(score)
+
 
 try:
     asyncio.run(main())

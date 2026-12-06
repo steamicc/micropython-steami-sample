@@ -3,14 +3,7 @@ Exemple complet d'utilisation de la bibliothèque KS4034F
 Démontre toutes les fonctionnalités du robot
 """
 
-from ks4034f import (
-    KS4034F,
-    MotorPosition,
-    MotorDirection,
-    LineTrackingSensor,
-    LedCount,
-    LedState
-)
+from ks4034f import KS4034F, MotorPosition, MotorDirection, LineTrackingSensor, LedCount, LedState
 from time import sleep
 
 
@@ -22,7 +15,7 @@ def test_motors(robot):
         ("Avant-Gauche", MotorPosition.UPPER_LEFT),
         ("Arrière-Gauche", MotorPosition.LOWER_LEFT),
         ("Avant-Droit", MotorPosition.UPPER_RIGHT),
-        ("Arrière-Droit", MotorPosition.LOWER_RIGHT)
+        ("Arrière-Droit", MotorPosition.LOWER_RIGHT),
     ]
 
     for name, pos in positions:
@@ -46,7 +39,7 @@ def test_movements(robot):
         ("Avancer", robot.move_forward),
         ("Reculer", robot.move_backward),
         ("Tourner à gauche", robot.turn_left),
-        ("Tourner à droite", robot.turn_right)
+        ("Tourner à droite", robot.turn_right),
     ]
 
     for name, func in movements:
@@ -61,10 +54,7 @@ def test_leds(robot):
     """Test des LEDs colorées"""
     print("\nTest des LEDs...")
 
-    leds = [
-        ("LED Gauche", LedCount.LEFT),
-        ("LED Droite", LedCount.RIGHT)
-    ]
+    leds = [("LED Gauche", LedCount.LEFT), ("LED Droite", LedCount.RIGHT)]
 
     for name, led in leds:
         print(f"{name} - ON")
@@ -106,11 +96,11 @@ def test_line_tracking(robot):
     sensors = [
         ("Gauche", LineTrackingSensor.LEFT),
         ("Centre", LineTrackingSensor.CENTER),
-        ("Droit", LineTrackingSensor.RIGHT)
+        ("Droit", LineTrackingSensor.RIGHT),
     ]
 
     for i in range(10):
-        print(f"\nLecture {i+1}:")
+        print(f"\nLecture {i + 1}:")
         for name, sensor in sensors:
             value = robot.read_line_sensor(sensor)
             state = "Ligne noire" if value == 0 else "Blanc"
@@ -124,7 +114,7 @@ def test_ultrasonic(robot):
 
     for i in range(10):
         distance = robot.read_ultrasonic()
-        print(f"Distance {i+1}: {distance} cm")
+        print(f"Distance {i + 1}: {distance} cm")
         sleep(0.5)
 
 
@@ -210,9 +200,9 @@ def main():
     print(">>> demo_line_following(robot)")
     print(">>> run_all_tests(robot)  # Tous les tests sauf démos")
     print("\nN'oubliez pas d'appeler robot.cleanup() à la fin!")
-    print("\n" + "="*50)
+    print("\n" + "=" * 50)
     print("Exécution automatique: Tous les tests de base")
-    print("="*50 + "\n")
+    print("=" * 50 + "\n")
 
     # Initialiser le robot
     robot = KS4034F()
@@ -226,6 +216,7 @@ def main():
     except Exception as e:
         print(f"\nErreur: {e}")
         import sys
+
         sys.print_exception(e)
     finally:
         # Toujours nettoyer à la fin

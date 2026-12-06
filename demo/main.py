@@ -1,7 +1,7 @@
 import asyncio
 from time import sleep
 
-#other files
+# other files
 from pins import *
 
 from led import *
@@ -14,6 +14,7 @@ from screen import *
 
 
 menu = ["LED", "BUTTON", "BUZZER", "SENSORS", "GESTURE", "SCREEN", "BLE"]
+
 
 async def run_menu(menu_index):
     if menu_index == 0:
@@ -30,6 +31,7 @@ async def run_menu(menu_index):
         await screen_menu()
     elif menu_index == 6:
         await ble_menu()
+
 
 async def main_menu():
     menu_index = 0
@@ -52,5 +54,6 @@ async def main_menu():
             menu_index = 0
         elif menu_index < 0:
             menu_index = len(menu) - 1
+
 
 asyncio.run(main_menu())

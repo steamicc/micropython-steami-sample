@@ -13,8 +13,8 @@ _DEVICE_NAME_UUID = bluetooth.UUID("12345678-1234-5678-1234-56789abcdef0")
 # Identité du central basée sur son MAC
 ble = bluetooth.BLE()
 ble.active(True)
-mac_bytes = ble.config('mac')[1]
-mac_suffix = ''.join(f'{b:02X}' for b in mac_bytes[-2:])
+mac_bytes = ble.config("mac")[1]
+mac_suffix = "".join(f"{b:02X}" for b in mac_bytes[-2:])
 device_name = f"Client-{mac_suffix}"
 print("Central device name:", device_name)
 
@@ -23,6 +23,7 @@ discovered_devices = []
 selected_index = 0
 scan_active = True
 active_connection = None
+
 
 # Affichage
 async def display_task():
@@ -34,6 +35,7 @@ async def display_task():
             display_menu(discovered_devices, selected_index)
             SCREEN.show()
         await asyncio.sleep(0.1)
+
 
 # Boutons
 async def button_task():
@@ -60,6 +62,7 @@ async def button_task():
                     active_connection = None
                 scan_active = True
         await asyncio.sleep(0.1)
+
 
 # Connexion + envoi du nom
 async def connect_to_device(device, name):
@@ -108,6 +111,7 @@ async def connect_to_device(device, name):
         active_connection = None
         scan_active = True
 
+
 # Scan
 async def scan_task():
     global discovered_devices
@@ -115,7 +119,9 @@ async def scan_task():
         if scan_active:
             print("--- Scanning ---")
             devices = []
-            async with aioble.scan(1000, interval_us=30000, window_us=30000, active=True) as scanner:
+            async with aioble.scan(
+                1000, interval_us=30000, window_us=30000, active=True
+            ) as scanner:
                 async for result in scanner:
                     name = result.name()
                     if name and name.startswith("STeaMi"):
@@ -125,12 +131,10 @@ async def scan_task():
             discovered_devices = devices
         await asyncio.sleep(0.1)
 
+
 # Main
 async def main():
-    await asyncio.gather(
-        scan_task(),
-        display_task(),
-        button_task()
-    )
+    await asyncio.gather(scan_task(), display_task(), button_task())
+
 
 asyncio.run(main())

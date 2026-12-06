@@ -5,6 +5,7 @@ from time import sleep
 
 leds = ["RED", "BLUE", "GREEN", "EXIT"]
 
+
 def run_led(led_index):
     if led_index == 0:
         toggle(LED_RED)
@@ -15,8 +16,10 @@ def run_led(led_index):
     elif led_index == 3:
         return
 
+
 def toggle(pin):
     pin.value(not pin.value())
+
 
 async def led_menu():
     print("--- LED ---")
@@ -37,7 +40,7 @@ async def led_menu():
                 break
             run_led(led_index)
 
-        if led_index >= len(leds) :
+        if led_index >= len(leds):
             led_index = 0
-        elif led_index < 0 :
+        elif led_index < 0:
             led_index = len(leds) - 1

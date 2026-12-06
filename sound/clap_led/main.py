@@ -23,8 +23,8 @@ import pyb
 from steami import Microphone, Screen
 from steami_screen import BLUE, GRAY
 
-WINDOW_MS = 10     # short windows: a clap fills a good part of one
-CLAP_DB = 80       # dB SPL: raise it in a noisy room, lower it for far claps
+WINDOW_MS = 10  # short windows: a clap fills a good part of one
+CLAP_DB = 80  # dB SPL: raise it in a noisy room, lower it for far claps
 HOLD_OFF_MS = 300  # ignore the echo of a clap
 
 # The screen first: its frame needs one large block of RAM, which the

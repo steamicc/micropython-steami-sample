@@ -17,9 +17,10 @@ SCAN_DURATION = 500
 ADV_TIMEOUT = 500
 
 # === Données globales ===
-devices_distances = {}   # {device_name: (distance, last_seen_ms)}
+devices_distances = {}  # {device_name: (distance, last_seen_ms)}
 forwarded_presence = None
-energy_value = 0.0       # Valeur mesurée de consommation énergétique
+energy_value = 0.0  # Valeur mesurée de consommation énergétique
+
 
 # === Fonctions auxiliaires ===
 def advertising_payload(name=None, manufacturer_data=None):
@@ -30,6 +31,7 @@ def advertising_payload(name=None, manufacturer_data=None):
     if manufacturer_data:
         payload += bytes((len(manufacturer_data) + 1, 0xFF)) + manufacturer_data
     return payload
+
 
 def extract_manufacturer_data(adv_bytes):
     i = 0
@@ -43,25 +45,29 @@ def extract_manufacturer_data(adv_bytes):
         i += 1 + length
     return None
 
+
 def text_x_center(text):
     return max((SCREEN.width - len(text) * 8) // 2, 0)
+
 
 # === Tâche BLE principale ===
 async def ble_task():
     global forwarded_presence
     while True:
         print("BLE Task: Scanning...")
-        async with aioble.scan(SCAN_DURATION, interval_us=30000, window_us=30000, active=True) as scanner:
+        async with aioble.scan(
+            SCAN_DURATION, interval_us=30000, window_us=30000, active=True
+        ) as scanner:
             async for result in scanner:
                 name = result.name()
                 if name and name.startswith("STeaMi") and name != device_name:
                     man_data = extract_manufacturer_data(result.adv_data)
                     if man_data and len(man_data) == 2:
-                        distance, = struct.unpack("h", man_data)
+                        (distance,) = struct.unpack("h", man_data)
                         devices_distances[name] = (distance, ticks_ms())
                         print(f"Received from {name}: {distance} mm")
                     if man_data and len(man_data) == 1 and name.startswith("STeaMi-R"):
-                        forwarded_presence, = struct.unpack("b", man_data)
+                        (forwarded_presence,) = struct.unpack("b", man_data)
                         devices_distances[name] = (forwarded_presence, ticks_ms())
                         print(f"Received presence from {name}: {forwarded_presence}")
 
@@ -102,6 +108,7 @@ async def ble_task():
 
         await asyncio.sleep_ms(200)
 
+
 # === Tâche d’affichage ===
 async def display_task():
     global energy_value
@@ -121,9 +128,7 @@ async def display_task():
 
         # Appareils récemment vus
         recent_devices = sorted(
-            devices_distances.items(),
-            key=lambda item: item[1][1],
-            reverse=True
+            devices_distances.items(), key=lambda item: item[1][1], reverse=True
         )[:4]
 
         # One text cell height plus a margin between two lines
@@ -136,8 +141,10 @@ async def display_task():
         SCREEN.show()
         await asyncio.sleep(0.5)
 
+
 # === Programme principal ===
 async def main():
     await asyncio.gather(ble_task(), display_task())
+
 
 asyncio.run(main())

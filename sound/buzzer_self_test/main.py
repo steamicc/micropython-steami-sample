@@ -28,10 +28,10 @@ from steami_screen import GREEN, RED, WHITE
 
 TONES_HZ = (2000, 3000, 4000)
 TOLERANCE = 0.01  # 1 %
-MEASURES = 3      # per tone, the median is kept
-SETTLE_MS = 100   # let the sound settle before measuring
+MEASURES = 3  # per tone, the median is kept
+SETTLE_MS = 100  # let the sound settle before measuring
 SILENCE_MS = 150  # between two tones
-WINDOW_MS = 50    # level window, for the dB SPL printed with each tone
+WINDOW_MS = 50  # level window, for the dB SPL printed with each tone
 NAN = float("nan")
 
 # The screen first: its frame needs one large block of RAM, which the

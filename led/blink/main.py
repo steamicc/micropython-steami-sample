@@ -19,6 +19,7 @@ delay = 0.5
 LINE = SCREEN.text_height() + 2 * SCREEN.k
 TOP = SCREEN.u(50)
 
+
 # Fonctions pour faire clignoter une LED
 def blink_led(led, couleur):
     SCREEN.clear()
@@ -30,6 +31,7 @@ def blink_led(led, couleur):
     sleep(delay)
     led.off()
     sleep(delay)
+
 
 # Fonction pour faire clignoter deux LEDs
 def blink_two_leds(led1, led2, couleur1, couleur2):
@@ -45,6 +47,7 @@ def blink_two_leds(led1, led2, couleur1, couleur2):
     led1.off()
     led2.off()
     sleep(delay)
+
 
 # Fonction pour faire clignoter toutes les LEDs
 def blink_all_leds():
@@ -63,6 +66,7 @@ def blink_all_leds():
     led_blue.off()
     sleep(delay)
 
+
 # Fonction pour afficher le texte avec retour à la ligne et centrage automatique.
 # Les accents sont dessinés par la police Spleen sur 240 px et ramenés à la
 # lettre simple par la bibliothèque sur 128 px.
@@ -77,15 +81,16 @@ def draw_text(text, y_start):
     y = y_start
     for word in words:
         if len(line + word) * char_width > screen_width:
-            x = (SCREEN.width - len(line.rstrip())*char_width) // 2
+            x = (SCREEN.width - len(line.rstrip()) * char_width) // 2
             SCREEN.text(line.rstrip(), (x, y))
             y += LINE
             line = word + " "
         else:
             line += word + " "
     # Affiche la dernière ligne
-    x = (SCREEN.width - len(line.rstrip())*char_width) // 2
+    x = (SCREEN.width - len(line.rstrip()) * char_width) // 2
     SCREEN.text(line.rstrip(), (x, y))
+
 
 while True:
     blink_led(led_red, "Rouge")
@@ -97,4 +102,3 @@ while True:
     blink_two_leds(led_green, led_blue, "Vert", "Bleu")
 
     blink_all_leds()
-

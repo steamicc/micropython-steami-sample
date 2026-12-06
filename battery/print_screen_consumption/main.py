@@ -2,10 +2,12 @@ from pins import *
 from time import sleep
 from steami_screen import WHITE
 
+
 def show_text():
-        SCREEN.clear()
-        SCREEN.text("Consommation:", "CENTER")
-        SCREEN.show()
+    SCREEN.clear()
+    SCREEN.text("Consommation:", "CENTER")
+    SCREEN.show()
+
 
 def measure_average(n, action_before=None, action_after=None):
     """
@@ -28,6 +30,7 @@ def measure_average(n, action_before=None, action_after=None):
 
     return sum(values) / len(values) if values else 0
 
+
 # Nombre de mesures pour la consommation
 N_MEASURES = 10
 
@@ -45,18 +48,23 @@ while True:
     print("2. Moyenne consommation ecran avec texte : {:.2f} mA".format(avg_text))
 
     # 3. Mesure écran plein (tous pixels allumés)
-    avg_full = measure_average(N_MEASURES, action_before=lambda: (SCREEN.clear(WHITE), SCREEN.show()))
+    avg_full = measure_average(
+        N_MEASURES, action_before=lambda: (SCREEN.clear(WHITE), SCREEN.show())
+    )
     print("3. Moyenne consommation plein ecran : {:.2f} mA".format(avg_full))
 
     # Affichage des résultats sur l'écran
     SCREEN.clear()
-    show_lines([
-        "Moyennes:",
-        "pour {} mesures".format(N_MEASURES),
-        "Off : {:.1f} mA".format(avg_off),
-        "Texte : {:.1f} mA".format(avg_text),
-        "Full : {:.1f} mA".format(avg_full),
-    ], gap=6)
+    show_lines(
+        [
+            "Moyennes:",
+            "pour {} mesures".format(N_MEASURES),
+            "Off : {:.1f} mA".format(avg_off),
+            "Texte : {:.1f} mA".format(avg_text),
+            "Full : {:.1f} mA".format(avg_full),
+        ],
+        gap=6,
+    )
     SCREEN.show()
 
     print("========================================")

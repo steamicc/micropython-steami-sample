@@ -15,8 +15,8 @@ _ADV_INTERVAL_MS = 250_000
 # BLE setup
 ble = bluetooth.BLE()
 ble.active(True)
-mac_bytes = ble.config('mac')[1]
-mac_suffix = ''.join(f'{b:02X}' for b in mac_bytes[-2:])
+mac_bytes = ble.config("mac")[1]
+mac_suffix = "".join(f"{b:02X}" for b in mac_bytes[-2:])
 device_name = f"STeaMi-{mac_suffix}"
 print("Device name:", device_name)
 
@@ -31,14 +31,14 @@ temp_service = aioble.Service(_ENV_SENSE_UUID)
 temp_characteristic = aioble.Characteristic(
     temp_service, _ENV_SENSE_TEMP_UUID, read=True, notify=True
 )
-device_name_char = aioble.Characteristic(
-    temp_service, _DEVICE_NAME_UUID, write=True, capture=True
-)
+device_name_char = aioble.Characteristic(temp_service, _DEVICE_NAME_UUID, write=True, capture=True)
 aioble.register_services(temp_service)
+
 
 # Encode distance as little-endian signed short
 def _encode_distance(distance_mm):
     return struct.pack("<h", int(distance_mm))
+
 
 # Task to read distance and update characteristic
 async def sensor_task():
@@ -47,6 +47,7 @@ async def sensor_task():
         distance = DISTANCE.read()
         temp_characteristic.write(_encode_distance(distance), send_update=True)
         await asyncio.sleep_ms(1000)
+
 
 # Task to handle BLE peripheral functionality
 async def peripheral_task():
@@ -63,7 +64,7 @@ async def peripheral_task():
             # Wait for client to write its name
             registered_name = None
             try:
-                con,data = await device_name_char.written(timeout_ms=5000)
+                con, data = await device_name_char.written(timeout_ms=5000)
                 client_name = data.decode()
                 connected_devices.append(client_name)
                 registered_name = client_name
@@ -75,6 +76,7 @@ async def peripheral_task():
             if registered_name in connected_devices:
                 connected_devices.remove(registered_name)
 
+
 # Task to handle display
 async def display_task():
     global devices_index, connected_devices, device_name, distance, client_name
@@ -85,6 +87,7 @@ async def display_task():
         display_menu(connected_devices, devices_index)
         SCREEN.show()
         await asyncio.sleep(0.1)
+
 
 # Task to handle button inputs
 async def button_task():
@@ -100,13 +103,10 @@ async def button_task():
             pass
         await asyncio.sleep(0.1)
 
+
 # Main function to run all tasks
 async def main():
-    await asyncio.gather(
-        sensor_task(),
-        peripheral_task(),
-        display_task(),
-        button_task()
-    )
+    await asyncio.gather(sensor_task(), peripheral_task(), display_task(), button_task())
+
 
 asyncio.run(main())

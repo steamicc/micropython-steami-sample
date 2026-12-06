@@ -6,10 +6,12 @@ from steami_screen import BLACK, BLUE, DARK, GRAY, GREEN, LIGHT, RED, WHITE, YEL
 
 screens = ["TEXT", "GRAY", "ANIM", "STEAMI", "EXIT"]
 
+
 def exit_display():
     while True:
         if MENU_BUTTON.value() == 0:
             break
+
 
 def display_Text():
     # A glyph is 8 px wide, SCREEN.text_height() px high (8x8 on 128 px,
@@ -34,6 +36,7 @@ def display_Text():
     SCREEN.show()
     exit_display()
 
+
 def display_gray():
     grays = (BLACK, DARK, GRAY, LIGHT, WHITE)
     SCREEN.clear()
@@ -43,6 +46,7 @@ def display_gray():
         SCREEN.rect(0, y, SCREEN.width, h, color, fill=True)
     SCREEN.show()
     exit_display()
+
 
 def display_anim():
     pi = math.pi
@@ -93,9 +97,7 @@ def display_anim():
 
         for i in range(3):
             SCREEN.line(int(p2x[i]), int(p2y[i]), int(p2x[i + 1]), int(p2y[i + 1]), WHITE)
-            SCREEN.line(
-                int(p2x[i + 4]), int(p2y[i + 4]), int(p2x[i + 5]), int(p2y[i + 5]), WHITE
-            )
+            SCREEN.line(int(p2x[i + 4]), int(p2y[i + 4]), int(p2x[i + 5]), int(p2y[i + 5]), WHITE)
             SCREEN.line(int(p2x[i]), int(p2y[i]), int(p2x[i + 4]), int(p2y[i + 4]), WHITE)
 
         SCREEN.line(int(p2x[3]), int(p2y[3]), int(p2x[0]), int(p2y[0]), WHITE)
@@ -103,37 +105,40 @@ def display_anim():
         SCREEN.line(int(p2x[3]), int(p2y[3]), int(p2x[7]), int(p2y[7]), WHITE)
         SCREEN.show()
 
+
 def display_steami():
     SCREEN.clear()
 
-    smile =[
-            [[0,0,0,0,0,0,0,0,0,0,0,0],
-            [0,0,0,0,0,0,0,0,0,0,0,0],
-            [0,0,0,0,0,0,0,0,0,0,0,0],
-            [0,1,1,1,0,0,0,0,1,1,1,0],
-            [1,1,1,1,1,0,0,1,1,1,1,1],
-            [1,1,0,1,1,0,0,1,1,0,1,1],
-            [0,0,0,0,0,0,0,0,0,0,0,0],
-            [0,0,0,0,0,0,0,0,0,0,0,0],
-            [0,0,0,0,0,0,0,0,0,0,0,0],
-            [0,0,0,0,0,0,0,0,0,0,0,0],
-            [0,0,0,0,0,0,0,0,0,0,0,0],
-            [0,0,0,0,0,0,0,0,0,0,0,0],]
-            ,
-            [[0,0,0,0,0,0,0,0,0,0,0,0],
-            [0,0,0,0,0,0,0,0,0,0,0,0],
-            [0,0,0,0,0,0,0,0,0,0,0,0],
-            [0,1,1,1,0,0,0,0,1,1,1,0],
-            [1,1,1,1,1,0,0,1,1,1,1,1],
-            [1,1,1,0,1,0,0,1,1,1,0,1],
-            [0,0,0,0,0,0,0,0,0,0,0,0],
-            [0,0,0,0,0,0,0,0,0,0,0,0],
-            [0,0,0,0,0,0,0,0,0,0,0,0],
-            [0,0,0,0,0,0,0,0,0,0,0,0],
-            [0,0,0,0,0,0,0,0,0,0,0,0],
-            [0,0,0,0,0,0,0,0,0,0,0,0],]
-            ,
-            ]
+    smile = [
+        [
+            [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+            [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+            [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+            [0, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 0],
+            [1, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, 1],
+            [1, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1, 1],
+            [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+            [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+            [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+            [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+            [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+            [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+        ],
+        [
+            [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+            [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+            [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+            [0, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 0],
+            [1, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, 1],
+            [1, 1, 1, 0, 1, 0, 0, 1, 1, 1, 0, 1],
+            [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+            [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+            [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+            [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+            [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+            [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+        ],
+    ]
     # 9 px cells on the 128 px screen, the grid centred on the screen.
     cell = SCREEN.u(9)
     offset = (SCREEN.width - 12 * cell) // 2
@@ -148,6 +153,7 @@ def display_steami():
                 SCREEN.rect((x * cell) + offset, (y * cell) + offset, cell, cell, color, fill=True)
         SCREEN.show()
         sleep(1)
+
 
 def show_screens(index):
     if index == 0:
@@ -178,7 +184,7 @@ async def screen_menu():
             show_screens(screen_index)
             sleep(0.3)
 
-        if screen_index >= len(screens) :
+        if screen_index >= len(screens):
             screen_index = 0
-        elif screen_index < 0 :
+        elif screen_index < 0:
             screen_index = len(screens) - 1

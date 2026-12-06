@@ -23,6 +23,7 @@ def display_sensor():
         SCREEN.text(line, (x, y + i * step), WHITE)
     SCREEN.show()
 
+
 async def sensor_menu():
     print("--- SENSORS ---")
 

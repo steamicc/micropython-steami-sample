@@ -24,10 +24,10 @@ from steami import Buttons, Screen
 from steami_screen import GRAY, GREEN, LIGHT, WHITE, YELLOW
 
 NAMES = ("A", "B", "MENU", "UP", "DOWN", "LEFT", "RIGHT")
-COUNTDOWN = 3       # seconds of the 3-2-1 countdown
-WINDOW_MS = 20000   # length of the counting window
-POLL_MS = 5         # pause between two reads of the buttons
-ROW_CHARS = 10      # "RIGHT" and its count on one row: "RIGHT   12"
+COUNTDOWN = 3  # seconds of the 3-2-1 countdown
+WINDOW_MS = 20000  # length of the counting window
+POLL_MS = 5  # pause between two reads of the buttons
+ROW_CHARS = 10  # "RIGHT" and its count on one row: "RIGHT   12"
 
 # The screen first: its frame needs one large block of RAM.
 screen = Screen()

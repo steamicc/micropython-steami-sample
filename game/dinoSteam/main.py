@@ -3,28 +3,32 @@ from pins import *
 from steami_screen import DARK, GREEN, WHITE
 
 # Bitmaps
-STeaMi_bitmap = bytearray([
-    0b00111100,
-    0b01111110,
-    0b11111111,
-    0b11011101,
-    0b10101010,
-    0b11111111,
-    0b11111111,
-    0b01111110,
-    0b00111100,
-    0b01111110,
-    0b11111111,
-])
+STeaMi_bitmap = bytearray(
+    [
+        0b00111100,
+        0b01111110,
+        0b11111111,
+        0b11011101,
+        0b10101010,
+        0b11111111,
+        0b11111111,
+        0b01111110,
+        0b00111100,
+        0b01111110,
+        0b11111111,
+    ]
+)
 
-Cactus_bitmap = bytearray([
-    0b00100000,
-    0b00101000,
-    0b10111000,
-    0b11100000,
-    0b00100000,
-    0b00100000,
-])
+Cactus_bitmap = bytearray(
+    [
+        0b00100000,
+        0b00101000,
+        0b10111000,
+        0b11100000,
+        0b00100000,
+        0b00100000,
+    ]
+)
 
 # Boutons
 A_BUTTON = Pin("A_BUTTON", Pin.IN, Pin.PULL_UP)
@@ -43,6 +47,7 @@ JUMP_BIG = -6
 PIX = SCREEN.k
 GROUND_PX = SCREEN.u(90)  # ligne du sol, en pixels réels
 
+
 # Fonctions d'affichage
 def draw_bitmap(bitmap, x, y, color):
     # chaque bit à 1 devient un carré de PIX x PIX pixels
@@ -51,22 +56,27 @@ def draw_bitmap(bitmap, x, y, color):
             if byte & (0x80 >> col):
                 SCREEN.rect(x + col * PIX, y + row * PIX, PIX, PIX, color, fill=True)
 
+
 def draw_background():
     SCREEN.clear()
     SCREEN.rect(0, GROUND_PX, SCREEN.width, PIX, WHITE, fill=True)
+
 
 def draw_STeaMi(x, y):
     # x, y en unités de 128 px ; le bas du sprite garde sa hauteur au-dessus du sol
     py = GROUND_PX - SCREEN.u(90 - len(STeaMi_bitmap) - y) - len(STeaMi_bitmap) * PIX
     draw_bitmap(STeaMi_bitmap, SCREEN.u(x), py, WHITE)
 
+
 def draw_Cactus(x):
     # x en unités de 128 px (float accepté : SCREEN.u() rend un entier)
     draw_bitmap(Cactus_bitmap, SCREEN.u(x), GROUND_PX - len(Cactus_bitmap) * PIX, GREEN)
 
+
 async def wait_for_button(button):
     while button.value() != 0:
         await asyncio.sleep(0.02)
+
 
 async def menu_screen():
     SCREEN.clear()
@@ -76,14 +86,15 @@ async def menu_screen():
     await wait_for_button(MENU_BUTTON)
     await asyncio.sleep(0.2)  # Anti double appui
 
+
 async def game_screen():
-    pos_cactus = 120.0      # float pour vitesse décimale
+    pos_cactus = 120.0  # float pour vitesse décimale
     y_steami = GROUND_Y
     y_velocity = 0.0
     points = 0
 
     # Variables dynamiques
-    cactus_speed = 1.0      # pixels par frame (float ok)
+    cactus_speed = 1.0  # pixels par frame (float ok)
     gravity = 0.5
 
     # limites
@@ -146,6 +157,7 @@ async def game_screen():
         SCREEN.show()
         await asyncio.sleep(0.02)  # tu peux réduire cette valeur pour accélérer globalement
 
+
 async def game_over_screen(points):
     SCREEN.clear()
     SCREEN.text("GAME OVER!", "N", WHITE)
@@ -156,11 +168,13 @@ async def game_over_screen(points):
     await wait_for_button(MENU_BUTTON)
     await asyncio.sleep(0.2)  # Anti double appui
 
+
 async def main():
     await menu_screen()
     while True:
         score = await game_screen()
         await game_over_screen(score)
+
 
 # Lancer le jeu
 try:

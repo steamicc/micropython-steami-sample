@@ -12,6 +12,7 @@ aioble.config(gap_name="STeaMi")
 
 ble = ["RECEIVE", "EMIT", "EXIT"]
 
+
 async def run_ble(ble_index):
     if ble_index == 0:
         print("BLE RECEIVE")
@@ -26,6 +27,7 @@ async def run_ble(ble_index):
         await asyncio.sleep(0.2)
     elif ble_index == 2:
         return
+
 
 async def ble_menu():
     print("--- BLE ---")
@@ -43,11 +45,12 @@ async def ble_menu():
             if ble[ble_index] == "EXIT":
                 break
             await run_ble(ble_index)
-        if ble_index >= len(ble) :
+        if ble_index >= len(ble):
             ble_index = 0
-        elif ble_index < 0 :
+        elif ble_index < 0:
             ble_index = len(ble) - 1
         display_menu("BLE", ble, ble_index)
+
 
 async def ble_receive():
     print("START BLE SCAN")
@@ -68,6 +71,7 @@ async def ble_receive():
     results = unique_results
     return results
 
+
 async def display_receive(results):
     print("BLE SCAN RESULTS")
 
@@ -81,10 +85,10 @@ async def display_receive(results):
             SCREEN.show()
             await asyncio.sleep(2)
             return
-        else :
-            print(f"{result_index+1}/{len(results)}: {results[result_index]}")
-            display_line(f"{result_index+1}/{len(results)}", 32)
-            mac_address = ''.join(['%02x' % b for b in results[result_index].device.addr]).upper()
+        else:
+            print(f"{result_index + 1}/{len(results)}: {results[result_index]}")
+            display_line(f"{result_index + 1}/{len(results)}", 32)
+            mac_address = "".join(["%02x" % b for b in results[result_index].device.addr]).upper()
             display_line("MAC address:", 44)
             display_line(f"{mac_address}", 54)
             display_line(f"RSSI : {results[result_index].rssi}", 70)
@@ -99,10 +103,11 @@ async def display_receive(results):
             result_index += 1
         elif btn == "MENU":
             break
-        if result_index >= len(results) :
+        if result_index >= len(results):
             result_index = 0
-        elif result_index < 0 :
+        elif result_index < 0:
             result_index = len(results) - 1
+
 
 def make_payload(name="STeaMi"):
     name_bytes = name.encode()
@@ -110,6 +115,7 @@ def make_payload(name="STeaMi"):
     payload += bytes((2, 0x01, 0x06))  # Flags
     payload += bytes((len(name_bytes) + 1, 0x09)) + name_bytes  # Complete local name
     return payload
+
 
 async def ble_emit():
     print("BLE EMIT")
@@ -123,9 +129,7 @@ async def ble_emit():
             print(f"[{iteration}] Advertising...")
             try:
                 await aioble.advertise(
-                    interval_us=300_000,
-                    adv_data=make_payload(),
-                    timeout_ms=10000
+                    interval_us=300_000, adv_data=make_payload(), timeout_ms=10000
                 )
                 print("Advertising done")
             except Exception as e:

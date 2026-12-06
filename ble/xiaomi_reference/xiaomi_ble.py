@@ -15,12 +15,50 @@ UUID_MIBEACON = 0xFE95
 
 # BTHome v2: data size of each object, by object id
 _BTHOME_SIZES = {
-    0x00: 1, 0x01: 1, 0x02: 2, 0x03: 2, 0x04: 3, 0x05: 3, 0x06: 2, 0x07: 2,
-    0x08: 2, 0x09: 1, 0x0A: 3, 0x0B: 3, 0x0C: 2, 0x0D: 2, 0x0E: 2, 0x0F: 1,
-    0x10: 1, 0x11: 1, 0x12: 2, 0x13: 2, 0x14: 2, 0x2E: 1, 0x2F: 1, 0x3A: 1,
-    0x3F: 2, 0x40: 2, 0x41: 2, 0x42: 3, 0x43: 2, 0x44: 2, 0x45: 2, 0x46: 1,
-    0x47: 2, 0x48: 2, 0x49: 2, 0x4A: 2, 0x4B: 3, 0x4C: 4, 0x4D: 4, 0x4E: 4,
-    0x4F: 4, 0x50: 4, 0x51: 2, 0x52: 2,
+    0x00: 1,
+    0x01: 1,
+    0x02: 2,
+    0x03: 2,
+    0x04: 3,
+    0x05: 3,
+    0x06: 2,
+    0x07: 2,
+    0x08: 2,
+    0x09: 1,
+    0x0A: 3,
+    0x0B: 3,
+    0x0C: 2,
+    0x0D: 2,
+    0x0E: 2,
+    0x0F: 1,
+    0x10: 1,
+    0x11: 1,
+    0x12: 2,
+    0x13: 2,
+    0x14: 2,
+    0x2E: 1,
+    0x2F: 1,
+    0x3A: 1,
+    0x3F: 2,
+    0x40: 2,
+    0x41: 2,
+    0x42: 3,
+    0x43: 2,
+    0x44: 2,
+    0x45: 2,
+    0x46: 1,
+    0x47: 2,
+    0x48: 2,
+    0x49: 2,
+    0x4A: 2,
+    0x4B: 3,
+    0x4C: 4,
+    0x4D: 4,
+    0x4E: 4,
+    0x4F: 4,
+    0x50: 4,
+    0x51: 2,
+    0x52: 2,
 }
 for _i in range(0x15, 0x2E):  # binary sensors
     _BTHOME_SIZES.setdefault(_i, 1)
@@ -47,21 +85,39 @@ def _service_data(frame):
 
 def _pvvx(d):
     t, h, mv, percent = struct.unpack("<hHHB", d[6:13])
-    return {"format": "pvvx", "mac": _mac(d[5 - i] for i in range(6)), "temperature": t / 100,
-            "humidity": h / 100, "battery": percent, "voltage": mv / 1000}
+    return {
+        "format": "pvvx",
+        "mac": _mac(d[5 - i] for i in range(6)),
+        "temperature": t / 100,
+        "humidity": h / 100,
+        "battery": percent,
+        "voltage": mv / 1000,
+    }
 
 
 def _atc1441(d):
     t, h, percent, mv = struct.unpack(">hBBH", d[6:12])
-    return {"format": "atc1441", "mac": _mac(d[0:6]), "temperature": t / 10,
-            "humidity": float(h), "battery": percent, "voltage": mv / 1000}
+    return {
+        "format": "atc1441",
+        "mac": _mac(d[0:6]),
+        "temperature": t / 10,
+        "humidity": float(h),
+        "battery": percent,
+        "voltage": mv / 1000,
+    }
 
 
 def _bthome(d):
     if not d or d[0] & 0x01:  # empty or encrypted
         return None
-    m = {"format": "bthome", "mac": None, "temperature": None, "humidity": None,
-         "battery": None, "voltage": None}
+    m = {
+        "format": "bthome",
+        "mac": None,
+        "temperature": None,
+        "humidity": None,
+        "battery": None,
+        "voltage": None,
+    }
     i = 1
     while i < len(d):
         oid = d[i]

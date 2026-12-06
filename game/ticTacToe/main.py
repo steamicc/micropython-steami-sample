@@ -18,22 +18,26 @@ A_BUTTON = Pin("A_BUTTON", Pin.IN, Pin.PULL_UP)
 B_BUTTON = Pin("B_BUTTON", Pin.IN, Pin.PULL_UP)
 MENU_BUTTON = Pin("MENU_BUTTON", Pin.IN, Pin.PULL_UP)
 
+
 # --- Fonctions utilitaires ---
 async def wait_for_button(button):
     while button.value() != 0:
         await asyncio.sleep(0.02)
 
+
 def in_circle(px, py):
-    return sqrt((px - CENTER_X)**2 + (py - CENTER_Y)**2) <= RADIUS
+    return sqrt((px - CENTER_X) ** 2 + (py - CENTER_Y) ** 2) <= RADIUS
+
 
 # Coordonnées du plateau centré
 OFFSET_X = (SCREEN.width - GRID_COLS * CELL_SIZE) // 2
 OFFSET_Y = (SCREEN.height - GRID_ROWS * CELL_SIZE) // 2
 
+
 def draw_cell(x, y, player):
     px = OFFSET_X + x * CELL_SIZE
     py = OFFSET_Y + y * CELL_SIZE
-    if not in_circle(px + CELL_SIZE//2, py + CELL_SIZE//2):
+    if not in_circle(px + CELL_SIZE // 2, py + CELL_SIZE // 2):
         return
     end = CELL_SIZE - 1
     if player == PLAYER_CROSS:
@@ -44,14 +48,15 @@ def draw_cell(x, y, player):
     elif player == PLAYER_CIRCLE:
         # anneau de STROKE pixels : disque plein, puis son intérieur effacé
         r = CELL_SIZE // 2 - 1
-        cx = px + CELL_SIZE//2
-        cy = py + CELL_SIZE//2
+        cx = px + CELL_SIZE // 2
+        cy = py + CELL_SIZE // 2
         SCREEN.circle(cx, cy, r, YELLOW, fill=True)
         SCREEN.circle(cx, cy, r - STROKE, BLACK, fill=True)
 
+
 def draw_cursor(col):
     py_top = OFFSET_Y - SCREEN.u(2)
-    py_bottom = OFFSET_Y + GRID_ROWS*CELL_SIZE + SCREEN.u(1)
+    py_bottom = OFFSET_Y + GRID_ROWS * CELL_SIZE + SCREEN.u(1)
     for i in range(CELL_SIZE):
         px = OFFSET_X + col * CELL_SIZE + i
         # traits de STROKE pixels : vers le haut au-dessus du plateau,
@@ -61,6 +66,7 @@ def draw_cursor(col):
         if in_circle(px, py_bottom):
             SCREEN.rect(px, py_bottom, 1, STROKE, WHITE, fill=True)
 
+
 def draw_numbers():
     # Chiffres de 8 pixels de large et SCREEN.text_height() de haut (8x8 sur
     # 128 px, Spleen 8x16 sur 240 px), centrés sur leur case
@@ -68,15 +74,16 @@ def draw_numbers():
     # Colonnes (numéros en haut, à STROKE pixels au-dessus du trait du curseur)
     py = OFFSET_Y - SCREEN.u(2) - 2 * STROKE + 1 - digit_h
     for col in range(GRID_COLS):
-        num = str(col+1)
+        num = str(col + 1)
         px = OFFSET_X + col * CELL_SIZE + (CELL_SIZE - 8) // 2
         SCREEN.text(num, (px, py), WHITE)
     # Lignes (numéros à gauche, à 2 x STROKE pixels du plateau)
     px = OFFSET_X - 8 - 2 * STROKE
     for row in range(GRID_ROWS):
-        num = str(row+1)
+        num = str(row + 1)
         py = OFFSET_Y + row * CELL_SIZE + (CELL_SIZE - digit_h) // 2
         SCREEN.text(num, (px, py), WHITE)
+
 
 def check_winner(board):
     for y in range(GRID_ROWS):
@@ -85,18 +92,27 @@ def check_winner(board):
             if player == 0:
                 continue
             # Horizontal
-            if x + 3 < GRID_COLS and all(board[y][x+i]==player for i in range(4)):
+            if x + 3 < GRID_COLS and all(board[y][x + i] == player for i in range(4)):
                 return player
             # Vertical
-            if y + 3 < GRID_ROWS and all(board[y+i][x]==player for i in range(4)):
+            if y + 3 < GRID_ROWS and all(board[y + i][x] == player for i in range(4)):
                 return player
             # Diagonale \
-            if x + 3 < GRID_COLS and y + 3 < GRID_ROWS and all(board[y+i][x+i]==player for i in range(4)):
+            if (
+                x + 3 < GRID_COLS
+                and y + 3 < GRID_ROWS
+                and all(board[y + i][x + i] == player for i in range(4))
+            ):
                 return player
             # Diagonale /
-            if x + 3 < GRID_COLS and y - 3 >= 0 and all(board[y-i][x+i]==player for i in range(4)):
+            if (
+                x + 3 < GRID_COLS
+                and y - 3 >= 0
+                and all(board[y - i][x + i] == player for i in range(4))
+            ):
                 return player
     return 0
+
 
 # --- Jeu ---
 async def game_screen():
@@ -129,7 +145,7 @@ async def game_screen():
             await asyncio.sleep(0.2)
         if MENU_BUTTON.value() == 0:
             # Pose le jeton
-            for y in range(GRID_ROWS-1, -1, -1):
+            for y in range(GRID_ROWS - 1, -1, -1):
                 if board[y][cursor_col] == 0:
                     board[y][cursor_col] = current_player
                     break
@@ -138,6 +154,7 @@ async def game_screen():
             await asyncio.sleep(0.2)
 
     return winner
+
 
 async def game_over_screen(winner):
     SCREEN.clear()
@@ -151,6 +168,7 @@ async def game_over_screen(winner):
     await wait_for_button(MENU_BUTTON)
     await asyncio.sleep(0.2)
 
+
 async def menu_screen():
     SCREEN.clear()
     SCREEN.text("Puissance 4", "CENTER", WHITE)
@@ -159,11 +177,13 @@ async def menu_screen():
     await wait_for_button(MENU_BUTTON)
     await asyncio.sleep(0.2)
 
+
 async def main():
     await menu_screen()
     while True:
         winner = await game_screen()
         await game_over_screen(winner)
+
 
 try:
     asyncio.run(main())

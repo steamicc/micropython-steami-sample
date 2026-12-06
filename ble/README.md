@@ -27,6 +27,7 @@ If you encounter a **timeout or failure** when calling:
 
 ```python
 from bluetooth import BLE
+
 BLE().active(True)
 ```
 

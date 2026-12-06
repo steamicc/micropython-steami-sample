@@ -20,7 +20,7 @@ from time import sleep_ms
 from steami import Microphone, Screen
 from steami_screen import GRAY, GREEN, YELLOW
 
-MIN_DB = 50        # dB SPL: quieter sounds are not measured
+MIN_DB = 50  # dB SPL: quieter sounds are not measured
 A4_HZ = 440.0
 IN_TUNE_CENTS = 5  # the note turns green within this gap
 PERIOD_MS = 100

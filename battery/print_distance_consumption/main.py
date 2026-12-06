@@ -4,6 +4,7 @@ from time import sleep
 # Nombre de mesures pour la consommation
 N_MEASURES = 10
 
+
 def measure_average(n=N_MEASURES, action_before=None, action_after=None):
     """
     Prend n mesures avec BATTERY.current(), fait la moyenne
@@ -25,6 +26,7 @@ def measure_average(n=N_MEASURES, action_before=None, action_after=None):
 
     return sum(values) / len(values) if values else 0
 
+
 # Mesure sans activer le capteur : Distance() ne touche pas au matériel tant
 # que DISTANCE.read() n'a pas été appelé, et le premier read() lance la
 # mesure continue du VL53L1X, qui ne s'arrête plus ensuite. Le « OFF » ne
@@ -43,18 +45,20 @@ while True:
 
     # Affichage sur OLED
     SCREEN.clear()
-    show_lines([
-        "Consommation",
-        "capteur VL53L1X",
-        f"OFF: {curr_idle:.1f} mA",
-        f"ON : {curr_active:.1f} mA",
-        f"Diff: {curr_active - curr_idle:.1f} mA",
-        "Distance:",
-        f"{dist} mm",
-    ])
+    show_lines(
+        [
+            "Consommation",
+            "capteur VL53L1X",
+            f"OFF: {curr_idle:.1f} mA",
+            f"ON : {curr_active:.1f} mA",
+            f"Diff: {curr_active - curr_idle:.1f} mA",
+            "Distance:",
+            f"{dist} mm",
+        ]
+    )
     SCREEN.show()
 
     sleep(5)  # délai avant la prochaine mesure
-    SCREEN.clear() # effacer l'écran
-    SCREEN.show() # mettre à jour l'écran
-    sleep(1) # court délai avant la prochaine boucle
+    SCREEN.clear()  # effacer l'écran
+    SCREEN.show()  # mettre à jour l'écran
+    sleep(1)  # court délai avant la prochaine boucle

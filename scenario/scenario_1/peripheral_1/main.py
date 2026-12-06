@@ -20,6 +20,7 @@ local_distance = 0
 devices_distances = {}
 energy_current = 0  # en mA
 
+
 # === Fonctions auxiliaires ===
 def advertising_payload(name=None, manufacturer_data=None):
     payload = bytearray()
@@ -29,6 +30,7 @@ def advertising_payload(name=None, manufacturer_data=None):
     if manufacturer_data:
         payload += bytes((len(manufacturer_data) + 1, 0xFF)) + manufacturer_data
     return payload
+
 
 def extract_manufacturer_data(adv_bytes):
     i = 0
@@ -42,8 +44,10 @@ def extract_manufacturer_data(adv_bytes):
         i += 1 + length
     return None
 
+
 def text_x_center(text):
     return max((SCREEN.width - len(text) * 8) // 2, 0)
+
 
 # === Tâches ===
 async def ble_task():
@@ -56,7 +60,7 @@ async def ble_task():
                 interval_us=150_000,
                 adv_data=adv_payload,
                 connectable=False,
-                timeout_ms=ADV_TIMEOUT
+                timeout_ms=ADV_TIMEOUT,
             )
             print("Advertisement done.")
         except asyncio.TimeoutError:
@@ -64,17 +68,20 @@ async def ble_task():
             pass
         await asyncio.sleep_ms(200)
 
+
 async def sensor_task():
     global local_distance
     while True:
         local_distance = DISTANCE.read()
         await asyncio.sleep(1)
 
+
 async def energy_task():
     global energy_current
     while True:
         energy_current = BATTERY.current()
         await asyncio.sleep(1)
+
 
 async def display_task():
     # Three lines centred on the screen, one text cell height plus a margin apart
@@ -88,12 +95,9 @@ async def display_task():
         SCREEN.show()
         await asyncio.sleep(0.5)
 
+
 async def main():
-    await asyncio.gather(
-        sensor_task(),
-        ble_task(),
-        energy_task(),
-        display_task()
-    )
+    await asyncio.gather(sensor_task(), ble_task(), energy_task(), display_task())
+
 
 asyncio.run(main())

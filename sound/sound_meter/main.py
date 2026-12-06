@@ -22,9 +22,9 @@ from steami import Microphone, Screen
 from steami_screen import GREEN, RED, YELLOW
 
 WINDOW_MS = 200  # one reading per window
-GAUGE_MIN = 30   # dB SPL: about the noise of the microphone
+GAUGE_MIN = 30  # dB SPL: about the noise of the microphone
 GAUGE_MAX = 100  # dB SPL: the digital clipping at the default volume
-LOUD_DB = 60     # gauge colour: green below, yellow from here
+LOUD_DB = 60  # gauge colour: green below, yellow from here
 VERY_LOUD_DB = 80  # red from here
 
 # The screen first: its frame needs one large block of RAM, which the

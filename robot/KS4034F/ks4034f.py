@@ -12,6 +12,7 @@ from servo import Servo
 
 class MotorPosition:
     """Position des moteurs sur le robot"""
+
     UPPER_LEFT = 0
     LOWER_LEFT = 1
     UPPER_RIGHT = 2
@@ -20,12 +21,14 @@ class MotorPosition:
 
 class MotorDirection:
     """Direction de rotation des moteurs"""
+
     FORWARD = 0
     BACK = 1
 
 
 class LineTrackingSensor:
     """Position des capteurs de suivi de ligne"""
+
     LEFT = 0
     CENTER = 1
     RIGHT = 2
@@ -33,18 +36,21 @@ class LineTrackingSensor:
 
 class LedCount:
     """Identifiants des LEDs colorées"""
+
     LEFT = 0x09
     RIGHT = 0x0A
 
 
 class LedState:
     """États des LEDs"""
+
     ON = 4095
     OFF = 0
 
 
 class Colors:
     """Couleurs prédéfinies (RGB en format 24-bit)"""
+
     RED = 0xFF0000
     ORANGE = 0xFFA500
     YELLOW = 0xFFFF00
@@ -66,14 +72,22 @@ class KS4034F:
 
     # Mapping des registres des moteurs
     MOTOR_REGISTERS = {
-        MotorPosition.UPPER_RIGHT: (0x01, 0x02),   # M1A, M1B
-        MotorPosition.UPPER_LEFT: (0x03, 0x04),    # M2A, M2B
-        MotorPosition.LOWER_RIGHT: (0x05, 0x06),   # M3A, M3B
-        MotorPosition.LOWER_LEFT: (0x07, 0x08)     # M4A, M4B
+        MotorPosition.UPPER_RIGHT: (0x01, 0x02),  # M1A, M1B
+        MotorPosition.UPPER_LEFT: (0x03, 0x04),  # M2A, M2B
+        MotorPosition.LOWER_RIGHT: (0x05, 0x06),  # M3A, M3B
+        MotorPosition.LOWER_LEFT: (0x07, 0x08),  # M4A, M4B
     }
 
-    def __init__(self, i2c_bus="I2CEXT", servo_pin="P0", trig_pin="P15", echo_pin="P16",
-                 line_left_pin="P3", line_center_pin="P4", line_right_pin="P10"):
+    def __init__(
+        self,
+        i2c_bus="I2CEXT",
+        servo_pin="P0",
+        trig_pin="P15",
+        echo_pin="P16",
+        line_left_pin="P3",
+        line_center_pin="P4",
+        line_right_pin="P10",
+    ):
         """
         Initialise le robot KS4034F
 
@@ -104,7 +118,7 @@ class KS4034F:
         self.line_sensors = {
             LineTrackingSensor.LEFT: Pin(line_left_pin, Pin.IN),
             LineTrackingSensor.CENTER: Pin(line_center_pin, Pin.IN),
-            LineTrackingSensor.RIGHT: Pin(line_right_pin, Pin.IN)
+            LineTrackingSensor.RIGHT: Pin(line_right_pin, Pin.IN),
         }
 
     def _i2c_write(self, reg, value):

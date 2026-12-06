@@ -48,7 +48,9 @@ async def ble_task(device_name, led):
         print(f"{device_name} sent {distance} mm to {dst} (seq {seq})")
 
         # === Receive the messages addressed to this peripheral ===
-        async with aioble.scan(SCAN_MS, interval_us=30000, window_us=30000, active=True) as scanner:
+        async with aioble.scan(
+            SCAN_MS, interval_us=30000, window_us=30000, active=True
+        ) as scanner:
             async for result in scanner:
                 name = result.name()
                 if not name or not name.startswith("STeaMi-R"):

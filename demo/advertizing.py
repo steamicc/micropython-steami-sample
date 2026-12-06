@@ -9,8 +9,8 @@ from pins import *  # Assure-toi que DISTANCE et SCREEN sont bien définis ici
 ble = bluetooth.BLE()
 ble.active(True)
 
-mac_bytes = ble.config('mac')[1]
-mac_suffix = ''.join(f'{b:02X}' for b in mac_bytes[-2:])
+mac_bytes = ble.config("mac")[1]
+mac_suffix = "".join(f"{b:02X}" for b in mac_bytes[-2:])
 device_name = f"STeaMi-{mac_suffix}"
 print("Device name:", device_name)
 
@@ -22,6 +22,7 @@ ADV_TIMEOUT = 200  # Durée de l'annonce en ms
 local_distance = 0
 devices_distances = {}  # {device_name: (distance, last_seen_ms)}
 
+
 # === Fonctions auxiliaires ===
 def advertising_payload(name=None, manufacturer_data=None):
     payload = bytearray()
@@ -31,6 +32,7 @@ def advertising_payload(name=None, manufacturer_data=None):
     if manufacturer_data:
         payload += bytes((len(manufacturer_data) + 1, 0xFF)) + manufacturer_data
     return payload
+
 
 def extract_manufacturer_data(adv_bytes):
     i = 0
@@ -44,13 +46,16 @@ def extract_manufacturer_data(adv_bytes):
         i += 1 + length
     return None
 
+
 def text_x_center(text):
     # Cellules de 8 px de large sur les deux écrans
     return max((SCREEN.width - len(text) * 8) // 2, 0)
 
+
 def text_at(text, x, y):
     # y en pixels réels : police 8x8 sur 128 px, Spleen 8x16 sur 240 px
     SCREEN.text(text, (x, y), WHITE)
+
 
 # === Tâches ===
 async def sensor_task():
@@ -63,18 +68,21 @@ async def sensor_task():
         print("Sensor task cancelled.")
         return
 
+
 async def ble_task():
     try:
         while True:
             print("BLE Task: Starting scan...")
-            async with aioble.scan(SCAN_DURATION, interval_us=30000, window_us=30000, active=True) as scanner:
+            async with aioble.scan(
+                SCAN_DURATION, interval_us=30000, window_us=30000, active=True
+            ) as scanner:
                 print("BLE Task: Scanning...")
                 async for result in scanner:
                     name = result.name()
                     if name and name.startswith("STeaMi") and name != device_name:
                         man_data = extract_manufacturer_data(result.adv_data)
                         if man_data and len(man_data) == 2:
-                            distance, = struct.unpack("h", man_data)
+                            (distance,) = struct.unpack("h", man_data)
                             devices_distances[name] = (distance, ticks_ms())
                             print(f"Received from {name}: {distance} cm")
 
@@ -88,7 +96,7 @@ async def ble_task():
                     interval_us=150_000,
                     adv_data=adv_payload,
                     connectable=False,
-                    timeout_ms=ADV_TIMEOUT
+                    timeout_ms=ADV_TIMEOUT,
                 )
                 print("Advertisement done.")
             except asyncio.TimeoutError:
@@ -98,13 +106,16 @@ async def ble_task():
         print("BLE task cancelled.")
         return
 
+
 async def display_task():
     try:
         while True:
             SCREEN.clear()
             SCREEN.title(device_name, WHITE)
             text_at(f"Me: {local_distance}", text_x_center("Me: XXX"), SCREEN.u(32))
-            recent_devices = sorted(devices_distances.items(), key=lambda item: item[1][1], reverse=True)[:4]
+            recent_devices = sorted(
+                devices_distances.items(), key=lambda item: item[1][1], reverse=True
+            )[:4]
             # Une ligne toutes les hauteurs de cellule + 2k px (10 sur 128 px, 20 sur 240 px)
             step = SCREEN.text_height() + 2 * SCREEN.k
             y = SCREEN.u(50)
@@ -117,6 +128,7 @@ async def display_task():
         print("Display task cancelled.")
         return
 
+
 async def button_task(tasks):
     while True:
         if MENU_BUTTON.value() == 0:
@@ -125,6 +137,7 @@ async def button_task(tasks):
                 t.cancel()
             break
         await asyncio.sleep(0.2)
+
 
 async def run_ble_adv():
     sensor = asyncio.create_task(sensor_task())

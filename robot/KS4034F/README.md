@@ -52,11 +52,11 @@ Positions disponibles:
 #### Mouvements de base
 ```python
 # Tous les mouvements acceptent une vitesse de 0 à 100%
-robot.move_forward(50)    # Avancer
-robot.move_backward(50)   # Reculer
-robot.turn_left(50)       # Tourner à gauche sur place
-robot.turn_right(50)      # Tourner à droite sur place
-robot.stop()              # Arrêter tous les moteurs
+robot.move_forward(50)  # Avancer
+robot.move_backward(50)  # Reculer
+robot.turn_left(50)  # Tourner à gauche sur place
+robot.turn_right(50)  # Tourner à droite sur place
+robot.stop()  # Arrêter tous les moteurs
 ```
 
 ### LEDs colorées
@@ -73,8 +73,8 @@ robot.set_led(LedCount.RIGHT, LedState.OFF)
 
 ```python
 # Définir l'angle du servo (-90 à 90 degrés)
-robot.set_servo_angle(0)    # Centre
-robot.set_servo_angle(90)   # Droite
+robot.set_servo_angle(0)  # Centre
+robot.set_servo_angle(90)  # Droite
 robot.set_servo_angle(-90)  # Gauche
 ```
 
@@ -179,13 +179,13 @@ Si votre câblage est différent, vous pouvez personnaliser les pins :
 
 ```python
 robot = KS4034F(
-    i2c_bus="I2CEXT",       # Bus I2C externe (I2C3)
-    servo_pin="P0",         # Pin du servo
-    trig_pin="P15",         # Pin trigger ultrason
-    echo_pin="P16",         # Pin echo ultrason
-    line_left_pin="P3",     # Pin capteur gauche
-    line_center_pin="P4",   # Pin capteur centre
-    line_right_pin="P10"    # Pin capteur droit
+    i2c_bus="I2CEXT",  # Bus I2C externe (I2C3)
+    servo_pin="P0",  # Pin du servo
+    trig_pin="P15",  # Pin trigger ultrason
+    echo_pin="P16",  # Pin echo ultrason
+    line_left_pin="P3",  # Pin capteur gauche
+    line_center_pin="P4",  # Pin capteur centre
+    line_right_pin="P10",  # Pin capteur droit
 )
 ```
 
