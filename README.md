@@ -145,6 +145,16 @@ the circle of the V1c.
 - `drivers-partages` — the temperature read by hand with the shared drivers (`claim()`)
 - `mes-drivers` — create the drivers of the USB disk file on the internal bus
 
+`communication`
+
+- `ble-voisins` — list the Bluetooth devices around, from the strongest signal to the weakest
+- `ble-temperature` — a Bluetooth thermometer (Environmental Sensing service)
+- `i2c-interne` — the board release and the addresses on the internal I2C bus
+- `i2c-externe` — the addresses of the modules on the external I2C bus (STEMMA QT / Qwiic)
+- `bme280-externe` — read an external BME280 module on the external I2C bus
+- `spi2` — check the external SPI bus with a wire between P14 and P15
+- `jacdac` — send a text on the Jacdac line and read it back
+
 `ecran`
 
 - `premier-programme` — a title, a value and a subtitle on the screen
@@ -176,6 +186,15 @@ the circle of the V1c.
 - `claquements` — count the claps
 - `frequence` — the dominant frequency of a sound
 - `echantillons` — read the raw samples of the microphone
+
+`stockage`
+
+- `fichier-disque-usb` — write 31 lines in the file of the USB disk (it writes: renames and appends)
+- `lire-configuration` — read the name and the revision code of the configuration zone
+- `modifier-configuration-v1a`, `modifier-configuration-v1b`, `modifier-configuration-v1c` —
+  rewrite the configuration zone (revision code and name), one program per release (it writes)
+- `echec-enregistrement` — save the configuration and handle the failure (it writes)
+- `calibration-appliquee` — the calibrations of the configuration zone applied by `steami`
 
 ## Checks
 
