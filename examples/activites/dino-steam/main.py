@@ -1,9 +1,44 @@
-import asyncio
-from pins import *
+"""Activité « Dino Steam » : une course sans fin façon « Dino Run ».
+
+Le personnage STeaMi saute par-dessus des cactus qui arrivent de plus en plus vite. Chaque
+cactus passé donne un point ; le score s'affiche en bas. Au démarrage, un écran d'accueil
+attend MENU.
+
+Boutons :
+  A     petit saut
+  B     grand saut
+  MENU  démarre la partie, la met en pause (« Pause » s'affiche, un nouvel appui la
+        reprend) et la relance après le game over.
+
+Matériel : écran de la carte (SSD1327 128x128 sur V1a et V1b, GC9A01 rond 240x240 sur V1c)
+et boutons A, B et MENU. Aucun capteur.
+
+Le jeu calcule en unités de 128 px ; `ecran.u()` les convertit en pixels réels. Un pixel de
+sprite fait `ecran.k` pixels de côté (1 sur 128 px, 2 sur l'écran rond de 240 px).
+
+Comme le croquis Arduino de même nom : « Pause » s'affiche dès l'appui sur MENU, un appui
+sur MENU fait pour démarrer ne met plus aussitôt le jeu en pause, et un appui bref sur A ou
+B entre deux images n'est pas perdu. La collision reste celle de l'original (seuil y > 70) :
+le personnage perd déjà quand son pied passe jusqu'à 3 unités au-dessus du cactus.
+
+Lancer : `mpremote mount . run main.py`, puis appuyer sur MENU.
+
+Firmware STeaMi MicroPython v0.63.3 ou plus récent.
+"""
+
+from time import sleep_ms
+
+from steami import Buttons, Screen
 from steami_screen import DARK, GREEN, WHITE
 
-# Bitmaps
-STeaMi_bitmap = bytearray(
+# L'écran en premier : son image est allouée par begin(), avant que le tas se morcelle.
+ecran = Screen()
+ecran.begin()
+boutons = Buttons()
+boutons.begin()
+
+# Bitmaps : une ligne par octet, le bit de poids fort à gauche
+BITMAP_STEAMI = bytes(
     [
         0b00111100,
         0b01111110,
@@ -19,7 +54,7 @@ STeaMi_bitmap = bytearray(
     ]
 )
 
-Cactus_bitmap = bytearray(
+BITMAP_CACTUS = bytes(
     [
         0b00100000,
         0b00101000,
@@ -30,156 +65,139 @@ Cactus_bitmap = bytearray(
     ]
 )
 
-# Boutons
-A_BUTTON = Pin("A_BUTTON", Pin.IN, Pin.PULL_UP)
-B_BUTTON = Pin("B_BUTTON", Pin.IN, Pin.PULL_UP)
-MENU_BUTTON = Pin("MENU_BUTTON", Pin.IN, Pin.PULL_UP)
+# Constantes (en unités de 128 px)
+SOL_Y = 78
+STEAMI_X = 20
+SAUT_PETIT = -5
+SAUT_GRAND = -6
 
-# Constantes
-GROUND_Y = 78
-STeaMi_X = 20
-JUMP_SMALL = -5
-JUMP_BIG = -6
+# Limites de la difficulté
+VITESSE_CACTUS_MAX = 6.0
+VITESSE_INCREMENT = 0.15
+GRAVITE_MAX = 1.5
+POS_MIN = -10
 
-# Mise à l'échelle : le jeu calcule en unités de 128 px, SCREEN.u() les
-# convertit en pixels réels. Un pixel de sprite fait SCREEN.k pixels de côté
-# (1 sur 128 px, 2 sur l'écran rond de 240 px).
-PIX = SCREEN.k
-GROUND_PX = SCREEN.u(90)  # ligne du sol, en pixels réels
+# Mise à l'échelle : un pixel de sprite fait PIX pixels réels, le sol est à SOL_PX
+PIX = ecran.k
+SOL_PX = ecran.u(90)
 
 
-# Fonctions d'affichage
-def draw_bitmap(bitmap, x, y, color):
+def dessiner_bitmap(bitmap, x, y, couleur):
     # chaque bit à 1 devient un carré de PIX x PIX pixels
-    for row, byte in enumerate(bitmap):
+    for ligne, octet in enumerate(bitmap):
         for col in range(8):
-            if byte & (0x80 >> col):
-                SCREEN.rect(x + col * PIX, y + row * PIX, PIX, PIX, color, fill=True)
+            if octet & (0x80 >> col):
+                ecran.rect(x + col * PIX, y + ligne * PIX, PIX, PIX, couleur, fill=True)
 
 
-def draw_background():
-    SCREEN.clear()
-    SCREEN.rect(0, GROUND_PX, SCREEN.width, PIX, WHITE, fill=True)
+def dessiner_fond():
+    ecran.clear()
+    ecran.rect(0, SOL_PX, ecran.width, PIX, WHITE, fill=True)
 
 
-def draw_STeaMi(x, y):
+def dessiner_steami(x, y):
     # x, y en unités de 128 px ; le bas du sprite garde sa hauteur au-dessus du sol
-    py = GROUND_PX - SCREEN.u(90 - len(STeaMi_bitmap) - y) - len(STeaMi_bitmap) * PIX
-    draw_bitmap(STeaMi_bitmap, SCREEN.u(x), py, WHITE)
+    py = SOL_PX - ecran.u(90 - len(BITMAP_STEAMI) - y) - len(BITMAP_STEAMI) * PIX
+    dessiner_bitmap(BITMAP_STEAMI, ecran.u(x), py, WHITE)
 
 
-def draw_Cactus(x):
-    # x en unités de 128 px (float accepté : SCREEN.u() rend un entier)
-    draw_bitmap(Cactus_bitmap, SCREEN.u(x), GROUND_PX - len(Cactus_bitmap) * PIX, GREEN)
+def dessiner_cactus(x):
+    # x en unités de 128 px (flottant accepté : ecran.u() rend un entier)
+    dessiner_bitmap(BITMAP_CACTUS, ecran.u(x), SOL_PX - len(BITMAP_CACTUS) * PIX, GREEN)
 
 
-async def wait_for_button(button):
-    while button.value() != 0:
-        await asyncio.sleep(0.02)
+def attendre_menu():
+    """Attend un appui sur MENU (un appui fait avant ne compte pas)."""
+    while boutons.wait_for_press() != "MENU":
+        pass
 
 
-async def menu_screen():
-    SCREEN.clear()
-    SCREEN.text("Dino Steam", "CENTER", WHITE)
-    SCREEN.subtitle("Menu to start", "A/B to jump", color=DARK)
-    SCREEN.show()
-    await wait_for_button(MENU_BUTTON)
-    await asyncio.sleep(0.2)  # Anti double appui
+def appui(nom):
+    """Un bouton compte s'il est tenu, ou s'il a été appuyé depuis l'image d'avant."""
+    vu = boutons.was_pressed(nom)
+    return vu or boutons.is_pressed(nom)
 
 
-async def game_screen():
-    pos_cactus = 120.0  # float pour vitesse décimale
-    y_steami = GROUND_Y
-    y_velocity = 0.0
+def ecran_menu():
+    ecran.clear()
+    ecran.text("Dino Steam", "CENTER", WHITE)
+    ecran.subtitle("Menu to start", "A/B to jump", color=DARK)
+    ecran.show()
+    attendre_menu()
+
+
+def partie():
+    """Une partie : rend le score quand le personnage touche un cactus."""
+    pos_cactus = 120.0  # flottant pour une vitesse décimale
+    y_steami = SOL_Y
+    vitesse_y = 0.0
     points = 0
 
     # Variables dynamiques
-    cactus_speed = 1.0  # pixels par frame (float ok)
-    gravity = 0.5
-
-    # limites
-    MAX_CACTUS_SPEED = 6.0
-    SPEED_INCREMENT = 0.15
-    MAX_GRAVITY = 1.5
-    MIN_POS = -10
+    vitesse_cactus = 1.0  # unités par image
+    gravite = 0.5
 
     while True:
-        draw_background()
+        dessiner_fond()
 
-        # Déplacement cactus (float)
-        pos_cactus -= cactus_speed
-        if pos_cactus < MIN_POS:
+        # Déplacement du cactus
+        pos_cactus -= vitesse_cactus
+        if pos_cactus < POS_MIN:
             pos_cactus = 128.0
             points += 1
 
-            # Accélération progressive + lissage
-            cactus_speed = min(cactus_speed + SPEED_INCREMENT, MAX_CACTUS_SPEED)
-            gravity = min(gravity + 0.02, MAX_GRAVITY)
+            # Accélération progressive
+            vitesse_cactus = min(vitesse_cactus + VITESSE_INCREMENT, VITESSE_CACTUS_MAX)
+            gravite = min(gravite + 0.02, GRAVITE_MAX)
 
-        # Affiche cactus (cast à l'affichage)
-        draw_Cactus(pos_cactus)
+        dessiner_cactus(pos_cactus)
 
-        # Gestion saut
-        if A_BUTTON.value() == 0 and y_steami == GROUND_Y:
-            y_velocity = JUMP_SMALL
-        if B_BUTTON.value() == 0 and y_steami == GROUND_Y:
-            y_velocity = JUMP_BIG
+        # Gestion du saut
+        saut_a = appui("A")
+        saut_b = appui("B")
+        if saut_a and y_steami == SOL_Y:
+            vitesse_y = SAUT_PETIT
+        if saut_b and y_steami == SOL_Y:
+            vitesse_y = SAUT_GRAND
 
         # Gravité
-        y_steami += y_velocity
-        y_velocity += gravity
+        y_steami += vitesse_y
+        vitesse_y += gravite
 
-        if y_steami > GROUND_Y:
-            y_steami = GROUND_Y
-            y_velocity = 0.0
+        if y_steami > SOL_Y:
+            y_steami = SOL_Y
+            vitesse_y = 0.0
 
-        draw_STeaMi(STeaMi_X, int(y_steami))
+        dessiner_steami(STEAMI_X, int(y_steami))
 
-        # Afficher le score
-        SCREEN.text("{}".format(points), "S", WHITE)
+        # Score
+        ecran.text(str(points), "S", WHITE)
 
-        # Collision (utiliser int pour comparer correctement)
+        # Collision (en entiers pour comparer correctement)
         cactus_x = int(pos_cactus)
-        if (STeaMi_X + 8 > cactus_x and STeaMi_X < cactus_x + 5) and (y_steami > 70):
-            return points  # Meurt => retourne le score
+        if STEAMI_X + 8 > cactus_x and STEAMI_X < cactus_x + 5 and y_steami > 70:
+            return points  # perdu : rend le score
 
-        # Pause menu
-        if MENU_BUTTON.value() == 0:
-            while MENU_BUTTON.value() == 0:
-                await asyncio.sleep(0.02)
-            SCREEN.text("Pause", "N", WHITE)
-            SCREEN.show()
-            while MENU_BUTTON.value() == 1:
-                await asyncio.sleep(0.02)
-            while MENU_BUTTON.value() == 0:
-                await asyncio.sleep(0.02)
+        # Pause
+        if boutons.was_pressed("MENU"):
+            ecran.text("Pause", "N", WHITE)
+            ecran.show()
+            attendre_menu()
 
-        SCREEN.show()
-        await asyncio.sleep(0.02)  # tu peux réduire cette valeur pour accélérer globalement
+        ecran.show()
+        sleep_ms(20)  # réduire cette valeur pour accélérer le jeu
 
 
-async def game_over_screen(points):
-    SCREEN.clear()
-    SCREEN.text("GAME OVER!", "N", WHITE)
-    SCREEN.text("Score: {}".format(points), "CENTER", WHITE)
+def ecran_fin(points):
+    ecran.clear()
+    ecran.text("GAME OVER!", "N", WHITE)
+    ecran.text("Score: {}".format(points), "CENTER", WHITE)
     # 15 caractères ne tiennent pas sur une ligne de l'écran rond de 240 px
-    SCREEN.subtitle("Menu to", "restart", color=DARK)
-    SCREEN.show()
-    await wait_for_button(MENU_BUTTON)
-    await asyncio.sleep(0.2)  # Anti double appui
+    ecran.subtitle("Menu to", "restart", color=DARK)
+    ecran.show()
+    attendre_menu()
 
 
-async def main():
-    await menu_screen()
-    while True:
-        score = await game_screen()
-        await game_over_screen(score)
-
-
-# Lancer le jeu
-try:
-    asyncio.run(main())
-except Exception as e:
-    # Affiche l'erreur sur le REPL pour debug
-    print("Erreur:", e)
-    raise
+ecran_menu()
+while True:
+    ecran_fin(partie())

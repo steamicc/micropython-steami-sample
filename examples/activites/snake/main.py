@@ -1,167 +1,162 @@
-import asyncio
+"""Activité « Snake dans un cercle ».
+
+Le serpent avance sur une grille de 32 x 32 cases, limitée au disque de l'écran. Il mange
+les pommes rouges et grandit ; il perd s'il touche son corps ou le bord du cercle. Le
+score s'affiche en bas, en gris foncé.
+
+Boutons :
+  A     tourne à droite (quart de tour dans le sens des aiguilles d'une montre)
+  B     tourne à gauche
+  MENU  démarre la partie et la relance après le game over.
+
+Matériel : écran de la carte (SSD1327 128x128 sur V1a et V1b, GC9A01 rond 240x240 sur V1c)
+et boutons A, B et MENU. Aucun capteur.
+
+Le jeu calcule sur une grille de 128 px (cases de 4) ; à l'écran, une case fait 4 pixels sur
+128 px (V1a, V1b) et 7 pixels sur l'écran rond de 240 px (V1c), et la grille est centrée.
+
+Comme le croquis Arduino de même nom : un appui sur A ou B tourne une seule fois, même si
+le bouton reste enfoncé ; le serpent peut entrer dans la case que sa queue quitte au même
+moment ; la première pomme n'apparaît jamais sous la tête ; si le serpent remplit tout le
+cercle, la partie s'arrête.
+
+Lancer : `mpremote mount . run main.py`, puis appuyer sur MENU.
+
+Firmware STeaMi MicroPython v0.63.3 ou plus récent.
+"""
+
 import random
-from math import sqrt
-from pins import *
+from time import sleep_ms
+
+from steami import Buttons, Screen
 from steami_screen import DARK, LIGHT, RED, WHITE
 
-# Constantes
-GRID_SIZE = 4  # taille d'une case
-CENTER_X = 64
-CENTER_Y = 64
-RADIUS = 64  # rayon du cercle
-GRID_WIDTH = 128 // GRID_SIZE
-GRID_HEIGHT = 128 // GRID_SIZE
+# L'écran en premier : son image est allouée par begin(), avant que le tas se morcelle.
+ecran = Screen()
+ecran.begin()
+boutons = Buttons()
+boutons.begin()
 
-# Le jeu calcule sur la grille de 128 px ; à l'écran, une case fait CELL
-# pixels réels (4 sur 128 px, 7 sur l'écran rond de 240 px) et la grille
-# est centrée.
-CELL = SCREEN.width // GRID_WIDTH
-ORIGIN_X = (SCREEN.width - GRID_WIDTH * CELL) // 2
-ORIGIN_Y = (SCREEN.height - GRID_HEIGHT * CELL) // 2
+# Constantes (en unités de 128 px)
+TAILLE_CASE = 4
+CENTRE_X = 64
+CENTRE_Y = 64
+RAYON = 64
+LARGEUR_GRILLE = 128 // TAILLE_CASE
+HAUTEUR_GRILLE = 128 // TAILLE_CASE
+VITESSE_MS = 150  # durée d'une image : vitesse du jeu
 
-# Directions
-UP = (0, -1)
-DOWN = (0, 1)
-LEFT = (-1, 0)
-RIGHT = (1, 0)
+# Une case fait CASE pixels réels ; la grille est centrée
+CASE = ecran.width // LARGEUR_GRILLE
+ORIGINE_X = (ecran.width - LARGEUR_GRILLE * CASE) // 2
+ORIGINE_Y = (ecran.height - HAUTEUR_GRILLE * CASE) // 2
 
-# Boutons
-A_BUTTON = Pin("A_BUTTON", Pin.IN, Pin.PULL_UP)
-B_BUTTON = Pin("B_BUTTON", Pin.IN, Pin.PULL_UP)
-MENU_BUTTON = Pin("MENU_BUTTON", Pin.IN, Pin.PULL_UP)
+# Directions dans le sens des aiguilles d'une montre : A passe à la suivante (tourne à
+# droite), B à la précédente (tourne à gauche).
+DIRECTIONS = ((1, 0), (0, 1), (-1, 0), (0, -1))  # droite, bas, gauche, haut
 
 
-# Attendre qu'un bouton soit pressé
-async def wait_for_button(button):
-    while button.value() != 0:
-        await asyncio.sleep(0.02)
+def dans_cercle(x, y):
+    """Vrai si la case est dans le cercle."""
+    dx = x * TAILLE_CASE + TAILLE_CASE // 2 - CENTRE_X
+    dy = y * TAILLE_CASE + TAILLE_CASE // 2 - CENTRE_Y
+    return dx * dx + dy * dy <= RAYON * RAYON
 
 
-# Dessine une case si elle est dans le cercle
-def draw_cell(x, y, color=WHITE):
-    px = x * GRID_SIZE + GRID_SIZE // 2
-    py = y * GRID_SIZE + GRID_SIZE // 2
-    if sqrt((px - CENTER_X) ** 2 + (py - CENTER_Y) ** 2) <= RADIUS:
-        SCREEN.rect(ORIGIN_X + x * CELL, ORIGIN_Y + y * CELL, CELL, CELL, color, fill=True)
+def dessiner_case(x, y, couleur):
+    """Dessine une case si elle est dans le cercle."""
+    if dans_cercle(x, y):
+        ecran.rect(ORIGINE_X + x * CASE, ORIGINE_Y + y * CASE, CASE, CASE, couleur, fill=True)
 
 
-# Vérifie si la case est dans le cercle
-def in_circle(x, y):
-    px = x * GRID_SIZE + GRID_SIZE // 2
-    py = y * GRID_SIZE + GRID_SIZE // 2
-    return sqrt((px - CENTER_X) ** 2 + (py - CENTER_Y) ** 2) <= RADIUS
+# Nombre de cases dans le cercle
+CASES_CERCLE = sum(
+    1 for y in range(HAUTEUR_GRILLE) for x in range(LARGEUR_GRILLE) if dans_cercle(x, y)
+)
 
 
-# Ecran de menu
-async def menu_screen():
-    SCREEN.clear()
-    SCREEN.text("SNAKE CIRCLE", "CENTER", WHITE)
-    SCREEN.subtitle("Menu to start", "A/B to move", color=LIGHT)
-    SCREEN.show()
-    await wait_for_button(MENU_BUTTON)
-    await asyncio.sleep(0.2)
+def attendre_menu():
+    """Attend un appui sur MENU (un appui fait avant ne compte pas)."""
+    while boutons.wait_for_press() != "MENU":
+        pass
 
 
-# Ecran de jeu
-async def game_screen():
-    # Initialisation du serpent
-    snake = [(GRID_WIDTH // 2, GRID_HEIGHT // 2)]
-    direction = RIGHT
+def ecran_menu():
+    ecran.clear()
+    ecran.text("SNAKE CIRCLE", "CENTER", WHITE)
+    ecran.subtitle("Menu to start", "A/B to move", color=LIGHT)
+    ecran.show()
+    attendre_menu()
 
-    # Génère la pomme dans le cercle
+
+def nouvelle_pomme(serpent):
+    """Nouvelle pomme dans le cercle, hors du serpent."""
     while True:
-        food = (
-            random.randint(0, GRID_WIDTH - 1),
-            random.randint(0, GRID_HEIGHT - 1),
-        )
-        if in_circle(food[0], food[1]):
-            break
+        pomme = (random.randint(0, LARGEUR_GRILLE - 1), random.randint(0, HAUTEUR_GRILLE - 1))
+        if dans_cercle(pomme[0], pomme[1]) and pomme not in serpent:
+            return pomme
 
+
+def partie():
+    """Une partie : rend le score à la fin."""
+    serpent = [(LARGEUR_GRILLE // 2, HAUTEUR_GRILLE // 2)]  # de la tête à la queue
+    direction = 0  # vers la droite
+    pomme = nouvelle_pomme(serpent)
     score = 0
 
     while True:
-        SCREEN.clear()
+        ecran.clear()
 
-        # Lecture boutons : simple mapping
-        if A_BUTTON.value() == 0 and direction == DOWN:
-            direction = LEFT
-        elif A_BUTTON.value() == 0 and direction == LEFT:
-            direction = UP
-        elif A_BUTTON.value() == 0 and direction == UP:
-            direction = RIGHT
-        elif A_BUTTON.value() == 0 and direction == RIGHT:
-            direction = DOWN
-        elif B_BUTTON.value() == 0 and direction == DOWN:
-            direction = RIGHT
-        elif B_BUTTON.value() == 0 and direction == RIGHT:
-            direction = UP
-        elif B_BUTTON.value() == 0 and direction == UP:
-            direction = LEFT
-        elif B_BUTTON.value() == 0 and direction == LEFT:
-            direction = DOWN
+        # Lecture des boutons : un appui, un quart de tour
+        if boutons.was_pressed("A"):
+            direction = (direction + 1) % 4
+        elif boutons.was_pressed("B"):
+            direction = (direction + 3) % 4
 
         # Déplacement du serpent
-        head_x, head_y = snake[0]
-        dx, dy = direction
-        new_head = (head_x + dx, head_y + dy)
+        dx, dy = DIRECTIONS[direction]
+        tete = (serpent[0][0] + dx, serpent[0][1] + dy)
+        mange = tete == pomme
 
-        # Collision avec soi-même ou sortie du cercle ?
-        if new_head in snake or not in_circle(new_head[0], new_head[1]):
-            return score  # Game over
+        # Collision avec soi-même ou sortie du cercle ? Si le serpent ne mange pas, sa
+        # queue libère sa case à ce tour : elle ne compte pas.
+        if not dans_cercle(tete[0], tete[1]) or (
+            tete in serpent and (mange or tete != serpent[-1])
+        ):
+            return score  # game over
 
-        # Ajout nouvelle tête
-        snake.insert(0, new_head)
-
-        # Vérifie si on mange la pomme
-        if new_head == food:
+        # Ajout de la nouvelle tête ; sans pomme, la queue s'en va
+        serpent.insert(0, tete)
+        if mange:
             score += 1
-            # Nouvelle pomme dans le cercle
-            while True:
-                food = (
-                    random.randint(0, GRID_WIDTH - 1),
-                    random.randint(0, GRID_HEIGHT - 1),
-                )
-                if food not in snake and in_circle(food[0], food[1]):
-                    break
+            if len(serpent) >= CASES_CERCLE:
+                return score  # plus de place pour une pomme
+            pomme = nouvelle_pomme(serpent)
         else:
-            # sinon, enlève la queue
-            snake.pop()
+            serpent.pop()
 
-        # Score (en bas, dans le cercle : tracé en premier et en gris foncé,
-        # le serpent et la pomme passent par-dessus)
-        SCREEN.text("{}".format(score), "S", DARK)
+        # Score (en bas, dans le cercle : tracé en premier et en gris foncé, le serpent et
+        # la pomme passent par-dessus)
+        ecran.text(str(score), "S", DARK)
 
-        # Dessine serpent
-        for x, y in snake:
-            draw_cell(x, y, WHITE)
+        for x, y in serpent:
+            dessiner_case(x, y, WHITE)
+        dessiner_case(pomme[0], pomme[1], RED)
 
-        # Dessine pomme
-        draw_cell(food[0], food[1], RED)
-
-        SCREEN.show()
-        await asyncio.sleep(0.15)  # vitesse du jeu
+        ecran.show()
+        sleep_ms(VITESSE_MS)
 
 
-async def game_over_screen(score):
-    SCREEN.clear()
-    SCREEN.text("GAME OVER", "N", WHITE)
-    SCREEN.text("Score: {}".format(score), "CENTER", WHITE)
+def ecran_fin(score):
+    ecran.clear()
+    ecran.text("GAME OVER", "N", WHITE)
+    ecran.text("Score: {}".format(score), "CENTER", WHITE)
     # 15 caractères ne tiennent pas sur une ligne de l'écran rond de 240 px
-    SCREEN.subtitle("Menu to", "restart", color=LIGHT)
-    SCREEN.show()
-    await wait_for_button(MENU_BUTTON)
-    await asyncio.sleep(0.2)
+    ecran.subtitle("Menu to", "restart", color=LIGHT)
+    ecran.show()
+    attendre_menu()
 
 
-async def main():
-    await menu_screen()
-    while True:
-        score = await game_screen()
-        await game_over_screen(score)
-
-
-try:
-    asyncio.run(main())
-except Exception as e:
-    print("Erreur:", e)
-    raise
+ecran_menu()
+while True:
+    ecran_fin(partie())
