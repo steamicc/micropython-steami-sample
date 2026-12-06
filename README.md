@@ -26,7 +26,7 @@ Each example is a folder `examples/<page>/<example>/` containing a `main.py` scr
 * **Firmware**: the STeaMi MicroPython firmware **v0.31.0 or later** (`steami-micropython-firmware-vX.Y.Z.hex`) from the [micropython-steami-lib releases](https://github.com/steamicc/micropython-steami-lib/releases); the latest is [v0.44.0](https://github.com/steamicc/micropython-steami-lib/releases/tag/v0.44.0). It includes the drivers, the `steami` layer (with `steami.Screen`) and `aioble`.
 * **Tooling**: [mpremote](https://docs.micropython.org/en/latest/reference/mpremote.html) (official MicroPython tool)
 
-The microphone examples use the microphone through `steami.Microphone` and need **v0.44.0 or later** (the details are in the docstring of each example).
+The microphone examples use the microphone through `steami.Microphone` and need **v0.63.3 or later** (the details are in the docstring of each example).
 
 The examples that draw on the screen space their text with `SCREEN.text_height()`, which first ships in [v0.31.0](https://github.com/steamicc/micropython-steami-lib/releases/tag/v0.31.0). On v0.30.x they stop with `AttributeError: text_height`; before v0.30.0, `steami.Screen` does not exist yet and `from steami import Screen` fails with an `ImportError`.
 

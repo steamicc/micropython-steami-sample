@@ -22,12 +22,10 @@ Réglages :
   HOLD_OFF_MS  300 ms ; le monter si un claquement compte deux fois, le baisser si des
                claquements rapides sont manqués.
 
-Le microphone PDM IMP34DT05 de la carte se lit avec `steami.Microphone`, sur toutes les
-révisions (V1a, V1b, V1c). Il faut le firmware STeaMi MicroPython v0.44.0 ou plus récent
-(micropython-steami-lib) : le pilote a une partie en C, gelée dans le firmware, donc copier
-des fichiers .py sur un firmware plus ancien ne suffit pas. Avant la v0.43.0, `from steami
-import Microphone` s'arrête sur `AttributeError: Microphone` ; la v0.43.0 a le microphone
-mais n'applique pas l'étalonnage enregistré sur la carte.
+Firmware STeaMi MicroPython v0.63.3 ou plus récent. Le microphone PDM IMP34DT05 de la carte
+se lit avec `steami.Microphone`, sur toutes les révisions (V1a, V1b, V1c). Le pilote a une
+partie en C, gelée dans le firmware : il faut flasher le firmware, copier des fichiers .py ne
+suffit pas.
 
 Créer l'écran avant le microphone : le microphone prend environ 6600 octets de RAM (tampons
 DMA, anneau d'échantillons, filtre), et l'image de l'écran demande un gros bloc (28 800 octets
