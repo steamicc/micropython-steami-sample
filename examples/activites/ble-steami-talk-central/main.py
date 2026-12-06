@@ -1,140 +1,172 @@
+"""Activité « Dialogue entre cartes STeaMi en BLE, côté central ».
+
+L'autre carte fait tourner ble-steami-talk-peripheral (une autre carte peut en faire
+tourner la version Arduino : mêmes UUID).
+
+La carte, nommée Client- suivi des 2 derniers octets de son adresse, cherche en boucle
+(scans de 1 s) les cartes STeaMi-xxxx et les liste dans un menu : A descend, B remonte,
+MENU se connecte à la carte choisie. Connectée, elle écrit son nom dans la
+caractéristique 12345678-1234-5678-1234-56789abcdef0 du service 0x181A, puis lit chaque
+seconde la distance (caractéristique 0x2A6E, int16 petit-boutiste, en mm) et l'affiche.
+MENU se déconnecte et relance la recherche.
+
+Matériel : radio BLE, boutons A, B et MENU et écran de la carte.
+
+Si la connexion échoue, le programme reprend la recherche ; la console série
+(`mpremote`) détaille chaque étape (« Connecting to », « Connection timeout »,
+« Service discovery failed », « Disconnected »).
+
+Si la radio ne répond pas (« BLE timeout »), mettre à jour la pile sans fil de la carte
+(https://steamicc.github.io/steami-tools/webusb-wireless-stack/index.html) : après la
+mise à jour, `bluetooth.BLE().active(True)` doit renvoyer True.
+
+Firmware STeaMi MicroPython v0.63.3 ou plus récent.
+"""
+
 import asyncio
-import aioble
-import bluetooth
 import struct
 
-from pins import *
+from steami import Buttons, Screen
 
-# UUIDs
-_ENV_SENSE_UUID = bluetooth.UUID(0x181A)
-_ENV_SENSE_TEMP_UUID = bluetooth.UUID(0x2A6E)
-_DEVICE_NAME_UUID = bluetooth.UUID("12345678-1234-5678-1234-56789abcdef0")
+ecran = Screen()
+ecran.begin()  # en premier : l'image prend beaucoup de mémoire
+boutons = Buttons()
+boutons.begin()
 
-# Identité du central basée sur son MAC
+import aioble  # noqa: E402  (après ecran.begin() : le tampon de l'écran est alloué d'un bloc)
+import bluetooth  # noqa: E402
+
+# UUID
+UUID_SERVICE = bluetooth.UUID(0x181A)
+UUID_DISTANCE = bluetooth.UUID(0x2A6E)
+UUID_NOM = bluetooth.UUID("12345678-1234-5678-1234-56789abcdef0")
+
+# Identité du central, d'après son adresse
 ble = bluetooth.BLE()
 ble.active(True)
-mac_bytes = ble.config("mac")[1]
-mac_suffix = "".join(f"{b:02X}" for b in mac_bytes[-2:])
-device_name = f"Client-{mac_suffix}"
-print("Central device name:", device_name)
+suffixe = "".join(f"{b:02X}" for b in ble.config("mac")[1][-2:])
+nom_carte = f"Client-{suffixe}"
+print("Central device name:", nom_carte)
 
-# Globales
-discovered_devices = []
-selected_index = 0
-scan_active = True
-active_connection = None
+appareils = []  # résultats du dernier scan complet : le menu
+choix = 0
+scan_actif = True
+connexion_active = None
 
 
-# Affichage
-async def display_task():
-    global selected_index, discovered_devices
+def afficher_menu(noms, index):
+    if not noms:
+        ecran.text("No device", "CENTER")
+    else:
+        # Sans le préfixe commun : sur 240 px, "> STeaMi-XXXX" serait coupé
+        noms = [n[len("STeaMi-") :] if n.startswith("STeaMi-") else n for n in noms]
+        ecran.menu(noms, index)
+
+
+async def tache_affichage():
     while True:
-        if scan_active:
-            SCREEN.clear()
-            SCREEN.text(device_name, "N")
-            display_menu(discovered_devices, selected_index)
-            SCREEN.show()
+        if scan_actif:
+            ecran.clear()
+            ecran.text(nom_carte, "N")
+            afficher_menu([a.name() for a in appareils], choix)
+            ecran.show()
         await asyncio.sleep(0.1)
 
 
-# Boutons
-async def button_task():
-    global selected_index, discovered_devices, scan_active, active_connection
+async def tache_boutons():
+    global choix, scan_actif, connexion_active
     while True:
-        button = await wait_for_button()
-        if button == "A" and discovered_devices:
-            selected_index = (selected_index + 1) % len(discovered_devices)
-        elif button == "B" and discovered_devices:
-            selected_index = (selected_index - 1) % len(discovered_devices)
-        elif button == "MENU":
-            if scan_active:
-                if not discovered_devices:
+        a = boutons.was_pressed("A")
+        b = boutons.was_pressed("B")
+        menu = boutons.was_pressed("MENU")
+        if a and appareils:
+            choix = (choix + 1) % len(appareils)
+        if b and appareils:
+            choix = (choix - 1) % len(appareils)
+        if menu:
+            if scan_actif:
+                if not appareils:
                     print("No devices found.")
-                    continue
-                scan_active = False
-                selected = discovered_devices[selected_index]
-                print(f"Connecting to {selected.name()} @ {selected.device.addr_hex()}")
-                asyncio.create_task(connect_to_device(selected.device, selected.name()))
+                else:
+                    scan_actif = False
+                    cible = appareils[choix]
+                    print(f"Connecting to {cible.name()} @ {cible.device.addr_hex()}")
+                    asyncio.create_task(connecter(cible.device, cible.name()))
             else:
-                if active_connection:
+                if connexion_active:
                     print("Disconnecting...")
-                    await active_connection.disconnect()
-                    active_connection = None
-                scan_active = True
+                    await connexion_active.disconnect()
+                    connexion_active = None
+                scan_actif = True
         await asyncio.sleep(0.1)
 
 
-# Connexion + envoi du nom
-async def connect_to_device(device, name):
-    global active_connection, scan_active
-
+async def connecter(appareil, nom):
+    """Connexion, envoi du nom, puis lecture de la distance chaque seconde."""
+    global connexion_active, scan_actif
     try:
-        connection = await device.connect(timeout_ms=5000)
-        active_connection = connection
+        connexion = await appareil.connect(timeout_ms=5000)
+        connexion_active = connexion
     except asyncio.TimeoutError:
         print("Connection timeout")
-        scan_active = True
+        scan_actif = True
         return
 
-    async with connection:
+    async with connexion:
         try:
-            service = await connection.service(_ENV_SENSE_UUID)
-            temp_char = await service.characteristic(_ENV_SENSE_TEMP_UUID)
-            name_char = await service.characteristic(_DEVICE_NAME_UUID)
-
-            # 🔽 Écrire notre nom dans la caractéristique
-            await name_char.write(device_name.encode())
-            print("Nom envoyé :", device_name)
-
+            service = await connexion.service(UUID_SERVICE)
+            car_distance = await service.characteristic(UUID_DISTANCE)
+            car_nom = await service.characteristic(UUID_NOM)
+            await car_nom.write(nom_carte.encode())
+            print("Nom envoyé :", nom_carte)
         except Exception as e:
             print("Service discovery failed:", e)
-            scan_active = True
+            scan_actif = True
             return
 
-        while connection.is_connected() and not scan_active:
+        while connexion.is_connected() and not scan_actif:
             try:
-                raw = await temp_char.read()
-                distance_mm = struct.unpack("<h", raw)[0]
-                print("Distance:", distance_mm)
-
-                SCREEN.clear()
-                SCREEN.text(name, "N")
-                SCREEN.text(f"{distance_mm} mm", "CENTER")
-                SCREEN.show()
+                brut = await car_distance.read()
+                (mm,) = struct.unpack("<h", brut)
+                print("Distance:", mm)
+                ecran.clear()
+                ecran.text(nom, "N")
+                ecran.text(f"{mm} mm", "CENTER")
+                ecran.show()
             except Exception as e:
                 print("Read error:", e)
                 break
-
             await asyncio.sleep(1)
 
         print("Disconnected")
-        active_connection = None
-        scan_active = True
+        connexion_active = None
+        scan_actif = True
 
 
-# Scan
-async def scan_task():
-    global discovered_devices
+async def tache_scan():
+    """Scans de 1 s, une pause de 0,1 s, et ainsi de suite."""
+    global appareils, choix
     while True:
-        if scan_active:
+        if scan_actif:
             print("--- Scanning ---")
-            devices = []
+            trouves = []
             async with aioble.scan(
                 1000, interval_us=30000, window_us=30000, active=True
             ) as scanner:
-                async for result in scanner:
-                    name = result.name()
-                    if name and name.startswith("STeaMi"):
-                        if result.device not in [d.device for d in devices]:
-                            print(f"Found: {name}")
-                            devices.append(result)
-            discovered_devices = devices
+                async for resultat in scanner:
+                    nom = resultat.name()
+                    if nom and nom.startswith("STeaMi"):
+                        if resultat.device not in [t.device for t in trouves]:
+                            print(f"Found: {nom}")
+                            trouves.append(resultat)
+            # Le choix est recadré quand la liste rétrécit
+            appareils = trouves
+            choix = min(choix, len(appareils) - 1) if appareils else 0
         await asyncio.sleep(0.1)
 
 
-# Main
 async def main():
-    await asyncio.gather(scan_task(), display_task(), button_task())
+    await asyncio.gather(tache_scan(), tache_affichage(), tache_boutons())
 
 
 asyncio.run(main())
