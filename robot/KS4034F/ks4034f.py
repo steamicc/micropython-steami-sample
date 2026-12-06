@@ -4,8 +4,10 @@ Inspirée de la bibliothèque MakeCode de Keyestudio (référence, pas un portag
 """
 
 from machine import I2C
-from pyb import Pin, Timer
+from pyb import Pin
 from time import sleep_us, ticks_us, ticks_diff
+
+from servo import Servo
 
 
 class MotorPosition:
@@ -77,7 +79,7 @@ class KS4034F:
 
         Args:
             i2c_bus: Bus I2C (par défaut "I2CEXT", le bus externe I2C3)
-            servo_pin: Pin du servo moteur (par défaut 14)
+            servo_pin: Pin du servo moteur (par défaut P0)
             trig_pin: Pin trigger du capteur ultrason (par défaut 15)
             echo_pin: Pin echo du capteur ultrason (par défaut 16)
             line_left_pin: Pin du capteur de ligne gauche (par défaut 3)
@@ -87,13 +89,11 @@ class KS4034F:
         # Initialisation I2C
         self.i2c = I2C(i2c_bus)
 
-        # Initialisation du servo avec Timer (pour STM32)
+        # Servo de la tourelle : P0 (PC4) n'a pas de canal de timer, le module
+        # servo.py produit les impulsions par interruptions (Timer 2), comme la
+        # bibliothèque Servo d'Arduino. Les impulsions démarrent au premier angle.
         self.servo_pin = servo_pin
-        # pyb.Pin nécessite le mode OUT_PP pour PWM
-        self.servo_pin_obj = Pin(servo_pin, Pin.OUT_PP)
-        # Sur STM32, on utilise pyb.Timer pour PWM
-        self.servo_timer = None
-        self.servo_channel = None
+        self.servo = Servo(servo_pin)
 
         # Initialisation capteur ultrason
         self.trig = Pin(trig_pin, Pin.OUT_PP)
@@ -225,79 +225,10 @@ class KS4034F:
         Args:
             angle: Angle en degrés (-90 à 90)
 
-        Note:
-            Sur certaines cartes comme la STEAMI, la pin P14 (PB14) ne supporte pas le PWM.
-            Le servo ne sera pas fonctionnel dans ce cas.
+        Le servo garde sa position jusqu'au prochain appel ou à cleanup().
         """
-        # Marquer comme tenté si c'est la première fois
-        if self.servo_timer is None and self.servo_channel is None:
-            print(f"Tentative d'initialisation du servo sur {self.servo_pin}...")
-
-            # Essayer différents timers jusqu'à en trouver un qui fonctionne
-            success = False
-            for timer_id in [1, 2, 3, 4, 5, 8, 12, 15, 16, 17]:
-                if success:
-                    break
-
-                try:
-                    print(f"  Essai Timer {timer_id}...")
-                    test_timer = Timer(timer_id, freq=50)
-
-                    # Essayer différents canaux
-                    for channel_id in [1, 2, 3, 4]:
-                        try:
-                            print(f"    Essai Canal {channel_id}...", end=" ")
-                            test_channel = test_timer.channel(
-                                channel_id,
-                                Timer.PWM,
-                                pin=self.servo_pin_obj
-                            )
-                            # Succès !
-                            self.servo_timer = test_timer
-                            self.servo_channel = test_channel
-                            print("OK!")
-                            print(f"✓ Servo initialisé: Timer {timer_id}, Canal {channel_id}")
-                            success = True
-                            break
-                        except Exception as e:
-                            # Ce canal ne fonctionne pas, continuer
-                            print(f"Échec ({type(e).__name__}: {e})")
-
-                    if not success:
-                        # Aucun canal n'a fonctionné, libérer le timer
-                        test_timer.deinit()
-
-                except Exception as e:
-                    # Ce timer n'existe pas ou n'est pas disponible
-                    print(f"  Timer {timer_id} non disponible ({type(e).__name__})")
-                    continue
-
-            if not success:
-                # Marquer comme indisponible (utiliser False au lieu de None)
-                self.servo_timer = False
-                self.servo_channel = False
-                print(f"✗ ATTENTION: La pin {self.servo_pin} ne supporte pas le PWM")
-                print("  Le servo moteur ne sera pas fonctionnel.")
-                print("  Si vous avez besoin du servo, reconnectez-le sur une pin PWM")
-                print("  (PA_0/P0, PA_1/P1, PA_2/P2, PA_8/P11 selon la carte)")
-                return
-
-        # Si le servo n'est pas disponible, ne rien faire
-        if self.servo_channel is False:
-            return
-
-        angle = max(-90, min(90, angle))  # Limiter entre -90 et 90
-
-        # Convertir l'angle en largeur d'impulsion
-        # Servo standard: 1ms (-90°) à 2ms (+90°) avec signal 50Hz (20ms période)
-        pulse_width_ms = 1.5 + (angle / 90.0) * 0.5  # 1ms à 2ms
-        duty_percent = (pulse_width_ms / 20.0) * 100  # Convertir en %
-
-        # Appliquer le duty cycle
-        try:
-            self.servo_channel.pulse_width_percent(int(duty_percent))
-        except Exception as e:
-            print(f"Erreur lors du contrôle du servo: {e}")
+        # Servo standard : 1 ms (-90°) à 2 ms (+90°), une impulsion toutes les 20 ms
+        self.servo.angle(angle)
 
     def read_line_sensor(self, sensor):
         """
@@ -363,8 +294,4 @@ class KS4034F:
     def cleanup(self):
         """Nettoie les ressources (arrête les moteurs et le servo)"""
         self.stop()
-        if self.servo_timer is not None and self.servo_timer is not False:
-            try:
-                self.servo_timer.deinit()
-            except Exception:
-                pass
+        self.servo.detach()
