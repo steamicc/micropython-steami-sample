@@ -159,8 +159,23 @@ the circle of the V1c.
 
 `io`
 
+- `attendre-un-appui` — wait for a press and print the name of the button
+- `appuis-boucle-lente` — count the presses of A and UP between two slow reads
+- `callbacks-dpad` — count the presses of UP with an expander callback and with `Buttons`
+- `sept-couleurs` — the seven colours of the RGB LED, with the pins
+- `au-clair-de-la-lune` — a tune on the buzzer
+- `sortie-numerique` — blink an external LED on P0
+- `entree-numerique` — read a contact on P1
+- `entree-analogique` — read a voltage on P2
+- `pwm` — fade an external LED on P10 with a PWM signal
 - `compteur-de-tapes` — count the taps of the seven buttons for 20 s, live on the screen
 - `leds-boutons` — A, B and MENU toggle the red, green and blue LEDs
+
+`microphone`
+
+- `claquements` — count the claps
+- `frequence` — the dominant frequency of a sound
+- `echantillons` — read the raw samples of the microphone
 
 ## Checks
 
