@@ -139,6 +139,24 @@ the circle of the V1c.
 
 - `reference-xiaomi` — compare the temperature and humidity of the board with a Xiaomi sensor
 
+`carte`
+
+- `toutes-les-cartes` — temperature, pressure, altitude and distance with the classes of `steami`
+- `drivers-partages` — the temperature read by hand with the shared drivers (`claim()`)
+- `mes-drivers` — create the drivers of the USB disk file on the internal bus
+
+`ecran`
+
+- `premier-programme` — a title, a value and a subtitle on the screen
+- `formes`, `texte`, `couleurs` — shapes, centred text and colour bands
+- `humidite` — the humidity as a title, a value and a bar
+- `jauge` — the distance on a ring gauge
+- `graphe` — the last 30 distances as a curve
+- `menu` — a menu whose selection moves by itself
+- `boussole` — a compass rose
+- `montre` — an analogue watch
+- `visages` — a custom pixel-art face
+
 `io`
 
 - `compteur-de-tapes` — count the taps of the seven buttons for 20 s, live on the screen
