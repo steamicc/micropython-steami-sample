@@ -20,7 +20,7 @@ Pick the role with the D-PAD (**UP**/**DOWN**, **RIGHT** to confirm):
 - **BEACON**: then choose `Beacon_M1`, `Beacon_M2` or `Beacon_M3`. Place the beacons in a triangle around the room. **LEFT** returns to the menu.
 - **SCANNER**: walk around with the board. Each **RIGHT** press records one point; **LEFT** stops and saves.
 
-Starting the scanner mode erases the flash: copy `RSSI_MAP.CSV` from the board's USB drive before starting a new session.
+Starting the scanner mode erases the flash, after a confirmation when it already holds a file: copy `RSSI_MAP.CSV` from the board's USB drive before starting a new session.
 
 ## CSV format
 
