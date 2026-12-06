@@ -155,6 +155,13 @@ the circle of the V1c.
 
 - `inclinee` — the heading of a tilted board, flat and tilt-compensated
 
+`bq27441`
+
+- `battery-logger` — log the battery every minute to the file of the USB disk (it writes)
+- `charging-monitor` — the charge state, the percentage, the current and the time left on the screen
+- `low-battery-alert` — blink the LED at 20 % and sound the buzzer at 5 %
+- `tamagotchi` — a creature that ages with the battery and is fed or played with using the D-PAD
+
 `carte`
 
 - `toutes-les-cartes` — temperature, pressure, altitude and distance with the classes of `steami`
