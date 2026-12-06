@@ -1,7 +1,8 @@
 """Écran : premier programme.
 
 Affiche une fois un titre, une température fixe (21,5 °C) et un sous-titre, puis s'arrête :
-l'image reste à l'écran.
+l'image reste à l'écran. Si l'écran ne démarre pas, la console série (`mpremote`) écrit « Pas
+d'écran : » suivi de la cause, et rien n'est dessiné.
 
 Matériel : écran de la carte, aucun montage.
 
@@ -18,10 +19,11 @@ Lancer depuis le dossier du programme : `mpremote mount . run main.py`.
 from steami import Screen
 
 screen = Screen()
-screen.begin()  # réserve l'image en mémoire, au début du programme
-
-screen.clear()
-screen.title("STeaMi")
-screen.value(21.5, unit="°C", label="TEMP")
-screen.subtitle("Bonjour !")
-screen.show()
+if screen.begin():  # réserve l'image en mémoire, au début du programme
+    screen.clear()
+    screen.title("STeaMi")
+    screen.value(21.5, unit="°C", label="TEMP")
+    screen.subtitle("Bonjour !")
+    screen.show()
+else:
+    print("Pas d'écran :", screen.error())

@@ -1,10 +1,10 @@
 """Écran : le menu.
 
-Affiche un menu de sept éléments dont la sélection descend toute seule, un élément toutes les
-800 ms, puis revient au premier. Boucle sans fin (Ctrl-C pour arrêter). Aucun bouton n'est lu.
+Affiche le titre « Menu » et une liste de quatre éléments (Température, Humidité, Pression,
+Boussole). Les boutons UP et DOWN du D-PAD déplacent la sélection ; elle fait le tour de la
+liste (au-dessus du premier, elle revient au dernier). Boucle sans fin (Ctrl-C pour arrêter).
 
-Matériel : écran de la carte, aucun montage. L'écran de 128 px montre 6 lignes, celui de 240 px
-en montre 5 : la liste défile pour garder la sélection visible.
+Matériel : écran et D-PAD de la carte, aucun montage.
 
 Selon la révision : GC9A01 rond couleur de 240 px sur une V1c, SSD1327 rond de 128 px à 16
 niveaux de gris sur une V1a ou une V1b. Le dessin s'adapte à l'écran de la carte.
@@ -16,17 +16,23 @@ Lancer depuis le dossier du programme : `mpremote mount . run main.py`.
 
 from time import sleep_ms
 
-from steami import Screen
+from steami import Buttons, Screen
 
 screen = Screen()
 screen.begin()
+boutons = Buttons()
+boutons.begin()
 
-elements = ["Accueil", "Mesures", "Graphe", "Boussole", "Montre", "Réglages", "À propos"]
+elements = ["Température", "Humidité", "Pression", "Boussole"]
 choix = 0
 
 while True:
+    if boutons.was_pressed("UP"):
+        choix = (choix - 1) % len(elements)  # au-dessus du premier : le dernier
+    if boutons.was_pressed("DOWN"):
+        choix = (choix + 1) % len(elements)  # l'indice reste dans la liste
     screen.clear()
+    screen.title("Menu")
     screen.menu(elements, selected=choix)
     screen.show()
-    choix = (choix + 1) % len(elements)  # l'indice reste dans la liste
-    sleep_ms(800)
+    sleep_ms(20)
