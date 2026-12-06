@@ -281,6 +281,11 @@ the circle of the V1c.
   disk (V1a and V1b only; it writes)
 - `humidity-alert` — the buzzer beeps twice when the humidity goes above 70 %RH (V1a and V1b only)
 
+`wsen-pads`
+
+- `weather-station` — the pressure and the temperature every 5 s, appended to the file of the USB
+  disk (V1a and V1b only; it writes)
+
 ## Checks
 
 The CI runs two checks on every pull request:
