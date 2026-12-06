@@ -13,11 +13,10 @@ micropython-steami-sample/
 │
 ├── examples/<page>/<example>/main.py   # One folder per example, standalone
 ├── modules/                            # Reference copy of the shared modules
-├── legacy/                             # Former group READMEs
 └── scripts/                            # Repository checks
 ```
 
-Each example is a folder `examples/<page>/<example>/` containing a `main.py` script and the helper modules it imports (`pins.py`, etc.), copied next to it: an example needs nothing outside its folder. The shared modules have a reference copy in `modules/` (see [`modules/README.md`](modules/README.md)). The former group READMEs (battery, BLE, KS4034F robot, scenarios, sound) are kept in `legacy/`.
+Each example is a folder `examples/<page>/<example>/` containing a `main.py` script and the helper modules it imports (`pins.py`, etc.), copied next to it: an example needs nothing outside its folder. The shared modules have a reference copy in `modules/` (see [`modules/README.md`](modules/README.md)).
 
 ---
 
@@ -27,7 +26,7 @@ Each example is a folder `examples/<page>/<example>/` containing a `main.py` scr
 * **Firmware**: the STeaMi MicroPython firmware **v0.31.0 or later** (`steami-micropython-firmware-vX.Y.Z.hex`) from the [micropython-steami-lib releases](https://github.com/steamicc/micropython-steami-lib/releases); the latest is [v0.44.0](https://github.com/steamicc/micropython-steami-lib/releases/tag/v0.44.0). It includes the drivers, the `steami` layer (with `steami.Screen`) and `aioble`.
 * **Tooling**: [mpremote](https://docs.micropython.org/en/latest/reference/mpremote.html) (official MicroPython tool)
 
-The microphone examples use the microphone through `steami.Microphone` and need **v0.44.0 or later** (see [`legacy/sound/README.md`](legacy/sound/README.md)).
+The microphone examples use the microphone through `steami.Microphone` and need **v0.44.0 or later** (the details are in the docstring of each example).
 
 The examples that draw on the screen space their text with `SCREEN.text_height()`, which first ships in [v0.31.0](https://github.com/steamicc/micropython-steami-lib/releases/tag/v0.31.0). On v0.30.x they stop with `AttributeError: text_height`; before v0.30.0, `steami.Screen` does not exist yet and `from steami import Screen` fails with an `ImportError`.
 
@@ -94,13 +93,13 @@ The layouts are designed for 128 px and scaled on the 240 px screen, and the tex
 * `examples/io/leds-boutons/` — toggle the RGB LEDs with the A, B and MENU buttons
 * `examples/io/compteur-de-tapes/` — count the taps of the seven buttons for 20 s, live on the screen (firmware v0.38.7 or later)
 * `examples/activites/pwm-servo-sweep/` — sweep a servo motor with PWM
-* `examples/activites/ble-beacon/` to `examples/activites/ble-trilateration/` — BLE localization path, from a beacon to indoor positioning (see `legacy/ble/README.md`)
+* `examples/activites/ble-beacon/` to `examples/activites/ble-trilateration/` — BLE localization path, from a beacon to indoor positioning
 * `examples/activites/ble-steami-adv/` — share distance readings between boards through BLE advertising
 * `examples/activites/ble-steami-talk-central/` and `examples/activites/ble-steami-talk-peripheral/` — central and peripheral exchanging data over a BLE connection
 * `examples/activites/dino-steam/` — a simple endless runner game
 * `examples/activites/battery-*/` — measure the current drawn by each peripheral
 * `examples/activites/scenario-*/` — multi-board BLE mesh scenarios
-* `examples/activites/sound-meter/`, `clap-led/`, `tuner/` and `buzzer-self-test/` — the microphone examples (see `legacy/sound/README.md`)
+* `examples/activites/sound-meter/`, `clap-led/`, `tuner/` and `buzzer-self-test/` — the microphone examples
 
 ---
 
