@@ -1,81 +1,85 @@
-from pins import *
-import math
-from time import sleep
+"""Sous-menu SCREEN : quatre démos graphiques, TEXT (les caractères ASCII en couleurs), GRAY
+(bandes de gris), ANIM (cube 3D qui tourne) et STEAMI (un visage qui cligne de l'œil) ; MENU
+quitte une démo.
 
+Comme le croquis Arduino : chaque démo surveille un nouvel appui sur MENU (`was_pressed`),
+au lieu d'attendre en boucle active sans anti-rebond, et STEAMI ne rate plus MENU entre deux
+images. Tout s'adapte à l'écran : 128 px sur V1a/V1b, rond 240 px sur V1c.
+"""
+
+import math
+from time import sleep_ms, ticks_diff, ticks_ms
+
+from pins import afficher_menu, attendre_bouton, boucler, boutons, ecran
 from steami_screen import BLACK, BLUE, DARK, GRAY, GREEN, LIGHT, RED, WHITE, YELLOW
 
-screens = ["TEXT", "GRAY", "ANIM", "STEAMI", "EXIT"]
+ECRANS = ["TEXT", "GRAY", "ANIM", "STEAMI", "EXIT"]
 
 
-def exit_display():
-    while True:
-        if MENU_BUTTON.value() == 0:
-            break
+def menu_appuye():
+    return boutons.was_pressed("MENU")
 
 
-def display_Text():
-    # A glyph is 8 px wide, SCREEN.text_height() px high (8x8 on 128 px,
-    # Spleen 8x16 on 240 px). 12 columns x 8 rows on 128 px; 16 columns x
-    # 6 rows on 240 px, with 4 px between columns and 2 px between rows.
-    # The block stays inside the round screen.
-    k = SCREEN.k
-    pad = 2 * (k - 1)
-    cell_w = 8 + 2 * pad
-    cell_h = SCREEN.text_height() + pad
-    cols = 12 if k == 1 else 16
-    rows = (96 + cols - 1) // cols
-    x0 = (SCREEN.width - cols * cell_w) // 2 + pad
-    y0 = (SCREEN.height - rows * cell_h) // 2
-    colors = (WHITE, LIGHT, GRAY, DARK, GREEN, RED, BLUE, YELLOW)
-    SCREEN.clear()
+def attendre_sortie():
+    while not menu_appuye():
+        sleep_ms(10)
+
+
+def afficher_texte():
+    # Un glyphe fait 8 px de large, ecran.text_height() px de haut (8x8 sur 128 px, Spleen
+    # 8x16 sur 240 px). 12 colonnes x 8 lignes sur 128 px ; 16 colonnes x 6 lignes sur 240 px,
+    # avec 4 px entre les colonnes et 2 px entre les lignes. Le bloc reste dans l'écran rond.
+    k = ecran.k
+    marge = 2 * (k - 1)
+    cell_l = 8 + 2 * marge
+    cell_h = ecran.text_height() + marge
+    colonnes = 12 if k == 1 else 16
+    lignes = (96 + colonnes - 1) // colonnes
+    x0 = (ecran.width - colonnes * cell_l) // 2 + marge
+    y0 = (ecran.height - lignes * cell_h) // 2
+    couleurs = (WHITE, LIGHT, GRAY, DARK, GREEN, RED, BLUE, YELLOW)
+    ecran.clear()
     for i in range(32, 128):
         j = i - 32
-        x = x0 + (j % cols) * cell_w
-        y = y0 + (j // cols) * cell_h
-        SCREEN.text(chr(i), (x, y), colors[i % len(colors)])
-    SCREEN.show()
-    exit_display()
+        x = x0 + (j % colonnes) * cell_l
+        y = y0 + (j // colonnes) * cell_h
+        ecran.text(chr(i), (x, y), couleurs[i % len(couleurs)])
+    ecran.show()
+    attendre_sortie()
 
 
-def display_gray():
-    grays = (BLACK, DARK, GRAY, LIGHT, WHITE)
-    SCREEN.clear()
-    for r, color in enumerate(grays):
-        y = r * SCREEN.height // len(grays)
-        h = (r + 1) * SCREEN.height // len(grays) - y
-        SCREEN.rect(0, y, SCREEN.width, h, color, fill=True)
-    SCREEN.show()
-    exit_display()
+def afficher_gris():
+    gris = (BLACK, DARK, GRAY, LIGHT, WHITE)
+    ecran.clear()
+    for r, couleur in enumerate(gris):
+        y = r * ecran.height // len(gris)
+        h = (r + 1) * ecran.height // len(gris) - y
+        ecran.rect(0, y, ecran.width, h, couleur, fill=True)
+    ecran.show()
+    attendre_sortie()
 
 
-def display_anim():
+def afficher_cube():
     pi = math.pi
 
-    size = SCREEN.u(700)
-    width = SCREEN.width
-    height = SCREEN.height
+    taille = ecran.u(700)
+    largeur = ecran.width
+    hauteur = ecran.height
 
     d = 3
     px = [-d, d, d, -d, -d, d, d, -d]
     py = [-d, -d, d, d, -d, -d, d, d]
     pz = [-d, -d, -d, -d, d, d, d, d]
 
-    p2x = [0, 0, 0, 0, 0, 0, 0, 0]
-    p2y = [0, 0, 0, 0, 0, 0, 0, 0]
+    p2x = [0] * 8
+    p2y = [0] * 8
     r = [0, 0, 0]
 
-    while True:
-        if MENU_BUTTON.value() == 0:
-            break
-        r[0] = r[0] + pi / 180.0
-        r[1] = r[1] + pi / 180.0
-        r[2] = r[2] + pi / 180.0
-        if r[0] >= 360.0 * pi / 180.0:
-            r[0] = 0
-        if r[1] >= 360.0 * pi / 180.0:
-            r[1] = 0
-        if r[2] >= 360.0 * pi / 180.0:
-            r[2] = 0
+    while not menu_appuye():
+        for a in range(3):
+            r[a] += pi / 180.0  # un degré par image sur chaque axe
+            if r[a] >= 2 * pi:
+                r[a] = 0
 
         for i in range(8):
             px2 = px[i]
@@ -90,101 +94,104 @@ def display_anim():
             ay = math.sin(r[2]) * px3 + math.cos(r[2]) * py3
             az = pz3 - 150
 
-            p2x[i] = width / 2 + ax * size / az
-            p2y[i] = height / 2 + ay * size / az
+            p2x[i] = int(largeur / 2 + ax * taille / az)
+            p2y[i] = int(hauteur / 2 + ay * taille / az)
 
-        SCREEN.clear()
+        ecran.clear()
 
         for i in range(3):
-            SCREEN.line(int(p2x[i]), int(p2y[i]), int(p2x[i + 1]), int(p2y[i + 1]), WHITE)
-            SCREEN.line(int(p2x[i + 4]), int(p2y[i + 4]), int(p2x[i + 5]), int(p2y[i + 5]), WHITE)
-            SCREEN.line(int(p2x[i]), int(p2y[i]), int(p2x[i + 4]), int(p2y[i + 4]), WHITE)
+            ecran.line(p2x[i], p2y[i], p2x[i + 1], p2y[i + 1], WHITE)
+            ecran.line(p2x[i + 4], p2y[i + 4], p2x[i + 5], p2y[i + 5], WHITE)
+            ecran.line(p2x[i], p2y[i], p2x[i + 4], p2y[i + 4], WHITE)
 
-        SCREEN.line(int(p2x[3]), int(p2y[3]), int(p2x[0]), int(p2y[0]), WHITE)
-        SCREEN.line(int(p2x[7]), int(p2y[7]), int(p2x[4]), int(p2y[4]), WHITE)
-        SCREEN.line(int(p2x[3]), int(p2y[3]), int(p2x[7]), int(p2y[7]), WHITE)
-        SCREEN.show()
+        ecran.line(p2x[3], p2y[3], p2x[0], p2y[0], WHITE)
+        ecran.line(p2x[7], p2y[7], p2x[4], p2y[4], WHITE)
+        ecran.line(p2x[3], p2y[3], p2x[7], p2y[7], WHITE)
+        ecran.show()
 
 
-def display_steami():
-    SCREEN.clear()
+# Les deux images du visage, 12 x 12 cases : yeux ouverts, puis clin d'œil.
+VISAGE = (
+    (
+        "000000000000",
+        "000000000000",
+        "000000000000",
+        "011100001110",
+        "111110011111",
+        "110110011011",
+        "000000000000",
+        "000000000000",
+        "000000000000",
+        "000000000000",
+        "000000000000",
+        "000000000000",
+    ),
+    (
+        "000000000000",
+        "000000000000",
+        "000000000000",
+        "011100001110",
+        "111110011111",
+        "111010011101",
+        "000000000000",
+        "000000000000",
+        "000000000000",
+        "000000000000",
+        "000000000000",
+        "000000000000",
+    ),
+)
 
-    smile = [
-        [
-            [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-            [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-            [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-            [0, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 0],
-            [1, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, 1],
-            [1, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1, 1],
-            [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-            [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-            [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-            [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-            [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-            [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-        ],
-        [
-            [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-            [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-            [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-            [0, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 0],
-            [1, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, 1],
-            [1, 1, 1, 0, 1, 0, 0, 1, 1, 1, 0, 1],
-            [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-            [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-            [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-            [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-            [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-            [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-        ],
-    ]
-    # 9 px cells on the 128 px screen, the grid centred on the screen.
-    cell = SCREEN.u(9)
-    offset = (SCREEN.width - 12 * cell) // 2
+
+def afficher_visage():
+    ecran.clear()
+    # Cases de 9 px sur l'écran de 128 px, la grille centrée sur l'écran.
+    case = ecran.u(9)
+    decalage = (ecran.width - 12 * case) // 2
     s = 0
-    while True:
-        if MENU_BUTTON.value() == 0:
-            break
-        s = (s + 1) % 2
-        for y in range(12):
-            for x in range(12):
-                color = WHITE if smile[s][y][x] else BLACK
-                SCREEN.rect((x * cell) + offset, (y * cell) + offset, cell, cell, color, fill=True)
-        SCREEN.show()
-        sleep(1)
+    derniere = ticks_ms()
+    premiere = True
+    while not menu_appuye():
+        if premiere or ticks_diff(ticks_ms(), derniere) >= 1000:  # une image par seconde
+            premiere = False
+            derniere = ticks_ms()
+            s = (s + 1) % 2
+            for y in range(12):
+                for x in range(12):
+                    couleur = WHITE if VISAGE[s][y][x] == "1" else BLACK
+                    ecran.rect(
+                        x * case + decalage, y * case + decalage, case, case, couleur, fill=True
+                    )
+            ecran.show()
+        sleep_ms(10)
 
 
-def show_screens(index):
+def montrer_ecran(index):
     if index == 0:
-        display_Text()
+        afficher_texte()
     elif index == 1:
-        display_gray()
+        afficher_gris()
     elif index == 2:
-        display_anim()
+        afficher_cube()
     elif index == 3:
-        display_steami()
+        afficher_visage()
 
 
-async def screen_menu():
+async def menu_ecran():
     print("--- SCREEN ---")
-    screen_index = 0
+    index = 0
     while True:
-        display_menu("SCREEN", screens, screen_index)
-        btn = await wait_for_button()
-        if btn == "A":
+        afficher_menu("SCREEN", ECRANS, index)
+        bouton = await attendre_bouton()
+        if bouton == "A":
             print("A")
-            screen_index -= 1
-        elif btn == "B":
+            index -= 1
+        elif bouton == "B":
             print("B")
-            screen_index += 1
-        elif btn == "MENU":
-            if screens[screen_index] == "EXIT":
+            index += 1
+        elif bouton == "MENU":
+            if ECRANS[index] == "EXIT":
                 break
-            show_screens(screen_index)
-            sleep(0.3)
+            montrer_ecran(index)
 
-        if screen_index >= len(screens):
-            screen_index = 0
-        elif screen_index < 0:
-            screen_index = len(screens) - 1
+        index = boucler(index, len(ECRANS))

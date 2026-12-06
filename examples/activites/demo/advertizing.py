@@ -1,102 +1,118 @@
-import bluetooth
-import uasyncio as asyncio
-import aioble
+"""BLE EMIT : chaque carte annonce sa distance mesurée et affiche celles des autres cartes
+STeaMi proches ; MENU revient au menu BLE.
+
+Il faut au moins 2 cartes pour voir un échange. Le nom du fichier garde l'orthographe
+« advertizing » du croquis Arduino.
+
+Format sur l'air, le même que le croquis Arduino pour qu'une carte MicroPython et une carte
+Arduino se comprennent : une annonce non connectable avec le nom complet « STeaMi-XXXX »
+(XXXX : les 2 derniers octets de l'adresse BLE, type 0x09) puis une donnée fabricant (0xFF)
+de 2 octets : la distance en mm, entier signé de 16 bits petit-boutiste, sans identifiant de
+société (-1 quand le capteur ne voit rien).
+
+Quatre tâches asyncio : capteur (une mesure par seconde), BLE (recherche 200 ms, pause
+250 ms, annonce 200 ms, pause 200 ms), affichage (toutes les 200 ms) et bouton (MENU arrête
+tout). Comme Arduino, la console série affiche des mm (l'original écrivait « cm »).
+"""
+
+import asyncio
 import struct
-from time import ticks_ms, ticks_diff
-from pins import *  # Assure-toi que DISTANCE et SCREEN sont bien définis ici
+from time import ticks_ms
+
+import bluetooth
+from pins import boutons, distance, ecran
+from steami_screen import WHITE
+
+import aioble
 
 # === Initialisation BLE ===
 ble = bluetooth.BLE()
 ble.active(True)
 
-mac_bytes = ble.config("mac")[1]
-mac_suffix = "".join(f"{b:02X}" for b in mac_bytes[-2:])
-device_name = f"STeaMi-{mac_suffix}"
-print("Device name:", device_name)
+suffixe = "".join(f"{b:02X}" for b in ble.config("mac")[1][-2:])
+nom_carte = f"STeaMi-{suffixe}"
+print("Device name:", nom_carte)
 
 # === Paramètres du BLE ===
-SCAN_DURATION = 200  # Durée de la recherche en secondes
-ADV_TIMEOUT = 200  # Durée de l'annonce en ms
+DUREE_SCAN_MS = 200  # durée de la recherche
+DUREE_ANNONCE_MS = 200  # durée de l'annonce
 
 # === Données locales et des autres appareils ===
-local_distance = 0
-devices_distances = {}  # {device_name: (distance, last_seen_ms)}
+distance_locale = 0
+cartes = {}  # {nom: (distance, ticks_ms de la dernière réception)}
 
 
 # === Fonctions auxiliaires ===
-def advertising_payload(name=None, manufacturer_data=None):
-    payload = bytearray()
-    if name:
-        name_bytes = name.encode()
-        payload += bytes((len(name_bytes) + 1, 0x09)) + name_bytes
-    if manufacturer_data:
-        payload += bytes((len(manufacturer_data) + 1, 0xFF)) + manufacturer_data
-    return payload
+def trame_annonce(nom, donnee):
+    """Trame d'annonce : le nom complet (0x09), puis la donnée constructeur (0xFF)."""
+    nom_octets = nom.encode()
+    trame = bytearray(bytes((len(nom_octets) + 1, 0x09)) + nom_octets)
+    trame += bytes((len(donnee) + 1, 0xFF)) + donnee
+    return trame
 
 
-def extract_manufacturer_data(adv_bytes):
+def donnee_constructeur(trame):
+    """La donnée constructeur (0xFF) d'une trame reçue, ou None."""
     i = 0
-    while i < len(adv_bytes):
-        length = adv_bytes[i]
-        if length == 0:
+    while i < len(trame):
+        longueur = trame[i]
+        if longueur == 0:
             break
-        type_ = adv_bytes[i + 1]
-        if type_ == 0xFF:
-            return adv_bytes[i + 2 : i + 1 + length]
-        i += 1 + length
+        if trame[i + 1] == 0xFF:
+            return trame[i + 2 : i + 1 + longueur]
+        i += 1 + longueur
     return None
 
 
-def text_x_center(text):
+def centrer_x(gabarit):
     # Cellules de 8 px de large sur les deux écrans
-    return max((SCREEN.width - len(text) * 8) // 2, 0)
+    return max((ecran.width - len(gabarit) * 8) // 2, 0)
 
 
-def text_at(text, x, y):
+def texte_en(texte, x, y):
     # y en pixels réels : police 8x8 sur 128 px, Spleen 8x16 sur 240 px
-    SCREEN.text(text, (x, y), WHITE)
+    ecran.text(texte, (x, y), WHITE)
 
 
 # === Tâches ===
-async def sensor_task():
-    global local_distance
+async def tache_capteur():
+    global distance_locale
     try:
         while True:
-            local_distance = DISTANCE.read()
+            distance_locale = distance.read()
             await asyncio.sleep(1)
     except asyncio.CancelledError:
         print("Sensor task cancelled.")
         return
 
 
-async def ble_task():
+async def tache_ble():
     try:
         while True:
             print("BLE Task: Starting scan...")
             async with aioble.scan(
-                SCAN_DURATION, interval_us=30000, window_us=30000, active=True
+                DUREE_SCAN_MS, interval_us=30000, window_us=30000, active=True
             ) as scanner:
                 print("BLE Task: Scanning...")
-                async for result in scanner:
-                    name = result.name()
-                    if name and name.startswith("STeaMi") and name != device_name:
-                        man_data = extract_manufacturer_data(result.adv_data)
-                        if man_data and len(man_data) == 2:
-                            (distance,) = struct.unpack("h", man_data)
-                            devices_distances[name] = (distance, ticks_ms())
-                            print(f"Received from {name}: {distance} cm")
+                async for resultat in scanner:
+                    nom = resultat.name()
+                    if nom and nom.startswith("STeaMi") and nom != nom_carte:
+                        donnee = donnee_constructeur(resultat.adv_data)
+                        if donnee and len(donnee) == 2:
+                            (mm,) = struct.unpack("<h", donnee)
+                            cartes[nom] = (mm, ticks_ms())
+                            print(f"Received from {nom}: {mm} mm")
 
-            await asyncio.sleep_ms(SCAN_DURATION + 50)
+            await asyncio.sleep_ms(DUREE_SCAN_MS + 50)
 
             print("BLE Task: Advertising...")
-            man_data = struct.pack("h", local_distance)
-            adv_payload = advertising_payload(name=device_name, manufacturer_data=man_data)
+            trame = trame_annonce(nom_carte, struct.pack("<h", distance_locale))
             try:
                 await aioble.advertise(
                     interval_us=150_000,
-                    adv_data=adv_payload,
+                    adv_data=trame,
                     connectable=False,
-                    timeout_ms=ADV_TIMEOUT,
+                    timeout_ms=DUREE_ANNONCE_MS,
                 )
                 print("Advertisement done.")
             except asyncio.TimeoutError:
@@ -107,45 +123,43 @@ async def ble_task():
         return
 
 
-async def display_task():
+async def tache_affichage():
     try:
         while True:
-            SCREEN.clear()
-            SCREEN.title(device_name, WHITE)
-            text_at(f"Me: {local_distance}", text_x_center("Me: XXX"), SCREEN.u(32))
-            recent_devices = sorted(
-                devices_distances.items(), key=lambda item: item[1][1], reverse=True
-            )[:4]
+            ecran.clear()
+            ecran.title(nom_carte, WHITE)
+            texte_en(f"Me: {distance_locale}", centrer_x("Me: XXX"), ecran.u(32))
+            recentes = sorted(cartes.items(), key=lambda c: c[1][1], reverse=True)[:4]
             # Une ligne toutes les hauteurs de cellule + 2k px (10 sur 128 px, 20 sur 240 px)
-            step = SCREEN.text_height() + 2 * SCREEN.k
-            y = SCREEN.u(50)
-            for name, (dist, _) in recent_devices:
-                text_at(f"{name[-4:]}: {dist}", text_x_center("XXXX: XXX"), y)
-                y += step
-            SCREEN.show()
+            pas = ecran.text_height() + 2 * ecran.k
+            y = ecran.u(50)
+            for nom, (mm, _) in recentes:
+                texte_en(f"{nom[-4:]}: {mm}", centrer_x("XXXX: XXX"), y)
+                y += pas
+            ecran.show()
             await asyncio.sleep(0.2)
     except asyncio.CancelledError:
         print("Display task cancelled.")
         return
 
 
-async def button_task(tasks):
+async def tache_bouton(taches):
     while True:
-        if MENU_BUTTON.value() == 0:
+        if boutons.was_pressed("MENU"):
             print("Menu button pressed. Cancelling tasks...")
-            for t in tasks:
+            for t in taches:
                 t.cancel()
             break
-        await asyncio.sleep(0.2)
+        await asyncio.sleep_ms(50)
 
 
-async def run_ble_adv():
-    sensor = asyncio.create_task(sensor_task())
-    ble = asyncio.create_task(ble_task())
-    disp = asyncio.create_task(display_task())
-    btn = asyncio.create_task(button_task([sensor, ble, disp]))
+async def lancer_ble_adv():
+    capteur = asyncio.create_task(tache_capteur())
+    radio = asyncio.create_task(tache_ble())
+    affichage = asyncio.create_task(tache_affichage())
+    bouton = asyncio.create_task(tache_bouton([capteur, radio, affichage]))
 
     try:
-        await asyncio.gather(sensor, ble, disp, btn)
+        await asyncio.gather(capteur, radio, affichage, bouton)
     except asyncio.CancelledError:
         print("Main BLE adv task cancelled.")

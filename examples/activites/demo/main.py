@@ -1,59 +1,76 @@
+"""Activité « Démo » : un menu qui fait le tour de la carte.
+
+A et B parcourent le menu, MENU entre dans un sous-menu ; dans un sous-menu, MENU choisit
+l'élément, EXIT (ou MENU dans les démos) revient au menu. Les textes de l'écran et de la
+console série (`mpremote`) sont en anglais, comme dans le croquis Arduino de même nom.
+
+  LED      allume ou éteint la LED rouge, bleue ou verte (led.py)
+  BUTTON   affiche le bouton appuyé en direct (button.py)
+  BUZZER   joue une mélodie (HAPPY, SAD, EPIC, PIRATES, UNDERSEA) avec un anneau de
+           progression autour de l'écran (buzzer.py)
+  SENSORS  température, humidité, distance et lumière en direct (sensors.py)
+  GESTURE  geste de la main vu par l'APDS-9960 (gesture.py)
+  SCREEN   démos graphiques TEXT, GRAY, ANIM (cube 3D) et STEAMI (visage) (screen.py)
+  BLE      RECEIVE : cherche les appareils BLE proches et les montre un par un ; EMIT :
+           chaque carte annonce sa distance et affiche celles des autres cartes STeaMi
+           (ble.py et advertizing.py)
+
+Les fichiers du dossier vont tous sur la carte : pins.py (écran, boutons, capteurs et aides
+communes, comme pins.cpp en Arduino), led.py, button.py, buzzer.py, sensors.py, gesture.py,
+screen.py, ble.py et advertizing.py.
+
+Matériel : carte STeaMi seule (écran, boutons, LED, haut-parleur, capteurs, radio BLE) ; la
+partie BLE EMIT demande 2 cartes. Écran : SSD1327 128x128 sur V1a et V1b, GC9A01 rond
+240x240 sur V1c. Sur une V1c, le capteur de lumière et de gestes (APDS-9960) manque :
+SENSORS affiche « Lum: 0 » et GESTURE affiche « No sensor ».
+
+Lancer depuis le dossier : `mpremote mount . run main.py`.
+
+Firmware STeaMi MicroPython v0.63.3 ou plus récent.
+"""
+
 import asyncio
-from time import sleep
 
-# other files
-from pins import *
+# pins en premier : il crée l'écran avant les gros imports (BLE, aioble).
+from pins import afficher_menu, attendre_bouton, boucler
+from ble import menu_ble
+from button import menu_boutons
+from buzzer import menu_buzzer
+from gesture import menu_gestes
+from led import menu_led
+from screen import menu_ecran
+from sensors import menu_capteurs
 
-from led import *
-from button import *
-from buzzer import *
-from ble import *
-from sensors import *
-from gesture import *
-from screen import *
-
-
-menu = ["LED", "BUTTON", "BUZZER", "SENSORS", "GESTURE", "SCREEN", "BLE"]
-
-
-async def run_menu(menu_index):
-    if menu_index == 0:
-        await led_menu()
-    elif menu_index == 1:
-        await button_menu()
-    elif menu_index == 2:
-        await buzzer_menu()
-    elif menu_index == 3:
-        await sensor_menu()
-    elif menu_index == 4:
-        await gesture_menu()
-    elif menu_index == 5:
-        await screen_menu()
-    elif menu_index == 6:
-        await ble_menu()
+MENU = ["LED", "BUTTON", "BUZZER", "SENSORS", "GESTURE", "SCREEN", "BLE"]
+SOUS_MENUS = (
+    menu_led,
+    menu_boutons,
+    menu_buzzer,
+    menu_capteurs,
+    menu_gestes,
+    menu_ecran,
+    menu_ble,
+)
 
 
-async def main_menu():
-    menu_index = 0
+async def menu_principal():
+    index = 0
 
     while True:
-        display_menu("MENU", menu, menu_index)
-        print(f"> {menu[menu_index]}")
+        afficher_menu("MENU", MENU, index)
+        print(f"> {MENU[index]}")
 
-        btn = await wait_for_button()
+        bouton = await attendre_bouton()
 
-        if btn == "A":
-            menu_index -= 1
-        elif btn == "B":
-            menu_index += 1
-        elif btn == "MENU":
-            await run_menu(menu_index)
+        if bouton == "A":
+            index -= 1
+        elif bouton == "B":
+            index += 1
+        elif bouton == "MENU":
+            await SOUS_MENUS[index]()
             print("--- MAIN ---")
 
-        if menu_index >= len(menu):
-            menu_index = 0
-        elif menu_index < 0:
-            menu_index = len(menu) - 1
+        index = boucler(index, len(MENU))
 
 
-asyncio.run(main_menu())
+asyncio.run(menu_principal())

@@ -1,37 +1,42 @@
-from pins import *
-from time import sleep
+"""Sous-menu SENSORS : température, humidité, distance et lumière, mises à jour en continu ;
+MENU revient au menu.
+
+Sur une V1c, le capteur de lumière (APDS-9960) est absent : « Lum: 0 ».
+"""
+
+from time import sleep_ms
+
+from pins import boutons, distance, ecran, humidite, lumiere, temperature
+from steami_screen import WHITE
 
 
-def display_sensor():
-    lines = [
-        f"Temp: {round(TEMPERATURE.read(), 1)} C",
-        f"Humid: {round(HUMIDITY.read(), 1)} %",
-        f"Dist: {DISTANCE.read()}mm",
-        f"Lum: {LIGHT.read()}",
+def afficher_capteurs():
+    lignes = [
+        f"Temp: {round(temperature.read(), 1)} C",
+        f"Humid: {round(humidite.read(), 1)} %",
+        f"Dist: {distance.read()}mm",
+        f"Lum: {lumiere.read()}",
     ]
-    # One block, left-aligned and centred on the widest line and on the
-    # screen centre, so that it stays inside the round screen of the V1c.
-    # Cells of 8 px wide, SCREEN.text_height() px high (8 on 128 px, 16 on
-    # 240 px); a line every cell height + 2k px (10 on 128 px, 20 on 240 px).
-    h = SCREEN.text_height()
-    step = h + 2 * SCREEN.k
-    x = (SCREEN.width - max(len(line) for line in lines) * 8) // 2
-    y = SCREEN.center[1] - (3 * step + h) // 2
-    SCREEN.clear()
-    SCREEN.title("SENSORS", WHITE)
-    for i, line in enumerate(lines):
-        SCREEN.text(line, (x, y + i * step), WHITE)
-    SCREEN.show()
+    # Un seul bloc, aligné à gauche et centré sur la ligne la plus large et sur le centre de
+    # l'écran, pour rester dans l'écran rond de la V1c. Cellules de 8 px de large et
+    # ecran.text_height() px de haut (8 sur 128 px, 16 sur 240 px) ; une ligne toutes les
+    # hauteurs de cellule + 2k px (10 sur 128 px, 20 sur 240 px).
+    h = ecran.text_height()
+    pas = h + 2 * ecran.k
+    x = (ecran.width - max(len(ligne) for ligne in lignes) * 8) // 2
+    y = ecran.center[1] - (3 * pas + h) // 2
+    ecran.clear()
+    ecran.title("SENSORS", WHITE)
+    for i, ligne in enumerate(lignes):
+        ecran.text(ligne, (x, y + i * pas), WHITE)
+    ecran.show()
 
 
-async def sensor_menu():
+async def menu_capteurs():
     print("--- SENSORS ---")
 
-    display_sensor()
+    afficher_capteurs()
 
-    while True:
-        if MENU_BUTTON.value() == 0:
-            sleep(0.2)
-            return
-        sleep(0.1)
-        display_sensor()
+    while not boutons.was_pressed("MENU"):
+        sleep_ms(100)
+        afficher_capteurs()
