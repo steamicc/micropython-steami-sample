@@ -14,7 +14,13 @@ Matériel : microphone PDM IMP34DT05 et écran de la carte, et une source sonore
 sifflement, instrument ou application de génération de sons sur un téléphone.
 
 Sous MIN_DB dB SPL (estimation sans étalonnage), `frequency()` rend nan : la fréquence la
-plus forte d'un son faible n'est que du bruit.
+plus forte d'un son faible n'est que du bruit. Dans une pièce un peu bruyante (environ
+52 dB SPL), le bruit passe ce seuil et sa composante la plus forte est un grondement grave,
+de 20 à 100 Hz : le programme ignore toute fréquence sous MIN_HZ (100 Hz) et affiche « -- ».
+Le choix de 100 Hz : la fenêtre de 512 échantillons à 16 kHz donne des cases de 31 Hz, soit
+presque une quarte à 100 Hz, donc aucune note plus grave ne se lit juste ; les voix et les
+instruments courants (sifflet, flûte, ukulélé, guitare à partir de la corde
+de la, 110 Hz) restent au-dessus. Le mi grave de la guitare (82 Hz) n'est donc pas affiché.
 
 Calcul : chaque demi-ton multiplie la fréquence par 2^(1/12). Le numéro de note MIDI
 `69 + 12 * log2(f / 440)` compte les demi-tons depuis A4 (69) ; son entier le plus proche
@@ -62,6 +68,8 @@ from steami import Microphone, Screen
 from steami_screen import GRAY, GREEN, YELLOW
 
 MIN_DB = 50  # dB SPL (estimation) : les sons plus faibles ne sont pas mesurés
+MIN_HZ = 100  # Hz : le grondement d'une pièce passe MIN_DB, mais pas cette limite
+NAN = float("nan")
 A4_HZ = 440.0
 JUSTE_CENTS = 5  # la note passe au vert dans cet écart
 PERIODE_MS = 100
@@ -112,5 +120,8 @@ def dessiner(hz):
 
 print("Make a sound: whistle, sing or play a note.")
 while True:
-    dessiner(micro.frequency(MIN_DB))
+    hz = micro.frequency(MIN_DB)
+    if not hz >= MIN_HZ:  # nan, ou un grondement sous la plus basse note lisible
+        hz = NAN
+    dessiner(hz)
     sleep_ms(PERIODE_MS)

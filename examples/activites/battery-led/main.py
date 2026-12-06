@@ -14,6 +14,9 @@ environ une seconde : l'écart dû à une LED reste près du bruit.
 
 Les LED sont éteintes à la fin de chaque essai et à l'arrêt du programme.
 
+Sans jauge de batterie (BQ27441 absente, erreur E10), le programme le dit sur la console et
+à l'écran au lieu de mesurer 0 mA, puis attend sans rien faire (RESET le relance).
+
 Firmware STeaMi MicroPython v0.63.3 ou plus récent.
 """
 
@@ -27,6 +30,14 @@ N_MESURES = 10
 ecran = Screen()
 ecran.begin()  # en premier : l'image prend beaucoup de mémoire
 batterie = Battery()
+if not batterie.begin():
+    print("No battery gauge:", batterie.error())
+    ecran.clear()
+    ecran.title("BATTERY")
+    ecran.subtitle("No battery gauge", batterie.error())
+    ecran.show()
+    while True:
+        sleep(1)
 leds = Led()
 
 

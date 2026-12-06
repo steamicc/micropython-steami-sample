@@ -14,14 +14,18 @@ libérer les ressources et des broches configurables à la création.
 Utilisation de base :
 
     from ks4034f import KS4034F
-    robot = KS4034F()
-    if not robot.begin():  # arrête les moteurs ; False si le robot ne répond pas
-        raise SystemExit
-    try:
-        robot.move_forward(50)  # vitesse de 0 à 100 %
-        robot.turn_left(50)
-    finally:
-        robot.cleanup()  # arrête les moteurs et le servo : toujours l'appeler à la fin
+
+    def main():
+        robot = KS4034F()
+        if not robot.begin():  # arrête les moteurs ; False si le robot ne répond pas
+            return  # pas de SystemExit : il redémarre la carte
+        try:
+            robot.move_forward(50)  # vitesse de 0 à 100 %
+            robot.turn_left(50)
+        finally:
+            robot.cleanup()  # arrête les moteurs et le servo : toujours l'appeler à la fin
+
+    main()
 
 Moteurs : `motor(position, direction, speed)` commande un moteur
 (`MotorPosition.UPPER_LEFT` M2 avant-gauche, `LOWER_LEFT` M4 arrière-gauche, `UPPER_RIGHT`
