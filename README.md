@@ -91,7 +91,7 @@ The layouts are designed for 128 px and scaled on the 240 px screen, and the tex
 
 * `examples/activites/led-blink/` — basic LED blink
 * `examples/io/leds-boutons/` — toggle the RGB LEDs with the A, B and MENU buttons
-* `examples/io/compteur-de-tapes/` — count the taps of the seven buttons for 20 s, live on the screen (firmware v0.38.7 or later)
+* `examples/io/compteur-de-tapes/` — count the taps of the seven buttons for 20 s, live on the screen
 * `examples/activites/pwm-servo-sweep/` — sweep a servo motor with PWM
 * `examples/activites/ble-beacon/` to `examples/activites/ble-trilateration/` — BLE localization path, from a beacon to indoor positioning
 * `examples/activites/ble-steami-adv/` — share distance readings between boards through BLE advertising

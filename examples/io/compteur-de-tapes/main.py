@@ -1,21 +1,44 @@
-"""Tap counter: the taps of the seven buttons, live on the screen, for 20 s.
+"""Activité « Compteur de tapes » : les tapes des sept boutons, en direct à l'écran, pendant 20 s.
 
-A 3-2-1 countdown, then 20 seconds during which the screen shows how many
-times each button (A, B, MENU, UP, DOWN, LEFT, RIGHT) was tapped and the
-seconds left. At the end the screen shows the totals; a press on MENU starts
-again. The serial console prints each tap and the totals.
+Un compte à rebours 3-2-1, puis 20 secondes pendant lesquelles l'écran montre combien de
+fois chaque bouton (A, B, MENU et les quatre directions du D-PAD) a été tapé, et les
+secondes restantes. Un bouton tapé au moins une fois est dessiné plus clair. À la fin,
+l'écran garde les totaux et « MENU pour rejouer » : un appui sur MENU recommence au compte
+à rebours. Les tapes faites pendant le compte à rebours ne sont pas comptées. La console
+série (`mpremote`) écrit chaque tape et les totaux.
 
-It checks that every short tap is counted: get_presses() returns all the
-presses made since its last call, where was_pressed() would merge several
-taps into one. Drawing a frame is slow, so the screen is redrawn only when a
-count changes or once per second, and the buttons are read in between.
+Cela vérifie que chaque tape brève est comptée, sur chaque bouton : `get_presses()` rend
+toutes les tapes faites depuis sa dernière lecture, là où `was_pressed()` n'en rendrait
+qu'une pour plusieurs. Dessiner une image est lent : l'écran n'est redessiné que quand un
+compte change ou quand les secondes restantes changent, et les boutons sont lus entre deux.
 
-No LED and no buzzer: only the screen and the console.
+Matériel : les boutons A, B et MENU, le D-PAD (expandeur MCP23009E) et l'écran (SSD1327
+128x128 sur V1a et V1b, GC9A01 rond 240x240 sur V1c). Ni LED ni buzzer. Un humain qui tape
+sur les boutons, le plus vite qu'il peut.
 
-Hardware:
-    - Buttons A, B and MENU, and the D-pad (MCP23009E expander)
-    - Round screen, chosen by steami for the board release:
-      SSD1327 128x128 on V1a/V1b, GC9A01 240x240 on V1c
+Fonctionnement :
+  Comptage     `buttons.get_presses(nom)` rend le nombre de tapes de ce bouton depuis son
+               dernier appel, puis repart de 0. Juste avant la fenêtre, le programme en lit
+               un par bouton pour oublier les tapes du compte à rebours.
+  Recommencer  `buttons.wait_for_press()` rend le nom du prochain bouton pressé et ignore
+               les appuis faits avant l'appel ; le programme attend qu'il rende « MENU ».
+  Écran        créé et démarré avant les boutons : son image demande un gros bloc de RAM.
+               Les lignes sont placées avec `screen.u()` et `screen.text_height()` : la
+               même mise en page sert les deux tailles d'écran.
+
+Limites : A, B et MENU sont suivis par interruption, aucune tape n'est manquée, même
+pendant un dessin. Le D-PAD (HAUT, BAS, GAUCHE, DROITE) passe par l'expandeur, qui ne garde
+que le premier changement depuis sa dernière lecture : deux tapes du même bouton pendant
+un seul dessin comptent pour une. Toute l'API `Buttons` :
+https://github.com/steamicc/micropython-steami-lib/tree/main/lib/steami#function-classes
+
+Réglages :
+  DUREE_MS         20000 ms : compter plus ou moins longtemps
+  COMPTE_A_REBOURS 3 s : lancer la fenêtre plus tôt ou plus tard
+
+Firmware STeaMi MicroPython v0.63.3 ou plus récent.
+
+Lancer depuis le dossier du programme : `mpremote mount . run main.py`.
 """
 
 from time import sleep_ms, ticks_diff, ticks_ms
@@ -23,110 +46,110 @@ from time import sleep_ms, ticks_diff, ticks_ms
 from steami import Buttons, Screen
 from steami_screen import GRAY, GREEN, LIGHT, WHITE, YELLOW
 
-NAMES = ("A", "B", "MENU", "UP", "DOWN", "LEFT", "RIGHT")
-COUNTDOWN = 3  # seconds of the 3-2-1 countdown
-WINDOW_MS = 20000  # length of the counting window
-POLL_MS = 5  # pause between two reads of the buttons
-ROW_CHARS = 10  # "RIGHT" and its count on one row: "RIGHT   12"
+# Les noms que comprend `Buttons`, et ceux de l'écran (comme le croquis Arduino).
+BOUTONS = ("A", "B", "MENU", "UP", "DOWN", "LEFT", "RIGHT")
+NOMS = ("A", "B", "MENU", "HAUT", "BAS", "GAUCHE", "DROITE")
+COMPTE_A_REBOURS = 3  # secondes
+DUREE_MS = 20000  # durée du comptage
+PAUSE_MS = 5  # entre deux lectures des boutons
+CARACTERES_PAR_LIGNE = 10  # « GAUCHE  12 » : le nom, puis son compte
 
-# The screen first: its frame needs one large block of RAM.
-screen = Screen()
-screen.begin()
+# L'écran en premier : son image demande un gros bloc de RAM.
+ecran = Screen()
+ecran.begin()
 
-buttons = Buttons()
-if not buttons.begin():
-    print("D-pad unavailable:", buttons.error())
+boutons = Buttons()
+if not boutons.begin():
+    print("D-pad unavailable:", boutons.error())
 
-
-def draw_countdown(n):
-    screen.clear()
-    screen.title("TAP COUNTER")
-    screen.value(n, label="Ready?", color=YELLOW, scale=3)
-    screen.subtitle("Tap for {} s".format(WINDOW_MS // 1000))
-    screen.show()
-
-
-def draw_counts(title, counts, footer, footer_color):
-    # One row per button, its name on the left and its count on the right,
-    # in a column centred on the screen. A button tapped at least once is
-    # drawn brighter.
-    screen.clear()
-    screen.title(title)
-    x = (screen.width - ROW_CHARS * 8) // 2  # 8 px per character, both screens
-    y = screen.u(30)
-    step = screen.text_height() + screen.u(2)
-    for i, name in enumerate(NAMES):
-        row = "{:<5}{:>5}".format(name, counts[i])
-        screen.text(row, (x, y + i * step), WHITE if counts[i] else GRAY)
-    screen.subtitle(footer, color=footer_color)
-    screen.show()
+# Positions des lignes, calculées une fois.
+X = (ecran.width - CARACTERES_PAR_LIGNE * 8) // 2  # 8 px par caractère, sur les deux écrans
+Y = ecran.u(30)
+PAS = ecran.text_height() + ecran.u(2)
 
 
-def forget_taps():
-    # get_presses() returns the presses since its last call: read once to drop
-    # the taps made before the window.
-    for name in NAMES:
-        buttons.get_presses(name)
+def dessiner_compte_a_rebours(n):
+    ecran.clear()
+    ecran.title("COMPTEUR")
+    ecran.value(n, label="Prêt ?", color=YELLOW, scale=3)
+    ecran.subtitle("Taper pendant {} s".format(DUREE_MS // 1000))
+    ecran.show()
 
 
-def read_taps(counts):
-    # Add the taps of each button since the last read. Returns True if a
-    # count changed.
-    changed = False
-    for i, name in enumerate(NAMES):
-        n = buttons.get_presses(name)
+def dessiner_comptes(titre, comptes, bas, couleur_bas):
+    # Une ligne par bouton, son nom à gauche et son compte à droite, en colonne au centre.
+    # Un bouton tapé au moins une fois est dessiné plus clair.
+    ecran.clear()
+    ecran.title(titre)
+    for i, nom in enumerate(NOMS):
+        ligne = "{:<6}{:>4}".format(nom, comptes[i])
+        ecran.text(ligne, (X, Y + i * PAS), WHITE if comptes[i] else GRAY)
+    ecran.subtitle(bas, color=couleur_bas)
+    ecran.show()
+
+
+def oublier_tapes():
+    # get_presses() rend les tapes depuis son dernier appel : une lecture les jette.
+    for bouton in BOUTONS:
+        boutons.get_presses(bouton)
+
+
+def lire_tapes(comptes):
+    # Ajoute les tapes de chaque bouton depuis la dernière lecture ; vrai si un compte a changé.
+    change = False
+    for i, bouton in enumerate(BOUTONS):
+        n = boutons.get_presses(bouton)
         if n:
-            counts[i] += n
-            changed = True
-            print("{} +{} (total {})".format(name, n, counts[i]))
-    return changed
+            comptes[i] += n
+            change = True
+            print("{} +{} (total {})".format(NOMS[i], n, comptes[i]))
+    return change
 
 
-def count_taps():
-    # Read every button until the end of the window, redraw when a count
-    # changed or when the seconds left changed. Returns the counts.
-    counts = [0] * len(NAMES)
-    forget_taps()
-    start = ticks_ms()
-    shown_left = None
-    changed = True
+def compter():
+    # Lit les boutons jusqu'à la fin de la fenêtre ; redessine quand un compte ou les
+    # secondes restantes changent. Rend les comptes.
+    comptes = [0] * len(BOUTONS)
+    oublier_tapes()
+    debut = ticks_ms()
+    reste_affiche = None
+    change = True
     while True:
-        elapsed = ticks_diff(ticks_ms(), start)
-        if elapsed >= WINDOW_MS:
-            # A last read: taps made during the last redraw or pause are
-            # still in the window.
-            read_taps(counts)
-            return counts
-        if read_taps(counts):
-            changed = True
-        left = (WINDOW_MS - elapsed + 999) // 1000  # whole seconds, rounded up
-        if changed or left != shown_left:
-            draw_counts("{} s left".format(left), counts, "Tap away!", LIGHT)
-            shown_left = left
-            changed = False
-        sleep_ms(POLL_MS)
+        ecoule = ticks_diff(ticks_ms(), debut)
+        if ecoule >= DUREE_MS:
+            # Une dernière lecture : les tapes du dernier dessin comptent encore.
+            lire_tapes(comptes)
+            return comptes
+        if lire_tapes(comptes):
+            change = True
+        reste = (DUREE_MS - ecoule + 999) // 1000  # secondes entières, arrondies en haut
+        if change or reste != reste_affiche:
+            dessiner_comptes("reste {} s".format(reste), comptes, "Tapez !", LIGHT)
+            reste_affiche = reste
+            change = False
+        sleep_ms(PAUSE_MS)
 
 
-def print_totals(counts):
-    print("Totals:")
-    for i, name in enumerate(NAMES):
-        print("  {:<5} {}".format(name, counts[i]))
-    print("  all   {}".format(sum(counts)))
+def ecrire_totaux(comptes):
+    print("Totaux :")
+    for i, nom in enumerate(NOMS):
+        print("  {:<6} {}".format(nom, comptes[i]))
+    print("  total  {}".format(sum(comptes)))
 
 
 while True:
-    print("Get ready...")
-    for n in range(COUNTDOWN, 0, -1):
+    print("Prêt...")
+    for n in range(COMPTE_A_REBOURS, 0, -1):
         t0 = ticks_ms()
-        draw_countdown(n)
+        dessiner_compte_a_rebours(n)
         print(n)
         while ticks_diff(ticks_ms(), t0) < 1000:
             sleep_ms(10)
-    print("Go! Tap the buttons for {} s.".format(WINDOW_MS // 1000))
-    counts = count_taps()
-    print_totals(counts)
-    draw_counts("TOTAL {}".format(sum(counts)), counts, "Press MENU", GREEN)
-    print("Press MENU to start again.")
-    # wait_for_press() drops the presses made before the call.
-    while buttons.wait_for_press() != "MENU":
+    print("C'est parti : {} s".format(DUREE_MS // 1000))
+    comptes = compter()
+    ecrire_totaux(comptes)
+    dessiner_comptes("TOTAL {}".format(sum(comptes)), comptes, "MENU pour rejouer", GREEN)
+    print("MENU pour recommencer")
+    # wait_for_press() ignore les appuis faits avant l'appel.
+    while boutons.wait_for_press() != "MENU":
         pass
