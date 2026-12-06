@@ -179,6 +179,28 @@ python -m pytest -q
 - [husky](https://typicode.github.io/husky/) runs the checks of the branch name and of the
   commit message on your machine: run `npm ci` once after cloning.
 
+## Releases
+
+Each merge to `main` is released by [semantic-release](https://semantic-release.gitbook.io/)
+from the [Conventional Commits](https://www.conventionalcommits.org/) messages (`feat` gives a
+minor version, `fix`, `perf` and `refactor` a patch; `docs`, `ci`, `chore`, `style`, `test` and
+`build` give no release). The first release is `v1.0.0`; the tags are `vX.Y.Z`. The pull
+requests are squash-merged, so their title is the commit message that semantic-release reads:
+never write `!` or `BREAKING CHANGE`, which would give an unexpected major version.
+
+The release `vX.Y.Z` carries the asset `steami-micropython-exemples-vX.Y.Z.zip`: every file of
+every `examples/<page>/<example>/` folder, at its path in the repository, and `SHA256SUMS`.
+Releases are immutable, so the asset cannot be added once the release is published: the release
+is first created as a draft, the archive is built and compared with the tree of the tag, attached,
+downloaded back and compared again, and only then is the release published
+(`.github/workflows/release.yml` and `examples-archive.yml`). Nothing is pushed to `main`, and no
+other repository is triggered. To build and check the archive locally:
+
+```bash
+python scripts/build-examples-archive.py build --tag v1.0.0 --out /tmp/examples.zip
+python scripts/build-examples-archive.py verify --zip /tmp/examples.zip
+```
+
 ## Funding
 
 The development of this project was funded as part of the I-NOVMICRO #2 project.
