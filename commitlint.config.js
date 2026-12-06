@@ -31,6 +31,7 @@ module.exports = {
         'installation',
         'io',
         'lumiere',
+        'mcp23009e',
         'microphone',
         'mouvement',
         'premiers-programmes',
