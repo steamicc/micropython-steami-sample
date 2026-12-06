@@ -158,6 +158,11 @@ the circle of the V1c.
 
 - `niveau` — the charge, the voltage and the current of the battery
 
+`bme280`
+
+- `weather-station` — temperature, pressure, humidity and altitude every 5 s, appended to the file
+  of the USB disk (V1c only; it writes)
+
 `boussole`
 
 - `inclinee` — the heading of a tilted board, flat and tilt-compensated
