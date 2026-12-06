@@ -23,12 +23,15 @@ Mesures valables sur batterie, USB débranché : avec l'USB, la jauge voit la ch
 (courant positif). Le courant est négatif en décharge, le programme change son signe
 pour afficher une consommation positive.
 
+Sans jauge de batterie (BQ27441 absente, erreur E10), le programme le dit sur la console et
+à l'écran au lieu de mesurer 0 mA, puis attend sans rien faire (RESET le relance).
+
 Firmware STeaMi MicroPython v0.63.3 ou plus récent.
 """
 
 import asyncio
 import struct
-from time import ticks_diff, ticks_ms
+from time import sleep, ticks_diff, ticks_ms
 
 from micropython import const
 from steami import Battery, Buttons, Distance, Screen
@@ -36,6 +39,14 @@ from steami import Battery, Buttons, Distance, Screen
 ecran = Screen()
 ecran.begin()  # en premier : l'image prend beaucoup de mémoire
 batterie = Battery()
+if not batterie.begin():
+    print("No battery gauge:", batterie.error())
+    ecran.clear()
+    ecran.title("BATTERY")
+    ecran.subtitle("No battery gauge", batterie.error())
+    ecran.show()
+    while True:
+        sleep(1)
 distance = Distance()
 boutons = Buttons()
 boutons.begin()
