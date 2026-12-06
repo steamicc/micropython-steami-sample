@@ -135,6 +135,13 @@ the circle of the V1c.
 - `tic-tac-toe` — Connect Four in a circle (the folder keeps the name `tic-tac-toe`)
 - `tuner` — the frequency of a sound and the nearest note
 
+`apds9960`
+
+- `color-lamp` — the dominant colour and the RGBC values on the screen, with a calibration of the
+  ambient light (V1a and V1b only)
+- `light-theremin` — the ambient light plays the notes of a pentatonic scale on the buzzer (V1a
+  and V1b only)
+
 `avance`
 
 - `memoire-libre` — the free memory of the heap, before and after the screen and a sensor
