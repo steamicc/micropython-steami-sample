@@ -247,6 +247,12 @@ the circle of the V1c.
 - `echec-enregistrement` — save the configuration and handle the failure (it writes)
 - `calibration-appliquee` — the calibrations of the configuration zone applied by `steami`
 
+`vl53l1x`
+
+- `parking-sensor` — beep faster as an object gets closer
+- `proximity-alert` — sound the buzzer below 200 mm, higher as the object gets closer
+- `radar-screen` — a ring gauge of the proximity on the screen
+
 ## Checks
 
 The CI runs two checks on every pull request:
