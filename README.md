@@ -135,6 +135,13 @@ the circle of the V1c.
 - `tic-tac-toe` — Connect Four in a circle (the folder keeps the name `tic-tac-toe`)
 - `tuner` — the frequency of a sound and the nearest note
 
+`apds9960`
+
+- `color-lamp` — the dominant colour and the RGBC values on the screen, with a calibration of the
+  ambient light (V1a and V1b only)
+- `light-theremin` — the ambient light plays the notes of a pentatonic scale on the buzzer (V1a
+  and V1b only)
+
 `avance`
 
 - `memoire-libre` — the free memory of the heap, before and after the screen and a sensor
@@ -150,6 +157,11 @@ the circle of the V1c.
 `batterie`
 
 - `niveau` — the charge, the voltage and the current of the battery
+
+`bme280`
+
+- `weather-station` — temperature, pressure, humidity and altitude every 5 s, appended to the file
+  of the USB disk (V1c only; it writes)
 
 `boussole`
 
@@ -217,6 +229,12 @@ the circle of the V1c.
 - `compteur-de-tapes` — count the taps of the seven buttons for 20 s, live on the screen
 - `leds-boutons` — A, B and MENU toggle the red, green and blue LEDs
 
+`lis2mdl`
+
+- `compass-display` — a flat compass with a 2D calibration, on the console and the screen
+- `field-logger` — the magnetic field logged for 60 s in the file of the USB disk (it writes)
+- `metal-detector` — a beep that rises with the disturbance of the magnetic field
+
 `lumiere`
 
 - `couleur` — the light and the red, green and blue components (V1a and V1b only)
@@ -256,6 +274,17 @@ the circle of the V1c.
 - `parking-sensor` — beep faster as an object gets closer
 - `proximity-alert` — sound the buzzer below 200 mm, higher as the object gets closer
 - `radar-screen` — a ring gauge of the proximity on the screen
+
+`wsen-hids`
+
+- `data-logger` — the humidity and the temperature every 5 s, appended to the file of the USB
+  disk (V1a and V1b only; it writes)
+- `humidity-alert` — the buzzer beeps twice when the humidity goes above 70 %RH (V1a and V1b only)
+
+`wsen-pads`
+
+- `weather-station` — the pressure and the temperature every 5 s, appended to the file of the USB
+  disk (V1a and V1b only; it writes)
 
 ## Checks
 
