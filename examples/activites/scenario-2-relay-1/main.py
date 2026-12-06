@@ -1,128 +1,173 @@
-import bluetooth
-import uasyncio as asyncio
-import aioble
+"""Activité « Scénario 2 : premier relais » (STeaMi-R1).
+
+Réseau de 4 cartes sans connexion : le capteur STeaMi-S annonce une distance, deux relais
+la transforment en code puis le font suivre, l'actionneur STeaMi-A allume une LED. Les
+autres cartes : scenario-2-peripheral-1 (capteur), scenario-2-relay-2 (STeaMi-R2) et
+scenario-2-peripheral-2 (actionneur), chacune dans son dossier. Il faut 4 cartes pour
+essayer le scénario 2.
+
+Ce relais écoute 500 ms les annonces des cartes STeaMi qui portent une distance (2 octets)
+et retient la dernière reçue d'un STeaMi-S. Il la classe sur trois niveaux : code 0 sous
+300 mm (LED rouge), 1 sous 600 mm (LED verte), 2 au-delà ou quand le capteur ne voit rien
+(-1, « loin », LED bleue), et annonce ce code d'un octet 500 ms sous son nom. L'écran
+montre les 4 dernières cartes entendues et le courant de la batterie ; la console série
+(`mpremote`) suit le scan et les annonces.
+
+Attention : le code 0 veut dire « proche » dans ce scénario, et « loin » dans le scénario 1
+(scenario-1-*). Ne pas faire tourner les deux scénarios à portée l'un de l'autre.
+
+Différence avec Arduino : le croquis Arduino scenario-2-relay-1 classe encore -1 sous
+300 mm (code 0), voir https://github.com/steamicc/arduino-steami-sample/issues/131. Ici,
+-1 donne le code 2, « loin ».
+
+Matériel : jauge de batterie BQ27441, LED, radio BLE et écran de la carte.
+
+Les trames sont celles des croquis Arduino de mêmes noms (nom complet, puis donnée
+constructeur sans identifiant de fabricant, sans Flags) : des cartes MicroPython et
+Arduino peuvent se mélanger dans un même scénario.
+
+Lancer depuis le dossier du programme : `mpremote mount . run main.py`. Si la radio ne
+répond pas (« BLE timeout »), mettre à jour la pile sans fil de la carte
+(https://steamicc.github.io/steami-tools/webusb-wireless-stack/index.html) : après la
+mise à jour, `bluetooth.BLE().active(True)` doit renvoyer True.
+
+Firmware STeaMi MicroPython v0.63.3 ou plus récent.
+"""
+
+import asyncio
 import struct
 from time import ticks_ms
-from pins import *
+
+from steami import Battery, Led, Screen
+
+ecran = Screen()
+ecran.begin()  # en premier : l'image prend beaucoup de mémoire
+batterie = Battery()
+leds = Led()
+
+import aioble  # noqa: E402  (après ecran.begin() : le tampon de l'écran est alloué d'un bloc)
+import bluetooth  # noqa: E402
 
 ble = bluetooth.BLE()
 ble.active(True)
 
-device_name = "STeaMi-R1"
-print("Device name:", device_name)
+NOM_CARTE = "STeaMi-R1"
+print("Device name:", NOM_CARTE)
 
-SCAN_DURATION = 500
-ADV_TIMEOUT = 500
+DUREE_SCAN_MS = 500
+DUREE_ANNONCE_MS = 500
+SEUIL_PROCHE_MM = 300  # sous ce seuil : code 0, LED rouge
+SEUIL_MOYEN_MM = 600  # sous ce seuil : code 1, LED verte ; au-delà : code 2, LED bleue
 
-devices_distances = {}
-forwarded_distance = None
-energy_current = 0
-
-
-def advertising_payload(name=None, manufacturer_data=None):
-    payload = bytearray()
-    if name:
-        name_bytes = name.encode()
-        payload += bytes((len(name_bytes) + 1, 0x09)) + name_bytes
-    if manufacturer_data:
-        payload += bytes((len(manufacturer_data) + 1, 0xFF)) + manufacturer_data
-    return payload
+cartes = {}  # {nom: (distance, ticks_ms de la dernière réception)}
+distance_relayee = None  # dernière distance reçue d'un STeaMi-S, ou None
+courant = 0  # courant moyen de la batterie, en mA
 
 
-def extract_manufacturer_data(adv_bytes):
+def trame_annonce(nom, donnee):
+    """Trame d'annonce : le nom complet (0x09), puis la donnée constructeur (0xFF)."""
+    nom_octets = nom.encode()
+    trame = bytearray(bytes((len(nom_octets) + 1, 0x09)) + nom_octets)
+    trame += bytes((len(donnee) + 1, 0xFF)) + donnee
+    return trame
+
+
+def donnee_constructeur(trame):
+    """La donnée constructeur (0xFF) d'une trame reçue, ou None."""
     i = 0
-    while i < len(adv_bytes):
-        length = adv_bytes[i]
-        if length == 0:
+    while i < len(trame):
+        longueur = trame[i]
+        if longueur == 0:
             break
-        if adv_bytes[i + 1] == 0xFF:
-            return adv_bytes[i + 2 : i + 1 + length]
-        i += 1 + length
+        if trame[i + 1] == 0xFF:
+            return trame[i + 2 : i + 1 + longueur]
+        i += 1 + longueur
     return None
 
 
-def text_x_center(text):
-    return max((SCREEN.width - len(text) * 8) // 2, 0)
+def centrer_x(gabarit):
+    """x qui centre un texte de la longueur de gabarit (8 px par caractère)."""
+    return max((ecran.width - len(gabarit) * 8) // 2, 0)
 
 
-async def ble_task():
-    global forwarded_distance
+async def tache_ble():
+    global distance_relayee
     while True:
         print("BLE Task: Scanning...")
         async with aioble.scan(
-            SCAN_DURATION, interval_us=30000, window_us=30000, active=True
+            DUREE_SCAN_MS, interval_us=30000, window_us=30000, active=True
         ) as scanner:
-            async for result in scanner:
-                name = result.name()
-                if name and name.startswith("STeaMi") and name != device_name:
-                    man_data = extract_manufacturer_data(result.adv_data)
-                    if man_data and len(man_data) == 2:
-                        (distance,) = struct.unpack("h", man_data)
-                        devices_distances[name] = (distance, ticks_ms())
-                        print(f"Received from {name}: {distance} mm")
-                        if name.startswith("STeaMi-S"):
-                            forwarded_distance = distance
+            async for resultat in scanner:
+                nom = resultat.name()
+                if nom and nom.startswith("STeaMi") and nom != NOM_CARTE:
+                    donnee = donnee_constructeur(resultat.adv_data)
+                    if donnee and len(donnee) == 2:
+                        (distance,) = struct.unpack("h", donnee)
+                        cartes[nom] = (distance, ticks_ms())
+                        print(f"Received from {nom}: {distance} mm")
+                        if nom.startswith("STeaMi-S"):
+                            distance_relayee = distance
 
-        await asyncio.sleep_ms(SCAN_DURATION + 50)
-        if forwarded_distance is not None:
-            print(f"{device_name} advertising distance: {forwarded_distance} mm")
-            if 0 <= forwarded_distance < 300:  # -1 (no target) falls through to "far"
-                man_data = struct.pack("b", 0)
-                LED_RED.on()
-            elif 0 <= forwarded_distance < 600:
-                man_data = struct.pack("b", 1)
-                LED_GREEN.on()
+        await asyncio.sleep_ms(DUREE_SCAN_MS + 50)
+        if distance_relayee is not None:
+            print(f"{NOM_CARTE} advertising distance: {distance_relayee} mm")
+            if 0 <= distance_relayee < SEUIL_PROCHE_MM:  # -1 (rien à portée) tombe dans « loin »
+                code = struct.pack("b", 0)
+                leds.on(Led.RED)
+            elif 0 <= distance_relayee < SEUIL_MOYEN_MM:
+                code = struct.pack("b", 1)
+                leds.on(Led.GREEN)
             else:
-                man_data = struct.pack("b", 2)
-                LED_BLUE.on()
-            adv_payload = advertising_payload(name=device_name, manufacturer_data=man_data)
+                code = struct.pack("b", 2)
+                leds.on(Led.BLUE)
+            trame = trame_annonce(NOM_CARTE, code)
             try:
                 await aioble.advertise(
                     interval_us=150_000,
-                    adv_data=adv_payload,
+                    adv_data=trame,
                     connectable=False,
-                    timeout_ms=ADV_TIMEOUT,
+                    timeout_ms=DUREE_ANNONCE_MS,
                 )
                 print("Advertisement done.")
             except asyncio.TimeoutError:
                 print("Advertisement timeout.")
-                pass
             finally:
-                LED_RED.off()
-                LED_GREEN.off()
-                LED_BLUE.off()
-                forwarded_distance = None
+                leds.off()
+                distance_relayee = None
         await asyncio.sleep_ms(200)
 
 
-async def energy_task():
-    global energy_current
+async def tache_energie():
+    global courant
     while True:
         try:
-            energy_current = BATTERY.current()
+            courant = batterie.current()
         except Exception:
-            energy_current = 0
+            courant = 0
         await asyncio.sleep(1)
 
 
-async def display_task():
+async def tache_affichage():
     while True:
-        SCREEN.clear()
-        SCREEN.text(device_name, "N")
-        recent_devices = sorted(devices_distances.items(), key=lambda x: x[1][1], reverse=True)[:4]
-        # One text cell height plus a margin between two lines
-        y = SCREEN.u(40)
-        step = SCREEN.text_height() + SCREEN.u(2)
-        for name, (dist, _) in recent_devices:
-            SCREEN.text(f"{name[-4:]}: {dist}", (text_x_center("XXXX: XXX"), y))
-            y += step
-        SCREEN.text(f"I: {energy_current:.1f} mA", (text_x_center("I: XX.X mA"), y + SCREEN.u(5)))
-        SCREEN.show()
+        ecran.clear()
+        ecran.text(NOM_CARTE, "N")
+
+        recentes = sorted(cartes.items(), key=lambda c: c[1][1], reverse=True)[:4]
+
+        # Une hauteur de texte plus une marge entre deux lignes
+        y = ecran.u(40)
+        pas = ecran.text_height() + ecran.u(2)
+        for nom, (valeur, _) in recentes:
+            ecran.text(f"{nom[-4:]}: {valeur}", (centrer_x("XXXX: XXX"), y))
+            y += pas
+
+        ecran.text(f"I: {courant:.1f} mA", (centrer_x("I: XX.X mA"), y + ecran.u(5)))
+        ecran.show()
         await asyncio.sleep(0.3)
 
 
 async def main():
-    await asyncio.gather(ble_task(), display_task(), energy_task())
+    await asyncio.gather(tache_ble(), tache_affichage(), tache_energie())
 
 
 asyncio.run(main())
