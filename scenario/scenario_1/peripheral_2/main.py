@@ -55,7 +55,7 @@ async def ble_task():
                     if man_data and len(man_data) == 2:
                         distance, = struct.unpack("h", man_data)
                         devices_distances[name] = (distance, ticks_ms())
-                        print(f"Received from {name}: {distance} cm")
+                        print(f"Received from {name}: {distance} mm")
                     if man_data and len(man_data) == 1 and name.startswith("STeaMi-R"):
                         forwarded_presence = man_data
                         print(f"Received presence from {name}: {forwarded_presence}")

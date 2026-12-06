@@ -53,17 +53,17 @@ async def ble_task():
                     if man_data and len(man_data) == 2:
                         distance, = struct.unpack("h", man_data)
                         devices_distances[name] = (distance, ticks_ms())
-                        print(f"Received from {name}: {distance} cm")
+                        print(f"Received from {name}: {distance} mm")
                         if name.startswith("STeaMi-S"):
                             forwarded_distance = distance
 
         await asyncio.sleep_ms(SCAN_DURATION + 50)
         if forwarded_distance is not None:
-            print(f"{device_name} advertising distance: {forwarded_distance} cm")
-            if forwarded_distance < 300:
+            print(f"{device_name} advertising distance: {forwarded_distance} mm")
+            if 0 <= forwarded_distance < 300:  # -1 (no target) falls through to "far"
                 man_data = struct.pack("b", 0)
                 LED_RED.on()
-            elif forwarded_distance < 600:
+            elif 0 <= forwarded_distance < 600:
                 man_data = struct.pack("b", 1)
                 LED_GREEN.on()
             else:
