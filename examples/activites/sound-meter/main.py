@@ -1,19 +1,44 @@
-"""Sound meter: the sound level in dB SPL on a gauge, every 200 ms.
+"""Activité « Sonomètre » : le niveau sonore en dB SPL sur une jauge, toutes les 200 ms.
 
-The microphone measures the sound over windows of 200 ms. Each time a
-window completes, the screen shows its level on a gauge from 30 to 100 dB
-SPL, the loudest level since the start, and the console prints both.
+Le microphone mesure le son sur des fenêtres de 200 ms. À chaque fenêtre finie, l'écran
+montre son niveau sur une jauge de 30 à 100 dB SPL (verte sous 60, jaune à partir de 60,
+rouge à partir de 80), au centre, et le niveau le plus fort depuis le départ en bas
+(« -- » quand le niveau est indisponible). La console série (`mpremote`) écrit les deux.
+Parler, taper dans les mains ou jouer de la musique près de la carte : la jauge suit en une
+fenêtre. Au-dessus d'environ 100 dB SPL le microphone sature au volume par défaut : la jauge
+reste pleine.
 
-read() gives an estimate in dB SPL, from about 30 (a quiet room, the noise
-of the microphone) to 100 (the digital clipping) at the default volume. It
-uses the sensitivity of the datasheet, plus the calibration stored on the
-board when there is one. It is not A-weighted: a low rumble reads louder
-than on a sound meter in dB(A).
+Matériel : microphone PDM IMP34DT05 et écran de la carte (SSD1327 128x128 sur V1a et V1b,
+GC9A01 rond 240x240 sur V1c). Un environnement calme pour lire le bruit de fond, puis une
+source sonore (voix, claquement, musique) pour voir la jauge monter.
 
-Hardware:
-    - IMP34DT05 PDM microphone (every release)
-    - Round screen, chosen by steami for the board release:
-      SSD1327 128x128 on V1a/V1b, GC9A01 240x240 on V1c
+`level_ready()` devient vrai à chaque fenêtre finie et `read()` rend son niveau : toujours
+la dernière fenêtre finie, donc une boucle lente ne prend jamais de retard.
+
+Firmware STeaMi MicroPython v0.63.3 ou plus récent. Le microphone PDM IMP34DT05 de la carte
+se lit avec `steami.Microphone`, sur toutes les révisions (V1a, V1b, V1c). Le pilote a une
+partie en C, gelée dans le firmware : il faut flasher le firmware, copier des fichiers .py ne
+suffit pas.
+
+Créer l'écran avant le microphone : le microphone prend environ 6600 octets de RAM (tampons
+DMA, anneau d'échantillons, filtre), et l'image de l'écran demande un gros bloc (28 800 octets
+sur V1c, 8 192 sur V1a/V1b). Avec `Screen()` puis `begin()` en premier, l'image trouve son
+bloc ; dans l'autre sens, les tampons du microphone peuvent morceler la RAM libre et l'écran
+(ou le microphone) répond `not enough RAM` (E31).
+
+Niveaux sonores : `read()` donne une estimation en dB SPL, sans étalonnage de l'instrument :
+elle vient de la sensibilité de la fiche technique du microphone, d'environ 30 (une pièce
+calme, le bruit du microphone) à 100 (la saturation numérique) au volume par défaut. Quand
+la carte porte un étalonnage (clé `mi`, écrite par
+`steami_config/examples/calibrate_microphone.py` de micropython-steami-lib contre un
+sonomètre), `read()` l'inclut. Le niveau n'est pas pondéré A : un grondement grave paraît
+plus fort que sur un sonomètre en dB(A). Chaque lecture couvre une fenêtre (`set_window(ms)`,
+100 ms par défaut) : 200 ms convient à un sonomètre qui redessine l'écran, 10 à 20 ms attrape
+les claquements de mains. `frequency()` enregistre 512 échantillons (32 ms) et rend la
+fréquence la plus forte, ou `nan` quand le son est plus faible que son `min_db` (50 dB SPL par
+défaut).
+
+Lancer depuis le dossier du programme : `mpremote mount . run main.py`.
 """
 
 from time import sleep_ms
@@ -21,58 +46,58 @@ from time import sleep_ms
 from steami import Microphone, Screen
 from steami_screen import GREEN, RED, YELLOW
 
-WINDOW_MS = 200  # one reading per window
-GAUGE_MIN = 30  # dB SPL: about the noise of the microphone
-GAUGE_MAX = 100  # dB SPL: the digital clipping at the default volume
-LOUD_DB = 60  # gauge colour: green below, yellow from here
-VERY_LOUD_DB = 80  # red from here
+FENETRE_MS = 200  # une mesure par fenêtre
+JAUGE_MIN = 30  # dB SPL : à peu près le bruit du microphone
+JAUGE_MAX = 100  # dB SPL : la saturation numérique au volume par défaut
+SEUIL_FORT_DB = 60  # couleur de la jauge : verte en dessous, jaune à partir d'ici
+SEUIL_TRES_FORT_DB = 80  # rouge à partir d'ici
 
-# The screen first: its frame needs one large block of RAM, which the
-# microphone buffers (about 6600 bytes) would otherwise split.
-screen = Screen()
-screen.begin()
+# L'écran en premier : son image demande un gros bloc de RAM, que les tampons du microphone
+# (environ 6600 octets) morcelleraient.
+ecran = Screen()
+ecran.begin()
 
-mic = Microphone()
-if not mic.begin():
-    print("No microphone:", mic.error())
-    screen.clear()
-    screen.title("SOUND METER")
-    screen.subtitle("No microphone", mic.error())
-    screen.show()
+micro = Microphone()
+if not micro.begin():
+    print("No microphone:", micro.error())
+    ecran.clear()
+    ecran.title("SOUND METER")
+    ecran.subtitle("No microphone", micro.error())
+    ecran.show()
     while True:
         sleep_ms(1000)
 
-mic.set_window(WINDOW_MS)
-print("Microphone:", mic.chip())
+micro.set_window(FENETRE_MS)
+print("Microphone:", micro.chip())
 
 
-def color_of(db):
-    if db >= VERY_LOUD_DB:
+def couleur(db):
+    if db >= SEUIL_TRES_FORT_DB:
         return RED
-    if db >= LOUD_DB:
+    if db >= SEUIL_FORT_DB:
         return YELLOW
     return GREEN
 
 
-def draw(db, loudest):
-    screen.clear()
-    # gauge() first: the texts are drawn over the arc.
-    screen.gauge(db, GAUGE_MIN, GAUGE_MAX, color=color_of(db))
-    screen.title("SOUND")
-    if db == db:  # False for nan
-        screen.value("{:.0f}".format(db), unit="dB SPL")
+def dessiner(db, le_plus_fort):
+    ecran.clear()
+    # La jauge d'abord : les textes sont dessinés par-dessus l'arc.
+    ecran.gauge(db, JAUGE_MIN, JAUGE_MAX, color=couleur(db))
+    ecran.title("SOUND")
+    if db == db:  # faux pour nan
+        ecran.value("{:.0f}".format(db), unit="dB SPL")
     else:
-        screen.value("--", unit="dB SPL")
-    screen.subtitle("max {:.0f}".format(loudest))
-    screen.show()
+        ecran.value("--", unit="dB SPL")
+    ecran.subtitle("max {:.0f}".format(le_plus_fort))
+    ecran.show()
 
 
-loudest = 0.0
+le_plus_fort = 0.0
 while True:
-    if mic.level_ready():
-        db = mic.read()
-        if db > loudest:  # False for nan
-            loudest = db
-        print("{:.1f} dB SPL (max {:.1f})".format(db, loudest))
-        draw(db, loudest)
+    if micro.level_ready():
+        db = micro.read()
+        if db > le_plus_fort:  # faux pour nan
+            le_plus_fort = db
+        print("{:.1f} dB SPL (max {:.1f})".format(db, le_plus_fort))
+        dessiner(db, le_plus_fort)
     sleep_ms(10)
