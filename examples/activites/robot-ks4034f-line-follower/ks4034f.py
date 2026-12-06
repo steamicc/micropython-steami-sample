@@ -1,6 +1,64 @@
-"""
-Bibliothèque MicroPython pour le robot Keyestudio KS4034F
-Inspirée de la bibliothèque MakeCode de Keyestudio (référence, pas un portage)
+"""Pilote du robot Keyestudio KS4034F (voiture 4 roues pour micro:bit) branché sur le
+connecteur de la carte STeaMi.
+
+Module commun : la version de référence est dans `modules/`, chaque exemple en garde une
+copie (voir `modules/README.md`). Copier `ks4034f.py` et `servo.py` sur la carte (ou
+monter le dossier avec `mpremote mount .`).
+
+Licence GPL-3.0-or-later, comme le reste du dépôt. Écrit en s'inspirant de la bibliothèque
+MakeCode de Keyestudio, citée en référence : ce code s'en inspire, ce n'en est pas un
+portage. Différences : une syntaxe Python (méthodes plutôt que fonctions globales), des
+classes de constantes plutôt que des énumérations TypeScript, une méthode `cleanup()` pour
+libérer les ressources et des broches configurables à la création.
+
+Utilisation de base :
+
+    from ks4034f import KS4034F
+    robot = KS4034F()
+    try:
+        robot.move_forward(50)  # vitesse de 0 à 100 %
+        robot.turn_left(50)
+    finally:
+        robot.cleanup()  # arrête les moteurs et le servo : toujours l'appeler à la fin
+
+Moteurs : `motor(position, direction, speed)` commande un moteur
+(`MotorPosition.UPPER_LEFT` M2 avant-gauche, `LOWER_LEFT` M4 arrière-gauche, `UPPER_RIGHT`
+M1 avant-droit, `LOWER_RIGHT` M3 arrière-droit ; `MotorDirection.FORWARD` ou `BACK`).
+`move_forward`, `move_backward`, `turn_left` et `turn_right` (rotation sur place) prennent
+une vitesse de 0 à 100 %, `stop()` arrête tout.
+
+LED colorées : `set_led(LedCount.LEFT ou RIGHT, LedState.ON ou OFF)`. LedState.ON vaut 255
+(la valeur 4095 d'une ancienne version dépassait un octet), comme dans le pilote Arduino.
+
+Servo de la tourelle : `set_servo_angle(angle)`, de -90 à 90 degrés (0 au centre, 90 à
+droite, -90 à gauche). Il est sur P0. P0 (PC4) n'a pas de canal de timer : le module
+`servo.py` produit les impulsions (1 à 2 ms toutes les 20 ms) par interruptions du
+Timer 2, comme la bibliothèque `Servo` d'Arduino. Le Timer 1 reste au buzzer.
+
+Capteur à ultrason : `read_ultrasonic()` renvoie la distance en centimètres (0 si aucun
+écho ; sans écho, la dernière mesure valide est redonnée).
+
+Capteurs de suivi de ligne : `read_line_sensor(LineTrackingSensor.LEFT, CENTER ou RIGHT)`
+renvoie 0 sur une ligne noire et 1 sur du blanc.
+
+Communication : un contrôleur STC15, à l'adresse I2C 0x30 du bus externe (nommé
+`I2C("I2CEXT")`, l'I2C3), pilote les moteurs et les LED. Une écriture est un couple
+(registre, valeur).
+  Moteur           Position        Registre A  Registre B
+  M1               avant-droit     0x01        0x02
+  M2               avant-gauche    0x03        0x04
+  M3               arrière-droit   0x05        0x06
+  M4               arrière-gauche  0x07        0x08
+  LED gauche : registre 0x09 ; LED droite : registre 0x0A.
+
+Broches par défaut (paramètres de `KS4034F(...)`, à changer si le câblage diffère) :
+  servo_pin P0, trig_pin P15 et echo_pin P16 (ultrason), line_left_pin P3,
+  line_center_pin P4 et line_right_pin P10 (suivi de ligne).
+
+Exemples : robot-ks4034f-simple (déplacements), robot-ks4034f-control-motors (les 4 moteurs
+un par un), robot-ks4034f-ultrasonic (évitement d'obstacles), robot-ks4034f-line-follower
+(suivi de ligne), robot-ks4034f-servo-scanner (radar à ultrason) et robot-ks4034f-complete
+(banc de test complet).
 """
 
 from machine import I2C
@@ -44,7 +102,7 @@ class LedCount:
 class LedState:
     """États des LEDs"""
 
-    ON = 4095
+    ON = 255  # un octet : 4095 levait une ValueError
     OFF = 0
 
 
