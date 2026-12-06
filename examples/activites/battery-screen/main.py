@@ -1,71 +1,83 @@
-from pins import *
+"""Activité « Consommation de l'écran ».
+
+Mesure le courant moyen de la batterie avec l'écran vide (noir), avec un texte
+centré, puis tout blanc (10 mesures chacune, une par seconde, après 2 s de
+stabilisation). Affiche les trois moyennes, puis recommence 15 s plus tard.
+
+Matériel : jauge de batterie BQ27441 et écran de la carte.
+
+L'écran reste allumé dans les trois cas. Sur l'écran OLED (V1a, V1b), un pixel noir
+est éteint : l'écart entre vide et blanc est net. Sur l'écran rond rétroéclairé
+(V1c), la couleur change peu la consommation.
+
+Mesures valables sur batterie, USB débranché : avec l'USB, la jauge voit la charge
+(courant positif). Le courant est négatif en décharge, le programme change son signe
+pour afficher une consommation positive.
+
+Firmware STeaMi MicroPython v0.63.3 ou plus récent.
+"""
+
 from time import sleep
+
+from show_lines import show_lines
+from steami import Battery, Screen
 from steami_screen import WHITE
 
+N_MESURES = 10
 
-def show_text():
-    SCREEN.clear()
-    SCREEN.text("Consommation:", "CENTER")
-    SCREEN.show()
-
-
-def measure_average(n, action_before=None, action_after=None):
-    """
-    Prend n mesures avec BATTERY.current(), fait la moyenne
-    action_before: fonction optionnelle à exécuter avant la série de mesures
-    action_after: fonction optionnelle à exécuter après la série de mesures
-    """
-    values = []
-    if action_before:
-        action_before()
-        sleep(2)  # temps pour stabiliser
-
-    for _ in range(n):
-        val = -BATTERY.current()  # négatif en décharge : consommation positive
-        values.append(val)
-        sleep(1)  # délai entre mesures
-
-    if action_after:
-        action_after()
-
-    return sum(values) / len(values) if values else 0
+ecran = Screen()
+ecran.begin()  # en premier : l'image prend beaucoup de mémoire
+batterie = Battery()
 
 
-# Nombre de mesures pour la consommation
-N_MEASURES = 10
+def mesurer_moyenne():
+    """Moyenne de N_MESURES lectures du courant, une par seconde, 2 s après avoir
+    dessiné l'écran à mesurer."""
+    sleep(2)  # stabilisation
+    somme = 0
+    for _ in range(N_MESURES):
+        somme += -batterie.current()  # négatif en décharge : consommation positive
+        sleep(1)
+    return somme / N_MESURES
+
 
 while True:
-    SCREEN.clear()
-    SCREEN.show()
+    ecran.clear()
+    ecran.show()
     print("=== Mesure de consommation d'energie ===")
 
-    # 1. Mesure écran éteint (rétroéclairage actif mais aucun pixel allumé)
-    avg_off = measure_average(N_MEASURES, action_before=lambda: (SCREEN.clear(), SCREEN.show()))
-    print("1. Moyenne consommation ecran vide : {:.2f} mA".format(avg_off))
+    # 1. Écran vide : allumé, aucun pixel dessiné
+    ecran.clear()
+    ecran.show()
+    vide = mesurer_moyenne()
+    print(f"1. Moyenne consommation ecran vide : {vide:.2f} mA")
 
-    # 2. Mesure écran avec texte affiché
-    avg_text = measure_average(N_MEASURES, action_before=show_text)
-    print("2. Moyenne consommation ecran avec texte : {:.2f} mA".format(avg_text))
+    # 2. Écran avec un texte
+    ecran.clear()
+    ecran.text("Consommation:", "CENTER")
+    ecran.show()
+    texte = mesurer_moyenne()
+    print(f"2. Moyenne consommation ecran avec texte : {texte:.2f} mA")
 
-    # 3. Mesure écran plein (tous pixels allumés)
-    avg_full = measure_average(
-        N_MEASURES, action_before=lambda: (SCREEN.clear(WHITE), SCREEN.show())
-    )
-    print("3. Moyenne consommation plein ecran : {:.2f} mA".format(avg_full))
+    # 3. Écran plein : tous les pixels en blanc
+    ecran.clear(WHITE)
+    ecran.show()
+    plein = mesurer_moyenne()
+    print(f"3. Moyenne consommation plein ecran : {plein:.2f} mA")
 
-    # Affichage des résultats sur l'écran
-    SCREEN.clear()
+    ecran.clear()
     show_lines(
+        ecran,
         [
             "Moyennes:",
-            "pour {} mesures".format(N_MEASURES),
-            "Off : {:.1f} mA".format(avg_off),
-            "Texte : {:.1f} mA".format(avg_text),
-            "Full : {:.1f} mA".format(avg_full),
+            f"pour {N_MESURES} mesures",
+            f"Off : {vide:.1f} mA",
+            f"Texte : {texte:.1f} mA",
+            f"Full : {plein:.1f} mA",
         ],
         gap=6,
     )
-    SCREEN.show()
+    ecran.show()
 
     print("========================================")
-    sleep(15)  # pause avant nouvelle série de mesures
+    sleep(15)  # avant une nouvelle série de mesures
