@@ -1,219 +1,216 @@
-import aioble
-import asyncio
-import time
+"""Activité « Relevé de thermo-hygromètres Xiaomi en BLE ».
 
-#  Buttons and Screen gestion
-from machine import Pin
-from steami import Screen
+La carte écoute les thermo-hygromètres Xiaomi LYWSD03MMC à portée, jusqu'à MAX_CAPTEURS
+capteurs et MAX_MESURES mesures chacun. Pour le capteur choisi, l'écran montre la courbe
+d'une grandeur, son minimum et son maximum, la dernière valeur et le temps écoulé depuis
+le démarrage. A change de capteur, B change de grandeur : température, humidité, tension
+de la pile, pile en %.
+
+Matériel : radio BLE, boutons A et B et écran de la carte, et au moins un Xiaomi
+LYWSD03MMC (toutes les versions matérielles) avec le micrologiciel pvvx
+(https://github.com/pvvx/ATC_MiThermometer), dans l'un de ses formats : « custom » (pvvx),
+« atc1441 » ou BTHome v2 non chiffré. Le micrologiciel Xiaomi d'origine chiffre ses
+données : il est ignoré. Pour installer le micrologiciel pvvx et donner un nom à chaque
+capteur : https://pvvx.github.io/ATC_MiThermometer (outil TelinkMiFlasher). L'écran montre
+le nom BLE de chaque capteur, ou la fin de son adresse.
+
+Le module xiaomi_ble décode la donnée de service (type d'annonce 0x16) de la trame plutôt
+que des octets à des positions fixes : les trois formats sont reconnus. Mettre dans
+CAPTEURS_SUIVIS une liste de noms BLE (par exemple ["chambre", "salon"]) pour ne suivre
+que ces capteurs.
+
+La console série (`mpremote mount . run main.py`) affiche chaque mesure reçue.
+
+Même programme que la version Arduino, avec une correction commune : un appui tenu sur A
+ou B ne fait plus défiler toutes les 100 ms (un appui = un pas), et l'heure de chaque
+mesure, jamais affichée, n'est plus gardée.
+
+Firmware STeaMi MicroPython v0.63.3 ou plus récent.
+"""
+
+import asyncio
+from time import ticks_diff, ticks_ms
+
+from steami import Buttons, Screen
 from steami_screen import DARK, WHITE
 from xiaomi_ble import decode
 
-# Screen: SSD1327 on V1a/V1b, GC9A01 on V1c. begin() as early as possible:
-# the image memory is allocated at that moment.
-SCREEN = Screen()
-SCREEN.begin()
+ecran = Screen()
+ecran.begin()  # en premier : l'image prend beaucoup de mémoire
+boutons = Buttons()
+boutons.begin()
 
-A_BUTTON = Pin("A_BUTTON", Pin.IN, Pin.PULL_UP)
-B_BUTTON = Pin("B_BUTTON", Pin.IN, Pin.PULL_UP)
+import aioble  # noqa: E402  (après ecran.begin() : le tampon de l'écran est alloué d'un bloc)
 
-# parameters
-scan_duration = 250  # in ms
-scan_interval = 30000  # in us
-scan_window = 30000  # in us
-scan_pause = 0.1  # in seconds
+# Paramètres du scan
+DUREE_SCAN_MS = 250
+INTERVALLE_SCAN_US = 30000
+FENETRE_SCAN_US = 30000
+PAUSE_SCAN_S = 0.1
 
-# Paramètre : nombre maximum de mesures stockées par capteur
-MAX_DATA_PER_SENSOR = 100
+MAX_MESURES = 100  # mesures gardées par capteur
+MAX_CAPTEURS = 8  # capteurs gardés en mémoire
 
-# Maximum number of sensors kept in memory
-MAX_SENSORS = 8
+GRANDEURS = ["temperature", "humidity", "batteryLevel", "batteryPercentage"]
+# Noms BLE des capteurs à suivre ; vide : tous les thermomètres lisibles
+CAPTEURS_SUIVIS = []
 
-# constants
-measurement = ["temperature", "humidity", "batteryLevel", "batteryPercentage"]
-# BLE names of the sensors to follow; empty: every readable thermometer in range
-allowed_devices = []
-
-# variables
-collected_data = {}  # address -> list of readings
-sensor_names = {}  # address -> BLE name
-captured_devices = 0
-device_index = 0
-measurement_index = 0
+mesures = {}  # adresse -> liste de relevés
+noms_capteurs = {}  # adresse -> nom BLE
+nb_capteurs = 0
+index_capteur = 0
+index_grandeur = 0
 
 
-# Function to store the readings decoded by xiaomi_ble.decode()
-def store_data(address, m):
-    if address not in collected_data:
-        if len(collected_data) >= MAX_SENSORS:
+def garder(adresse, m):
+    """Garde un relevé décodé par xiaomi_ble.decode()."""
+    if adresse not in mesures:
+        if len(mesures) >= MAX_CAPTEURS:
             return
-        collected_data[address] = []
+        mesures[adresse] = []
 
-    collected_data[address].append(
+    mesures[adresse].append(
         {
-            "time": "{:02d}:{:02d}:{:02d}".format(
-                *time.localtime()[3:6]
-            ),  # MicroPython has no strftime
             "temperature": m["temperature"],
             "humidity": m["humidity"],
-            "batteryLevel": m["voltage"],  # in volts
-            "batteryPercentage": m["battery"],  # in %
+            "batteryLevel": m["voltage"],  # en volts
+            "batteryPercentage": m["battery"],  # en %
         }
     )
 
-    if len(collected_data[address]) > MAX_DATA_PER_SENSOR:
-        collected_data[address].pop(0)
+    if len(mesures[adresse]) > MAX_MESURES:
+        mesures[adresse].pop(0)
 
     print(
         "-> {}: {} C, {} %, battery {} %".format(
-            sensor_names.get(address, address), m["temperature"], m["humidity"], m["battery"]
+            noms_capteurs.get(adresse, adresse), m["temperature"], m["humidity"], m["battery"]
         )
     )
 
 
-# Function to scan for BLE devices and receive their data
-async def scan_loop():
+async def tache_scan():
+    """Écoute les annonces et garde les mesures des capteurs lisibles."""
     print("---Starting Scan---")
     while True:
         async with aioble.scan(
-            scan_duration, interval_us=scan_interval, window_us=scan_window, active=True
+            DUREE_SCAN_MS, interval_us=INTERVALLE_SCAN_US, window_us=FENETRE_SCAN_US, active=True
         ) as scanner:
-            async for result in scanner:
-                # the service data of the pvvx formats (custom, atc1441, BTHome) is in the
-                # advertising data; the BLE name may only come with the scan response
-                m = decode(result.adv_data) or decode(result.resp_data)
+            async for resultat in scanner:
+                # La donnée de service des formats pvvx est dans l'annonce ; le nom BLE
+                # peut n'arriver que dans la réponse de scan.
+                m = decode(resultat.adv_data) or decode(resultat.resp_data)
                 if m is None or m["format"] == "mibeacon":
                     continue
-                address = m["mac"] or result.device.addr_hex().upper()
-                name = result.name()
-                if name:
-                    sensor_names[address] = name
-                if allowed_devices and sensor_names.get(address) not in allowed_devices:
+                adresse = m["mac"] or resultat.device.addr_hex().upper()
+                nom = resultat.name()
+                if nom:
+                    noms_capteurs[adresse] = nom
+                if CAPTEURS_SUIVIS and noms_capteurs.get(adresse) not in CAPTEURS_SUIVIS:
                     continue
-                store_data(address, m)
-        await asyncio.sleep(scan_pause)  # Pause between scans
+                garder(adresse, m)
+        await asyncio.sleep(PAUSE_SCAN_S)
 
 
-# Function to display the data on the screen
-async def display_loop():
-    global captured_devices
-    start_time = time.time()
-    u = SCREEN.u
-    k = SCREEN.k
+def centrer_x(texte):
+    """x qui centre un texte (8 px par caractère, sur 128 px comme sur 240 px)."""
+    return (ecran.width - len(texte) * 8) // 2
+
+
+async def tache_affichage():
+    global nb_capteurs
+    debut = ticks_ms()
+    u = ecran.u
+    k = ecran.k
 
     while True:
-        SCREEN.clear()
+        ecran.clear()
 
-        if not collected_data:
-            SCREEN.text("Scanning ...", "CENTER")
-            SCREEN.show()
+        if not mesures:
+            ecran.text("Scanning ...", "CENTER")
+            ecran.show()
             await asyncio.sleep(2)
             continue
 
-        # Display the device name and the index of captured devices
-        captured_devices = len(collected_data)
-        captured_devices_text = f"{device_index + 1}/{captured_devices}"
-        SCREEN.text(captured_devices_text, "N")
+        # Rang du capteur choisi
+        nb_capteurs = len(mesures)
+        ecran.text(f"{index_capteur + 1}/{nb_capteurs}", "N")
 
-        # Display selected device name
-        address = list(collected_data.keys())[device_index]
-        name = sensor_names.get(address, address[-8:])
-        SCREEN.text(name, (text_x_center_position(name), u(30)))
-        SCREEN.line(0, u(41), SCREEN.width - 1, u(41), DARK)
+        # Nom du capteur choisi
+        adresse = list(mesures.keys())[index_capteur]
+        nom = noms_capteurs.get(adresse, adresse[-8:])
+        ecran.text(nom, (centrer_x(nom), u(30)))
+        ecran.line(0, u(41), ecran.width - 1, u(41), DARK)
 
-        # Display measurement
-        # Get the selected measurement data, without the missing readings (None)
-        measure = [
-            entry[measurement[measurement_index]]
-            for entry in collected_data[address]
-            if entry[measurement[measurement_index]] is not None
-        ]
-        max_measure = max(measure) if measure else 0
-        min_measure = min(measure) if measure else 0
-        # Draw the graph (between y = u(46) and y = u(74), x within the circle)
-        graph_x = u(6)
-        graph_w = u(122) - graph_x
-        graph_bottom = u(74)
-        graph_h = u(28)
-        if max_measure != min_measure and len(measure) > 1:
-            length = len(measure)
-            for i in range(1, length):
-                x1 = graph_x + int((i - 1) * graph_w / (length - 1))
-                y1 = graph_bottom - int(
-                    (measure[i - 1] - min_measure) / (max_measure - min_measure) * graph_h
-                )
-                x2 = graph_x + int(i * graph_w / (length - 1))
-                y2 = graph_bottom - int(
-                    (measure[i] - min_measure) / (max_measure - min_measure) * graph_h
-                )
+        # Mesures de la grandeur choisie, sans les relevés absents (None)
+        grandeur = GRANDEURS[index_grandeur]
+        valeurs = [r[grandeur] for r in mesures[adresse] if r[grandeur] is not None]
+        maxi = max(valeurs) if valeurs else 0
+        mini = min(valeurs) if valeurs else 0
 
-                for d in range(k):  # line k px thick
-                    SCREEN.line(x1, y1 + d, x2, y2 + d, WHITE)
+        # Courbe (entre y = u(46) et y = u(74), x dans le cercle)
+        courbe_x = u(6)
+        courbe_l = u(122) - courbe_x
+        courbe_bas = u(74)
+        courbe_h = u(28)
+        if maxi != mini and len(valeurs) > 1:
+            n = len(valeurs)
+            for i in range(1, n):
+                x1 = courbe_x + int((i - 1) * courbe_l / (n - 1))
+                y1 = courbe_bas - int((valeurs[i - 1] - mini) / (maxi - mini) * courbe_h)
+                x2 = courbe_x + int(i * courbe_l / (n - 1))
+                y2 = courbe_bas - int((valeurs[i] - mini) / (maxi - mini) * courbe_h)
+                for d in range(k):  # trait de k px
+                    ecran.line(x1, y1 + d, x2, y2 + d, WHITE)
         else:
-            SCREEN.line(
-                graph_x, u(60), graph_x + graph_w, u(60), WHITE
-            )  # Draw a horizontal line if no data
+            # Ligne horizontale s'il n'y a pas de variation
+            ecran.line(courbe_x, u(60), courbe_x + courbe_l, u(60), WHITE)
 
-        # Display the min and max values
-        SCREEN.line(0, u(78), SCREEN.width - 1, u(78), DARK)
-        for fmt in ("{:.2f}", "{:.1f}", "{:.0f}"):  # fewer decimals when too wide
-            min_text = fmt.format(min_measure) + " <"
-            max_text = "> " + fmt.format(max_measure)
-            if (len(min_text) + len(max_text)) * 8 + 4 <= SCREEN.width - 2 * u(6):
+        # Minimum et maximum
+        ecran.line(0, u(78), ecran.width - 1, u(78), DARK)
+        for fmt in ("{:.2f}", "{:.1f}", "{:.0f}"):  # moins de décimales si trop large
+            texte_min = fmt.format(mini) + " <"
+            texte_max = "> " + fmt.format(maxi)
+            if (len(texte_min) + len(texte_max)) * 8 + 4 <= ecran.width - 2 * u(6):
                 break
-        line_h = SCREEN.text_height() + u(2)  # text row + margin
+        hauteur_ligne = ecran.text_height() + u(2)  # une ligne + marge
         y = u(78) + u(2)
-        SCREEN.text(min_text, (u(6), y))
-        SCREEN.text(max_text, (SCREEN.width - u(6) - len(max_text) * 8, y))
-        y += line_h
+        ecran.text(texte_min, (u(6), y))
+        ecran.text(texte_max, (ecran.width - u(6) - len(texte_max) * 8, y))
+        y += hauteur_ligne
 
-        # Display the last value received
-        if measure:
-            if measurement[measurement_index] == "temperature":
-                unit = "C"
-            elif measurement[measurement_index] == "batteryLevel":
-                unit = "V"
+        # Dernière valeur reçue
+        if valeurs:
+            if grandeur == "temperature":
+                unite = "C"
+            elif grandeur == "batteryLevel":
+                unite = "V"
             else:
-                unit = "%"
-            last_measure = f"{measurement[measurement_index][0].upper()}: {measure[-1]:.2f}{unit}"
-            SCREEN.text(last_measure, (text_x_center_position(last_measure), y))
+                unite = "%"
+            derniere = f"{grandeur[0].upper()}: {valeurs[-1]:.2f}{unite}"
+            ecran.text(derniere, (centrer_x(derniere), y))
 
-        # Display the time since the start of the program
-        y += line_h - u(1)
-        SCREEN.line(0, y, SCREEN.width - 1, y, DARK)
-        duration = f"{int(time.time() - start_time)}s"
-        SCREEN.text(duration, "S")
+        # Temps écoulé depuis le démarrage
+        y += hauteur_ligne - u(1)
+        ecran.line(0, y, ecran.width - 1, y, DARK)
+        ecran.text(f"{ticks_diff(ticks_ms(), debut) // 1000}s", "S")
 
-        SCREEN.show()
+        ecran.show()
         await asyncio.sleep(1)
 
 
-# Function to center the text drawn in (x, y): a cell is 8 px wide (x scale)
-def text_x_center_position(text, scale=1):
-    x_position = (SCREEN.width - len(text) * 8 * scale) // 2  # Center the text
-    return x_position
-
-
-# Function to handle button presses and change the displayed device or measurement
-async def button_pressed():
-    global device_index, measurement_index
+async def tache_boutons():
+    """A : capteur suivant ; B : grandeur suivante. Un appui = un pas."""
+    global index_capteur, index_grandeur
     while True:
-        if A_BUTTON.value() == 0:  # change device
-            device_index += 1
-            if device_index >= captured_devices:
-                device_index = 0
-        elif B_BUTTON.value() == 0:  # change measurement
-            measurement_index += 1
-            if measurement_index >= len(measurement):
-                measurement_index = 0
+        if boutons.was_pressed("A") and nb_capteurs > 0:
+            index_capteur = (index_capteur + 1) % nb_capteurs
+        if boutons.was_pressed("B"):
+            index_grandeur = (index_grandeur + 1) % len(GRANDEURS)
         await asyncio.sleep(0.1)
 
 
-# Main function to run the scan and display loops concurrently
 async def main():
-    data_task = asyncio.create_task(scan_loop())
-    display_task = asyncio.create_task(display_loop())
-    button_task = asyncio.create_task(button_pressed())
-    await asyncio.gather(data_task, display_task, button_task)
+    await asyncio.gather(tache_scan(), tache_affichage(), tache_boutons())
 
 
 asyncio.run(main())
