@@ -275,6 +275,12 @@ the circle of the V1c.
 - `proximity-alert` — sound the buzzer below 200 mm, higher as the object gets closer
 - `radar-screen` — a ring gauge of the proximity on the screen
 
+`wsen-hids`
+
+- `data-logger` — the humidity and the temperature every 5 s, appended to the file of the USB
+  disk (V1a and V1b only; it writes)
+- `humidity-alert` — the buzzer beeps twice when the humidity goes above 70 %RH (V1a and V1b only)
+
 ## Checks
 
 The CI runs two checks on every pull request:
