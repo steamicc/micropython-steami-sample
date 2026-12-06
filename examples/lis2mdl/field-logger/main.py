@@ -56,7 +56,7 @@ fichier.write_line(entete)
 while True:
     ecoule_s = ticks_diff(ticks_ms(), debut_ms) // 1000
     x_ut, y_ut, z_ut = capteur.magnetic_field_ut()
-    norme_ut = capteur.magnitude_ut()
+    norme_ut = (x_ut * x_ut + y_ut * y_ut + z_ut * z_ut) ** 0.5
     temperature_c = capteur.temperature()
 
     ligne = "{},{:.2f},{:.2f},{:.2f},{:.2f},{:.2f}".format(
