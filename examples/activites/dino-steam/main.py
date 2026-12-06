@@ -1,4 +1,4 @@
-"""Activité « Dino Steam » : une course sans fin façon « Dino Run ».
+"""Activité « Dino Steam » : une course sans fin.
 
 Le personnage STeaMi saute par-dessus des cactus qui arrivent de plus en plus vite. Chaque
 cactus passé donne un point ; le score s'affiche en bas. Au démarrage, un écran d'accueil

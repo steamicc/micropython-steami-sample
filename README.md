@@ -1,75 +1,100 @@
-# MicroPython STeaMi Sample
+# micropython-steami-sample
 
-A collection of MicroPython sample scripts for the **STeaMi** board (STM32WB55). These examples show LED control, button input, BLE communication, battery consumption measurement, sound measurement with the microphone, small games and multi-board scenarios, for STEAM education and embedded experimentation.
+MicroPython programs for the [STeaMi](https://github.com/steamicc) board, in French. They are
+the twins of the sketches of
+[arduino-steami-sample](https://github.com/steamicc/arduino-steami-sample): each example
+carries the same `page/example` identifier as its twin sketch. The examples that belong to one
+driver stay next to it in
+[micropython-steami-lib](https://github.com/steamicc/micropython-steami-lib/tree/main/lib), in
+each `lib/<driver>/examples/` folder.
 
-Driver-specific examples (sensors, OLED screen, D-PAD, etc.) live next to their driver in [micropython-steami-lib](https://github.com/steamicc/micropython-steami-lib/tree/main/lib), in each `lib/<driver>/examples/` folder.
+## Layout
 
----
-
-## 📁 Project Structure
-
+```text
+examples/
+  <page>/
+    <example>/
+      main.py
+modules/        reference copy of the modules shared by several examples
+scripts/        the repository checks
 ```
-micropython-steami-sample/
-│
-├── examples/<page>/<example>/main.py   # One folder per example, standalone
-├── modules/                            # Reference copy of the shared modules
-└── scripts/                            # Repository checks
-```
 
-Each example is a folder `examples/<page>/<example>/` containing a `main.py` script and the helper modules it imports (`pins.py`, etc.), copied next to it: an example needs nothing outside its folder. The shared modules have a reference copy in `modules/` (see [`modules/README.md`](modules/README.md)).
+- One folder per example, with a `main.py`. The documentation of the example is the docstring
+  at the top of that file: what it does, the hardware it needs, how it works.
+- An example is standalone: it runs from its own folder and needs nothing outside it. The
+  modules it imports (a BLE helper, the software servo...) are copied next to its `main.py`.
+- The example is identified as `page/example` (for example `io/leds-boutons`): both parts are
+  in lower case kebab case, matching
+  `^[a-z0-9]+(-[a-z0-9]+)*/[a-z0-9]+(-[a-z0-9]+)*$`, and the identifier is the one of the twin
+  sketch in arduino-steami-sample.
+- `modules/` holds the **reference copy** of each shared module (see
+  [`modules/README.md`](modules/README.md)). Edit it there only, then run
+  `python scripts/sync-modules.py` to copy it into every example that holds a file of the same
+  name; the CI checks that the copies are identical.
+- A project that runs on several boards has one folder per board, for example
+  `scenario-1-peripheral-1`, `scenario-1-peripheral-2` and `scenario-1-relay`: each folder is
+  copied to its own board.
 
----
+## Conventions
 
-## ✅ Requirements
+- Code, comments and identifiers are in French. The API of the shared modules in `modules/` is
+  in English, in `snake_case`, like the `steami` layer.
+- The documentation of an example is the docstring of its `main.py`, not a README.
+- Use the [`steami` layer](https://github.com/steamicc/micropython-steami-lib/tree/main/lib/steami)
+  (`Screen`, `Led`, `Buttons`, `Microphone`, `tone`...) rather than the pins: it picks the right
+  chip for the board release.
+- Create the screen and call `begin()` before the big imports (BLE, for example): the frame of
+  the screen needs one large block of RAM.
+- The twin Arduino sketch is the reference (texts, thresholds), unless a bug tracked by an
+  issue says otherwise.
 
-* **Hardware**: STeaMi board, any release (V1a, V1b or V1c)
-* **Firmware**: the STeaMi MicroPython firmware **v0.31.0 or later** (`steami-micropython-firmware-vX.Y.Z.hex`) from the [micropython-steami-lib releases](https://github.com/steamicc/micropython-steami-lib/releases); the latest is [v0.44.0](https://github.com/steamicc/micropython-steami-lib/releases/tag/v0.44.0). It includes the drivers, the `steami` layer (with `steami.Screen`) and `aioble`.
-* **Tooling**: [mpremote](https://docs.micropython.org/en/latest/reference/mpremote.html) (official MicroPython tool)
+## Requirements
 
-The microphone examples use the microphone through `steami.Microphone` and need **v0.63.3 or later** (the details are in the docstring of each example).
-
-The examples that draw on the screen space their text with `SCREEN.text_height()`, which first ships in [v0.31.0](https://github.com/steamicc/micropython-steami-lib/releases/tag/v0.31.0). On v0.30.x they stop with `AttributeError: text_height`; before v0.30.0, `steami.Screen` does not exist yet and `from steami import Screen` fails with an `ImportError`.
-
-> [!WARNING]
-> Firmware v0.31.0 moves the MicroPython filesystem: on a board coming from an older firmware, the first boot reformats it and every file stored on the board is lost. Copy your files off the board before updating.
+- **Board**: STeaMi, any release (V1a, V1b or V1c).
+- **Firmware**: the STeaMi MicroPython firmware **v0.63.3 or later**
+  (`steami-micropython-firmware-vX.Y.Z.hex`), from the
+  [micropython-steami-lib releases](https://github.com/steamicc/micropython-steami-lib/releases).
+  It includes the drivers, the `steami` layer and `aioble`.
+- **Tooling**: [mpremote](https://docs.micropython.org/en/latest/reference/mpremote.html), the
+  official MicroPython tool.
 
 ### Hardware releases
 
-The examples read the sensors through the [`steami` layer](https://github.com/steamicc/micropython-steami-lib/tree/main/lib/steami), which detects the board release and picks the right chip: temperature and humidity come from the WSEN-HIDS on a V1a/V1b and from the BME280 on a V1c. A sensor missing on the board (for example the APDS-9960 light sensor on a V1c) reads as 0 or `nan`, with a one-time `[STeaMi] ... (E20)` message on the console.
+The examples read the sensors through the `steami` layer, which detects the board release and
+picks the right chip: temperature and humidity come from the WSEN-HIDS on a V1a/V1b and from
+the BME280 on a V1c. A sensor missing on the board (for example the APDS-9960 light sensor on a
+V1c) reads as 0 or `nan`, with a one-time `[STeaMi] ... (E20)` message on the console.
 
-The examples draw through `steami.Screen`, which offers the drawing API of [`steami_screen`](https://github.com/steamicc/micropython-steami-lib/tree/main/lib/steami_screen) and picks the screen of the release:
+The examples draw through `steami.Screen`, which offers the drawing API of
+[`steami_screen`](https://github.com/steamicc/micropython-steami-lib/tree/main/lib/steami_screen)
+and picks the screen of the release:
 
 | Release | Screen |
 | --- | --- |
-| V1a, V1b | SSD1327 OLED, 128x128, 16 grey levels |
 | V1c | GC9A01 round TFT, 240x240, 16-colour palette |
+| V1a, V1b | SSD1327 OLED, 128x128, 16 grey levels |
 
-The layouts are designed for 128 px and scaled on the 240 px screen, and the text stays inside the circle of the V1c. Create the screen and call `SCREEN.begin()` at the start of the program, before the BLE imports: it allocates the frame buffer in one block.
+The layouts are designed for 128 px and scaled on the 240 px screen, and the text stays inside
+the circle of the V1c.
 
----
+## Run an example
 
-## 🚀 Quick Start with `mpremote`
-
-1. **Install mpremote** if not already installed:
+1. Install mpremote and check that the board is detected:
 
    ```bash
    pip install mpremote
-   ```
-
-2. **Connect your board** via USB and verify it's detected:
-
-   ```bash
    mpremote connect list
    ```
 
-3. **Run an example without copying it**. Mounting the example folder makes its helper modules (`pins.py`, etc.) importable:
+2. Run the example without copying it. Mounting its folder makes the modules next to `main.py`
+   importable:
 
    ```bash
    cd examples/activites/led-blink
    mpremote mount . run main.py
    ```
 
-4. **Or install it so that it runs on boot**:
+3. Or install it, so that it runs on every boot:
 
    ```bash
    cd examples/activites/led-blink
@@ -77,31 +102,82 @@ The layouts are designed for 128 px and scaled on the 240 px screen, and the tex
    mpremote reset
    ```
 
-5. **Open a REPL (optional)**:
+4. Open a REPL (optional) with `mpremote`; `Ctrl+C` stops the program, `Ctrl+D` soft resets the
+   board.
 
-   ```bash
-   mpremote
-   ```
+## Examples
 
-   Then press `Ctrl+C` to stop current execution or `Ctrl+D` to soft reset.
+`activites`
 
----
+- `battery-*` (9) — measure the current drawn by the BLE modes, the buzzer, the distance sensor,
+  the LEDs, the screen and the temperature and humidity sensor
+- `ble-beacon` — a BLE beacon
+- `ble-hot-cold` — a "hot / cold" treasure hunt with BLE
+- `ble-room-mapper` — record the RSSI in a room
+- `ble-rssi-proximity` — a BLE proximity detector
+- `ble-steami-adv` — boards that share their distance by BLE advertising
+- `ble-steami-talk-central`, `ble-steami-talk-peripheral` — two boards talking over a BLE connection
+- `ble-thermometer-scanner` — read Xiaomi thermo-hygrometers over BLE
+- `ble-trilateration` — indoor positioning by BLE trilateration
+- `buzzer-self-test` — the board listens to its own buzzer
+- `clap-led` — a clap switches the blue LED
+- `demo` — a menu that tours the board
+- `dino-steam` — an endless runner game
+- `led-basic-toggle` — light the three LEDs one after the other, once
+- `led-blink` — blink every combination of the RGB LED, with the screen
+- `pwm-servo-sweep` — sweep a servo motor from -90 to +90 degrees on P0
+- `robot-ks4034f-*` (6) — drive the Keyestudio KS4034F robot car (basic moves, motors, line
+  follower, ultrasonic obstacle avoidance, servo radar, full test bench)
+- `scenario-1-*`, `scenario-2-*`, `scenario-3-*` (3 + 4 + 6 folders) — multi-board BLE scenarios
+  (sensor, actuator and relays; a mesh of 3 peripherals and 3 relays), one folder per board
+- `snake` — Snake in a circle
+- `sound-meter` — the sound level on a gauge, in dB SPL (estimate)
+- `tic-tac-toe` — Connect Four in a circle (the folder keeps the name `tic-tac-toe`)
+- `tuner` — the frequency of a sound and the nearest note
 
-## 🧪 Examples
+`ble`
 
-* `examples/activites/led-blink/` — basic LED blink
-* `examples/io/leds-boutons/` — toggle the RGB LEDs with the A, B and MENU buttons
-* `examples/io/compteur-de-tapes/` — count the taps of the seven buttons for 20 s, live on the screen
-* `examples/activites/pwm-servo-sweep/` — sweep a servo motor with PWM
-* `examples/activites/ble-beacon/` to `examples/activites/ble-trilateration/` — BLE localization path, from a beacon to indoor positioning
-* `examples/activites/ble-steami-adv/` — share distance readings between boards through BLE advertising
-* `examples/activites/ble-steami-talk-central/` and `examples/activites/ble-steami-talk-peripheral/` — central and peripheral exchanging data over a BLE connection
-* `examples/activites/dino-steam/` — a simple endless runner game
-* `examples/activites/battery-*/` — measure the current drawn by each peripheral
-* `examples/activites/scenario-*/` — multi-board BLE mesh scenarios
-* `examples/activites/sound-meter/`, `clap-led/`, `tuner/` and `buzzer-self-test/` — the microphone examples
+- `reference-xiaomi` — compare the temperature and humidity of the board with a Xiaomi sensor
 
----
+`io`
+
+- `compteur-de-tapes` — count the taps of the seven buttons for 20 s, live on the screen
+- `leds-boutons` — A, B and MENU toggle the red, green and blue LEDs
+
+## Checks
+
+The CI runs two checks on every pull request:
+
+- `lint`: `ruff check`, `ruff format --check`, `mpy-cross` on every `.py` outside `scripts/`
+  (the file must compile for the firmware), `scripts/check-layout.py` (the layout and the
+  identifiers of the examples), `scripts/check-imports.py` (every import resolves on the board), `scripts/sync-modules.py --check` (the copies of the shared modules) and
+  `pytest` (the tests of the scripts).
+- `pr-title`: the title follows Conventional Commits (`scripts/check-pr-title.sh`).
+
+To run them locally (the tool versions are pinned in `pyproject.toml`):
+
+```bash
+python -m pip install --group dev
+ruff check . && ruff format --check .
+find . -name '*.py' -not -path './scripts/*' -not -path './node_modules/*' -not -path './.*' -print0 \
+  | xargs -0 -n1 mpy-cross -o /dev/null
+python scripts/check-layout.py
+python scripts/check-imports.py
+python scripts/sync-modules.py --check
+python -m pytest -q
+```
+
+## Contributing
+
+- Open an issue, then a branch, then a pull request that references the issue.
+- Branch names are `<type>/<kebab-case>`, with a type among `feat`, `fix`, `docs`, `tooling`,
+  `ci`, `test`, `style`, `chore` and `refactor`; never push to `main`.
+- Commits follow [Conventional Commits](https://www.conventionalcommits.org/), checked by
+  commitlint (`commitlint.config.js` lists the scopes): `type(scope): Description.`, with an
+  uppercase first letter, a final period and a header of at most 78 characters. The pull request
+  is squash-merged, so its title is the commit message and follows the same format.
+- [husky](https://typicode.github.io/husky/) runs the checks of the branch name and of the
+  commit message on your machine: run `npm ci` once after cloning.
 
 ## Funding
 
@@ -120,7 +196,7 @@ _Operation supported by the French State under the AMI Compétences et Métiers 
 
 ---
 
-## 📄 License
+## License
 
 The samples are licensed under the [GNU General Public License v3.0 or later](LICENSE) (`GPL-3.0-or-later`), like [micropython-steami-lib](https://github.com/steamicc/micropython-steami-lib).
 

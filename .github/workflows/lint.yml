@@ -48,6 +48,9 @@ jobs:
           done < <(find . -name '*.py' -not -path './scripts/*' -not -path './node_modules/*' -not -path './.*' -print0 | sort -z)
           exit "$status"
 
+      - name: Check the layout of the examples
+        run: python scripts/check-layout.py
+
       - name: Check the imports
         run: python scripts/check-imports.py
 
