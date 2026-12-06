@@ -1,112 +1,133 @@
-from micropython import const
+"""Activité « Dialogue entre cartes STeaMi en BLE, côté périphérique ».
+
+L'autre carte fait tourner ble-steami-talk-central (une autre carte peut en faire
+tourner la version Arduino : mêmes UUID).
+
+La carte, nommée STeaMi- suivi des 2 derniers octets de son adresse, annonce toutes les
+250 ms un service Environmental Sensing (0x181A) avec deux caractéristiques :
+  0x2A6E : la distance du capteur VL53L1X en mm, int16 petit-boutiste, mise à jour
+           chaque seconde (lecture et notification) ;
+  12345678-1234-5678-1234-56789abcdef0 : le central y écrit son nom.
+L'écran montre le nom de la carte, le client connecté (ou « No device ») et la distance.
+
+Matériel : capteur de distance VL53L1X, radio BLE, boutons A et B et écran de la carte.
+
+Un seul central se connecte à la fois : la liste des clients a 0 ou 1 nom, et A et B ne
+font que changer de ligne dans cette liste. MENU ne fait rien. La trame d'annonce est
+celle d'aioble : drapeaux, service 0x181A, nom complet et apparence « thermomètre » (768).
+
+Si la radio ne répond pas (« BLE timeout »), mettre à jour la pile sans fil de la carte
+(https://steamicc.github.io/steami-tools/webusb-wireless-stack/index.html) : après la
+mise à jour, `bluetooth.BLE().active(True)` doit renvoyer True.
+
+Firmware STeaMi MicroPython v0.63.3 ou plus récent.
+"""
+
 import asyncio
-import aioble
-import bluetooth
 import struct
-from pins import *
 
-# UUIDs
-_ENV_SENSE_UUID = bluetooth.UUID(0x181A)
-_ENV_SENSE_TEMP_UUID = bluetooth.UUID(0x2A6E)
-_DEVICE_NAME_UUID = bluetooth.UUID("12345678-1234-5678-1234-56789abcdef0")
-_ADV_APPEARANCE_GENERIC_THERMOMETER = const(768)
-_ADV_INTERVAL_MS = 250_000
+from micropython import const
+from steami import Buttons, Distance, Screen
 
-# BLE setup
+ecran = Screen()
+ecran.begin()  # en premier : l'image prend beaucoup de mémoire
+distance = Distance()
+boutons = Buttons()
+boutons.begin()
+
+import aioble  # noqa: E402  (après ecran.begin() : le tampon de l'écran est alloué d'un bloc)
+import bluetooth  # noqa: E402
+
+# UUID
+UUID_SERVICE = bluetooth.UUID(0x181A)
+UUID_DISTANCE = bluetooth.UUID(0x2A6E)
+UUID_NOM = bluetooth.UUID("12345678-1234-5678-1234-56789abcdef0")
+APPARENCE_THERMOMETRE = const(768)
+INTERVALLE_ANNONCE_US = 250_000  # 250 ms
+ATTENTE_NOM_MS = 5000
+
+# Identité de la carte, d'après son adresse
 ble = bluetooth.BLE()
 ble.active(True)
-mac_bytes = ble.config("mac")[1]
-mac_suffix = "".join(f"{b:02X}" for b in mac_bytes[-2:])
-device_name = f"STeaMi-{mac_suffix}"
-print("Device name:", device_name)
+suffixe = "".join(f"{b:02X}" for b in ble.config("mac")[1][-2:])
+nom_carte = f"STeaMi-{suffixe}"
+print("Device name:", nom_carte)
 
-# Global variables
-distance = 0
-connected_devices = []
-devices_index = 0
-client_name = "unknown"
+dist = 0  # dernière distance lue, en mm
+clients = []  # 0 ou 1 nom : un seul central à la fois
+index_client = 0
 
-# BLE service and characteristics
-temp_service = aioble.Service(_ENV_SENSE_UUID)
-temp_characteristic = aioble.Characteristic(
-    temp_service, _ENV_SENSE_TEMP_UUID, read=True, notify=True
-)
-device_name_char = aioble.Characteristic(temp_service, _DEVICE_NAME_UUID, write=True, capture=True)
-aioble.register_services(temp_service)
+# Service et caractéristiques BLE
+service = aioble.Service(UUID_SERVICE)
+car_distance = aioble.Characteristic(service, UUID_DISTANCE, read=True, notify=True)
+car_nom = aioble.Characteristic(service, UUID_NOM, write=True, capture=True)
+aioble.register_services(service)
 
 
-# Encode distance as little-endian signed short
-def _encode_distance(distance_mm):
-    return struct.pack("<h", int(distance_mm))
-
-
-# Task to read distance and update characteristic
-async def sensor_task():
-    global distance
+async def tache_capteur():
+    """Lit la distance chaque seconde et la notifie au central."""
+    global dist
     while True:
-        distance = DISTANCE.read()
-        temp_characteristic.write(_encode_distance(distance), send_update=True)
+        dist = distance.read()
+        car_distance.write(struct.pack("<h", int(dist)), send_update=True)
         await asyncio.sleep_ms(1000)
 
 
-# Task to handle BLE peripheral functionality
-async def peripheral_task():
-    global client_name
+async def tache_peripherique():
+    """Annonce, attend un central et le nom qu'il écrit."""
+    global index_client
     while True:
         async with await aioble.advertise(
-            _ADV_INTERVAL_MS,
-            name=device_name,
-            services=[_ENV_SENSE_UUID],
-            appearance=_ADV_APPEARANCE_GENERIC_THERMOMETER,
-        ) as connection:
-            print("Connection from", connection.device)
+            INTERVALLE_ANNONCE_US,
+            name=nom_carte,
+            services=[UUID_SERVICE],
+            appearance=APPARENCE_THERMOMETRE,
+        ) as connexion:
+            print("Connection from", connexion.device)
 
-            # Wait for client to write its name
-            registered_name = None
+            nom_client = None
             try:
-                con, data = await device_name_char.written(timeout_ms=5000)
-                client_name = data.decode()
-                connected_devices.append(client_name)
-                registered_name = client_name
-                print("Client name received:", client_name)
+                _, donnee = await car_nom.written(timeout_ms=ATTENTE_NOM_MS)
+                nom_client = donnee.decode()
+                clients.append(nom_client)
+                print("Client name received:", nom_client)
             except asyncio.TimeoutError:
                 print("No client name received.")
 
-            await connection.disconnected(timeout_ms=None)
-            if registered_name in connected_devices:
-                connected_devices.remove(registered_name)
+            await connexion.disconnected(timeout_ms=None)
+            if nom_client in clients:
+                clients.remove(nom_client)
+            index_client = 0
 
 
-# Task to handle display
-async def display_task():
-    global devices_index, connected_devices, device_name, distance, client_name
+async def tache_affichage():
     while True:
-        SCREEN.clear()
-        SCREEN.text(device_name, "N")
-        SCREEN.text(f"{distance}mm", "S")
-        display_menu(connected_devices, devices_index)
-        SCREEN.show()
+        ecran.clear()
+        ecran.text(nom_carte, "N")
+        ecran.text(f"{dist}mm", "S")
+        if clients:
+            ecran.menu(clients, index_client)
+        else:
+            ecran.text("No device", "CENTER")
+        ecran.show()
         await asyncio.sleep(0.1)
 
 
-# Task to handle button inputs
-async def button_task():
-    global devices_index, connected_devices
+async def tache_boutons():
+    """A et B changent de client ; MENU ne fait rien."""
+    global index_client
     while True:
-        button = await wait_for_button()
-        if button == "A" and connected_devices:
-            devices_index = (devices_index + 1) % len(connected_devices)
-        elif button == "B" and connected_devices:
-            devices_index = (devices_index - 1) % len(connected_devices)
-        elif button == "MENU":
-            # Handle menu action here
-            pass
+        a = boutons.was_pressed("A")
+        b = boutons.was_pressed("B")
+        if a and clients:
+            index_client = (index_client + 1) % len(clients)
+        if b and clients:
+            index_client = (index_client - 1) % len(clients)
         await asyncio.sleep(0.1)
 
 
-# Main function to run all tasks
 async def main():
-    await asyncio.gather(sensor_task(), peripheral_task(), display_task(), button_task())
+    await asyncio.gather(tache_capteur(), tache_peripherique(), tache_affichage(), tache_boutons())
 
 
 asyncio.run(main())
