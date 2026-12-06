@@ -122,7 +122,7 @@ the circle of the V1c.
 - `buzzer-self-test` — the board listens to its own buzzer
 - `clap-led` — a clap switches the blue LED
 - `demo` — a menu that tours the board
-- `dino-steam` — an endless runner, like "Dino Run"
+- `dino-steam` — an endless runner game
 - `led-basic-toggle` — light the three LEDs one after the other, once
 - `led-blink` — blink every combination of the RGB LED, with the screen
 - `pwm-servo-sweep` — sweep a servo motor from -90 to +90 degrees on P0
@@ -149,8 +149,8 @@ the circle of the V1c.
 The CI runs two checks on every pull request:
 
 - `lint`: `ruff check`, `ruff format --check`, `mpy-cross` on every `.py` outside `scripts/`
-  (the file must compile for the firmware), `scripts/check-imports.py` (every import resolves
-  on the board), `scripts/sync-modules.py --check` (the copies of the shared modules) and
+  (the file must compile for the firmware), `scripts/check-layout.py` (the layout and the
+  identifiers of the examples), `scripts/check-imports.py` (every import resolves on the board), `scripts/sync-modules.py --check` (the copies of the shared modules) and
   `pytest` (the tests of the scripts).
 - `pr-title`: the title follows Conventional Commits (`scripts/check-pr-title.sh`).
 
@@ -159,6 +159,9 @@ To run them locally (the tool versions are pinned in `pyproject.toml`):
 ```bash
 python -m pip install --group dev
 ruff check . && ruff format --check .
+find . -name '*.py' -not -path './scripts/*' -not -path './node_modules/*' -not -path './.*' -print0 \
+  | xargs -0 -n1 mpy-cross -o /dev/null
+python scripts/check-layout.py
 python scripts/check-imports.py
 python scripts/sync-modules.py --check
 python -m pytest -q
