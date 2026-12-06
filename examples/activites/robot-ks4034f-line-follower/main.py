@@ -1,6 +1,21 @@
-"""
-Exemple de suivi de ligne
-Le robot suit une ligne noire sur fond blanc
+"""Activité « Robot KS4034F : suivi de ligne ».
+
+Le robot suit une ligne noire sur fond blanc avec ses 3 capteurs infrarouges (0 sur la
+ligne noire, 1 sur le blanc). Il avance si la ligne est au centre, corrige à gauche ou à
+droite sinon, et s'arrête en faisant clignoter ses LED s'il perd la ligne. Les LED du robot
+montrent le sens de la correction ; l'état des capteurs s'affiche sur la console série
+toutes les 50 ms.
+
+Comme dans l'original (et dans le croquis Arduino), « Ligne au centre » est testé en
+premier : les cas « Virage à gauche » et « Virage à droite » ne sont jamais atteints.
+
+Matériel : robot Keyestudio KS4034F (voiture 4 roues) branché sur le connecteur de la
+carte STeaMi.
+
+Lancer depuis le dossier du programme : `mpremote mount . run main.py`. Ctrl+C arrête le
+robot. Le pilote est ks4034f.py (avec servo.py), documenté dans sa docstring.
+
+Firmware STeaMi MicroPython v0.63.3 ou plus récent.
 """
 
 from ks4034f import KS4034F, LineTrackingSensor, LedCount, LedState

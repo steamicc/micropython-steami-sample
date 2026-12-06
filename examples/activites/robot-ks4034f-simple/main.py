@@ -1,6 +1,16 @@
-"""
-Exemple simple d'utilisation du robot KS4034F
-Déplacements de base
+"""Activité « Robot KS4034F : déplacements de base ».
+
+Le robot avance 2 s, recule 2 s, tourne à gauche 1 s puis à droite 1 s, à 50 % de vitesse,
+avec un arrêt de 1 s entre chaque mouvement. La démonstration se fait une fois ; la
+console série (`mpremote`) affiche chaque étape.
+
+Matériel : robot Keyestudio KS4034F (voiture 4 roues) branché sur le connecteur de la
+carte STeaMi.
+
+Lancer depuis le dossier du programme : `mpremote mount . run main.py`. Ctrl+C arrête le
+robot. Le pilote est ks4034f.py (avec servo.py), documenté dans sa docstring.
+
+Firmware STeaMi MicroPython v0.63.3 ou plus récent.
 """
 
 from ks4034f import KS4034F
