@@ -70,13 +70,13 @@ class KS4034F:
         MotorPosition.LOWER_LEFT: (0x07, 0x08)     # M4A, M4B
     }
 
-    def __init__(self, i2c_bus=3, servo_pin="P0", trig_pin="P15", echo_pin="P16",
+    def __init__(self, i2c_bus="I2CEXT", servo_pin="P0", trig_pin="P15", echo_pin="P16",
                  line_left_pin="P3", line_center_pin="P4", line_right_pin="P10"):
         """
         Initialise le robot KS4034F
 
         Args:
-            i2c_bus: Numéro du bus I2C (par défaut 3)
+            i2c_bus: Bus I2C (par défaut "I2CEXT", le bus externe I2C3)
             servo_pin: Pin du servo moteur (par défaut 14)
             trig_pin: Pin trigger du capteur ultrason (par défaut 15)
             echo_pin: Pin echo du capteur ultrason (par défaut 16)

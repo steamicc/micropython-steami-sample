@@ -177,7 +177,7 @@ Si votre câblage est différent, vous pouvez personnaliser les pins :
 
 ```python
 robot = KS4034F(
-    i2c_bus=3,              # Bus I2C
+    i2c_bus="I2CEXT",       # Bus I2C externe (I2C3)
     servo_pin=14,           # Pin du servo
     trig_pin=15,            # Pin trigger ultrason
     echo_pin=16,            # Pin echo ultrason
