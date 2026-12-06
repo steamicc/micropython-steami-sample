@@ -61,16 +61,19 @@ async def peripheral_task():
             print("Connection from", connection.device)
 
             # Wait for client to write its name
+            registered_name = None
             try:
                 con,data = await device_name_char.written(timeout_ms=5000)
                 client_name = data.decode()
                 connected_devices.append(client_name)
+                registered_name = client_name
                 print("Client name received:", client_name)
             except asyncio.TimeoutError:
                 print("No client name received.")
 
             await connection.disconnected(timeout_ms=None)
-            connected_devices.remove(client_name)
+            if registered_name in connected_devices:
+                connected_devices.remove(registered_name)
 
 # Task to handle display
 async def display_task():
@@ -88,9 +91,9 @@ async def button_task():
     global devices_index, connected_devices
     while True:
         button = await wait_for_button()
-        if button == "A":
+        if button == "A" and connected_devices:
             devices_index = (devices_index + 1) % len(connected_devices)
-        elif button == "B":
+        elif button == "B" and connected_devices:
             devices_index = (devices_index - 1) % len(connected_devices)
         elif button == "MENU":
             # Handle menu action here
