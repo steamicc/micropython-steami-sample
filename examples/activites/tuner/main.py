@@ -13,14 +13,22 @@ la même mesure.
 Matériel : microphone PDM IMP34DT05 et écran de la carte, et une source sonore : voix,
 sifflement, instrument ou application de génération de sons sur un téléphone.
 
-Sous MIN_DB dB SPL (estimation sans étalonnage), `frequency()` rend nan : la fréquence la
+Sous MIN_DB (60 dB SPL, estimation sans étalonnage), `frequency()` rend nan : la fréquence la
 plus forte d'un son faible n'est que du bruit. Dans une pièce un peu bruyante (environ
-52 dB SPL), le bruit passe ce seuil et sa composante la plus forte est un grondement grave,
-de 20 à 100 Hz : le programme ignore toute fréquence sous MIN_HZ (100 Hz) et affiche « -- ».
-Le choix de 100 Hz : la fenêtre de 512 échantillons à 16 kHz donne des cases de 31 Hz, soit
-presque une quarte à 100 Hz, donc aucune note plus grave ne se lit juste ; les voix et les
-instruments courants (sifflet, flûte, ukulélé, guitare à partir de la corde
-de la, 110 Hz) restent au-dessus. Le mi grave de la guitare (82 Hz) n'est donc pas affiché.
+52 dB SPL), le bruit de fond a une composante la plus forte grave et instable, entre 20 et
+120 Hz : à 50 dB SPL, environ 15 % des mesures affichaient une fausse note de G2 à B2. Trois
+protections, qui n'enlèvent pas tout : une pièce plus bruyante peut encore produire des
+fausses notes.
+  MIN_DB   60 dB SPL : au-dessus du bruit d'une pièce calme ; une voix, un sifflement ou le
+           haut-parleur d'un PC (84 dB SPL mesurés) passent largement.
+  MIN_HZ   100 Hz : la fenêtre de 512 échantillons à 16 kHz donne des cases de 31 Hz, soit
+           presque une quarte à 100 Hz, donc aucune note plus grave ne se lit juste ; les
+           voix et les instruments courants (sifflet, flûte, ukulélé, guitare à partir de la
+           corde de la, 110 Hz) restent au-dessus. Le mi grave de la guitare (82 Hz) n'est
+           donc pas affiché.
+  Stabilité  une note n'est affichée que si deux mesures consécutives donnent la même note
+           (même nom et même octave) ; sinon l'écran montre « -- ». L'écart en cents est celui
+           de la dernière mesure. La stabilité ajoute une mesure de retard (32 ms).
 
 Calcul : chaque demi-ton multiplie la fréquence par 2^(1/12). Le numéro de note MIDI
 `69 + 12 * log2(f / 440)` compte les demi-tons depuis A4 (69) ; son entier le plus proche
@@ -67,9 +75,8 @@ from time import sleep_ms
 from steami import Microphone, Screen
 from steami_screen import GRAY, GREEN, YELLOW
 
-MIN_DB = 50  # dB SPL (estimation) : les sons plus faibles ne sont pas mesurés
-MIN_HZ = 100  # Hz : le grondement d'une pièce passe MIN_DB, mais pas cette limite
-NAN = float("nan")
+MIN_DB = 60  # dB SPL (estimation) : les sons plus faibles ne sont pas mesurés
+MIN_HZ = 100  # Hz : cases FFT de 31 Hz, une note plus grave ne se lit pas juste
 A4_HZ = 440.0
 JUSTE_CENTS = 5  # la note passe au vert dans cet écart
 PERIODE_MS = 100
@@ -103,11 +110,11 @@ def note_de(hz):
     return nom, cents
 
 
-def dessiner(hz):
+def dessiner(hz, nom, cents):
+    """La note (nom, cents) ou « -- » quand nom est None."""
     ecran.clear()
     ecran.title("TUNER")
-    if hz > 0:  # faux pour nan
-        nom, cents = note_de(hz)
+    if nom is not None:
         couleur = GREEN if abs(cents) <= JUSTE_CENTS else YELLOW
         ecran.value(nom, color=couleur)
         ecran.subtitle("{:.1f} Hz".format(hz), "{:+d} cents".format(cents))
@@ -119,9 +126,13 @@ def dessiner(hz):
 
 
 print("Make a sound: whistle, sing or play a note.")
+precedente = None  # la note de la mesure d'avant, None si elle n'en donnait pas
 while True:
     hz = micro.frequency(MIN_DB)
-    if not hz >= MIN_HZ:  # nan, ou un grondement sous la plus basse note lisible
-        hz = NAN
-    dessiner(hz)
+    nom, cents = None, 0
+    if hz >= MIN_HZ:  # faux pour nan et pour un grondement sous la plus basse note lisible
+        nom, cents = note_de(hz)
+    # Stable : la même note (nom et octave) que la mesure d'avant.
+    dessiner(hz, nom if nom == precedente else None, cents)
+    precedente = nom
     sleep_ms(PERIODE_MS)
