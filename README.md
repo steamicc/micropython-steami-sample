@@ -135,9 +135,25 @@ the circle of the V1c.
 - `tic-tac-toe` — Connect Four in a circle (the folder keeps the name `tic-tac-toe`)
 - `tuner` — the frequency of a sound and the nearest note
 
+`avance`
+
+- `memoire-libre` — the free memory of the heap, before and after the screen and a sensor
+- `timer` — a software `machine.Timer` that blinks the green LED
+- `interruption` — count the falling edges of button A with `Pin.irq`
+- `duree-boucle` — the duration of a loop in bytecode, `native` and `viper`
+- `trois-taches` — three `asyncio` tasks at once: LED, screen and button A
+
 `ble`
 
 - `reference-xiaomi` — compare the temperature and humidity of the board with a Xiaomi sensor
+
+`batterie`
+
+- `niveau` — the charge, the voltage and the current of the battery
+
+`boussole`
+
+- `inclinee` — the heading of a tilted board, flat and tilt-compensated
 
 `carte`
 
@@ -167,6 +183,10 @@ the circle of the V1c.
 - `montre` — an analogue watch
 - `visages` — a custom pixel-art face
 
+`environnement`
+
+- `meteo` — temperature, humidity, pressure and altitude
+
 `io`
 
 - `attendre-un-appui` — wait for a press and print the name of the button
@@ -181,11 +201,19 @@ the circle of the V1c.
 - `compteur-de-tapes` — count the taps of the seven buttons for 20 s, live on the screen
 - `leds-boutons` — A, B and MENU toggle the red, green and blue LEDs
 
+`lumiere`
+
+- `couleur` — the light and the red, green and blue components (V1a and V1b only)
+
 `microphone`
 
 - `claquements` — count the claps
 - `frequence` — the dominant frequency of a sound
 - `echantillons` — read the raw samples of the microphone
+
+`mouvement`
+
+- `imu` — the acceleration and the rotation speed, with a shake detector
 
 `stockage`
 
