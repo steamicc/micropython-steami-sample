@@ -311,7 +311,7 @@ async def tache_affichage_tresor():
     while not sortie_demandee:
         ecran.clear()
         ecran.title("TREASURE")
-        ecran.face("love")
+        ecran.face("love", compact=True)
         ecran.subtitle("Find me!", NOM_BALISE, "LEFT: menu")
         ecran.show()
         await dormir_interruptible(2000)
@@ -320,7 +320,7 @@ async def tache_affichage_tresor():
 async def lancer_tresor():
     ecran.clear()
     ecran.title("TREASURE")
-    ecran.face("love")
+    ecran.face("love", compact=True)
     ecran.subtitle("Starting...")
     ecran.show()
     await asyncio.sleep_ms(800)
@@ -386,7 +386,7 @@ async def tache_affichage_chercheur():
             ecran.subtitle(f"{int(rssi_courant)} dBm", f"{proximite}%")
         else:
             ecran.title("SEARCHING...")
-            ecran.face("surprised")
+            ecran.face("surprised", compact=True)
             ecran.subtitle("Looking for", NOM_BALISE)
         ecran.show()
         await asyncio.sleep_ms(PERIODE_ECRAN_MS)
@@ -400,7 +400,7 @@ async def lancer_chercheur():
 
     ecran.clear()
     ecran.title("SEEKER")
-    ecran.face("surprised")
+    ecran.face("surprised", compact=True)
     ecran.subtitle("Starting...", "LEFT: menu")
     ecran.show()
     await asyncio.sleep_ms(800)
