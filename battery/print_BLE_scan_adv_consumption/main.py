@@ -29,7 +29,7 @@ def measure_average(n=N_MEASURES, action_before=None, action_after=None):
         asyncio.sleep(2)
 
     for _ in range(n):
-        val = BATTERY.current()
+        val = -BATTERY.current()  # négatif en décharge : consommation positive
         values.append(val)
         sleep(0.5)
 
