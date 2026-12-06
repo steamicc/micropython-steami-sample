@@ -80,7 +80,7 @@ It demonstrates how BLE advertising and scanning can be chained to form a simple
 Device name: STeaMi-R1
 BLE Task: Scanning...
 Received from STeaMi-S: 145 mm
-Forwarding command: 0 (within 300 mm)
+STeaMi-R1 advertising distance: 145 mm
 BLE Task: Advertising...
 Advertisement done.
 
