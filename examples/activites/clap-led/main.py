@@ -1,82 +1,114 @@
-"""Clap switch: each hand clap turns the blue LED on or off.
+"""Activité « Interrupteur à claquement » : chaque claquement de mains allume ou éteint la LED bleue.
 
-The microphone measures the sound over short 10 ms windows, so a clap (a
-loud sound of a few milliseconds) stands out from the background. A window
-louder than CLAP_DB counts as a clap. After a clap, the program ignores the
-sound for HOLD_OFF_MS, so that the echo of the same clap does not count
-twice.
+Le microphone mesure le son sur des fenêtres courtes de 10 ms : un claquement (un son fort de
+quelques millisecondes) ressort du bruit de fond, là où une fenêtre longue le moyennerait
+avec le silence autour. Une fenêtre plus forte que CLAP_DB compte comme un claquement.
+Après un claquement, le programme ignore le son pendant HOLD_OFF_MS, puis oublie la fenêtre
+en attente, pour que l'écho du même claquement ne compte pas deux fois. L'écran montre
+l'état de la LED (ON en bleu, OFF en gris) et le nombre de claquements ; la console série
+(`mpremote`) écrit une ligne par claquement.
 
-The screen is redrawn only after a clap, during the hold-off: drawing a
-frame takes longer than a window, and a clap made while drawing would be
-missed.
+Matériel : microphone PDM IMP34DT05, LED bleue et écran de la carte. Un humain qui tape dans
+les mains près de la carte, dans une pièce plutôt calme.
 
-Hardware:
-    - IMP34DT05 PDM microphone (every release)
-    - Blue LED (pyb.LED(3))
-    - Round screen, chosen by steami for the board release:
-      SSD1327 128x128 on V1a/V1b, GC9A01 240x240 on V1c
+L'écran n'est redessiné qu'après un claquement, pendant la pause : dessiner une image peut
+prendre plus longtemps qu'une fenêtre de 10 ms, et un claquement fait pendant le dessin
+serait manqué. Les LED de la carte sont allumées ou éteintes, sans variation d'intensité.
+
+Réglages :
+  CLAP_DB      80 dB SPL (estimation sans étalonnage) ; le monter dans une pièce bruyante, le
+               baisser quand les claquements lointains ne sont pas détectés. Il doit rester
+               bien au-dessus du niveau de la pièce, que montre l'activité sound-meter.
+  HOLD_OFF_MS  300 ms ; le monter si un claquement compte deux fois, le baisser si des
+               claquements rapides sont manqués.
+
+Le microphone PDM IMP34DT05 de la carte se lit avec `steami.Microphone`, sur toutes les
+révisions (V1a, V1b, V1c). Il faut le firmware STeaMi MicroPython v0.44.0 ou plus récent
+(micropython-steami-lib) : le pilote a une partie en C, gelée dans le firmware, donc copier
+des fichiers .py sur un firmware plus ancien ne suffit pas. Avant la v0.43.0, `from steami
+import Microphone` s'arrête sur `AttributeError: Microphone` ; la v0.43.0 a le microphone
+mais n'applique pas l'étalonnage enregistré sur la carte.
+
+Créer l'écran avant le microphone : le microphone prend environ 6600 octets de RAM (tampons
+DMA, anneau d'échantillons, filtre), et l'image de l'écran demande un gros bloc (28 800 octets
+sur V1c, 8 192 sur V1a/V1b). Avec `Screen()` puis `begin()` en premier, l'image trouve son
+bloc ; dans l'autre sens, les tampons du microphone peuvent morceler la RAM libre et l'écran
+(ou le microphone) répond `not enough RAM` (E31).
+
+Niveaux sonores : `read()` donne une estimation en dB SPL, sans étalonnage de l'instrument :
+elle vient de la sensibilité de la fiche technique du microphone, d'environ 30 (une pièce
+calme, le bruit du microphone) à 100 (la saturation numérique) au volume par défaut. Quand
+la carte porte un étalonnage (clé `mi`, écrite par
+`steami_config/examples/calibrate_microphone.py` de micropython-steami-lib contre un
+sonomètre), `read()` l'inclut. Le niveau n'est pas pondéré A : un grondement grave paraît
+plus fort que sur un sonomètre en dB(A). Chaque lecture couvre une fenêtre (`set_window(ms)`,
+100 ms par défaut) : 200 ms convient à un sonomètre qui redessine l'écran, 10 à 20 ms attrape
+les claquements de mains. `frequency()` enregistre 512 échantillons (32 ms) et rend la
+fréquence la plus forte, ou `nan` quand le son est plus faible que son `min_db` (50 dB SPL par
+défaut).
+
+Lancer depuis le dossier du programme : `mpremote mount . run main.py`.
 """
 
 from time import sleep_ms, ticks_diff, ticks_ms
 
-import pyb
-from steami import Microphone, Screen
+from steami import Led, Microphone, Screen
 from steami_screen import BLUE, GRAY
 
-WINDOW_MS = 10  # short windows: a clap fills a good part of one
-CLAP_DB = 80  # dB SPL: raise it in a noisy room, lower it for far claps
-HOLD_OFF_MS = 300  # ignore the echo of a clap
+FENETRE_MS = 10  # fenêtres courtes : un claquement en remplit une bonne part
+CLAP_DB = 80  # dB SPL (estimation) ; plus haut en pièce bruyante
+HOLD_OFF_MS = 300  # ignore l'écho d'un claquement
 
-# The screen first: its frame needs one large block of RAM, which the
-# microphone buffers (about 6600 bytes) would otherwise split.
-screen = Screen()
-screen.begin()
+# L'écran en premier : son image demande un gros bloc de RAM, que les tampons du microphone
+# (environ 6600 octets) morcelleraient.
+ecran = Screen()
+ecran.begin()
 
-led = pyb.LED(3)  # blue; the board LEDs are on or off (no dimming)
-led.off()
+leds = Led()
+leds.off(Led.BLUE)
 
-mic = Microphone()
-if not mic.begin():
-    print("No microphone:", mic.error())
-    screen.clear()
-    screen.title("CLAP SWITCH")
-    screen.subtitle("No microphone", mic.error())
-    screen.show()
+micro = Microphone()
+if not micro.begin():
+    print("No microphone:", micro.error())
+    ecran.clear()
+    ecran.title("CLAP SWITCH")
+    ecran.subtitle("No microphone", micro.error())
+    ecran.show()
     while True:
         sleep_ms(1000)
 
-mic.set_window(WINDOW_MS)
+micro.set_window(FENETRE_MS)
 
 
-def draw(on, claps):
-    screen.clear()
-    screen.title("CLAP SWITCH")
-    if on:
-        screen.value("ON", color=BLUE)
+def dessiner(allumee, claquements):
+    ecran.clear()
+    ecran.title("CLAP SWITCH")
+    if allumee:
+        ecran.value("ON", color=BLUE)
     else:
-        screen.value("OFF", color=GRAY)
-    screen.subtitle("Claps: {}".format(claps), "Clap your hands")
-    screen.show()
+        ecran.value("OFF", color=GRAY)
+    ecran.subtitle("Claps: {}".format(claquements), "Clap your hands")
+    ecran.show()
 
 
-on = False
-claps = 0
-draw(on, claps)
+allumee = False
+claquements = 0
+dessiner(allumee, claquements)
 print("Clap your hands near the board.")
 
 while True:
-    if mic.level_ready() and mic.is_loud(CLAP_DB):
-        clap_ms = ticks_ms()
-        claps += 1
-        on = not on
-        if on:
-            led.on()
+    if micro.level_ready() and micro.is_loud(CLAP_DB):
+        instant = ticks_ms()
+        claquements += 1
+        allumee = not allumee
+        if allumee:
+            leds.on(Led.BLUE)
         else:
-            led.off()
-        print("Clap #{}: LED {}".format(claps, "on" if on else "off"))
-        draw(on, claps)
-        # Wait for the end of the hold-off, then forget the windows of the echo.
-        while ticks_diff(ticks_ms(), clap_ms) < HOLD_OFF_MS:
+            leds.off(Led.BLUE)
+        print("Clap #{}: LED {}".format(claquements, "on" if allumee else "off"))
+        dessiner(allumee, claquements)
+        # Attendre la fin de la pause, puis oublier les fenêtres de l'écho.
+        while ticks_diff(ticks_ms(), instant) < HOLD_OFF_MS:
             sleep_ms(10)
-        mic.read()
+        micro.read()
     sleep_ms(1)
