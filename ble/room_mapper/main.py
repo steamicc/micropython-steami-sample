@@ -320,6 +320,11 @@ while True:
 
     else:
         # Scanner mode
+        # An erased flash reads 0xFF: anything else is a file (an earlier map
+        # or another file) that the new session would destroy.
+        if flash.read(1) not in (b"", b"\xff"):
+            if menu_select("FLASH NOT EMPTY", ["KEEP FILE", "ERASE IT"]) == 0:
+                continue
         flash.set_filename("RSSI_MAP", "CSV")
         flash.clear_flash()
         flash.write_line("point_id,beacon_name,rssi")

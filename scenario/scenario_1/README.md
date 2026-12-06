@@ -34,8 +34,8 @@ The relay acts as a gateway that receives sensor data via BLE advertising, inter
 2. **Relay Node (STeaMi-R)**
    * Scans for nearby BLE devices named `STeaMi-S`.
    * When it receives a distance, it checks:
-     * If `distance < 200 mm` → sends command `1` (LED ON)
-     * Else → sends command `0` (LED OFF)
+     * If `0 <= distance <= 300 mm` → sends command `1` (LED ON)
+     * Else (further than 300 mm, or `-1` when no target is seen) → sends command `0` (LED OFF)
    * Advertises this command to the actuator node.
 
 3. **Actuator Node (STeaMi-A)**

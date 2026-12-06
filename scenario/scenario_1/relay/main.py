@@ -55,7 +55,7 @@ async def ble_task():
                     if man_data and len(man_data) == 2:
                         distance, = struct.unpack("h", man_data)
                         devices_distances[name] = (distance, ticks_ms())
-                        print(f"Received from {name}: {distance} cm")
+                        print(f"Received from {name}: {distance} mm")
                         if name.startswith("STeaMi-S"):
                             forwarded_distance = distance
 
@@ -63,7 +63,7 @@ async def ble_task():
 
         print("BLE Task: Advertising...")
         if forwarded_distance is not None:
-            if forwarded_distance > 300:
+            if forwarded_distance < 0 or forwarded_distance > 300:  # -1: no target
                 man_data = struct.pack("b", 0)
                 LED_RED.on()
             else:

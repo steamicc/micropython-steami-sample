@@ -59,7 +59,7 @@ async def ble_task(device_name, led):
                 src, msg_dst, msg_seq, hop, value = message
                 if msg_dst != device_name or not is_new(last_seq, src, msg_seq):
                     continue
-                if value < THRESHOLD_MM:
+                if 0 <= value < THRESHOLD_MM:  # -1: no target in range
                     led.on()
                 else:
                     led.off()
