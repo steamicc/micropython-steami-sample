@@ -178,6 +178,10 @@ the circle of the V1c.
 - `spi2` — check the external SPI bus with a wire between P14 and P15
 - `jacdac` — send a text on the Jacdac line and read it back
 
+`daplink-flash`
+
+- `sensor-log` — write 200 simulated rows to `SENSORS.CSV` on the USB drive (erases the file), then read them back and print the statistics
+
 `ecran`
 
 - `premier-programme` — a title, a value and a subtitle on the screen
