@@ -240,7 +240,7 @@ To run them locally (the tool versions are pinned in `pyproject.toml`):
 python -m pip install --group dev
 ruff check . && ruff format --check .
 find . -name '*.py' -not -path './scripts/*' -not -path './node_modules/*' -not -path './.*' -print0 \
-  | xargs -0 -n1 mpy-cross -o /dev/null
+  | xargs -0 -n1 mpy-cross -march=armv7m -o /dev/null
 python scripts/check-layout.py
 python scripts/check-imports.py
 python scripts/sync-modules.py --check

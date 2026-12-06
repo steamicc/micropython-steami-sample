@@ -1,9 +1,9 @@
 """Boussole : carte tenue inclinée.
 
 Affiche deux fois par seconde le cap à plat (`heading()`) et le cap compensé de l'inclinaison
-(`heading_tilt_compensated()`), en degrés de 0 à moins de 360 (0 : le haut de l'écran vers le nord).
-Un appui sur MENU lance une calibration de 12 secondes : tourner lentement la carte dans tous les
-sens, puis la pencher sans la tourner. Boucle sans fin : Ctrl-C pour arrêter.
+(`heading_tilt_compensated()`), en degrés de 0 à moins de 360 (0 : le haut de l'écran vers le
+nord). Un appui sur MENU lance une calibration de 12 secondes : tourner lentement la carte dans
+tous les sens, puis la pencher sans la tourner. Boucle sans fin : Ctrl-C pour arrêter.
 
 Matériel : le magnétomètre LIS2MDL (I2C, `0x1E`) et l'accéléromètre ISM330DL (I2C, `0x6B`) de la
 carte, et le bouton MENU ; aucun montage. Même programme sur toutes les révisions.

@@ -37,14 +37,17 @@ jobs:
 
       # mpy-cross is the compiler of the MicroPython of the firmware (version
       # pinned in pyproject.toml): a file it refuses cannot run on the board.
-      # scripts/ is Python for the PC and is not compiled.
+      # scripts/ is Python for the PC and is not compiled. -march=armv7m is
+      # the architecture the firmware gives mpy-cross for the STM32WB55: without
+      # it, mpy-cross refuses the @micropython.native and @micropython.viper
+      # functions.
       - name: Compile every example with mpy-cross
         run: |
           mpy-cross --version
           out="$(mktemp -d)"
           status=0
           while IFS= read -r -d '' file; do
-            mpy-cross -o "$out/out.mpy" "$file" || { echo "::error file=$file::mpy-cross refuses this file."; status=1; }
+            mpy-cross -march=armv7m -o "$out/out.mpy" "$file" || { echo "::error file=$file::mpy-cross refuses this file."; status=1; }
           done < <(find . -name '*.py' -not -path './scripts/*' -not -path './node_modules/*' -not -path './.*' -print0 | sort -z)
           exit "$status"
 
