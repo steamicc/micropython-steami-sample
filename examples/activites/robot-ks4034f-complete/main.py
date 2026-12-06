@@ -2,9 +2,10 @@
 
 Teste toutes les fonctions du robot : moteurs, mouvements, LED, servo, capteurs de ligne,
 ultrason, et deux démonstrations (évitement d'obstacles, suivi de ligne), 20 s chacune.
-Au démarrage, `run_all_tests()` est lancé ; comme dans l'original, seul le test du servo y
-est actif (les autres y sont en commentaire). Pour les autres, importer le programme dans
-le REPL et appeler les fonctions : tester_moteurs(robot), tester_mouvements(robot),
+Au démarrage, `run_all_tests()` enchaîne les six tests (moteurs, mouvements, LED, servo,
+capteurs de ligne, ultrason), environ 45 secondes en tout, sans les démos. Pour lancer un
+test ou une démo seul, importer le programme dans le REPL et appeler les fonctions :
+tester_moteurs(robot), tester_mouvements(robot),
 tester_leds(robot), tester_servo(robot), tester_suivi_ligne(robot),
 tester_ultrason(robot), demo_evitement(robot), demo_suivi_ligne(robot).
 
@@ -248,12 +249,18 @@ def main():
 
 def run_all_tests(robot):
     """Exécute tous les tests (sans les démos)"""
-    # tester_moteurs(robot)
-    # tester_mouvements(robot)
-    # tester_leds(robot)
-    tester_servo(robot)
-    # tester_suivi_ligne(robot)
-    # tester_ultrason(robot)
+    # Chaque test arrête les moteurs avant de rendre la main ; stop() entre deux tests
+    # par sécurité.
+    for test in (
+        tester_moteurs,
+        tester_mouvements,
+        tester_leds,
+        tester_servo,
+        tester_suivi_ligne,
+        tester_ultrason,
+    ):
+        test(robot)
+        robot.stop()
 
 
 # Point d'entrée
