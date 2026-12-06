@@ -194,6 +194,11 @@ the circle of the V1c.
 
 - `meteo` — temperature, humidity, pressure and altitude
 
+`imp34dt05`
+
+- `sound-logger` — log the sound level to the file of the USB disk (it writes)
+- `voice-activity-detector` — light the green LED while someone speaks
+
 `io`
 
 - `attendre-un-appui` — wait for a press and print the name of the button
