@@ -93,8 +93,9 @@ async def scanner():
 
 
 def line(s, y, color=WHITE):
-    # centred: a cell is 8 px wide on 128 px, 16 px (Spleen 8x16 x 2) on 240 px
-    width = len(s) * 8 * SCREEN.k
+    # centred: a character advances 8 px on both screens (SCREEN.text_width()
+    # gives the same value, but only from firmware v0.55.0)
+    width = len(s) * 8
     SCREEN.text(s, ((SCREEN.width - width) // 2, SCREEN.u(y)), color)
 
 
