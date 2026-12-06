@@ -29,11 +29,4 @@ target-version = "py310"
 [tool.ruff.lint]
 select = ["E", "F", "W"]
 # E501: long lines are acceptable in example code.
-# F403/F405: most examples share their hardware setup through
-# `from pins import *`, so star imports are intentional here.
-ignore = ["E501", "F403", "F405"]
-
-[tool.ruff.lint.per-file-ignores]
-# These modules are star-imported by the examples: their "unused" imports
-# are re-exported on purpose and must not be removed.
-"**/pins.py" = ["F401"]
+ignore = ["E501"]
