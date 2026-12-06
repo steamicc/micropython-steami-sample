@@ -210,6 +210,10 @@ the circle of the V1c.
 
 - `meteo` — temperature, humidity, pressure and altitude
 
+`gc9a01`
+
+- `cube-3d` — a 3D cube turning on the screen, round colour (V1c) or grey (V1a and V1b)
+
 `imp34dt05`
 
 - `sound-logger` — log the sound level to the file of the USB disk (it writes)
@@ -228,6 +232,12 @@ the circle of the V1c.
 - `pwm` — fade an external LED on P10 with a PWM signal
 - `compteur-de-tapes` — count the taps of the seven buttons for 20 s, live on the screen
 - `leds-boutons` — A, B and MENU toggle the red, green and blue LEDs
+
+`ism330dl`
+
+- `falling-blocks` — a falling-block game played by tilting and shaking the board
+- `maze-game` — roll a ball through a random maze by tilting the board, with a score
+- `spirit-level` — a bubble level on the screen, with a zero set at the start
 
 `lis2mdl`
 
@@ -259,6 +269,18 @@ the circle of the V1c.
 `mouvement`
 
 - `imu` — the acceleration and the rotation speed, with a shake detector
+
+`ssd1327`
+
+- `blink-animation` — a blinking eye drawn from four bitmaps
+
+`steami-board`
+
+- `weather-station` — temperature, humidity, pressure and compass on four screen pages
+
+`steami-screen`
+
+- `station-env` — temperature, humidity and pressure with a comfort verdict
 
 `stockage`
 
