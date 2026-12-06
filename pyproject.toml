@@ -37,4 +37,4 @@ ignore = ["E501", "F403", "F405"]
 # These modules are star-imported by the examples: their "unused" imports
 # are re-exported on purpose and must not be removed.
 "**/pins.py" = ["F401"]
-"demo/*.py" = ["F401"]
+"examples/activites/demo/*.py" = ["F401"]

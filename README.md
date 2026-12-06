@@ -11,19 +11,13 @@ Driver-specific examples (sensors, OLED screen, D-PAD, etc.) live next to their 
 ```
 micropython-steami-sample/
 │
-├── basic/      # Basic peripherals (PWM, servo)
-├── battery/    # Power consumption measurements with the fuel gauge
-├── ble/        # Bluetooth Low Energy communication
-├── button/     # Button input examples
-├── demo/       # Combined demo (menu, sensors, screen, BLE)
-├── game/       # Mini games (dino, snake, tic-tac-toe)
-├── led/        # LED control
-├── robot/      # Keyestudio KS4034F robot car
-├── scenario/   # Multi-board BLE scenarios (peripherals and relays)
-└── sound/      # Microphone: sound meter, clap switch, tuner, buzzer self-test
+├── examples/<page>/<example>/main.py   # One folder per example, standalone
+├── modules/                            # Reference copy of the shared modules
+├── legacy/                             # Former group READMEs
+└── scripts/                            # Repository checks
 ```
 
-Each example is a folder containing a `main.py` script and the helper modules it imports (`pins.py`, etc.). Some groups (`battery/`, `scenario/scenario_3/`) share a `pins.py` in their parent folder: copy it next to `main.py` (or mount the parent folder) before running the example.
+Each example is a folder `examples/<page>/<example>/` containing a `main.py` script and the helper modules it imports (`pins.py`, etc.), copied next to it: an example needs nothing outside its folder. The shared modules have a reference copy in `modules/` (see [`modules/README.md`](modules/README.md)). The former group READMEs (battery, BLE, KS4034F robot, scenarios, sound) are kept in `legacy/`.
 
 ---
 
@@ -33,7 +27,7 @@ Each example is a folder containing a `main.py` script and the helper modules it
 * **Firmware**: the STeaMi MicroPython firmware **v0.31.0 or later** (`steami-micropython-firmware-vX.Y.Z.hex`) from the [micropython-steami-lib releases](https://github.com/steamicc/micropython-steami-lib/releases); the latest is [v0.44.0](https://github.com/steamicc/micropython-steami-lib/releases/tag/v0.44.0). It includes the drivers, the `steami` layer (with `steami.Screen`) and `aioble`.
 * **Tooling**: [mpremote](https://docs.micropython.org/en/latest/reference/mpremote.html) (official MicroPython tool)
 
-The `sound/` examples use the microphone through `steami.Microphone` and need **v0.44.0 or later** (see [`sound/README.md`](sound/README.md)).
+The microphone examples use the microphone through `steami.Microphone` and need **v0.44.0 or later** (see [`legacy/sound/README.md`](legacy/sound/README.md)).
 
 The examples that draw on the screen space their text with `SCREEN.text_height()`, which first ships in [v0.31.0](https://github.com/steamicc/micropython-steami-lib/releases/tag/v0.31.0). On v0.30.x they stop with `AttributeError: text_height`; before v0.30.0, `steami.Screen` does not exist yet and `from steami import Screen` fails with an `ImportError`.
 
@@ -72,14 +66,14 @@ The layouts are designed for 128 px and scaled on the 240 px screen, and the tex
 3. **Run an example without copying it**. Mounting the example folder makes its helper modules (`pins.py`, etc.) importable:
 
    ```bash
-   cd led/blink
+   cd examples/activites/led-blink
    mpremote mount . run main.py
    ```
 
 4. **Or install it so that it runs on boot**:
 
    ```bash
-   cd led/blink
+   cd examples/activites/led-blink
    mpremote cp *.py :
    mpremote reset
    ```
@@ -96,17 +90,17 @@ The layouts are designed for 128 px and scaled on the 240 px screen, and the tex
 
 ## 🧪 Examples
 
-* `led/blink/` — basic LED blink
-* `button/set_led_on/` — toggle the RGB LEDs with the A, B and MENU buttons
-* `button/tap_counter/` — count the taps of the seven buttons for 20 s, live on the screen (firmware v0.38.7 or later)
-* `basic/PWM/Servo_Sweep/` — sweep a servo motor with PWM
-* `ble/beacon/` to `ble/trilateration/` — BLE localization path, from a beacon to indoor positioning (see `ble/README.md`)
-* `ble/STeaMi_adv/` — share distance readings between boards through BLE advertising
-* `ble/STeaMi_talk/` — central and peripheral exchanging data over a BLE connection
-* `game/dinoSteam/` — a simple endless runner game
-* `battery/` — measure the current drawn by each peripheral
-* `scenario/` — multi-board BLE mesh scenarios
-* `sound/` — sound meter, clap switch, tuner and buzzer self-test with the microphone (see `sound/README.md`)
+* `examples/activites/led-blink/` — basic LED blink
+* `examples/io/leds-boutons/` — toggle the RGB LEDs with the A, B and MENU buttons
+* `examples/io/compteur-de-tapes/` — count the taps of the seven buttons for 20 s, live on the screen (firmware v0.38.7 or later)
+* `examples/activites/pwm-servo-sweep/` — sweep a servo motor with PWM
+* `examples/activites/ble-beacon/` to `examples/activites/ble-trilateration/` — BLE localization path, from a beacon to indoor positioning (see `legacy/ble/README.md`)
+* `examples/activites/ble-steami-adv/` — share distance readings between boards through BLE advertising
+* `examples/activites/ble-steami-talk-central/` and `examples/activites/ble-steami-talk-peripheral/` — central and peripheral exchanging data over a BLE connection
+* `examples/activites/dino-steam/` — a simple endless runner game
+* `examples/activites/battery-*/` — measure the current drawn by each peripheral
+* `examples/activites/scenario-*/` — multi-board BLE mesh scenarios
+* `examples/activites/sound-meter/`, `clap-led/`, `tuner/` and `buzzer-self-test/` — the microphone examples (see `legacy/sound/README.md`)
 
 ---
 
@@ -131,4 +125,4 @@ _Operation supported by the French State under the AMI Compétences et Métiers 
 
 The samples are licensed under the [GNU General Public License v3.0 or later](LICENSE) (`GPL-3.0-or-later`), like [micropython-steami-lib](https://github.com/steamicc/micropython-steami-lib).
 
-`robot/KS4034F/` is a MicroPython driver for the Keyestudio KS4034F robot car, inspired by the Keyestudio MakeCode library, which is cited as a reference (it is not a port of it). It is GPL-3.0-or-later like the rest of the samples.
+`examples/activites/robot-ks4034f-*/` are a MicroPython driver for the Keyestudio KS4034F robot car, inspired by the Keyestudio MakeCode library, which is cited as a reference (it is not a port of it). It is GPL-3.0-or-later like the rest of the samples.
