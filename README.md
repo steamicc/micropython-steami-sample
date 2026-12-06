@@ -229,6 +229,12 @@ the circle of the V1c.
 - `compteur-de-tapes` — count the taps of the seven buttons for 20 s, live on the screen
 - `leds-boutons` — A, B and MENU toggle the red, green and blue LEDs
 
+`lis2mdl`
+
+- `compass-display` — a flat compass with a 2D calibration, on the console and the screen
+- `field-logger` — the magnetic field logged for 60 s in the file of the USB disk (it writes)
+- `metal-detector` — a beep that rises with the disturbance of the magnetic field
+
 `lumiere`
 
 - `couleur` — the light and the red, green and blue components (V1a and V1b only)
