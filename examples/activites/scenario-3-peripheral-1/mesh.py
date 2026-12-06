@@ -1,21 +1,27 @@
-"""Message format shared by the peripherals and the relays of scenario 3.
+"""Format des messages du scénario 3, commun aux périphériques et aux relais.
 
-A legacy BLE advertisement holds at most 31 bytes, so a message is packed in
-binary rather than in JSON:
+Module commun : la version de référence est dans `modules/`, chaque exemple en garde une
+copie (voir `modules/README.md`).
 
-    Flags                       3 bytes
-    Complete Local Name        11 bytes  ("STeaMi-P1")
-    Manufacturer Specific Data 10 bytes  (length, type, company ID, message)
+Une annonce BLE classique tient en 31 octets au plus : un message est donc codé en binaire
+plutôt qu'en JSON.
+
+    Flags                       3 octets
+    Nom complet                11 octets  ("STeaMi-P1")
+    Données fabricant          10 octets  (longueur, type, identifiant, message)
                                --------
-                               24 bytes
+                               24 octets
 
-The message itself is 6 bytes, XOR-encrypted with KEY:
+Le message lui-même fait 6 octets, masqués par un XOR avec KEY :
 
-    src   uint8  index of the sender in NODES
-    dst   uint8  index of the receiver in NODES
-    seq   uint8  sequence number of the sender, 0-255 then wraps
-    hop   uint8  number of relays the message went through
-    value int16  the distance in mm, little-endian
+    src   uint8  rang de l'émetteur d'origine dans NODES
+    dst   uint8  rang du destinataire dans NODES
+    seq   uint8  numéro de séquence de l'émetteur, de 0 à 255 puis recommence
+    hop   uint8  nombre de relais traversés
+    value int16  la distance en mm, petit-boutiste
+
+La trame est octet pour octet celle des croquis Arduino (mesh.h) : des cartes MicroPython
+et Arduino peuvent se mélanger dans un même maillage.
 """
 
 import struct
@@ -29,37 +35,37 @@ NODES = (
     "STeaMi-R3",
 )
 
-KEY = 0x5A  # Shared XOR key: hides the data, but is not real encryption
-COMPANY_ID = 0xFFFF  # Reserved by the Bluetooth SIG for tests and prototypes
-MAX_HOPS = 3  # A relay drops a message that already went through 3 relays
+KEY = 0x5A  # Clé XOR commune : masque les données, mais ce n'est pas un vrai chiffrement
+COMPANY_ID = 0xFFFF  # Réservé par le Bluetooth SIG aux essais et aux prototypes
+MAX_HOPS = 3  # Un relais abandonne un message déjà passé par 3 relais
 
 _MESSAGE = "<BBBBh"
 
 
 def xor_encrypt(data):
-    """XOR every byte with KEY. Applying it twice gives back the data."""
+    """Applique un XOR avec KEY à chaque octet. Deux appels redonnent les données."""
     return bytes(b ^ KEY for b in data)
 
 
 def encode(name, src, dst, seq, hop, value):
-    """Return the advertising payload of a message advertised by node name.
+    """Renvoie la trame d'annonce d'un message annoncé par le nœud name.
 
-    src is the node that created the message: a relay forwards it under its
-    own name, but keeps src, so that the others can recognise a duplicate.
+    src est le nœud qui a créé le message : un relais le réannonce sous son propre nom,
+    mais garde src, pour que les autres reconnaissent un doublon.
     """
     message = struct.pack(_MESSAGE, NODES.index(src), NODES.index(dst), seq & 0xFF, hop, value)
     man_data = struct.pack("<H", COMPANY_ID) + xor_encrypt(message)
     name = name.encode()
     payload = bytearray()
-    payload += bytes((2, 0x01, 0x06))  # Flags: LE General Discoverable
+    payload += bytes((2, 0x01, 0x06))  # Flags : LE General Discoverable
     payload += bytes((len(name) + 1, 0x09)) + name
     payload += bytes((len(man_data) + 1, 0xFF)) + man_data
     return payload
 
 
 def decode(adv_data):
-    """Return (src, dst, seq, hop, value) from an advertising payload, or None."""
-    if not adv_data:  # aioble gives None for a result without advertising data
+    """Renvoie (src, dst, seq, hop, value) d'une trame d'annonce, ou None."""
+    if not adv_data:  # aioble donne None pour un résultat sans données d'annonce
         return None
     i = 0
     while i + 1 < len(adv_data):
@@ -79,9 +85,9 @@ def decode(adv_data):
 
 
 def is_new(last_seq, src, seq):
-    """True when seq is newer than the last one seen from src (and records it).
+    """Vrai quand seq est plus récent que le dernier vu de src (et l'enregistre).
 
-    Sequence numbers wrap at 256: a number up to 127 steps ahead is newer.
+    Les numéros de séquence bouclent à 256 : un numéro jusqu'à 127 pas plus loin est plus récent.
     """
     last = last_seq.get(src)
     if last is not None and not 0 < (seq - last) % 256 < 128:
