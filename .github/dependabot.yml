@@ -2,7 +2,7 @@
 # ecosystem, plus the security updates enabled in the repository settings.
 # Nothing is merged automatically: each pull request is reviewed by hand.
 #
-# Commit and title "chore(deps): bump ...": chore never releases.
+# Commit and title "chore(deps): bump ...": chore never releases (.releaserc.json).
 # scripts/check-pr-title.sh accepts this title for Dependabot only.
 version: 2
 updates:
@@ -23,7 +23,7 @@ updates:
         update-types: ["version-update:semver-major"]
 
   - package-ecosystem: npm
-    # package.json: husky and commitlint.
+    # package.json: husky, commitlint, semantic-release and its plugins (exact versions).
     directory: "/"
     schedule:
       interval: monthly
