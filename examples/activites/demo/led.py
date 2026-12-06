@@ -1,46 +1,29 @@
-from pins import *
+"""Sous-menu LED : allume ou éteint la LED rouge, bleue ou verte."""
 
-import asyncio
-from time import sleep
+from pins import afficher_menu, attendre_bouton, boucler, leds
+from steami import Led
 
-leds = ["RED", "BLUE", "GREEN", "EXIT"]
-
-
-def run_led(led_index):
-    if led_index == 0:
-        toggle(LED_RED)
-    elif led_index == 1:
-        toggle(LED_BLUE)
-    elif led_index == 2:
-        toggle(LED_GREEN)
-    elif led_index == 3:
-        return
+ELEMENTS = ["RED", "BLUE", "GREEN", "EXIT"]
+COULEURS = (Led.RED, Led.BLUE, Led.GREEN)
 
 
-def toggle(pin):
-    pin.value(not pin.value())
-
-
-async def led_menu():
+async def menu_led():
     print("--- LED ---")
 
-    led_index = 0
+    index = 0
 
     while True:
-        display_menu("LED", leds, led_index)
-        print(f"> {leds[led_index]}")
+        afficher_menu("LED", ELEMENTS, index)
+        print(f"> {ELEMENTS[index]}")
 
-        joystick_move = await wait_for_button()
-        if joystick_move == "A":
-            led_index -= 1
-        elif joystick_move == "B":
-            led_index += 1
-        elif joystick_move == "MENU":
-            if leds[led_index] == "EXIT":
+        bouton = await attendre_bouton()
+        if bouton == "A":
+            index -= 1
+        elif bouton == "B":
+            index += 1
+        elif bouton == "MENU":
+            if ELEMENTS[index] == "EXIT":
                 break
-            run_led(led_index)
+            leds.toggle(COULEURS[index])
 
-        if led_index >= len(leds):
-            led_index = 0
-        elif led_index < 0:
-            led_index = len(leds) - 1
+        index = boucler(index, len(ELEMENTS))

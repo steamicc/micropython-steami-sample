@@ -1,29 +1,39 @@
-from pins import *
+"""Sous-menu BUTTON : affiche le bouton appuyé ; MENU revient au menu.
+
+Comme le croquis Arduino : l'original affichait « MENU » puis revenait aussitôt au menu,
+si bien que « MENU » ne se voyait pas ; il reste ici affiché une demi-seconde.
+"""
+
+import asyncio
+
+from pins import attendre_bouton, ecran
+from steami_screen import WHITE
 
 
-def display_pressed(button):
-    SCREEN.clear()
-    SCREEN.title("BUTTON", WHITE)
-    SCREEN.text(button, "CENTER", WHITE)
-    SCREEN.show()
+def afficher_appui(bouton):
+    ecran.clear()
+    ecran.title("BUTTON", WHITE)
+    ecran.text(bouton, "CENTER", WHITE)
+    ecran.show()
 
 
-async def button_menu():
-    SCREEN.clear()
-    SCREEN.title("BUTTON", WHITE)
-    SCREEN.show()
+async def menu_boutons():
+    ecran.clear()
+    ecran.title("BUTTON", WHITE)
+    ecran.show()
 
     print("--- BUTTON ---")
 
     while True:
-        joystick_move = await wait_for_button()
-        if joystick_move == "A":
+        bouton = await attendre_bouton()
+        if bouton == "A":
             print("A button pressed")
-            display_pressed("A")
-        elif joystick_move == "B":
+            afficher_appui("A")
+        elif bouton == "B":
             print("B button pressed")
-            display_pressed("B")
-        elif joystick_move == "MENU":
+            afficher_appui("B")
+        elif bouton == "MENU":
             print("Menu button pressed")
-            display_pressed("MENU")
+            afficher_appui("MENU")
+            await asyncio.sleep_ms(500)
             break

@@ -1,225 +1,205 @@
-from pins import *
-import time
-import math
-import asyncio
+"""Sous-menu BUZZER : joue une mélodie sur le haut-parleur, avec un anneau de progression
+autour de l'écran.
 
-sounds = ["HAPPY", "SAD", "EPIC", "PIRATES", "UNDERSEA", "EXIT"]
+Le son passe par `steami.tone`. Comme le croquis Arduino, toutes les notes sont jouées (la
+version d'origine arrêtait la mélodie dès que le temps écoulé, pauses et dessin compris,
+dépassait la somme des durées, ce qui coupait les dernières notes) et l'anneau avance avec
+la durée des notes déjà jouées. Il est tracé d'un coup par `ecran.arc()`.
+"""
 
+from time import sleep_ms
 
-def draw_progress_arc(display, center_x, center_y, radius, percent):
-    # Trait de 2 px en unités de 128 px et pas d'angle de 1/k degré :
-    # l'anneau reste plein sur l'écran rond de 240 px (k = 2).
-    k = display.k
-    angle = int(360 * k * percent)
-    inner = radius - 2 * k + 1  # deux cercles concentriques sur 128 px
-    for a in range(angle):
-        rad = math.radians(a / k)
-        c = math.cos(rad)
-        s = math.sin(rad)
-        display.line(
-            int(center_x + radius * c),
-            int(center_y + radius * s),
-            int(center_x + inner * c),
-            int(center_y + inner * s),
-            WHITE,
-        )
+from pins import afficher_menu, attendre_bouton, boucler, ecran
+from steami import tone
+from steami_screen import WHITE
 
+SONS = ["HAPPY", "SAD", "EPIC", "PIRATES", "UNDERSEA", "EXIT"]
 
-def tone(pin, freq, duration_ms):
-    if freq == 0:
-        time.sleep_ms(duration_ms)
-        return
-    period_us = int(1_000_000 / freq)
-    half_period = period_us // 2
-    end_time = time.ticks_add(time.ticks_us(), duration_ms * 1000)
-    while time.ticks_diff(end_time, time.ticks_us()) > 0:
-        pin.on()
-        time.sleep_us(half_period)
-        pin.off()
-        time.sleep_us(half_period)
+# (fréquence en Hz, durée en ms) ; une fréquence de 0 est un silence
+MELODIE_HAPPY = (
+    (523, 200),
+    (659, 200),
+    (784, 300),
+    (659, 200),
+    (784, 200),
+    (880, 300),
+    (0, 100),
+    (784, 150),
+    (880, 150),
+    (988, 400),
+    (0, 100),
+    (880, 200),
+    (784, 200),
+    (659, 300),
+)
 
+MELODIE_SAD = (
+    (659, 400),
+    (0, 100),
+    (587, 300),
+    (0, 100),
+    (523, 500),
+    (0, 100),
+    (494, 400),
+    (523, 600),
+    (0, 200),
+    (440, 300),
+    (392, 600),
+    (0, 200),
+    (440, 300),
+)
 
-def play_song(song):
-    duration_total = sum(duration for _, duration in song)
-    played = 0
-    center_x, center_y = SCREEN.center
-    radius = SCREEN.radius - SCREEN.u(2)
+MELODIE_EPIC = (
+    (440, 100),
+    (523, 100),
+    (659, 200),
+    (784, 200),
+    (988, 300),
+    (880, 100),
+    (784, 100),
+    (659, 200),
+    (0, 100),
+    (659, 100),
+    (784, 100),
+    (988, 300),
+    (1047, 400),
+    (988, 150),
+    (880, 150),
+    (784, 300),
+)
 
-    for freq, duration in song:
-        tone(SPEAKER, freq, duration)
-        time.sleep_ms(30)
+MELODIE_PIRATES = (
+    (440, 250),
+    (494, 250),
+    (523, 250),
+    (440, 250),
+    (440, 250),
+    (494, 250),
+    (523, 250),
+    (440, 250),
+    (440, 250),
+    (494, 250),
+    (523, 250),
+    (587, 250),
+    (523, 250),
+    (494, 250),
+    (440, 250),
+    (392, 250),
+    (440, 500),
+    (0, 200),
+    (440, 250),
+    (494, 250),
+    (523, 250),
+    (440, 250),
+    (440, 250),
+    (494, 250),
+    (523, 250),
+    (440, 250),
+    (440, 250),
+    (494, 250),
+    (523, 250),
+    (587, 250),
+    (523, 250),
+    (494, 250),
+    (440, 250),
+    (392, 250),
+    (440, 500),
+    (0, 200),
+    (587, 250),
+    (659, 250),
+    (698, 250),
+    (784, 500),
+    (659, 250),
+    (698, 250),
+    (784, 500),
+    (698, 250),
+    (784, 250),
+    (880, 500),
+    (784, 250),
+    (880, 250),
+    (988, 500),
+)
 
-        # Progression selon les durées des notes jouées : le temps écoulé
-        # compte aussi les pauses et le dessin, et couperait la fin du morceau.
-        played += duration
-        percent = min(played / duration_total, 1.0)
+# Sous l'océan (La Petite Sirène) simplifié
+MELODIE_UNDERSEA = (
+    (392, 300),
+    (440, 300),
+    (494, 300),
+    (440, 300),
+    (392, 300),
+    (330, 300),
+    (392, 400),
+    (0, 100),
+    (392, 200),
+    (440, 200),
+    (494, 200),
+    (523, 400),
+    (494, 200),
+    (440, 200),
+    (392, 200),
+    (330, 400),
+    (330, 300),
+    (392, 300),
+    (440, 300),
+    (494, 300),
+    (523, 500),
+    (494, 250),
+    (440, 250),
+    (392, 500),
+)
 
-        # Dessine la progression circulaire
-        draw_progress_arc(SCREEN, center_x, center_y, radius, percent)
-        SCREEN.show()
-
-
-def play_sound(sound_index):
-    if sound_index == 0:
-        joyful_song = [
-            (523, 200),
-            (659, 200),
-            (784, 300),
-            (659, 200),
-            (784, 200),
-            (880, 300),
-            (0, 100),
-            (784, 150),
-            (880, 150),
-            (988, 400),
-            (0, 100),
-            (880, 200),
-            (784, 200),
-            (659, 300),
-        ]
-        play_song(joyful_song)
-    elif sound_index == 1:
-        sad_song = [
-            (659, 400),
-            (0, 100),
-            (587, 300),
-            (0, 100),
-            (523, 500),
-            (0, 100),
-            (494, 400),
-            (523, 600),
-            (0, 200),
-            (440, 300),
-            (392, 600),
-            (0, 200),
-            (440, 300),
-        ]
-        play_song(sad_song)
-    elif sound_index == 2:
-        epic_song = [
-            (440, 100),
-            (523, 100),
-            (659, 200),
-            (784, 200),
-            (988, 300),
-            (880, 100),
-            (784, 100),
-            (659, 200),
-            (0, 100),
-            (659, 100),
-            (784, 100),
-            (988, 300),
-            (1047, 400),
-            (988, 150),
-            (880, 150),
-            (784, 300),
-        ]
-        play_song(epic_song)
-    elif sound_index == 3:
-        pirates_song = [
-            (440, 250),
-            (494, 250),
-            (523, 250),
-            (440, 250),
-            (440, 250),
-            (494, 250),
-            (523, 250),
-            (440, 250),
-            (440, 250),
-            (494, 250),
-            (523, 250),
-            (587, 250),
-            (523, 250),
-            (494, 250),
-            (440, 250),
-            (392, 250),
-            (440, 500),
-            (0, 200),
-            (440, 250),
-            (494, 250),
-            (523, 250),
-            (440, 250),
-            (440, 250),
-            (494, 250),
-            (523, 250),
-            (440, 250),
-            (440, 250),
-            (494, 250),
-            (523, 250),
-            (587, 250),
-            (523, 250),
-            (494, 250),
-            (440, 250),
-            (392, 250),
-            (440, 500),
-            (0, 200),
-            (587, 250),
-            (659, 250),
-            (698, 250),
-            (784, 500),
-            (659, 250),
-            (698, 250),
-            (784, 500),
-            (698, 250),
-            (784, 250),
-            (880, 500),
-            (784, 250),
-            (880, 250),
-            (988, 500),
-        ]
-        play_song(pirates_song)
-    elif sound_index == 4:
-        # Sous l’océan (La Petite Sirène) simplifié
-        undersea_song = [
-            (392, 300),
-            (440, 300),
-            (494, 300),
-            (440, 300),
-            (392, 300),
-            (330, 300),
-            (392, 400),
-            (0, 100),
-            (392, 200),
-            (440, 200),
-            (494, 200),
-            (523, 400),
-            (494, 200),
-            (440, 200),
-            (392, 200),
-            (330, 400),
-            (330, 300),
-            (392, 300),
-            (440, 300),
-            (494, 300),
-            (523, 500),
-            (494, 250),
-            (440, 250),
-            (392, 500),
-        ]
-        play_song(undersea_song)
+MELODIES = (MELODIE_HAPPY, MELODIE_SAD, MELODIE_EPIC, MELODIE_PIRATES, MELODIE_UNDERSEA)
 
 
-async def buzzer_menu():
+def dessiner_anneau(cx, cy, rayon, pourcent):
+    """Anneau de 2 px (en unités de 128 px) qui part de 3 h et tourne dans le sens des
+    aiguilles d'une montre ; arc() compte ses angles depuis midi."""
+    angle = int(360 * pourcent + 0.5)
+    if angle > 0:
+        ecran.arc(cx, cy, rayon, 90, angle, WHITE, 2 * ecran.k)
+
+
+def jouer_note(frequence, duree_ms):
+    if frequence > 0:
+        tone(frequence, duree_ms)  # s'arrête seule après duree_ms, sans bloquer
+    sleep_ms(duree_ms)
+
+
+def jouer_melodie(melodie):
+    duree_totale = sum(duree for _, duree in melodie)
+    jouees = 0
+    cx, cy = ecran.center
+    rayon = ecran.radius - ecran.u(2)
+
+    for frequence, duree in melodie:
+        jouer_note(frequence, duree)
+        sleep_ms(30)
+
+        # Progression selon les durées des notes jouées : le temps écoulé compte aussi les
+        # pauses et le dessin, et couperait la fin du morceau.
+        jouees += duree
+        dessiner_anneau(cx, cy, rayon, min(jouees / duree_totale, 1.0))
+        ecran.show()
+
+
+async def menu_buzzer():
     print("--- BUZZER ---")
     print("A/B : naviguate | Menu : select")
 
-    sounds_index = 0
-    display_menu("BUZZER", sounds, sounds_index)
+    index = 0
+    afficher_menu("BUZZER", SONS, index)
     while True:
-        print(f"> {sounds[sounds_index]}")
-        btn = await wait_for_button()
+        print(f"> {SONS[index]}")
+        bouton = await attendre_bouton()
 
-        if btn == "A":
-            sounds_index -= 1
-        elif btn == "B":
-            sounds_index += 1
-        elif btn == "MENU":
-            if sounds[sounds_index] == "EXIT":
+        if bouton == "A":
+            index -= 1
+        elif bouton == "B":
+            index += 1
+        elif bouton == "MENU":
+            if SONS[index] == "EXIT":
                 break
-            play_sound(sounds_index)
+            jouer_melodie(MELODIES[index])
 
-        if sounds_index >= len(sounds):
-            sounds_index = 0
-        elif sounds_index < 0:
-            sounds_index = len(sounds) - 1
-        display_menu("BUZZER", sounds, sounds_index)
+        index = boucler(index, len(SONS))
+        afficher_menu("BUZZER", SONS, index)
