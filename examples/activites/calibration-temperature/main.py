@@ -64,16 +64,23 @@ if capteur is None:
         sleep_ms(1000)
 
 config = Steami.config()
+cle = nom
 enregistree = config.get_temperature_calibration(nom) if config is not None else None
+if enregistree is None and config is not None and nom == "wsen_hids":
+    # Ancienne clé, que la carte applique encore au WSEN-HIDS.
+    cle = "hts221"
+    enregistree = config.get_temperature_calibration(cle)
 if enregistree is None:
     print("Aucune calibration de température n'est enregistrée pour le", nom, "sur la carte.")
 else:
     print(
-        "Calibration enregistrée pour le {} : gain={:.4f} décalage={:.2f} °C.".format(
-            nom, enregistree["gain"], enregistree["offset"]
+        "Calibration enregistrée ({}) : gain={:.4f} décalage={:.2f} °C.".format(
+            cle, enregistree["gain"], enregistree["offset"]
         )
     )
     print("Ce programme ne l'applique pas : il mesure le capteur seul.")
+    afficher(["Calibration", "enregistree", "non appliquee"])
+    sleep_ms(2000)
 print("La carte chauffe : son capteur mesure la carte, plus chaude que l'air.")
 
 

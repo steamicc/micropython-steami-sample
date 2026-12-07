@@ -25,7 +25,8 @@ L'ouverture et l'enregistrement de la zone reprennent les fonctions `open_config
 `save_config()` de `lib/steami_config/examples/calibrate_temperature.py` de
 micropython-steami-lib (relecture d'une zone vide, zone qui n'est pas du JSON, nouvel essai
 après un échec d'écriture), avec leurs messages en anglais. Sans zone de configuration, avec
-une zone illisible, sur une révision inconnue ou quand le capteur ne répond pas, rien n'est
+une zone illisible, sur une révision inconnue, quand le capteur ne répond pas ou quand le
+décalage dépasse 15 °C (plus sûrement une erreur de saisie ou de thermomètre), rien n'est
 écrit.
 
 Matériel : le capteur de température et l'écran de la carte, un thermomètre.
@@ -47,6 +48,7 @@ from steami_config import SteamiConfig, SteamiConfigSaveError
 NB_MESURES = 10  # moyenne glissante, une mesure par seconde
 PERIODE_MS = 1000
 PAS_C = 0.1
+DECALAGE_MAX_C = 15.0  # au-delà, une erreur de saisie ou de thermomètre est plus probable
 
 ecran = Screen()
 ecran.begin()
@@ -184,6 +186,12 @@ print("Capteur {} : {:.2f} °C (moyenne sur {} s)".format(nom, mesure, NB_MESURE
 
 reference = ask_value(ecran, boutons, "Thermometre", round(mesure, 1), PAS_C, "C", 1)
 decalage = reference - mesure
+if abs(decalage) > DECALAGE_MAX_C:
+    arreter(
+        "Décalage de {:+.2f} °C, au-delà de {:.0f} °C : rien n'a été écrit. "
+        "Vérifier le thermomètre et la valeur saisie.".format(decalage, DECALAGE_MAX_C),
+        ["Decalage", "trop grand", "rien ecrit"],
+    )
 print(
     "Référence {:.1f} °C : décalage à enregistrer = {:+.2f} °C (gain 1).".format(
         reference, decalage

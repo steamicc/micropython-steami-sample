@@ -8,7 +8,8 @@ par exemple) sert à vérifier la correction : un axe doit alors donner +1 ou -1
 autres 0.
 
 - A : mesurer, carte à plat, écran vers le haut (à refaire à volonté).
-- B : pour le lycée, mesurer la carte retournée, écran vers le bas (référence +1 g sur z).
+- B : pour le lycée, après A, mesurer la carte retournée, écran vers le bas (référence +1 g
+  sur z).
   Avec les deux mesures de z, le programme calcule un gain et un décalage :
   valeur corrigée = mesure x gain + décalage.
 
@@ -67,6 +68,8 @@ else:
         )
     )
     print("Ce programme ne l'applique pas : il mesure le capteur seul.")
+    afficher(["Calibration", "enregistree", "non appliquee"])
+    sleep_ms(2000)
 
 
 def lire():
@@ -121,15 +124,20 @@ while True:
         sleep_ms(3000)
 
     if boutons.was_pressed("B"):
+        if z_haut is None:
+            print("Mesurer d'abord la carte écran en haut (A).")
+            afficher(["Mesurer", "d'abord", "avec A"])
+            sleep_ms(3000)
+            continue
         afficher(["Ecran en bas", "Mesure...", "ne pas bouger"])
         sleep_ms(2000)  # le temps de retourner la carte
         moyenne = mesurer()
         z_bas = moyenne[2]
-        print("Écran en bas : z={:.3f} g (référence {:.1f} g).".format(z_bas, REFERENCE_Z_BAS))
-        if z_haut is None:
-            print("Mesurer d'abord la carte écran en haut (A).")
-            afficher(["Mesurer", "d'abord", "avec A"])
+        if z_bas != z_bas:  # nan
+            print("Mesure impossible : l'accéléromètre ne répond plus.")
+            afficher(["Mesure", "impossible"])
         else:
+            print("Écran en bas : z={:.3f} g (référence {:.1f} g).".format(z_bas, REFERENCE_Z_BAS))
             resultat = two_point(z_haut, REFERENCE[2], z_bas, REFERENCE_Z_BAS, ECART_MIN_Z)
             if resultat is None:
                 print("Mesures trop proches : la carte était-elle bien retournée ?")
