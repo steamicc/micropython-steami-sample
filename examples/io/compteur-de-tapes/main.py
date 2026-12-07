@@ -47,7 +47,7 @@ from steami import Buttons, Screen
 from steami_screen import GRAY, GREEN, LIGHT, WHITE, YELLOW
 
 # Les noms que comprend `Buttons`, et ceux de l'écran (comme le croquis Arduino).
-BOUTONS = ("A", "B", "MENU", "UP", "DOWN", "LEFT", "RIGHT")
+NOMS_BOUTONS = ("A", "B", "MENU", "UP", "DOWN", "LEFT", "RIGHT")
 NOMS = ("A", "B", "MENU", "HAUT", "BAS", "GAUCHE", "DROITE")
 COMPTE_A_REBOURS = 3  # secondes
 DUREE_MS = 20000  # durée du comptage
@@ -90,14 +90,14 @@ def dessiner_comptes(titre, comptes, bas, couleur_bas):
 
 def oublier_tapes():
     # get_presses() rend les tapes depuis son dernier appel : une lecture les jette.
-    for bouton in BOUTONS:
+    for bouton in NOMS_BOUTONS:
         boutons.get_presses(bouton)
 
 
 def lire_tapes(comptes):
     # Ajoute les tapes de chaque bouton depuis la dernière lecture ; vrai si un compte a changé.
     change = False
-    for i, bouton in enumerate(BOUTONS):
+    for i, bouton in enumerate(NOMS_BOUTONS):
         n = boutons.get_presses(bouton)
         if n:
             comptes[i] += n
@@ -109,7 +109,7 @@ def lire_tapes(comptes):
 def compter():
     # Lit les boutons jusqu'à la fin de la fenêtre ; redessine quand un compte ou les
     # secondes restantes changent. Rend les comptes.
-    comptes = [0] * len(BOUTONS)
+    comptes = [0] * len(NOMS_BOUTONS)
     oublier_tapes()
     debut = ticks_ms()
     reste_affiche = None

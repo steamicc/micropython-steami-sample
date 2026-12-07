@@ -55,12 +55,12 @@ imu = ISM330DL(i2c)
 # === Constantes du jeu =======================================================
 # =============================================================================
 
-LARGEUR = 11  # Doit être impair
-HAUTEUR = 11  # Doit être impair
-LIGNE_DEPART = 1
-COLONNE_DEPART = 1
-LIGNE_ARRIVEE = HAUTEUR - 2
-COLONNE_ARRIVEE = LARGEUR - 2
+NB_COLONNES = 11  # Doit être impair
+NB_LIGNES = 11  # Doit être impair
+LIGNE_ENTREE = 1
+COLONNE_ENTREE = 1
+LIGNE_SORTIE = NB_LIGNES - 2
+COLONNE_SORTIE = NB_COLONNES - 2
 PAUSE_DEPLACEMENT_MS = 200  # Pause entre deux déplacements, en millisecondes
 SEUIL_INCLINAISON = 0.3  # Inclinaison minimale (en g) pour déclencher un déplacement
 
@@ -87,17 +87,17 @@ def labyrinthe_tient(case):
     """Vrai quand un labyrinthe de cases de `case` px, à partir de Y_SUR, tient dans le cercle."""
     cy = ecran.center[1]
     diametre = 2 * ecran.radius
-    largeur = case * LARGEUR
-    for y in (Y_SUR, Y_SUR + case * HAUTEUR):
+    largeur = case * NB_COLONNES
+    for y in (Y_SUR, Y_SUR + case * NB_LIGNES):
         if largeur * largeur + 4 * (y - cy) * (y - cy) > diametre * diametre:
             return False
     return True
 
 
-TAILLE_CASE = ecran.u(90) // LARGEUR
+TAILLE_CASE = ecran.u(90) // NB_COLONNES
 while not labyrinthe_tient(TAILLE_CASE):
     TAILLE_CASE -= 1
-X_SUR = (ecran.width - TAILLE_CASE * LARGEUR) // 2
+X_SUR = (ecran.width - TAILLE_CASE * NB_COLONNES) // 2
 
 # =============================================================================
 # === Génération du labyrinthe (parcours en profondeur) =======================
@@ -241,7 +241,7 @@ def afficher(labyrinthe, ligne_joueur, colonne_joueur, pas, optimal):
     """Image complète : labyrinthe, arrivée, joueur et compteur."""
     ecran.clear()
     dessiner_labyrinthe(labyrinthe)
-    dessiner_arrivee(LIGNE_ARRIVEE, COLONNE_ARRIVEE)
+    dessiner_arrivee(LIGNE_SORTIE, COLONNE_SORTIE)
     dessiner_joueur(ligne_joueur, colonne_joueur)
     ecran.title(f"P:{pas} M:{optimal}")
     ecran.show()
@@ -283,11 +283,11 @@ def jouer():
 
     Rend la main quand le joueur atteint l'arrivée.
     """
-    labyrinthe = generer_labyrinthe(LARGEUR, HAUTEUR)
-    optimal = dijkstra(labyrinthe, LIGNE_DEPART, COLONNE_DEPART, LIGNE_ARRIVEE, COLONNE_ARRIVEE)
+    labyrinthe = generer_labyrinthe(NB_COLONNES, NB_LIGNES)
+    optimal = dijkstra(labyrinthe, LIGNE_ENTREE, COLONNE_ENTREE, LIGNE_SORTIE, COLONNE_SORTIE)
 
-    ligne_joueur = LIGNE_DEPART
-    colonne_joueur = COLONNE_DEPART
+    ligne_joueur = LIGNE_ENTREE
+    colonne_joueur = COLONNE_ENTREE
     pas = 0
 
     afficher_accueil()
@@ -300,12 +300,12 @@ def jouer():
             dl, dc = direction
             nl = ligne_joueur + dl
             nc = colonne_joueur + dc
-            if 0 <= nl < HAUTEUR and 0 <= nc < LARGEUR and labyrinthe[nl][nc] == CHEMIN:
+            if 0 <= nl < NB_LIGNES and 0 <= nc < NB_COLONNES and labyrinthe[nl][nc] == CHEMIN:
                 ligne_joueur = nl
                 colonne_joueur = nc
                 pas += 1
 
-        if ligne_joueur == LIGNE_ARRIVEE and colonne_joueur == COLONNE_ARRIVEE:
+        if ligne_joueur == LIGNE_SORTIE and colonne_joueur == COLONNE_SORTIE:
             afficher_victoire(pas, optimal)
             return
 

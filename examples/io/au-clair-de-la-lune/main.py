@@ -20,10 +20,10 @@ from steami import no_tone, tone
 
 DO, RE, MI = 262, 294, 330  # fréquences en hertz
 AIR = (DO, DO, DO, RE, MI, RE, DO, MI, RE, RE, DO)  # Au clair de la lune
-TEMPS = (1, 1, 1, 1, 2, 2, 1, 1, 1, 1, 4)  # durées en temps de 300 ms
+DUREES = (1, 1, 1, 1, 2, 2, 1, 1, 1, 1, 4)  # durées en temps de 300 ms
 
 try:
-    for note, temps in zip(AIR, TEMPS):
+    for note, temps in zip(AIR, DUREES):
         tone(note, temps * 300 - 50)  # s'arrête seul, 50 ms avant la fin du temps
         sleep_ms(temps * 300)  # 50 ms de silence entre deux notes
 finally:

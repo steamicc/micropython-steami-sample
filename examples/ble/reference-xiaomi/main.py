@@ -25,10 +25,10 @@ carte chauffe en fonctionnant et les deux capteurs ne réagissent pas à la mêm
   en bas      RSSI du capteur et âge de sa dernière trame, en secondes.
 « -- » marque une mesure absente.
 
-Choix du capteur : avec CIBLE = "", la carte suit le Xiaomi de meilleur RSSI entendu
+Choix du capteur : avec CAPTEUR_CIBLE = "", la carte suit le Xiaomi de meilleur RSSI entendu
 pendant les OUBLI_S dernières secondes, en pratique celui qui est à côté. Elle le garde
 tant qu'un autre n'est pas entendu au moins HYSTERESIS dB plus fort, pour ne pas sauter
-entre deux capteurs côte à côte. Renseigner CIBLE avec une adresse MAC
+entre deux capteurs côte à côte. Renseigner CAPTEUR_CIBLE avec une adresse MAC
 ("A4:C1:38:...") ou un nom BLE pour en imposer un.
 
 Humidité à la température de la carte : la carte chauffe son propre capteur, qui mesure un
@@ -64,7 +64,7 @@ ecran.begin()
 
 import aioble  # noqa: E402  (après ecran.begin() : le tampon de l'écran est alloué d'un bloc)
 
-CIBLE = ""  # "" : le plus proche ; sinon une adresse MAC ou un nom BLE
+CAPTEUR_CIBLE = ""  # "" : le plus proche ; sinon une adresse MAC ou un nom BLE
 OUBLI_S = 60  # s : un capteur muet depuis plus longtemps n'est plus choisi (trames par à-coups)
 PERIODE_CSV_S = 5  # s
 MAX_CAPTEURS = 20  # borne la mémoire quand beaucoup de capteurs sont à portée
@@ -105,8 +105,8 @@ def choisir():
         if maintenant() - capteurs[a]["vu"] <= OUBLI_S
         and capteurs[a]["m"].get("temperature") is not None
     ]
-    if CIBLE:
-        cible = CIBLE.upper()
+    if CAPTEUR_CIBLE:
+        cible = CAPTEUR_CIBLE.upper()
         for a in vivants:
             if a == cible or capteurs[a]["nom"].upper() == cible:
                 return a
