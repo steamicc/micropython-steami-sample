@@ -10,6 +10,7 @@ stops when the clock passes the end of the scenario.
 from __future__ import annotations
 
 import math
+import re
 import sys
 import types
 from pathlib import Path
@@ -434,3 +435,74 @@ def test_v1b_temperature_reports_hts221_when_the_wsen_hids_entry_is_neutral(monk
     out = capsys.readouterr().out
     assert "hts221" in out
     assert "-3.00" in out
+
+
+MINUS_ZERO = re.compile(r"-0\.0+(?![0-9])")
+
+
+def minus_zeros(frames):
+    """Screen lines that show a negative zero such as "-0.000"."""
+    return [line for frame in frames for line in frame if MINUS_ZERO.search(line)]
+
+
+@pytest.mark.parametrize(
+    "acceleration",
+    [
+        # A measures a small negative gap on every axis.
+        lambda t: (-0.0002, -0.0004, -1.0003),
+        # A measures no gap; then the readings drift slightly below zero.
+        lambda t: (0.0, 0.0, -1.0) if t < 5_000 else (-0.0002, -0.0004, -1.0003),
+    ],
+)
+def test_accelerometer_never_shows_a_negative_zero(monkeypatch, acceleration):
+    board = Board(end_ms=15_000)
+    board.acceleration = acceleration
+    board.buttons.presses = [(1_000, "A")]
+    frames = board.run("calibration-accelerometre", monkeypatch)
+    assert any(frame and frame[0] == "Corrige (g)" for frame in frames)
+    assert minus_zeros(frames) == []
+
+
+def test_temperature_gap_never_shows_a_negative_zero(monkeypatch):
+    board = Board(end_ms=30_000)
+    board.temperature = lambda t: 24.9996
+    board.buttons.presses = [(11_000, "MENU")]
+    board.buttons.human = lambda lines: "MENU"
+    frames = board.run("calibration-temperature", monkeypatch)
+    assert any(frame and frame[0] == "Ecart (C)" for frame in frames)
+    assert minus_zeros(frames) == []
+
+
+def test_microphone_gap_never_shows_a_negative_zero(monkeypatch):
+    board = Board(end_ms=20_000)
+    board.sound = lambda t: 69.98
+    board.buttons.presses = [(1_000, "MENU")]
+    board.buttons.human = lambda lines: "MENU" if lines and lines[0] == "Sonometre" else "A"
+    frames = board.run("calibration-microphone", monkeypatch)
+    assert any(frame and frame[0] == "Ecart (dB)" for frame in frames)
+    assert minus_zeros(frames) == []
+
+
+def test_teacher_tool_offset_never_shows_a_negative_zero(monkeypatch):
+    board = Board(end_ms=60_000)
+    board.temperature = lambda t: 25.0004
+    board.buttons.presses = [(11_000, "MENU")]
+
+    def human(lines):
+        if lines and lines[0] == "Thermometre":
+            return "MENU"
+        raise Stop
+
+    board.buttons.human = human
+    frames = board.run("calibration-temperature-reference", monkeypatch)
+    assert any(frame and frame[0] == "Decalage" for frame in frames)
+    assert minus_zeros(frames) == []
+
+
+def test_teacher_tool_menu_too_early_says_so_on_screen(monkeypatch):
+    board = Board(end_ms=8_000)
+    board.buttons.presses = [(3_000, "MENU")]
+    frames = board.run("calibration-temperature-reference", monkeypatch)
+    waits = [frame for frame in frames if frame and frame[0] == "Patienter"]
+    assert waits, "no on-screen answer to an early MENU"
+    assert lines_that_overflow(waits) == []

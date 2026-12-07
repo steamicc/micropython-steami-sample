@@ -38,7 +38,7 @@ Lancer depuis le dossier du programme : `mpremote mount . run main.py`.
 
 from time import sleep_ms, ticks_diff, ticks_ms
 
-from calibration import ask_value, mean
+from calibration import ask_value, mean, number
 from daplink_bridge import DaplinkBridge
 from daplink_bridge.const import DAPLINK_BRIDGE_WHO_AM_I_VAL
 from show_lines import show_lines
@@ -181,6 +181,9 @@ while True:
         if len(mesures) == NB_MESURES and mesure == mesure:
             break
         print("Pas encore {} mesures valides : attendre, puis MENU.".format(NB_MESURES))
+        if len(mesures) < NB_MESURES:
+            afficher(["Patienter", "encore {} s".format(NB_MESURES - len(mesures))])
+            sleep_ms(2000)
     sleep_ms(50)
 print("Capteur {} : {:.2f} °C (moyenne sur {} s)".format(nom, mesure, NB_MESURES))
 
@@ -197,7 +200,7 @@ print(
         reference, decalage
     )
 )
-afficher(["Decalage", "{:+.2f} C".format(decalage), "A : enregistrer", "B : annuler"])
+afficher(["Decalage", number(decalage, 2, True) + " C", "A : enregistrer", "B : annuler"])
 
 while True:
     touche = boutons.wait_for_press()
@@ -225,4 +228,4 @@ print(
         nom, relue["gain"], relue["offset"]
     )
 )
-afficher(["Enregistre", "{:+.2f} C".format(relue["offset"])])
+afficher(["Enregistre", number(relue["offset"], 2, True) + " C"])

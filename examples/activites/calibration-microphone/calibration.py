@@ -48,6 +48,18 @@ def center(minimum, maximum, min_span):
     return (minimum + maximum) / 2
 
 
+def number(value, decimals, sign=False):
+    """Texte de `value` avec `decimals` décimales (et son signe si `sign`).
+
+    Une valeur qui s'arrondit à zéro s'écrit « 0.000 » ou « +0.000 », jamais « -0.000 ».
+    """
+    # Pas de format imbriqué ("{:.{}f}") : MicroPython ne le connaît pas.
+    text = ("{:" + ("+" if sign else "") + "." + str(decimals) + "f}").format(value)
+    if float(text) == 0:
+        text = text.replace("-", "+" if sign else "")
+    return text
+
+
 def _text(steps, step, unit, decimals):
     value = steps * step
     if decimals == 0:
