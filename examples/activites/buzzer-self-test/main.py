@@ -73,7 +73,7 @@ from steami_screen import GREEN, RED, WHITE
 
 SONS_HZ = (2000, 3000, 4000)
 TOLERANCE = 0.01  # 1 %
-MESURES = 3  # par son, la médiane est gardée
+NB_MESURES = 3  # par son, la médiane est gardée
 STABILISATION_MS = 100  # laisse le son s'installer avant de mesurer
 SILENCE_MS = 150  # entre deux sons
 FENETRE_MS = 50  # fenêtre du niveau, pour les dB SPL écrits avec chaque son
@@ -119,7 +119,7 @@ def tester_son(jouee):
     afficher(("Playing",), str(jouee), unite="Hz")
     tone(jouee)
     sleep_ms(STABILISATION_MS)
-    mesures = [micro.frequency() for _ in range(MESURES)]
+    mesures = [micro.frequency() for _ in range(NB_MESURES)]
     db = micro.read()
     no_tone()
 

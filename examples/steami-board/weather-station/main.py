@@ -61,7 +61,7 @@ Steami.print_info()
 # Le bleu est le gris 6 sur l'OLED, comme le fond de la jauge : le remonter au gris 10 sur l'OLED.
 COULEUR_JAUGE = BLUE if Steami.is_v1c() else (170, 170, 170)
 PAGES = ("Température", "Humidité", "Pression", "Boussole")
-HISTORIQUE = 40
+TAILLE_HISTORIQUE = 40
 historique = []  # les 40 dernières pressions
 page = 0
 
@@ -99,7 +99,7 @@ try:
         if a_des_gestes and gestes.read() == Gesture.RIGHT:
             page = (page + 1) % 4
         historique.append(pression.read())
-        if len(historique) > HISTORIQUE:
+        if len(historique) > TAILLE_HISTORIQUE:
             historique.pop(0)
         dessiner(page)
         sleep_ms(200)

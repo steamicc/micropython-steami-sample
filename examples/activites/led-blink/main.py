@@ -35,7 +35,7 @@ leds = Led()
 
 # Une ligne de texte toutes les hauteurs de caractère + 2k px ; le titre en u(50), la
 # liste deux lignes plus bas.
-LIGNE = ecran.text_height() + 2 * ecran.k
+INTERLIGNE = ecran.text_height() + 2 * ecran.k
 HAUT = ecran.u(50)
 CARACTERE = 8  # largeur d'un caractère, en pixels, sur les deux écrans
 
@@ -50,7 +50,7 @@ def ecrire(texte, y_debut):
     for mot in texte.split(" "):
         if ligne and (len(ligne) + 1 + len(mot)) * CARACTERE > largeur:
             ecran.text(ligne, ((ecran.width - len(ligne) * CARACTERE) // 2, y))
-            y += LIGNE
+            y += INTERLIGNE
             ligne = mot
         else:
             ligne = ligne + " " + mot if ligne else mot
@@ -61,7 +61,7 @@ def afficher(*lignes):
     ecran.clear()
     ecrire("LED Allumée(s)", HAUT)
     for i, ligne in enumerate(lignes):
-        ecrire(ligne, HAUT + (2 + i) * LIGNE)
+        ecrire(ligne, HAUT + (2 + i) * INTERLIGNE)
     ecran.show()
 
 
