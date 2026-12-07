@@ -27,15 +27,6 @@ def mean(values):
     return sum(kept) / len(kept)
 
 
-def spread(values):
-    """Écart-type (de la population) des valeurs qui ne sont pas `nan` ; `nan` sous 2 valeurs."""
-    kept = _valid(values)
-    if len(kept) < 2:
-        return float("nan")
-    m = sum(kept) / len(kept)
-    return math.sqrt(sum((v - m) ** 2 for v in kept) / len(kept))
-
-
 def two_point(measured_1, reference_1, measured_2, reference_2, min_gap):
     """Gain et décalage tels que mesure x gain + décalage = référence, aux deux points.
 
@@ -75,7 +66,7 @@ def ask_value(screen, buttons, title, start, step, unit, decimals):
     steps = round(start / step)
     while True:
         screen.clear()
-        show_lines(screen, [title, _text(steps, step, unit, decimals), "A -   B +   MENU ok"])
+        show_lines(screen, [title, _text(steps, step, unit, decimals), "A- B+ MENU ok"])
         screen.show()
         name = buttons.wait_for_press()
         if name == "A":

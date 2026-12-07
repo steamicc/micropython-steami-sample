@@ -70,14 +70,6 @@ def test_mean_of_nothing_is_nan() -> None:
     assert math.isnan(calibration.mean([]))
 
 
-def test_spread() -> None:
-    assert calibration.spread([1.0, 3.0]) == 1.0
-
-
-def test_spread_needs_two_values() -> None:
-    assert math.isnan(calibration.spread([1.0, float("nan")]))
-
-
 def test_two_point() -> None:
     gain, offset = calibration.two_point(20.0, 18.0, 30.0, 27.0, min_gap=5)
     assert gain == pytest.approx(0.9)
@@ -115,7 +107,14 @@ def test_ask_value_shows_the_value_with_its_decimals() -> None:
     calibration.ask_value(screen, FakeButtons(["B", "MENU"]), "T", 23.0, 0.1, "C", 1)
     texts = [text for text, _ in screen.drawn]
     assert "23.1 C" in texts
-    assert "A -   B +   MENU ok" in texts
+    assert "A- B+ MENU ok" in texts
+
+
+def test_ask_value_lines_fit_the_128_px_screen() -> None:
+    # The V1a and V1b screen is 128 px wide, with 8 px characters (FakeScreen).
+    screen = FakeScreen()
+    calibration.ask_value(screen, FakeButtons(["MENU"]), "Thermometre", 23.0, 0.1, "C", 1)
+    assert all(screen.text_width(text) <= screen.width for text, _ in screen.drawn)
 
 
 def test_ask_value_shows_whole_numbers_without_decimals() -> None:
