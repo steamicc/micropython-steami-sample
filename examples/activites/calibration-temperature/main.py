@@ -114,14 +114,14 @@ while True:
             afficher(["Mesure", "impossible"])
         elif not points:
             print("Mesure : {:.2f} °C".format(moyenne))
-            afficher(["Carte (C)", "{:.1f}".format(moyenne), "MENU : reference"])
+            afficher(["Carte (C)", number(moyenne, 1), "MENU : reference"])
         else:
             print("Mesure : {:.2f} °C, corrigée : {:.2f} °C".format(moyenne, corriger(moyenne)))
             afficher(
                 [
-                    "Carte {:.1f}".format(moyenne),
+                    "Carte " + number(moyenne, 1),
                     "Corrige (C)",
-                    "{:.1f}".format(corriger(moyenne)),
+                    number(corriger(moyenne), 1),
                     "MENU : point",
                 ]
             )

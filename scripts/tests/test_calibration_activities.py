@@ -506,3 +506,15 @@ def test_teacher_tool_menu_too_early_says_so_on_screen(monkeypatch):
     waits = [frame for frame in frames if frame and frame[0] == "Patienter"]
     assert waits, "no on-screen answer to an early MENU"
     assert lines_that_overflow(waits) == []
+
+
+def test_temperature_near_zero_never_shows_a_negative_zero(monkeypatch):
+    # Outside in winter: the board reads just below 0 °C.
+    board = Board(end_ms=30_000)
+    board.temperature = lambda t: -0.04
+    board.buttons.presses = [(11_000, "MENU")]
+    board.buttons.human = lambda lines: "MENU"
+    frames = board.run("calibration-temperature", monkeypatch)
+    assert any(frame and frame[0] == "Carte (C)" for frame in frames)
+    assert any(frame and frame[1:2] == ["Corrige (C)"] for frame in frames)
+    assert minus_zeros(frames) == []

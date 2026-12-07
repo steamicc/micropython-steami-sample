@@ -175,7 +175,7 @@ while True:
         if mesure != mesure:  # nan
             afficher(["Mesure", "impossible"])
         else:
-            afficher(["Carte (C)", "{:.1f}".format(mesure), "MENU : reference"])
+            afficher(["Carte (C)", number(mesure, 1), "MENU : reference"])
     if boutons.was_pressed("MENU"):
         mesure = mean(mesures)
         if len(mesures) == NB_MESURES and mesure == mesure:
@@ -183,7 +183,7 @@ while True:
         print("Pas encore {} mesures valides : attendre, puis MENU.".format(NB_MESURES))
         if len(mesures) < NB_MESURES:
             afficher(["Patienter", "encore {} s".format(NB_MESURES - len(mesures))])
-            sleep_ms(2000)
+            sleep_ms(PERIODE_MS)
     sleep_ms(50)
 print("Capteur {} : {:.2f} °C (moyenne sur {} s)".format(nom, mesure, NB_MESURES))
 

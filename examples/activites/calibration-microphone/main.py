@@ -109,8 +109,8 @@ while True:
         reference = ask_value(ecran, boutons, "Sonometre", round(moyenne), PAS_DB, "dB", 0)
         ecart = moyenne - reference
         print(
-            "Mesure {:.1f} dB, référence {} dB : écart = {:+.1f} dB.".format(
-                moyenne, reference, ecart
+            "Mesure {:.1f} dB, référence {} dB : écart = {} dB.".format(
+                moyenne, reference, number(ecart, 1, True)
             )
         )
         afficher(["Ecart (dB)", number(ecart, 1, True)])
