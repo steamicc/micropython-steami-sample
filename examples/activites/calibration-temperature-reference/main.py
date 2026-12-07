@@ -6,8 +6,9 @@ du DAPLink, sous la clé `tc`. Les autres réglages de la zone (nom de la carte,
 calibrations) sont gardés. La couche `steami` applique ensuite cette correction d'elle-même :
 la classe `Temperature` et les blocs de température donnent la valeur corrigée.
 
-Le programme mesure le capteur seul pendant 10 secondes (moyenne), puis A et B règlent la
-valeur d'un thermomètre posé à côté de la carte (pas de 0,1 °C), MENU la valide. Il affiche la
+Le programme affiche en continu la mesure du capteur seul (moyenne des 10 dernières
+secondes). Quand elle ne bouge plus, MENU la retient ; A et B règlent alors la valeur d'un
+thermomètre posé à côté de la carte (pas de 0,1 °C), MENU la valide. Il affiche la
 correction, valeur corrigée = mesure + décalage avec décalage = référence - mesure (gain 1).
 A l'enregistre, B annule sans rien écrire. Il relit ensuite la zone et affiche la correction
 relue.
@@ -16,7 +17,7 @@ relue.
 sert aussi : il aligne les autres capteurs de la carte sur le capteur de référence, et remet la
 correction de ce dernier à gain 1 et décalage 0, ce qui effacerait celle de ce programme.
 
-Attendre une dizaine de minutes avant de mesurer, carte et thermomètre loin d'une main, d'une
+Attendre une dizaine de minutes avant d'appuyer sur MENU, carte et thermomètre loin d'une main, d'une
 lampe ou d'un ordinateur. La carte chauffe : la correction contient cet échauffement et ne vaut
 que pour la même utilisation de la carte (écran allumé, radio, alimentation).
 
@@ -34,7 +35,7 @@ Firmware STeaMi MicroPython v0.63.3 ou plus récent.
 Lancer depuis le dossier du programme : `mpremote mount . run main.py`.
 """
 
-from time import sleep_ms
+from time import sleep_ms, ticks_diff, ticks_ms
 
 from calibration import ask_value, mean
 from daplink_bridge import DaplinkBridge
@@ -43,7 +44,8 @@ from show_lines import show_lines
 from steami import Buttons, Release, Screen, Steami
 from steami_config import SteamiConfig, SteamiConfigSaveError
 
-NB_MESURES = 10  # une par seconde
+NB_MESURES = 10  # moyenne glissante, une mesure par seconde
+PERIODE_MS = 1000
 PAS_C = 0.1
 
 ecran = Screen()
@@ -148,17 +150,36 @@ if not open_config(bridge, config, board_config is not None and not board_config
     arreter("Rien n'a été écrit.", ["Zone de config", "inutilisable"])
 
 capteur.set_temp_offset(0.0)  # mesurer le capteur seul
-mesures = []
-for i in range(NB_MESURES):
-    afficher(["Mesure", "{} s".format(NB_MESURES - i)])
+
+
+def lire():
     try:
-        mesures.append(capteur.temperature())
+        return capteur.temperature()
     except OSError:
-        mesures.append(float("nan"))
-    sleep_ms(1000)
-mesure = mean(mesures)
-if mesure != mesure:  # nan
-    arreter("The reference sensor {} does not answer.".format(nom), ["Mesure", "impossible"])
+        return float("nan")
+
+
+# Comme le programme des élèves : moyenne des 10 dernières secondes, affichée en continu,
+# jusqu'à MENU. Attendre qu'elle ne bouge plus avant d'appuyer.
+print("Attendre que la mesure soit stable (une dizaine de minutes), puis MENU.")
+mesures = []
+dernier = ticks_ms() - PERIODE_MS
+while True:
+    if ticks_diff(ticks_ms(), dernier) >= PERIODE_MS:
+        dernier = ticks_ms()
+        mesures.append(lire())
+        mesures = mesures[-NB_MESURES:]
+        mesure = mean(mesures)
+        if mesure != mesure:  # nan
+            afficher(["Mesure", "impossible"])
+        else:
+            afficher(["Carte (C)", "{:.1f}".format(mesure), "MENU : reference"])
+    if boutons.was_pressed("MENU"):
+        mesure = mean(mesures)
+        if len(mesures) == NB_MESURES and mesure == mesure:
+            break
+        print("Pas encore {} mesures valides : attendre, puis MENU.".format(NB_MESURES))
+    sleep_ms(50)
 print("Capteur {} : {:.2f} °C (moyenne sur {} s)".format(nom, mesure, NB_MESURES))
 
 reference = ask_value(ecran, boutons, "Thermometre", round(mesure, 1), PAS_C, "C", 1)

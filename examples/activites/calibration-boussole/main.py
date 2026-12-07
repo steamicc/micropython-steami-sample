@@ -8,7 +8,8 @@ maximum) / 2. Valeur corrigée = mesure - centre.
 
 - A : pendant 15 secondes, tourner lentement la carte à plat, sur au moins un tour complet. Le
   programme garde le minimum et le maximum de x et de y, puis calcule le centre. Si la carte n'a
-  pas assez tourné (moins de 25 µT entre le minimum et le maximum d'un axe), il le dit.
+  pas assez tourné (moins de 25 µT entre le minimum et le maximum d'un axe), il le dit et
+  abandonne la correction précédente.
 - Ensuite, en continu : le cap brut et le cap corrigé (0 quand le haut de l'écran vise le nord
   magnétique, 90 vers l'est), et l'intensité du champ corrigé, avec son minimum et son maximum
   depuis la calibration. Si la correction est bonne, cette intensité change peu quand la carte
@@ -125,6 +126,8 @@ while True:
                 )
             )
         if cx is None or cy is None:
+            # L'ancienne correction est abandonnée : le message reste à l'écran jusqu'à A.
+            centre = None
             print("Pas assez tourné : faire au moins un tour complet, à plat, puis A.")
             afficher(["Tourner", "davantage", "A : recommencer"])
             continue
