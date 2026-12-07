@@ -70,6 +70,8 @@ if enregistree is None:
 else:
     print("Une calibration de la boussole est enregistrée sur la carte.")
     print("Ce programme ne l'applique pas : il mesure le capteur seul.")
+    afficher(["Calibration", "enregistree", "non appliquee"])
+    sleep_ms(2000)
 
 
 def lire():
@@ -148,8 +150,8 @@ while True:
             intensite_max = max(intensite_max, intensite)
             afficher(
                 [
-                    "Brut {:.0f}".format(cap(champ[0], champ[1])),
-                    "Corrige {:.0f}".format(cap(x, y)),
+                    "Brut {:d}".format(round(cap(champ[0], champ[1])) % 360),
+                    "Corrige {:d}".format(round(cap(x, y)) % 360),
                     "{:.1f} uT".format(intensite),
                     "{:.0f} a {:.0f}".format(intensite_min, intensite_max),
                 ]

@@ -73,6 +73,8 @@ else:
     decalage_enregistre = enregistree["offset"]
     print("Calibration enregistrée sur la carte : {:+.1f} dB.".format(decalage_enregistre))
     print("Ce programme la retire : il mesure le microphone seul.")
+    afficher(["Calibration", "enregistree", "non appliquee"])
+    sleep_ms(2000)
 
 
 def lire():

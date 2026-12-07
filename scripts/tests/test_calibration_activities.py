@@ -111,6 +111,10 @@ class Board:
         self.buttons = FakeButtons(self.clock, self.screen)
         self.field = lambda t: (0.0, 0.0, 0.0)  # µT, from the time in ms
         self.temperature = lambda t: 25.0  # °C, from the time in ms
+        self.acceleration = lambda t: (0.0, 0.0, -1.0)  # g, from the time in ms; None: no answer
+        self.sound = lambda t: 70.0  # dB SPL, from the time in ms
+        self.v1c = True
+        self.stored = {}  # calibrations the board read in its config zone at startup
         self.saved = {}  # temperature calibrations saved in the config zone
 
     def _steami(self):
@@ -124,20 +128,42 @@ class Board:
             def magnetic_field_ut(self):
                 return board.field(board.clock.now)
 
+            def acceleration_g(self):
+                value = board.acceleration(board.clock.now)
+                if value is None:
+                    raise OSError("no answer")
+                return value
+
             def temperature(self):
                 return board.temperature(board.clock.now)
 
             def set_temp_offset(self, offset):
                 pass
 
+        class BoardConfig:
+            def is_empty(self):
+                return not board.stored
+
+            def get_accelerometer_calibration(self):
+                return board.stored.get("ca")
+
+            def get_magnetometer_calibration(self):
+                return board.stored.get("cm")
+
+            def get_temperature_calibration(self, name):
+                return board.stored.get("tc", {}).get(name)
+
+            def get_microphone_calibration(self):
+                return board.stored.get("mi")
+
         class Steami:
             @staticmethod
             def begin(*args):
-                return Release.V1C
+                return Release.V1C if board.v1c else Release.V1B
 
             @staticmethod
             def is_v1c():
-                return True
+                return board.v1c
 
             @staticmethod
             def lis2mdl():
@@ -148,14 +174,36 @@ class Board:
                 return Sensor()
 
             @staticmethod
+            def wsen_hids():
+                return Sensor()
+
+            @staticmethod
+            def ism330dl():
+                return Sensor()
+
+            @staticmethod
             def config():
-                return None
+                return BoardConfig()
 
             @staticmethod
             def i2c():
                 return None
 
+        class Microphone:
+            def begin(self):
+                return True
+
+            def set_window(self, ms):
+                pass
+
+            def level_ready(self):
+                return True
+
+            def read(self):
+                return board.sound(board.clock.now)
+
         steami.Release = Release
+        steami.Microphone = Microphone
         steami.Steami = Steami
         steami.Screen = lambda: board.screen
         steami.Buttons = lambda: board.buttons
@@ -265,3 +313,124 @@ def test_teacher_tool_measures_when_menu_is_pressed_not_at_startup(monkeypatch):
     board.run("calibration-temperature-reference", monkeypatch)
     assert board.saved["bme280"]["gain"] == 1.0
     assert board.saved["bme280"]["offset"] == pytest.approx(0.5, abs=0.01)
+
+
+def lines_that_overflow(frames):
+    """Lines wider than the 128 px screen of the V1a and V1b (8 px characters)."""
+    return [line for frame in frames for line in frame if 8 * len(line) > 128]
+
+
+def test_accelerometer_b_without_a_asks_for_a_before_measuring(monkeypatch):
+    board = Board(end_ms=10_000)
+    board.buttons.presses = [(1_000, "B")]
+    frames = board.run("calibration-accelerometre", monkeypatch)
+    assert ["Mesurer", "d'abord", "avec A"] in frames
+    assert not any("Ecran en bas" in frame for frame in frames)
+
+
+def test_accelerometer_b_with_a_failed_measure_says_impossible(monkeypatch):
+    board = Board(end_ms=20_000)
+    # The accelerometer stops answering once the board is turned over.
+    board.acceleration = lambda t: (0.0, 0.0, -1.0) if t < 5_000 else None
+    board.buttons.presses = [(1_000, "A"), (6_000, "B")]
+    frames = board.run("calibration-accelerometre", monkeypatch)
+    assert ["Mesure", "impossible"] in frames
+    assert not any("trop proches" in frame for frame in frames)
+
+
+@pytest.mark.parametrize(
+    ("activity", "stored"),
+    [
+        ("calibration-accelerometre", {"ca": {"ox": 0.01, "oy": 0.0, "oz": 0.02}}),
+        ("calibration-boussole", {"cm": {"hx": 1.0, "hy": 2.0, "hz": 3.0}}),
+        ("calibration-temperature", {"tc": {"bme280": {"gain": 1.0, "offset": -4.7}}}),
+        ("calibration-microphone", {"mi": {"offset": 2.0}}),
+    ],
+)
+def test_a_stored_calibration_is_shown_on_screen_at_startup(monkeypatch, activity, stored):
+    board = Board(end_ms=5_000)
+    board.stored = stored
+    frames = board.run(activity, monkeypatch)
+    assert any("Calibration" in frame for frame in frames)
+    assert lines_that_overflow(frames) == []
+
+
+def test_no_stored_calibration_shows_no_calibration_screen(monkeypatch):
+    board = Board(end_ms=5_000)
+    frames = board.run("calibration-accelerometre", monkeypatch)
+    assert not any("Calibration" in frame for frame in frames)
+
+
+def test_v1b_temperature_reports_the_legacy_hts221_key(monkeypatch, capsys):
+    board = Board(end_ms=5_000)
+    board.v1c = False
+    board.stored = {"tc": {"hts221": {"gain": 1.0, "offset": -3.0}}}
+    frames = board.run("calibration-temperature", monkeypatch)
+    assert any("Calibration" in frame for frame in frames)
+    assert "Aucune calibration" not in capsys.readouterr().out
+
+
+def test_teacher_tool_refuses_an_offset_above_15_c(monkeypatch):
+    board = Board(end_ms=20 * 60_000)
+    board.temperature = lambda t: 30.0
+    board.buttons.presses = [(60_000, "MENU")]
+    thermometer = 50.0
+
+    def human(lines):
+        if lines and lines[0] == "Thermometre":
+            shown = float(lines[1].split()[0])
+            if abs(shown - thermometer) < 0.05:
+                return "MENU"
+            return "B" if shown < thermometer else "A"
+        if "A : enregistrer" in lines:
+            return "A"
+        raise Stop
+
+    board.buttons.human = human
+    frames = board.run("calibration-temperature-reference", monkeypatch)
+    assert board.saved == {}
+    assert not any("A : enregistrer" in frame for frame in frames)
+    assert lines_that_overflow(frames) == []
+
+
+def test_compass_heading_never_shows_360(monkeypatch):
+    board = Board(end_ms=25_000)
+
+    def field(t):
+        if 1_000 <= t <= 16_000:
+            angle = 2 * math.pi * (t - 1_000) / 7_500
+            return (10 + 30 * math.cos(angle), 5 + 30 * math.sin(angle), -40.0)
+        # Then the top of the screen points 0.2 degree west of north: 359.8 degrees.
+        a = math.radians(0.2)
+        return (10 + 30 * math.sin(a), 5 + 30 * math.cos(a), -40.0)
+
+    board.field = field
+    board.buttons.presses = [(1_000, "A")]
+    frames = board.run("calibration-boussole", monkeypatch)
+    headings = [line for frame in frames for line in frame if line.startswith("Corrige ")]
+    assert headings
+    assert all(not line.endswith(" 360") for line in headings)
+
+
+def test_microphone_console_shows_a_whole_reference(monkeypatch, capsys):
+    board = Board(end_ms=20_000)
+    board.buttons.presses = [(1_000, "MENU")]
+    board.buttons.human = lambda lines: "MENU" if lines and lines[0] == "Sonometre" else "A"
+    board.run("calibration-microphone", monkeypatch)
+    assert "référence 70 dB" in capsys.readouterr().out
+
+
+def test_v1b_temperature_reports_hts221_when_the_wsen_hids_entry_is_neutral(monkeypatch, capsys):
+    # The board applies the legacy key when the wsen_hids entry is neutral (gain 1, offset 0).
+    board = Board(end_ms=5_000)
+    board.v1c = False
+    board.stored = {
+        "tc": {
+            "wsen_hids": {"gain": 1.0, "offset": 0.0},
+            "hts221": {"gain": 1.0, "offset": -3.0},
+        }
+    }
+    board.run("calibration-temperature", monkeypatch)
+    out = capsys.readouterr().out
+    assert "hts221" in out
+    assert "-3.00" in out
