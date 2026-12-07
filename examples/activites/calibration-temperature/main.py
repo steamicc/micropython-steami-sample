@@ -66,10 +66,13 @@ if capteur is None:
 config = Steami.config()
 cle = nom
 enregistree = config.get_temperature_calibration(nom) if config is not None else None
-if enregistree is None and config is not None and nom == "wsen_hids":
-    # Ancienne clé, que la carte applique encore au WSEN-HIDS.
-    cle = "hts221"
-    enregistree = config.get_temperature_calibration(cle)
+neutre = enregistree is None or (enregistree["gain"] == 1 and enregistree["offset"] == 0)
+if neutre and config is not None and nom == "wsen_hids":
+    # Ancienne clé, que la carte applique encore au WSEN-HIDS quand l'entrée wsen_hids
+    # manque ou est neutre (gain 1, décalage 0).
+    ancienne = config.get_temperature_calibration("hts221")
+    if ancienne is not None:
+        cle, enregistree = "hts221", ancienne
 if enregistree is None:
     print("Aucune calibration de température n'est enregistrée pour le", nom, "sur la carte.")
 else:

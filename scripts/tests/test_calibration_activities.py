@@ -418,3 +418,19 @@ def test_microphone_console_shows_a_whole_reference(monkeypatch, capsys):
     board.buttons.human = lambda lines: "MENU" if lines and lines[0] == "Sonometre" else "A"
     board.run("calibration-microphone", monkeypatch)
     assert "référence 70 dB" in capsys.readouterr().out
+
+
+def test_v1b_temperature_reports_hts221_when_the_wsen_hids_entry_is_neutral(monkeypatch, capsys):
+    # The board applies the legacy key when the wsen_hids entry is neutral (gain 1, offset 0).
+    board = Board(end_ms=5_000)
+    board.v1c = False
+    board.stored = {
+        "tc": {
+            "wsen_hids": {"gain": 1.0, "offset": 0.0},
+            "hts221": {"gain": 1.0, "offset": -3.0},
+        }
+    }
+    board.run("calibration-temperature", monkeypatch)
+    out = capsys.readouterr().out
+    assert "hts221" in out
+    assert "-3.00" in out
