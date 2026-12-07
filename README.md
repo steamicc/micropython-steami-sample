@@ -120,6 +120,11 @@ the circle of the V1c.
 - `ble-thermometer-scanner` — read Xiaomi thermo-hygrometers over BLE
 - `ble-trilateration` — indoor positioning by BLE trilateration
 - `buzzer-self-test` — the board listens to its own buzzer
+- `calibration-accelerometre`, `calibration-boussole`, `calibration-microphone`,
+  `calibration-temperature` — calibrate a sensor step by step against a reference (gravity, the
+  Earth's field, a sound level meter, a thermometer); they write nothing to the board
+- `calibration-temperature-reference` — teacher tool: store the correction of the reference
+  temperature sensor measured against a thermometer (it writes to the config zone)
 - `clap-led` — a clap switches the blue LED
 - `demo` — a menu that tours the board
 - `dino-steam` — an endless runner game
