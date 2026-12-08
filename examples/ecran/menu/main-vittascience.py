@@ -21,5 +21,5 @@ ecran.begin()
 
 ecran.clear()
 ecran.title('Menu')
-ecran.menu(['Mesurer', 'Afficher', 'Quitter'], int(2) - 1)
+ecran.menu(['Mesurer', 'Afficher', 'Quitter'], selected=1)
 ecran.show()
