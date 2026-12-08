@@ -7,11 +7,14 @@ et les dernières valeurs lues partent sur la console série et s'affichent à l
 série recommence. Mesures valables sur batterie, USB débranché. Sans jauge de batterie, le
 programme le dit sur la console et à l'écran, puis attend.
 
-Il diffère de `main.py` : le temps se lit par `utime.ticks_ms()` et `utime.ticks_diff()`
-(module `utime`) au lieu de `time` ; le texte des sept lignes de bilan est
-écrit par le bloc « sous-titre » (une ligne par `\n`) au lieu de `show_lines()` ; le courant
-change de signe en le soustrayant de la somme ; la console écrit des nombres arrondis
-(`round`) au lieu de `{:.2f}` et `{:.1f}` ; et il n'y a pas de constante `N_MESURES`.
+Il diffère de `main.py` :
+  - le temps se lit par `utime.ticks_ms()` et `utime.ticks_diff()` (module `utime`) au lieu
+    de `time` ;
+  - les sept lignes de bilan sont écrites par le bloc « sous-titre » (une ligne par argument)
+    au lieu de `show_lines()` ;
+  - le courant change de signe en le soustrayant de la somme ;
+  - la console écrit des nombres arrondis (`round`) au lieu de `{:.2f}` et `{:.1f}` ;
+  - il n'y a pas de constante `N_MESURES`.
 
 Matériel : jauge de batterie BQ27441, capteur de température et d'humidité (WSEN-HIDS sur V1a
 et V1b, BME280 sur V1c) et écran de la carte.
@@ -58,7 +61,7 @@ if not steami_battery.begin():
     print('No battery gauge: ' + str(steami_battery.error()))
     steami_screen.clear()
     steami_screen.title('BATTERY')
-    steami_screen.subtitle('No battery gauge' + '\n' + steami_battery.error())
+    steami_screen.subtitle('No battery gauge', steami_battery.error())
     steami_screen.show()
     while True:
         utime.sleep(1)
@@ -95,31 +98,13 @@ while True:
     )
     steami_screen.clear()
     steami_screen.subtitle(
-        'Consommation'
-        + '\n'
-        + 'OFF : '
-        + str(round(repos, 1))
-        + ' mA'
-        + '\n'
-        + 'TEMP: '
-        + str(round(conso_temp, 1))
-        + ' mA'
-        + '\n'
-        + 'HUM : '
-        + str(round(conso_hum, 1))
-        + ' mA'
-        + '\n'
-        + 'BOTH: '
-        + str(round(conso_both, 1))
-        + ' mA'
-        + '\n'
-        + 'T:'
-        + str(round(temp, 1))
-        + 'C'
-        + '\n'
-        + 'H:'
-        + str(round(hum, 1))
-        + '%'
+        'Consommation',
+        'OFF : ' + str(round(repos, 1)) + ' mA',
+        'TEMP: ' + str(round(conso_temp, 1)) + ' mA',
+        'HUM : ' + str(round(conso_hum, 1)) + ' mA',
+        'BOTH: ' + str(round(conso_both, 1)) + ' mA',
+        'T:' + str(round(temp, 1)) + 'C',
+        'H:' + str(round(hum, 1)) + '%',
     )
     steami_screen.show()
     utime.sleep(5)

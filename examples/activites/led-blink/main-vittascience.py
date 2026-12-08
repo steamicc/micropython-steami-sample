@@ -5,11 +5,12 @@ paire (rouge et verte, rouge et bleue, verte et bleue), puis les trois ensemble,
 demi-seconde allumées et une demi-seconde éteintes. L'écran affiche « LED Allumée(s) » et
 les couleurs allumées.
 
-Il diffère de `main.py` : les blocs n'ont pas de tableaux de couleurs ni de retour à la ligne
-automatique, donc les sept étapes sont écrites l'une après l'autre ; le texte est placé par
-le bloc « sous-titre » (une ligne par couleur, séparées par un retour à la ligne) au lieu d'être
-centré ligne par ligne avec `u()` ; et il n'y a pas de `finally` : après Ctrl-C, la LED qui
-était allumée reste allumée.
+Il diffère de `main.py` :
+  - les blocs n'ont pas de tableaux de couleurs, donc les sept étapes sont écrites l'une
+    après l'autre ;
+  - le texte est placé par le bloc « sous-titre » (une ligne par couleur) au lieu d'être centré
+    ligne par ligne avec `u()` ;
+  - il n'y a pas de `finally` : après Ctrl-C, la LED qui était allumée reste allumée.
 
 Matériel : la LED RVB et l'écran de la carte, sur toutes les révisions. Aucun montage.
 
@@ -25,10 +26,17 @@ steami_screen.begin()
 steami_led = Led()
 
 
-def afficher(texte):
+def afficher(ligne1):
     steami_screen.clear()
     steami_screen.title('LED Allumée(s)')
-    steami_screen.subtitle(texte)
+    steami_screen.subtitle(ligne1)
+    steami_screen.show()
+
+
+def afficher_deux(ligne1, ligne2):
+    steami_screen.clear()
+    steami_screen.title('LED Allumée(s)')
+    steami_screen.subtitle(ligne1, ligne2)
     steami_screen.show()
 
 
@@ -48,21 +56,21 @@ while True:
     utime.sleep_ms(500)
     steami_led.off(Led.BLUE)
     utime.sleep_ms(500)
-    afficher('- LED Rouge\n- LED Vert')
+    afficher_deux('- LED Rouge', '- LED Vert')
     steami_led.on(Led.RED)
     steami_led.on(Led.GREEN)
     utime.sleep_ms(500)
     steami_led.off(Led.RED)
     steami_led.off(Led.GREEN)
     utime.sleep_ms(500)
-    afficher('- LED Rouge\n- LED Bleu')
+    afficher_deux('- LED Rouge', '- LED Bleu')
     steami_led.on(Led.RED)
     steami_led.on(Led.BLUE)
     utime.sleep_ms(500)
     steami_led.off(Led.RED)
     steami_led.off(Led.BLUE)
     utime.sleep_ms(500)
-    afficher('- LED Vert\n- LED Bleu')
+    afficher_deux('- LED Vert', '- LED Bleu')
     steami_led.on(Led.GREEN)
     steami_led.on(Led.BLUE)
     utime.sleep_ms(500)

@@ -7,11 +7,14 @@ partent sur la console série, puis tout recommence 10 s plus tard. Mesures vala
 batterie, USB débranché. Sans jauge de batterie, le programme le dit sur la console et à
 l'écran, puis attend.
 
-Il diffère de `main.py` : `allumer()` allume ou éteint chaque LED par trois tests, sans
-boucle sur des couples (couleur, indicateur) ; le texte des huit lignes de bilan est écrit
-par le bloc « sous-titre » (une ligne par `\n`) au lieu de `show_lines()` ; le courant change
-de signe en le soustrayant de la somme ; la console écrit des nombres arrondis (`round`) au
-lieu de `{:.2f}` ; et il n'y a pas de `finally` : après Ctrl-C en plein essai, une LED peut rester allumée.
+Il diffère de `main.py` :
+  - `allumer()` allume ou éteint chaque LED par trois tests, sans boucle sur des couples
+    (couleur, indicateur) ;
+  - les huit lignes de bilan sont écrites par le bloc « sous-titre » (une ligne par argument)
+    au lieu de `show_lines()` ;
+  - le courant change de signe en le soustrayant de la somme ;
+  - la console écrit des nombres arrondis (`round`) au lieu de `{:.2f}` ;
+  - il n'y a pas de `finally` : après Ctrl-C en plein essai, une LED peut rester allumée.
 
 Matériel : jauge de batterie BQ27441, LED RVB et écran de la carte.
 
@@ -77,7 +80,7 @@ if not steami_battery.begin():
     print('No battery gauge: ' + str(steami_battery.error()))
     steami_screen.clear()
     steami_screen.title('BATTERY')
-    steami_screen.subtitle('No battery gauge' + '\n' + steami_battery.error())
+    steami_screen.subtitle('No battery gauge', steami_battery.error())
     steami_screen.show()
     while True:
         utime.sleep(1)
@@ -95,37 +98,14 @@ while True:
     toutes = mesurer_leds(True, True, True)
     steami_screen.clear()
     steami_screen.subtitle(
-        'T : '
-        + str(round(temoin, 1))
-        + ' mA'
-        + '\n'
-        + 'R : '
-        + str(round(rouge, 1))
-        + ' mA'
-        + '\n'
-        + 'V : '
-        + str(round(verte, 1))
-        + ' mA'
-        + '\n'
-        + 'B : '
-        + str(round(bleue, 1))
-        + ' mA'
-        + '\n'
-        + 'R+V : '
-        + str(round(rv, 1))
-        + ' mA'
-        + '\n'
-        + 'R+B : '
-        + str(round(rb, 1))
-        + ' mA'
-        + '\n'
-        + 'V+B : '
-        + str(round(vb, 1))
-        + ' mA'
-        + '\n'
-        + 'All : '
-        + str(round(toutes, 1))
-        + ' mA'
+        'T : ' + str(round(temoin, 1)) + ' mA',
+        'R : ' + str(round(rouge, 1)) + ' mA',
+        'V : ' + str(round(verte, 1)) + ' mA',
+        'B : ' + str(round(bleue, 1)) + ' mA',
+        'R+V : ' + str(round(rv, 1)) + ' mA',
+        'R+B : ' + str(round(rb, 1)) + ' mA',
+        'V+B : ' + str(round(vb, 1)) + ' mA',
+        'All : ' + str(round(toutes, 1)) + ' mA',
     )
     steami_screen.show()
     print('========== Resultats ==========')

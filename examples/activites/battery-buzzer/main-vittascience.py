@@ -7,12 +7,14 @@ témoin (10 mesures, une toutes les 0,5 s, après 2 s de stabilisation). Chaque 
 USB débranché. Sans jauge de batterie, le programme le dit sur la console et à l'écran, puis
 attend.
 
-Il diffère de `main.py` : le temps avance par pas de 100 ms comptés dans une variable, et le
-buzzer est allumé ou éteint d'après ce compteur (au lieu de `ticks_ms()` et de `ticks_diff()`) ;
-le texte des quatre lignes est écrit par le bloc « sous-titre » (une ligne par `\n`) au lieu
-de `show_lines()` ; le courant change de signe en le soustrayant de la somme ; la console
-écrit des nombres arrondis (`round`) au lieu de `{:.2f}` ; et il n'y a pas de `finally` : après
-Ctrl-C en plein essai, le buzzer peut rester allumé.
+Il diffère de `main.py` :
+  - le temps avance par pas de 100 ms comptés dans une variable, et le buzzer est allumé ou
+    éteint d'après ce compteur (au lieu de `ticks_ms()` et `ticks_diff()`) ;
+  - les quatre lignes de résultat sont écrites par le bloc « sous-titre » (une ligne par
+    argument) au lieu de `show_lines()` ;
+  - le courant change de signe en le soustrayant de la somme ;
+  - la console écrit des nombres arrondis (`round`) au lieu de `{:.2f}` ;
+  - il n'y a pas de `finally` : après Ctrl-C en plein essai, le buzzer peut rester allumé.
 
 Matériel : jauge de batterie BQ27441, buzzer et écran de la carte.
 
@@ -69,7 +71,7 @@ if not steami_battery.begin():
     print('No battery gauge: ' + str(steami_battery.error()))
     steami_screen.clear()
     steami_screen.title('BATTERY')
-    steami_screen.subtitle('No battery gauge' + '\n' + steami_battery.error())
+    steami_screen.subtitle('No battery gauge', steami_battery.error())
     steami_screen.show()
     while True:
         utime.sleep(1)
@@ -99,21 +101,10 @@ for f in [200, 500, 1000, 2000, 4000]:
         )
         steami_screen.clear()
         steami_screen.subtitle(
-            'Freq : '
-            + str(f)
-            + 'Hz'
-            + '\n'
-            + 'Duree: '
-            + str(d)
-            + 'ms'
-            + '\n'
-            + 'Conso: '
-            + str(round(courant, 1))
-            + 'mA'
-            + '\n'
-            + 'Diff : '
-            + str(round(courant - temoin, 1))
-            + 'mA'
+            'Freq : ' + str(f) + 'Hz',
+            'Duree: ' + str(d) + 'ms',
+            'Conso: ' + str(round(courant, 1)) + 'mA',
+            'Diff : ' + str(round(courant - temoin, 1)) + 'mA',
         )
         steami_screen.show()
         utime.sleep(2)

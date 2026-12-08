@@ -1,19 +1,27 @@
 """Activité « Accordeur », version en blocs Vittascience.
 
-Même programme que `main.py` : `frequency()` donne la fréquence du son, que le programme
+Même idée que `main.py` : `frequency()` donne la fréquence du son, que le programme
 convertit en la note la plus proche de la gamme tempérée (la 4 = A4 = 440 Hz) et en écart en
 cents (100 cents = un demi-ton). Une note n'est affichée que si deux mesures consécutives
 donnent la même note ; sinon l'écran montre « -- ». Une mesure toutes les 100 ms ; sous 100 Hz
 la note n'est pas lue. La fréquence et la note partent aussi sur la console série.
 
-Il diffère de `main.py` : `note_de()` ne rend pas un couple (nom, cents) mais écrit deux
-variables globales, `nom_note` et `cents` ; les noms des notes sont une liste ; le logarithme
-népérien de 2 est calculé par `math.log(2)` au lieu d'une constante ; le texte de l'écart est
-assemblé avec son signe (`+` ou rien devant le `-`) au lieu de `{:+d}` ; la fréquence est
-arrondie par `round` au lieu de `{:.1f}` ; les deux lignes sous la note passent par le bloc
-« sous-titre » (une ligne par `\n`) ; l'écran n'est pas en couleur (la note ne devient ni
-verte ni jaune) ; le seuil du son est celui par défaut de `frequency()` (50 dB SPL) au lieu de
-60, car le bloc « fréquence du microphone » n'a pas d'entrée pour `min_db` ; et il n'y a pas de constantes en tête.
+Il diffère de `main.py` :
+  - `note_de()` ne rend pas un couple (nom, cents) mais écrit deux variables globales,
+    `nom_note` et `cents` ;
+  - les noms des notes sont une liste ;
+  - le logarithme népérien de 2 est calculé par `math.log(2)` au lieu d'une constante ;
+  - le texte de l'écart est assemblé avec son signe (`+`, ou rien devant le `-`) au lieu de
+    `{:+d}` ;
+  - la fréquence est arrondie par `round` au lieu de `{:.1f}` ;
+  - les deux lignes sous la note passent par le bloc « sous-titre » (une ligne par argument) ;
+  - l'écran n'est pas en couleur (la note ne devient ni verte ni jaune) ;
+  - le seuil du son est celui par défaut de `frequency()`, 50 dB SPL, au lieu de 60, car le
+    bloc « fréquence du microphone » n'a pas d'entrée pour `min_db` ;
+  - il n'y a pas de constantes en tête.
+Avec 50 dB SPL au lieu de 60, des sons plus faibles sont mesurés : des notes graves ou
+fausses apparaissent plus souvent quand la pièce n'est pas silencieuse (le bruit de fond
+passe le seuil).
 
 Matériel : microphone PDM IMP34DT05 et écran de la carte, sur toutes les révisions. Écran créé
 avant le microphone, comme dans `main.py`. Une source sonore : voix, sifflet, instrument.
@@ -57,7 +65,7 @@ def dessiner(hz, nom, ecart):
         else:
             signe = ''
         steami_screen.value(nom)
-        steami_screen.subtitle(str(round(hz, 1)) + ' Hz' + '\n' + signe + str(ecart) + ' cents')
+        steami_screen.subtitle(str(round(hz, 1)) + ' Hz', signe + str(ecart) + ' cents')
         print(str(round(hz, 1)) + ' Hz  ' + nom + ' ' + signe + str(ecart) + ' cents')
     else:
         steami_screen.value('--')
@@ -69,7 +77,7 @@ if not steami_microphone.begin():
     print('No microphone: ' + str(steami_microphone.error()))
     steami_screen.clear()
     steami_screen.title('TUNER')
-    steami_screen.subtitle('No microphone' + '\n' + steami_microphone.error())
+    steami_screen.subtitle('No microphone', steami_microphone.error())
     steami_screen.show()
     while True:
         utime.sleep_ms(1000)

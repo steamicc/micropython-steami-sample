@@ -6,11 +6,14 @@ moyennes sont écrites sur la console série, puis affichées à l'écran ; la s
 15 s plus tard. Mesures valables sur batterie, USB débranché. Sans jauge de batterie, le
 programme le dit sur la console et à l'écran, puis attend.
 
-Il diffère de `main.py` : le texte des cinq lignes de bilan est écrit par le bloc « sous-titre »
-(une ligne par `\n`) au lieu de `show_lines()` ; le courant change de signe en le soustrayant
-de la somme ; la console écrit des nombres arrondis (`round`) au lieu de `{:.2f}` ; le texte
-de la deuxième mesure est posé en un point fixe (`u(12)`, `u(60)`) au lieu du centre ; et il
-n'y a pas de constante `N_MESURES`.
+Il diffère de `main.py` :
+  - les cinq lignes de bilan sont écrites par le bloc « sous-titre » (une ligne par argument)
+    au lieu de `show_lines()` ;
+  - le courant change de signe en le soustrayant de la somme ;
+  - la console écrit des nombres arrondis (`round`) au lieu de `{:.2f}` ;
+  - le texte de la deuxième mesure est posé en un point fixe (`u(12)`, `u(60)`) au lieu du
+    centre : il n'est pas centré sur la V1c ;
+  - il n'y a pas de constante `N_MESURES`.
 
 Matériel : jauge de batterie BQ27441 et écran de la carte.
 
@@ -40,7 +43,7 @@ if not steami_battery.begin():
     print('No battery gauge: ' + str(steami_battery.error()))
     steami_screen.clear()
     steami_screen.title('BATTERY')
-    steami_screen.subtitle('No battery gauge' + '\n' + steami_battery.error())
+    steami_screen.subtitle('No battery gauge', steami_battery.error())
     steami_screen.show()
     while True:
         utime.sleep(1)
@@ -63,21 +66,11 @@ while True:
     print('3. Moyenne consommation plein ecran : ' + str(round(plein, 2)) + ' mA')
     steami_screen.clear()
     steami_screen.subtitle(
-        'Moyennes:'
-        + '\n'
-        + 'pour 10 mesures'
-        + '\n'
-        + 'Off : '
-        + str(round(vide, 1))
-        + ' mA'
-        + '\n'
-        + 'Texte : '
-        + str(round(texte, 1))
-        + ' mA'
-        + '\n'
-        + 'Full : '
-        + str(round(plein, 1))
-        + ' mA'
+        'Moyennes:',
+        'pour 10 mesures',
+        'Off : ' + str(round(vide, 1)) + ' mA',
+        'Texte : ' + str(round(texte, 1)) + ' mA',
+        'Full : ' + str(round(plein, 1)) + ' mA',
     )
     steami_screen.show()
     print('========================================')

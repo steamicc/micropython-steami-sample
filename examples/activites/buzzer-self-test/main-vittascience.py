@@ -6,15 +6,19 @@ la console et à l'écran. Un son réussit quand la fréquence mesurée est à 1
 jouée ; la médiane de trois mesures est gardée. Le test tourne une fois : appuyer sur RESET
 pour le relancer. Garder la pièce silencieuse pendant qu'il tourne.
 
-Il diffère de `main.py` : les trois sons sont testés par trois appels de fonction au lieu
-d'une boucle sur un tuple ; les trois mesures vont dans une liste, une mesure `nan` (son trop
-faible) comptant pour 0 Hz, et la médiane est la somme moins le minimum et le maximum au lieu
-d'un tri. Avec trois mesures réelles, le résultat visible est le même que dans `main.py` ;
-il ne diffère que si une mesure est trop faible (deux mesures trop faibles sur trois donnent
-« too quiet », et une seule peut changer la médiane) ; les deux lignes
-sous la valeur sont assemblées avec un retour à la ligne ; la console écrit les nombres
-arrondis au lieu de `{:.1f}` ; l'écran n'est pas en couleur (PASS et FAIL en blanc) ; et il
-n'y a pas de constantes en tête.
+Il diffère de `main.py` :
+  - les trois sons sont testés par trois appels de fonction au lieu d'une boucle sur un tuple ;
+  - les trois mesures vont dans une liste et la médiane est la somme moins le minimum et le
+    maximum, au lieu d'un tri ;
+  - une mesure `nan` (son trop faible) compte pour 0 Hz. Avec trois mesures réelles, le
+    résultat visible est le même que dans `main.py` ; il ne diffère que si une mesure est
+    trop faible (une seule peut changer la médiane, deux sur trois donnent « too quiet ») ;
+  - les deux lignes sous la valeur sont écrites par le bloc « sous-titre » (une ligne par
+    argument) ;
+  - la console écrit les nombres arrondis au lieu de `{:.1f}` ; un niveau en dB SPL `nan` est
+    écrit 0 (`round(nan)` lève une erreur), alors que `main.py` écrit `nan` ;
+  - l'écran n'est pas en couleur (PASS et FAIL en blanc) ;
+  - il n'y a pas de constantes en tête.
 
 Matériel : buzzer, microphone PDM IMP34DT05 et écran de la carte, sur toutes les révisions.
 Écran créé avant le microphone, comme dans `main.py` (le microphone prend environ 6600 octets
@@ -46,7 +50,7 @@ def afficher_bilan(reussis, verdict):
     steami_screen.clear()
     steami_screen.title('BUZZER TEST')
     steami_screen.value(verdict)
-    steami_screen.subtitle(str(reussis) + '/3 tones' + '\n' + 'RESET: again')
+    steami_screen.subtitle(str(reussis) + '/3 tones', 'RESET: again')
     steami_screen.show()
 
 
@@ -63,6 +67,8 @@ def tester_son(jouee):
         mesures.append(mesure)
     niveau = steami_microphone.read()
     no_tone()
+    if niveau != niveau:
+        niveau = 0
     entendue = sum(mesures)
     entendue = entendue - min(mesures)
     entendue = entendue - max(mesures)
@@ -97,7 +103,7 @@ if not steami_microphone.begin():
     print('No microphone: ' + steami_microphone.error())
     steami_screen.clear()
     steami_screen.title('BUZZER TEST')
-    steami_screen.subtitle('No microphone' + '\n' + steami_microphone.error())
+    steami_screen.subtitle('No microphone', steami_microphone.error())
     steami_screen.show()
 else:
     steami_microphone.set_window(50)
