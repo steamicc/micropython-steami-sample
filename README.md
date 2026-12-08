@@ -380,7 +380,7 @@ python -m pytest -q
 Each merge to `main` is released by [semantic-release](https://semantic-release.gitbook.io/)
 from the [Conventional Commits](https://www.conventionalcommits.org/) messages (`feat` gives a
 minor version, `fix`, `perf` and `refactor` a patch; `docs`, `ci`, `chore`, `style`, `test` and
-`build` give no release). The first release is `v1.0.0`; the tags are `vX.Y.Z`. The pull
+`build` give no release, except `chore(blocs)`, which gives a patch). The first release is `v1.0.0`; the tags are `vX.Y.Z`. The pull
 requests are squash-merged, so their title is the commit message that semantic-release reads:
 never write `!` or `BREAKING CHANGE`, which would give an unexpected major version.
 
