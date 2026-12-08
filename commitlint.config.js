@@ -51,6 +51,7 @@ module.exports = {
         'wsen-hids',
         'wsen-pads',
         // Areas of the repository.
+        'blocs',
         'ci',
         'deps',
         'docs',

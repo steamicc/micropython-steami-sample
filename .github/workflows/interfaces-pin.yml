@@ -1,0 +1,87 @@
+name: Pin steamicc/interfaces
+
+# Move interfaces.json to another commit of steamicc/interfaces (the editor
+# whose blocks the examples are checked against by the blocs job of lint.yml,
+# and that the wiki reads from the examples archive), and open the pull request.
+#
+#   gh workflow run interfaces-pin.yml -f commit=<40 hex>
+#
+# The ref of interfaces.json is kept; the commit must exist in
+# steamicc/interfaces. The branch is chore/interfaces-<short sha>; a run for a
+# commit that is already pinned, or whose branch already exists, writes nothing.
+#
+# The pull request is opened with GITHUB_TOKEN: GitHub does not start
+# workflows on a pull request opened or pushed by GITHUB_TOKEN, so lint,
+# blocs and pr-title do not run by themselves on it. Close and reopen it, or
+# push a commit to its branch, to run them.
+
+on:
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: 'Commit of steamicc/interfaces (40 hex characters)'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: interfaces-pin
+  cancel-in-progress: false
+
+jobs:
+  pin:
+    name: Pin steamicc/interfaces
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    env:
+      COMMIT: ${{ inputs.commit }}
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+    steps:
+      - name: Validate the commit
+        run: |
+          set -euo pipefail
+          if ! [[ "$COMMIT" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::Invalid commit '$COMMIT': expected 40 lowercase hex characters"
+            exit 1
+          fi
+          if ! found="$(gh api "repos/steamicc/interfaces/commits/$COMMIT" --jq '.sha')" || [ "$found" != "$COMMIT" ]; then
+            echo "::error::Commit $COMMIT not found in steamicc/interfaces"
+            exit 1
+          fi
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+
+      - name: Write interfaces.json and open the pull request
+        run: |
+          set -euo pipefail
+          short="${COMMIT:0:7}"
+          branch="chore/interfaces-$short"
+          current="$(jq -r '.commit' interfaces.json)"
+          if [ "$current" = "$COMMIT" ]; then
+            echo "::notice::interfaces.json already pins $COMMIT: nothing to do."
+            exit 0
+          fi
+          if git ls-remote --exit-code --heads origin "$branch" >/dev/null; then
+            echo "::notice::Branch $branch already exists: nothing written (see its pull request)."
+            exit 0
+          fi
+          jq --arg commit "$COMMIT" '.commit = $commit' interfaces.json > interfaces.json.new
+          mv interfaces.json.new interfaces.json
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git switch -c "$branch"
+          git add interfaces.json
+          git commit -m "chore(blocs): Pin steamicc/interfaces $short."
+          git push origin "$branch"
+          gh pr create -R "$REPO" --base main --head "$branch" \
+            --title "chore(blocs): Pin steamicc/interfaces $short." \
+            --body "Pins steamicc/interfaces at https://github.com/steamicc/interfaces/commit/$COMMIT (was $current).
+
+          Opened by the workflow interfaces-pin.yml. It used GITHUB_TOKEN, so the checks do not start by themselves: close and reopen this pull request to run them, then read the report of the blocs job."

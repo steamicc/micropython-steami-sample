@@ -53,6 +53,26 @@ def test_collect_keeps_subfolders(repo):
     assert 'examples/io/leds-boutons/data/table.txt' in archive.collect(repo)
 
 
+def test_collect_adds_the_interfaces_pin_and_the_vittascience_variants(repo):
+    (repo / 'interfaces.json').write_bytes(b'{"commit": "x"}\n')
+    (repo / 'examples/io/leds-boutons/main-vittascience.py').write_bytes(b'"""V."""\n')
+    files = archive.collect(repo)
+    assert files['interfaces.json'] == b'{"commit": "x"}\n'
+    assert 'examples/io/leds-boutons/main-vittascience.py' in files
+
+
+def test_verify_detects_a_changed_interfaces_pin(repo, tmp_path):
+    (repo / 'interfaces.json').write_bytes(b'{"commit": "x"}\n')
+    out = tmp_path / 'a.zip'
+    build(repo, out)
+    with zipfile.ZipFile(out) as zf:
+        assert zf.namelist()[:2] == ['SHA256SUMS', 'examples/activites/led-blink/main.py']
+        assert 'interfaces.json' in zf.namelist()
+    assert archive.verify(repo, out) == []
+    (repo / 'interfaces.json').write_bytes(b'{"commit": "y"}\n')
+    assert archive.verify(repo, out) == ['interfaces.json: differs from the tree']
+
+
 def test_archive_layout(repo, tmp_path):
     out = tmp_path / 'a.zip'
     assert build(repo, out) == 3
@@ -95,6 +115,7 @@ def test_bad_tag_is_rejected(repo, tmp_path, tag):
 
 def test_no_example_is_an_error(tmp_path):
     (tmp_path / 'examples').mkdir()
+    (tmp_path / 'interfaces.json').write_text('{}\n')
     with pytest.raises(SystemExit):
         build(tmp_path, tmp_path / 'a.zip')
 
@@ -174,4 +195,5 @@ def test_the_real_examples_make_a_verifiable_archive(tmp_path):
     root = SCRIPTS.parent
     out = tmp_path / 'real.zip'
     assert archive.build(root, 'v1.0.0', out) > 40
+    assert 'interfaces.json' in archive.collect(root)
     assert archive.verify(root, out) == []

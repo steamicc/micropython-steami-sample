@@ -3,9 +3,12 @@
 """Bundle the examples into a zip, and check such a zip against a tree.
 
 The archive holds every file of every example folder, at the path it has in the
-repository (`examples/<page>/<example>/...`), and `SHA256SUMS`, the SHA-256 of
-each of them in the format of `sha256sum`. The zip is reproducible: sorted
-entries, fixed timestamps and permissions, so the same tree gives the same bytes.
+repository (`examples/<page>/<example>/...`, `main-vittascience.py` variants
+included), `interfaces.json` at its root (the commit of steamicc/interfaces whose
+blocks the examples are checked against; the wiki reads it from the archive), and
+`SHA256SUMS`, the SHA-256 of each of them in the format of `sha256sum`. The zip is
+reproducible: sorted entries, fixed timestamps and permissions, so the same tree
+gives the same bytes.
 
 Two commands:
 
@@ -33,13 +36,19 @@ from pathlib import Path
 
 TAG = re.compile(r'^v\d+\.\d+\.\d+$')
 SUMS = 'SHA256SUMS'
+# Files of the root of the repository that go into the archive, when present.
+ROOT_FILES = ('interfaces.json',)
 IGNORED_DIRS = {'__pycache__'}
 IGNORED_SUFFIXES = {'.pyc', '.mpy'}
 
 
 def collect(repo: Path) -> dict[str, bytes]:
-    """The files of every `examples/<page>/<example>/` folder, by repository path."""
+    """The files of every `examples/<page>/<example>/` folder and the `ROOT_FILES`, by
+    repository path."""
     files: dict[str, bytes] = {}
+    for name in ROOT_FILES:
+        if (repo / name).is_file():
+            files[name] = (repo / name).read_bytes()
     for example in sorted((repo / 'examples').glob('*/*')):
         if not example.is_dir():
             continue
@@ -82,7 +91,7 @@ def build(repo: Path, tag: str, out: Path) -> int:
     if not TAG.match(tag):
         raise SystemExit(f'error: tag {tag!r} must look like vX.Y.Z')
     files = collect(repo)
-    if not files:
+    if not any(name.startswith('examples/') for name in files):
         raise SystemExit(f'error: no example found in {repo / "examples"}')
     write_archive(files, out)
     return len(files)

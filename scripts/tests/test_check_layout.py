@@ -62,6 +62,28 @@ def test_main_without_docstring(tmp_path):
     assert 'empty' in found[1]
 
 
+def test_vittascience_variant_with_a_docstring(tmp_path):
+    write(tmp_path, 'io/leds/main.py')
+    write(tmp_path, 'io/leds/main-vittascience.py')
+    assert problems(tmp_path) == []
+
+
+def test_vittascience_variant_without_docstring(tmp_path):
+    write(tmp_path, 'io/a/main.py')
+    write(tmp_path, 'io/a/main-vittascience.py', 'import sys\n')
+    write(tmp_path, 'io/b/main.py')
+    write(tmp_path, 'io/b/main-vittascience.py', '"""  """\n')
+    assert problems(tmp_path) == [
+        'examples/io/a/main-vittascience.py: does not start with a module docstring',
+        'examples/io/b/main-vittascience.py: starts with an empty module docstring',
+    ]
+
+
+def test_vittascience_variant_without_main(tmp_path):
+    write(tmp_path, 'io/a/main-vittascience.py')
+    assert problems(tmp_path) == ['examples/io/a: no main.py']
+
+
 def test_main_with_a_syntax_error(tmp_path):
     write(tmp_path, 'io/a/main.py', 'def (:\n')
     assert 'cannot be read' in problems(tmp_path)[0]
