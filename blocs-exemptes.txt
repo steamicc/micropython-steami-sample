@@ -88,3 +88,7 @@ activites/robot-ks4034f-line-follower  # pilote du robot : aucun bloc robot
 activites/robot-ks4034f-servo-scanner  # pilote du robot : aucun bloc robot
 activites/robot-ks4034f-simple  # pilote du robot : aucun bloc robot
 activites/robot-ks4034f-ultrasonic  # pilote du robot : aucun bloc robot
+
+# Functions with no block at the heart of the program
+activites/battery-distance  # show_lines, stop_ranging et courant négatif : aucun bloc
+io/callbacks-dpad  # rappels d'interruption du MCP23009E : aucun bloc
