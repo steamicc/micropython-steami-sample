@@ -184,6 +184,7 @@ the circle of the V1c.
 - `toutes-les-cartes` — temperature, pressure, altitude and distance with the classes of `steami`
 - `drivers-partages` — the temperature read by hand with the shared drivers (`claim()`)
 - `mes-drivers` — create the drivers of the USB disk file on the internal bus
+- `version` — the board release and whether it has a distance sensor, on the screen
 
 `communication`
 
