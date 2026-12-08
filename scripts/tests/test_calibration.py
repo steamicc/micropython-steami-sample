@@ -121,3 +121,19 @@ def test_ask_value_shows_whole_numbers_without_decimals() -> None:
     screen = FakeScreen()
     calibration.ask_value(screen, FakeButtons(["MENU"]), "S", 70, 1, "dB", 0)
     assert "70 dB" in [text for text, _ in screen.drawn]
+
+
+@pytest.mark.parametrize(
+    ("value", "decimals", "sign", "text"),
+    [
+        (-0.0002, 3, False, "0.000"),
+        (-0.0, 3, False, "0.000"),
+        (-0.0004, 2, True, "+0.00"),
+        (-0.04, 1, True, "+0.0"),
+        (-0.0006, 3, False, "-0.001"),
+        (1.26, 1, True, "+1.3"),
+        (-4.7, 2, False, "-4.70"),
+    ],
+)
+def test_number_never_writes_a_negative_zero(value, decimals, sign, text):
+    assert calibration.number(value, decimals, sign) == text

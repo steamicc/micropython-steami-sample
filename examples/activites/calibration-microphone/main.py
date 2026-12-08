@@ -35,7 +35,7 @@ Lancer depuis le dossier du programme : `mpremote mount . run main.py`.
 
 from time import sleep_ms, ticks_diff, ticks_ms
 
-from calibration import ask_value, mean
+from calibration import ask_value, mean, number
 from show_lines import show_lines
 from steami import Buttons, Microphone, Screen, Steami
 
@@ -109,11 +109,11 @@ while True:
         reference = ask_value(ecran, boutons, "Sonometre", round(moyenne), PAS_DB, "dB", 0)
         ecart = moyenne - reference
         print(
-            "Mesure {:.1f} dB, référence {} dB : écart = {:+.1f} dB.".format(
-                moyenne, reference, ecart
+            "Mesure {:.1f} dB, référence {} dB : écart = {} dB.".format(
+                moyenne, reference, number(ecart, 1, True)
             )
         )
-        afficher(["Ecart (dB)", "{:+.1f}".format(ecart)])
+        afficher(["Ecart (dB)", number(ecart, 1, True)])
         sleep_ms(3000)
 
     if micro.level_ready():

@@ -28,7 +28,7 @@ Lancer depuis le dossier du programme : `mpremote mount . run main.py`.
 
 from time import sleep_ms
 
-from calibration import mean, two_point
+from calibration import mean, number, two_point
 from show_lines import show_lines
 from steami import Buttons, Screen, Steami
 
@@ -116,9 +116,9 @@ while True:
         afficher(
             [
                 "Ecart (g)",
-                "x {:.3f}".format(ecart[0]),
-                "y {:.3f}".format(ecart[1]),
-                "z {:.3f}".format(ecart[2]),
+                "x " + number(ecart[0], 3),
+                "y " + number(ecart[1], 3),
+                "z " + number(ecart[2], 3),
             ]
         )
         sleep_ms(3000)
@@ -145,7 +145,7 @@ while True:
             else:
                 gain, decalage = resultat
                 print("Axe z : gain={:.4f} décalage={:.4f} g.".format(gain, decalage))
-                afficher(["Axe z", "gain {:.4f}".format(gain), "dec. {:.4f}".format(decalage)])
+                afficher(["Axe z", "gain {:.4f}".format(gain), "dec. " + number(decalage, 4)])
         sleep_ms(4000)
 
     if ecart is not None:
@@ -155,9 +155,9 @@ while True:
             afficher(
                 [
                     "Corrige (g)",
-                    "x {:.3f}".format(corrigee[0]),
-                    "y {:.3f}".format(corrigee[1]),
-                    "z {:.3f}".format(corrigee[2]),
+                    "x " + number(corrigee[0], 3),
+                    "y " + number(corrigee[1], 3),
+                    "z " + number(corrigee[2], 3),
                     "A : refaire",
                 ]
             )

@@ -31,7 +31,7 @@ Lancer depuis le dossier du programme : `mpremote mount . run main.py`.
 
 from time import sleep_ms, ticks_diff, ticks_ms
 
-from calibration import ask_value, mean, two_point
+from calibration import ask_value, mean, number, two_point
 from show_lines import show_lines
 from steami import Buttons, Screen, Steami
 
@@ -114,14 +114,14 @@ while True:
             afficher(["Mesure", "impossible"])
         elif not points:
             print("Mesure : {:.2f} °C".format(moyenne))
-            afficher(["Carte (C)", "{:.1f}".format(moyenne), "MENU : reference"])
+            afficher(["Carte (C)", number(moyenne, 1), "MENU : reference"])
         else:
             print("Mesure : {:.2f} °C, corrigée : {:.2f} °C".format(moyenne, corriger(moyenne)))
             afficher(
                 [
-                    "Carte {:.1f}".format(moyenne),
+                    "Carte " + number(moyenne, 1),
                     "Corrige (C)",
-                    "{:.1f}".format(corriger(moyenne)),
+                    number(corriger(moyenne), 1),
                     "MENU : point",
                 ]
             )
@@ -142,7 +142,7 @@ while True:
                     moyenne, reference, ecart
                 )
             )
-            afficher(["Ecart (C)", "{:.2f}".format(ecart)])
+            afficher(["Ecart (C)", number(ecart, 2)])
         else:
             (m1, r1), (m2, r2) = points
             resultat = two_point(m1, r1, m2, r2, ECART_MIN_C)
@@ -153,7 +153,7 @@ while True:
             else:
                 gain, decalage = resultat
                 print("Deux points : gain={:.4f} décalage={:.2f} °C.".format(gain, decalage))
-                afficher(["Gain {:.4f}".format(gain), "Dec. {:.2f}".format(decalage)])
+                afficher(["Gain {:.4f}".format(gain), "Dec. " + number(decalage, 2)])
         sleep_ms(3000)
 
     sleep_ms(50)

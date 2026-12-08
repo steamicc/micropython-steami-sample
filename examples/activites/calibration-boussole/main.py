@@ -37,7 +37,7 @@ Lancer depuis le dossier du programme : `mpremote mount . run main.py`.
 import math
 from time import sleep_ms, ticks_diff, ticks_ms
 
-from calibration import center
+from calibration import center, number
 from show_lines import show_lines
 from steami import Buttons, Screen, Steami
 
@@ -136,7 +136,7 @@ while True:
         centre = (cx, cy)
         intensite_min = intensite_max = None
         print("Centre (écart à corriger) : x={:.1f} y={:.1f} µT".format(cx, cy))
-        afficher(["Centre (uT)", "x {:.1f}".format(cx), "y {:.1f}".format(cy)])
+        afficher(["Centre (uT)", "x " + number(cx, 1), "y " + number(cy, 1)])
         sleep_ms(3000)
 
     if centre is not None:
