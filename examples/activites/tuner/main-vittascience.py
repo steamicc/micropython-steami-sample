@@ -13,7 +13,7 @@ assemblé avec son signe (`+` ou rien devant le `-`) au lieu de `{:+d}` ; la fr�
 arrondie par `round` au lieu de `{:.1f}` ; les deux lignes sous la note passent par le bloc
 « sous-titre » (une ligne par `\n`) ; l'écran n'est pas en couleur (la note ne devient ni
 verte ni jaune) ; le seuil du son est celui par défaut de `frequency()` (50 dB SPL) au lieu de
-60 ; et il n'y a pas de constantes en tête.
+60, car le bloc « fréquence du microphone » n'a pas d'entrée pour `min_db` ; et il n'y a pas de constantes en tête.
 
 Matériel : microphone PDM IMP34DT05 et écran de la carte, sur toutes les révisions. Écran créé
 avant le microphone, comme dans `main.py`. Une source sonore : voix, sifflet, instrument.

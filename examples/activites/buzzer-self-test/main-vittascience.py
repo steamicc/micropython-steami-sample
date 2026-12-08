@@ -9,7 +9,9 @@ pour le relancer. Garder la pièce silencieuse pendant qu'il tourne.
 Il diffère de `main.py` : les trois sons sont testés par trois appels de fonction au lieu
 d'une boucle sur un tuple ; les trois mesures vont dans une liste, une mesure `nan` (son trop
 faible) comptant pour 0 Hz, et la médiane est la somme moins le minimum et le maximum au lieu
-d'un tri (deux mesures trop faibles sur trois donnent donc « too quiet ») ; les deux lignes
+d'un tri. Avec trois mesures réelles, le résultat visible est le même que dans `main.py` ;
+il ne diffère que si une mesure est trop faible (deux mesures trop faibles sur trois donnent
+« too quiet », et une seule peut changer la médiane) ; les deux lignes
 sous la valeur sont assemblées avec un retour à la ligne ; la console écrit les nombres
 arrondis au lieu de `{:.1f}` ; l'écran n'est pas en couleur (PASS et FAIL en blanc) ; et il
 n'y a pas de constantes en tête.
