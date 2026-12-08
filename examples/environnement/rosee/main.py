@@ -1,7 +1,7 @@
 """Environnement : point de rosée.
 
 Écrit dans la console, toutes les 2 secondes, le point de rosée en °C : la température à laquelle
-l'humidité de l'air se condenserait. À 25 °C et 24 % d'humidité, il vaut environ 3,3 °C. Boucle
+l'humidité de l'air se condenserait. À 25 °C et 24 % d'humidité, il vaut environ 3 °C. Boucle
 sans fin : Ctrl-C pour arrêter.
 
 C'est le programme en blocs de la page Température, humidité, pression du wiki, écrit comme les

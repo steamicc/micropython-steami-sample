@@ -1,8 +1,9 @@
 """Mouvement : détecter une chute.
 
-Joue un la (880 Hz) pendant 300 ms sur le buzzer chaque fois que l'accéléromètre détecte une chute
-libre (`is_falling()`), puis recommence à tester. Pour l'essayer, lancer la carte en l'air et la
-rattraper. Boucle sans fin : Ctrl-C pour arrêter.
+Joue un la (880 Hz, 300 ms) sur le buzzer quand l'accéléromètre détecte une chute libre
+(`is_falling()`). Le son ne bloque pas : le test continue, et la note est relancée tant que la
+chute dure. Pour l'essayer, lancer la carte en l'air et la rattraper. Boucle sans fin : Ctrl-C
+pour arrêter.
 
 C'est le programme en blocs de la page Mouvement du wiki, écrit comme les blocs le régénèrent.
 
