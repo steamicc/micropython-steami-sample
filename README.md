@@ -20,7 +20,10 @@ scripts/        the repository checks
 ```
 
 - One folder per example, with a `main.py`. The documentation of the example is the docstring
-  at the top of that file: what it does, the hardware it needs, how it works.
+  at the top of that file: what it does, the hardware it needs, how it works. An example may
+  also have a `main-vittascience.py`, the version that converts to Vittascience blocks (the
+  `blocs` job checks it; the examples built on features without blocks are listed in
+  `blocs-exemptes.txt`).
 - An example is standalone: it runs from its own folder and needs nothing outside it. The
   modules it imports (a BLE helper, the software servo...) are copied next to its `main.py`.
 - The example is identified as `page/example` (for example `io/leds-boutons`): both parts are
@@ -125,6 +128,7 @@ the circle of the V1c.
   Earth's field, a sound level meter, a thermometer); they write nothing to the board
 - `calibration-temperature-reference` — teacher tool: store the correction of the reference
   temperature sensor measured against a thermometer (it writes to the config zone)
+- `calibration-verifier-cap` — check the heading after the compass calibration (Vittascience blocks)
 - `clap-led` — a clap switches the blue LED
 - `demo` — a menu that tours the board
 - `dino-steam` — an endless runner game
@@ -170,6 +174,7 @@ the circle of the V1c.
 
 `boussole`
 
+- `cap` — a compass rose that follows the heading of the board
 - `inclinee` — the heading of a tilted board, flat and tilt-compensated
 
 `bq27441`
@@ -184,6 +189,8 @@ the circle of the V1c.
 - `toutes-les-cartes` — temperature, pressure, altitude and distance with the classes of `steami`
 - `drivers-partages` — the temperature read by hand with the shared drivers (`claim()`)
 - `mes-drivers` — create the drivers of the USB disk file on the internal bus
+- `premier-programme` — the first program: the temperature on the screen and in the console
+  (Vittascience blocks)
 - `version` — the board release and whether it has a distance sensor, on the screen
 
 `communication`
@@ -195,10 +202,18 @@ the circle of the V1c.
 - `bme280-externe` — read an external BME280 module on the external I2C bus
 - `spi2` — check the external SPI bus with a wire between P14 and P15
 - `jacdac` — send a text on the Jacdac line and read it back
+- `console` — write to the console and send the temperature to the Vittascience graph every
+  second (Vittascience blocks)
 
 `daplink-flash`
 
 - `sensor-log` — write 200 simulated rows to `SENSORS.CSV` on the USB drive (erases the file), then read them back and print the statistics
+
+`distance`
+
+- `mesure` — the distance of the object in front of the sensor, in mm, on the screen and in the
+  console
+- `proximite` — the red LED lights when an object is closer than 10 cm
 
 `ecran`
 
@@ -211,10 +226,12 @@ the circle of the V1c.
 - `boussole` — a compass rose
 - `montre` — an analogue watch
 - `visages` — a custom pixel-art face
+- `titre-valeur-barre` — the distance as a title, a value and a bar
 
 `environnement`
 
 - `meteo` — temperature, humidity, pressure and altitude
+- `rosee` — the dew point in the console, every 2 seconds
 
 `gc9a01`
 
@@ -238,6 +255,11 @@ the circle of the V1c.
 - `pwm` — fade an external LED on P10 with a PWM signal
 - `compteur-de-tapes` — count the taps of the seven buttons for 20 s, live on the screen
 - `leds-boutons` — A, B and MENU toggle the red, green and blue LEDs
+- `led` — blink the blue LED
+- `pads` — read the pad P24 with a pull-up
+- `clignoter-led` — blink the RGB LED in three colours (Vittascience blocks)
+- `lire-boutons` — each button lights a colour of the LED while it is pressed (Vittascience blocks)
+- `jouer-son` — play a 440 Hz note while A is pressed (Vittascience blocks)
 
 `ism330dl`
 
@@ -254,6 +276,7 @@ the circle of the V1c.
 `lumiere`
 
 - `couleur` — the light and the red, green and blue components (V1a and V1b only)
+- `gestes` — the gesture that the sensor sees above the board, on the screen
 
 `mcp23009e`
 
@@ -271,10 +294,12 @@ the circle of the V1c.
 - `claquements` — count the claps
 - `frequence` — the dominant frequency of a sound
 - `echantillons` — read the raw samples of the microphone
+- `niveau` — the sound level in dB, on the screen and in the console
 
 `mouvement`
 
 - `imu` — the acceleration and the rotation speed, with a shake detector
+- `chute` — a note on the buzzer when the board falls (free fall)
 
 `ssd1327`
 
@@ -296,6 +321,7 @@ the circle of the V1c.
   rewrite the configuration zone (revision code and name), one program per release (it writes)
 - `echec-enregistrement` — save the configuration and handle the failure (it writes)
 - `calibration-appliquee` — the calibrations of the configuration zone applied by `steami`
+- `usb` — the temperature in the file of the USB disk (it writes: renames and erases the file)
 
 `vl53l1x`
 
