@@ -74,15 +74,15 @@ def une_decimale(valeur):
 def dessiner(page):
     ecran.clear()
     if page == 0:
-        ecran.title(PAGES[page])
+        ecran.title(PAGES[int(page)])
         ecran.value(une_decimale(temperature.read()), unit='C')
     elif page == 1:
         h = humidite.read()
         ecran.gauge(h, min_val=0, max_val=100, color=COULEUR_JAUGE)
-        ecran.title(PAGES[page])
+        ecran.title(PAGES[int(page)])
         ecran.value(une_decimale(h), unit='%')
     elif page == 2:
-        ecran.title(PAGES[page])
+        ecran.title(PAGES[int(page)])
         ecran.graph(historique, min_val=950, max_val=1050, color=RED)
         ecran.subtitle('hPa')
     else:
