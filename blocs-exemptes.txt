@@ -1,0 +1,21 @@
+# Examples that stay out of the Vittascience blocks check (scripts/check-vittascience.py).
+#
+# One entry per line: `<page>` (the whole page) or `<page>/<example>`, then `  # reason`.
+# The reason is mandatory for an example: keep one only when a function with no block is at
+# the heart of the program and a variant (main-vittascience.py) would lose its intent.
+# The driver pages show the drivers themselves, not the blocks.
+apds9960  # exemple de pilote
+bme280  # exemple de pilote
+bq27441  # exemple de pilote
+daplink-flash  # exemple de pilote
+gc9a01  # exemple de pilote
+imp34dt05  # exemple de pilote
+ism330dl  # exemple de pilote
+lis2mdl  # exemple de pilote
+mcp23009e  # exemple de pilote
+ssd1327  # exemple de pilote
+steami-board  # exemple de pilote
+steami-screen  # exemple de pilote
+vl53l1x  # exemple de pilote
+wsen-hids  # exemple de pilote
+wsen-pads  # exemple de pilote

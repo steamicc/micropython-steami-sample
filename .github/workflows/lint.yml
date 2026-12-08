@@ -62,3 +62,49 @@ jobs:
 
       - name: Test the scripts
         run: python -m pytest -q
+
+  # Report of which examples convert to Vittascience blocks
+  # (scripts/check-vittascience.py, written to the job summary), against the
+  # commit of steamicc/interfaces pinned in interfaces.json (moved by
+  # interfaces-pin.yml). Not a required check, and no --strict yet: the job
+  # fails only on a bad blocs-exemptes.txt or interfaces.json, or when py2vitta
+  # cannot run. py2vitta needs Node.js and Chrome (preinstalled on the runner).
+  blocs:
+    name: blocs
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: sample
+          persist-credentials: false
+
+      - name: Read the pinned commit of steamicc/interfaces
+        id: pin
+        run: |
+          commit="$(jq -r '.commit' sample/interfaces.json)"
+          if ! [[ "$commit" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error file=interfaces.json::expected a 40 hex commit, got '$commit'"
+            exit 1
+          fi
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: steamicc/interfaces
+          ref: ${{ steps.pin.outputs.commit }}
+          path: interfaces
+          fetch-depth: 1
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.13.1
+          package-manager-cache: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.15.2"
+
+      - name: Report which examples convert to Vittascience blocks
+        run: python3 sample/scripts/check-vittascience.py interfaces
