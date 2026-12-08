@@ -23,7 +23,7 @@ def mean(values):
     """Moyenne des valeurs qui ne sont pas `nan` ; `nan` s'il n'y en a aucune."""
     kept = _valid(values)
     if not kept:
-        return float("nan")
+        return float('nan')
     return sum(kept) / len(kept)
 
 
@@ -54,18 +54,18 @@ def number(value, decimals, sign=False):
     Une valeur qui s'arrondit à zéro s'écrit « 0.000 » ou « +0.000 », jamais « -0.000 ».
     """
     # Pas de format imbriqué ("{:.{}f}") : MicroPython ne le connaît pas.
-    text = ("{:" + ("+" if sign else "") + "." + str(decimals) + "f}").format(value)
+    text = ('{:' + ('+' if sign else '') + '.' + str(decimals) + 'f}').format(value)
     if float(text) == 0:
-        text = text.replace("-", "+" if sign else "")
+        text = text.replace('-', '+' if sign else '')
     return text
 
 
 def _text(steps, step, unit, decimals):
     value = steps * step
     if decimals == 0:
-        return "{:d} {}".format(round(value), unit)
+        return '{:d} {}'.format(round(value), unit)
     # Pas de format imbriqué ("{:.{}f}") : MicroPython ne le connaît pas.
-    return ("{:." + str(decimals) + "f} {}").format(value, unit)
+    return ('{:.' + str(decimals) + 'f} {}').format(value, unit)
 
 
 def ask_value(screen, buttons, title, start, step, unit, decimals):
@@ -78,12 +78,12 @@ def ask_value(screen, buttons, title, start, step, unit, decimals):
     steps = round(start / step)
     while True:
         screen.clear()
-        show_lines(screen, [title, _text(steps, step, unit, decimals), "A- B+ MENU ok"])
+        show_lines(screen, [title, _text(steps, step, unit, decimals), 'A- B+ MENU ok'])
         screen.show()
         name = buttons.wait_for_press()
-        if name == "A":
+        if name == 'A':
             steps -= 1
-        elif name == "B":
+        elif name == 'B':
             steps += 1
-        elif name == "MENU":
+        elif name == 'MENU':
             return round(steps * step, decimals)

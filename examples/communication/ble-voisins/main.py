@@ -28,13 +28,13 @@ async def scan(duration_ms=5000):
         duration_ms, interval_us=30000, window_us=30000, active=True
     ) as scanner:
         async for result in scanner:
-            name = result.name() or found.get(result.device.addr_hex(), ("?",))[0]
+            name = result.name() or found.get(result.device.addr_hex(), ('?',))[0]
             found[result.device.addr_hex()] = (name, result.rssi)
 
     # Du signal le plus fort au plus faible
     for address, (name, rssi) in sorted(found.items(), key=lambda e: -e[1][1]):
-        print(address, rssi, "dBm", name)
-    print(len(found), "appareils trouvés")
+        print(address, rssi, 'dBm', name)
+    print(len(found), 'appareils trouvés')
 
 
 asyncio.run(scan())

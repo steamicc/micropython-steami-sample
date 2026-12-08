@@ -48,8 +48,8 @@ import bluetooth  # noqa: E402
 ble = bluetooth.BLE()
 ble.active(True)
 
-NOM_CARTE = "STeaMi-A"
-print("Device name:", NOM_CARTE)
+NOM_CARTE = 'STeaMi-A'
+print('Device name:', NOM_CARTE)
 
 DUREE_SCAN_MS = 500
 
@@ -79,21 +79,21 @@ def centrer_x(gabarit):
 async def tache_ble():
     global presence
     while True:
-        print("BLE Task: Starting scan...")
+        print('BLE Task: Starting scan...')
         async with aioble.scan(
             DUREE_SCAN_MS, interval_us=30000, window_us=30000, active=True
         ) as scanner:
-            print("BLE Task: Scanning...")
+            print('BLE Task: Scanning...')
             async for resultat in scanner:
                 nom = resultat.name()
-                if nom and nom.startswith("STeaMi") and nom != NOM_CARTE:
+                if nom and nom.startswith('STeaMi') and nom != NOM_CARTE:
                     donnee = donnee_constructeur(resultat.adv_data)
                     if donnee and len(donnee) == 2:
-                        (distance,) = struct.unpack("h", donnee)
+                        (distance,) = struct.unpack('h', donnee)
                         cartes[nom] = (distance, ticks_ms())
-                        print(f"Received from {nom}: {distance} mm")
-                    elif donnee and len(donnee) == 1 and nom.startswith("STeaMi-R2"):
-                        (presence,) = struct.unpack("b", donnee)
+                        print(f'Received from {nom}: {distance} mm')
+                    elif donnee and len(donnee) == 1 and nom.startswith('STeaMi-R2'):
+                        (presence,) = struct.unpack('b', donnee)
                         cartes[nom] = (presence, ticks_ms())
 
         await asyncio.sleep_ms(DUREE_SCAN_MS + 50)
@@ -101,13 +101,13 @@ async def tache_ble():
         if presence is not None:
             if presence == 0:
                 leds.on(Led.RED)
-                print("Presence detected within 300 mm !")
+                print('Presence detected within 300 mm !')
             elif presence == 1:
                 leds.on(Led.GREEN)
-                print("Presence detected between 300 mm and 600 mm !")
+                print('Presence detected between 300 mm and 600 mm !')
             elif presence == 2:
                 leds.on(Led.BLUE)
-                print("Presence detected beyond 600 mm !")
+                print('Presence detected beyond 600 mm !')
             await asyncio.sleep_ms(200)
             leds.off()
             presence = None
@@ -126,7 +126,7 @@ async def tache_energie():
 async def tache_affichage():
     while True:
         ecran.clear()
-        ecran.text(NOM_CARTE, "N")
+        ecran.text(NOM_CARTE, 'N')
 
         recentes = sorted(cartes.items(), key=lambda c: c[1][1], reverse=True)[:4]
 
@@ -134,10 +134,10 @@ async def tache_affichage():
         y = ecran.u(40)
         pas = ecran.text_height() + ecran.u(2)
         for nom, (valeur, _) in recentes:
-            ecran.text(f"{nom[-4:]}: {valeur}", (centrer_x("XXXX: XXX"), y))
+            ecran.text(f'{nom[-4:]}: {valeur}', (centrer_x('XXXX: XXX'), y))
             y += pas
 
-        ecran.text(f"I: {courant:.1f} mA", (centrer_x("I: XX.X mA"), y + ecran.u(5)))
+        ecran.text(f'I: {courant:.1f} mA', (centrer_x('I: XX.X mA'), y + ecran.u(5)))
         ecran.show()
         await asyncio.sleep(0.3)
 

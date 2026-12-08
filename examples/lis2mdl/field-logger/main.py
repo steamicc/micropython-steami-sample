@@ -44,12 +44,12 @@ fichier = DaplinkFlash(pont)
 if EFFACER_AU_DEMARRAGE:
     fichier.clear_flash()
     sleep_ms(500)
-    print("Flash effacée.")
-fichier.set_filename("LIS2MDL", "CSV")
+    print('Flash effacée.')
+fichier.set_filename('LIS2MDL', 'CSV')
 
 debut_ms = ticks_ms()
 
-entete = "secondes,x_ut,y_ut,z_ut,norme_ut,temperature_c"
+entete = 'secondes,x_ut,y_ut,z_ut,norme_ut,temperature_c'
 print(entete)
 fichier.write_line(entete)
 
@@ -59,7 +59,7 @@ while True:
     norme_ut = (x_ut * x_ut + y_ut * y_ut + z_ut * z_ut) ** 0.5
     temperature_c = capteur.temperature()
 
-    ligne = "{},{:.2f},{:.2f},{:.2f},{:.2f},{:.2f}".format(
+    ligne = '{},{:.2f},{:.2f},{:.2f},{:.2f},{:.2f}'.format(
         ecoule_s,
         x_ut,
         y_ut,
@@ -77,5 +77,5 @@ while True:
     sleep_ms(PERIODE_MS)
 
 print()
-print("Enregistrement terminé.")
-print("Le fichier CSV est disponible sur le disque USB du DAPLink.")
+print('Enregistrement terminé.')
+print('Le fichier CSV est disponible sur le disque USB du DAPLink.')

@@ -48,7 +48,7 @@ ecran.begin()  # réserve l'image en mémoire, au début du programme
 # === Accéléromètre ===========================================================
 # =============================================================================
 
-i2c = I2C("I2CINT")
+i2c = I2C('I2CINT')
 imu = ISM330DL(i2c)
 
 # =============================================================================
@@ -243,7 +243,7 @@ def afficher(labyrinthe, ligne_joueur, colonne_joueur, pas, optimal):
     dessiner_labyrinthe(labyrinthe)
     dessiner_arrivee(LIGNE_SORTIE, COLONNE_SORTIE)
     dessiner_joueur(ligne_joueur, colonne_joueur)
-    ecran.title(f"P:{pas} M:{optimal}")
+    ecran.title(f'P:{pas} M:{optimal}')
     ecran.show()
 
 
@@ -255,9 +255,9 @@ def afficher(labyrinthe, ligne_joueur, colonne_joueur, pas, optimal):
 def afficher_accueil():
     """Affiche l'écran d'accueil."""
     ecran.clear()
-    ecran.title("LABYRINTHE")
-    ecran.face("happy")
-    ecran.subtitle("Incliner !")
+    ecran.title('LABYRINTHE')
+    ecran.face('happy')
+    ecran.subtitle('Incliner !')
     ecran.show()
     sleep_ms(2000)
 
@@ -266,9 +266,9 @@ def afficher_victoire(pas, optimal):
     """Affiche l'écran de victoire avec le score."""
     score = calculer_score(pas, optimal)
     ecran.clear()
-    ecran.title("GAGNE !")
-    ecran.value(str(score), unit="pts")
-    ecran.subtitle(f"Pas : {pas}", f"Meilleur : {optimal}")
+    ecran.title('GAGNE !')
+    ecran.value(str(score), unit='pts')
+    ecran.subtitle(f'Pas : {pas}', f'Meilleur : {optimal}')
     ecran.show()
     sleep_ms(5000)
 
@@ -316,13 +316,13 @@ def jouer():
 # === Point d'entrée ==========================================================
 # =============================================================================
 
-print("Le labyrinthe démarre...")
+print('Le labyrinthe démarre...')
 
 try:
     while True:
         jouer()
 except KeyboardInterrupt:
-    print("\nLabyrinthe arrêté.")
+    print('\nLabyrinthe arrêté.')
 finally:
     ecran.clear()
     ecran.show()

@@ -23,9 +23,9 @@ from machine import Pin
 from steami import Steami
 
 # L'expandeur MCP23009E (0x20) ne répond qu'une fois sorti de son reset
-Pin("RST_EXPANDER", Pin.OUT).on()
+Pin('RST_EXPANDER', Pin.OUT).on()
 sleep_ms(10)
 
-print("Carte :", Steami.release_name())  # V1c, ou V1a/V1b
+print('Carte :', Steami.release_name())  # V1c, ou V1a/V1b
 i2c = Steami.i2c()  # le bus I2C1, partagé avec les classes steami
-print("Adresses :", [hex(address) for address in i2c.scan()])
+print('Adresses :', [hex(address) for address in i2c.scan()])

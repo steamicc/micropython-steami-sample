@@ -56,7 +56,7 @@ except OSError:
     jauge = None
 
 if jauge is None:
-    print("BQ27441 absent : vérifier le câblage.")
+    print('BQ27441 absent : vérifier le câblage.')
     raise SystemExit
 
 try:
@@ -66,19 +66,19 @@ try:
         except OSError:
             # La jauge ne répond plus quand la batterie est retirée : réessayer à la
             # vérification suivante.
-            print("Lecture du BQ27441 impossible.")
+            print('Lecture du BQ27441 impossible.')
             sleep_ms(PERIODE_MS)
             continue
 
         if charge <= SEUIL_CRITIQUE_POURCENT:
-            print("Charge : {} % - CRITIQUE".format(charge))
+            print('Charge : {} % - CRITIQUE'.format(charge))
             clignoter()
             bipper_deux_fois()
         elif charge <= SEUIL_FAIBLE_POURCENT:
-            print("Charge : {} % - faible".format(charge))
+            print('Charge : {} % - faible'.format(charge))
             clignoter()
         else:
-            print("Charge : {} %".format(charge))
+            print('Charge : {} %'.format(charge))
 
         sleep_ms(PERIODE_MS)
 

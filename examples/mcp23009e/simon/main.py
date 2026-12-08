@@ -28,10 +28,10 @@ from steami import Buttons
 
 boutons = Buttons()
 if not boutons.begin():
-    print("D-PAD absent :", boutons.error())  # un SystemExit n'afficherait rien
+    print('D-PAD absent :', boutons.error())  # un SystemExit n'afficherait rien
     raise SystemExit
 
-NOMS = ["UP", "DOWN", "LEFT", "RIGHT"]
+NOMS = ['UP', 'DOWN', 'LEFT', 'RIGHT']
 sequence = []
 
 
@@ -59,37 +59,37 @@ def attendre_bouton():
         sleep_ms(20)
 
 
-print("=================================")
-print("Jeu de Simon")
-print("=================================\n")
-print("Refaire la séquence avec le D-PAD.\n")
+print('=================================')
+print('Jeu de Simon')
+print('=================================\n')
+print('Refaire la séquence avec le D-PAD.\n')
 
 score = 0
 
 while True:
     sequence.append(NOMS[getrandbits(8) % len(NOMS)])
 
-    print("Séquence :")
+    print('Séquence :')
     for element in sequence:
-        print(" ", element)
+        print(' ', element)
         sleep_ms(500)
 
-    print("\nÀ répéter :")
+    print('\nÀ répéter :')
     reussi = True
 
     for attendu in sequence:
         recu = attendre_bouton()
-        print("Appui :", recu)
+        print('Appui :', recu)
         if recu != attendu:
             reussi = False
             break
 
     if not reussi:
-        print("\nMauvaise séquence !")
-        print("Score final :", score)
+        print('\nMauvaise séquence !')
+        print('Score final :', score)
         break
 
     score += 1
-    print("Correct ! Score :", score)
-    print("-" * 30)
+    print('Correct ! Score :', score)
+    print('-' * 30)
     sleep_ms(800)

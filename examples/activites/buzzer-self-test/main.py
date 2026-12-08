@@ -77,7 +77,7 @@ NB_MESURES = 3  # par son, la médiane est gardée
 STABILISATION_MS = 100  # laisse le son s'installer avant de mesurer
 SILENCE_MS = 150  # entre deux sons
 FENETRE_MS = 50  # fenêtre du niveau, pour les dB SPL écrits avec chaque son
-NAN = float("nan")
+NAN = float('nan')
 
 # L'écran en premier : son image demande un gros bloc de RAM, que les tampons du microphone
 # (environ 6600 octets) morcelleraient.
@@ -89,7 +89,7 @@ micro = Microphone()
 
 def afficher(lignes, texte=None, couleur=WHITE, unite=None):
     ecran.clear()
-    ecran.title("BUZZER TEST")
+    ecran.title('BUZZER TEST')
     if texte is not None:
         ecran.value(texte, unit=unite, color=couleur)
     ecran.subtitle(*lignes)
@@ -116,7 +116,7 @@ def harmonique_entendue(jouee, entendue):
 
 def tester_son(jouee):
     """Joue un son, le mesure, écrit le résultat et rend True quand il réussit."""
-    afficher(("Playing",), str(jouee), unite="Hz")
+    afficher(('Playing',), str(jouee), unite='Hz')
     tone(jouee)
     sleep_ms(STABILISATION_MS)
     mesures = [micro.frequency() for _ in range(NB_MESURES)]
@@ -126,34 +126,34 @@ def tester_son(jouee):
     entendue = mediane(mesures)  # nan quand toutes les mesures étaient trop faibles
     ok = abs(entendue - jouee) <= TOLERANCE * jouee  # faux pour nan
     if ok:
-        verdict = "PASS"
+        verdict = 'PASS'
     elif entendue != entendue:
-        verdict = "FAIL (too quiet)"
+        verdict = 'FAIL (too quiet)'
     else:
         n = harmonique_entendue(jouee, entendue)
-        verdict = "FAIL (harmonic x{})".format(n) if n else "FAIL"
-    print("Played {} Hz, heard {:.1f} Hz ({:.0f} dB SPL): {}".format(jouee, entendue, db, verdict))
+        verdict = 'FAIL (harmonic x{})'.format(n) if n else 'FAIL'
+    print('Played {} Hz, heard {:.1f} Hz ({:.0f} dB SPL): {}'.format(jouee, entendue, db, verdict))
     sleep_ms(SILENCE_MS)
     return ok
 
 
 if not micro.begin():
-    print("No microphone:", micro.error())
-    afficher(("No microphone", micro.error()))
+    print('No microphone:', micro.error())
+    afficher(('No microphone', micro.error()))
 else:
     micro.set_window(FENETRE_MS)
     sleep_ms(200)
-    print("Background level: {:.1f} dB SPL".format(micro.read()))
+    print('Background level: {:.1f} dB SPL'.format(micro.read()))
 
     reussis = 0
     for jouee in SONS_HZ:
         if tester_son(jouee):
             reussis += 1
 
-    resultat = "PASSED" if reussis == len(SONS_HZ) else "FAILED"
-    print("Result: {}/{} tones recognised - SELF-TEST {}".format(reussis, len(SONS_HZ), resultat))
-    lignes = ("{}/{} tones".format(reussis, len(SONS_HZ)), "RESET: again")
+    resultat = 'PASSED' if reussis == len(SONS_HZ) else 'FAILED'
+    print('Result: {}/{} tones recognised - SELF-TEST {}'.format(reussis, len(SONS_HZ), resultat))
+    lignes = ('{}/{} tones'.format(reussis, len(SONS_HZ)), 'RESET: again')
     if reussis == len(SONS_HZ):
-        afficher(lignes, "PASS", GREEN)
+        afficher(lignes, 'PASS', GREEN)
     else:
-        afficher(lignes, "FAIL", RED)
+        afficher(lignes, 'FAIL', RED)

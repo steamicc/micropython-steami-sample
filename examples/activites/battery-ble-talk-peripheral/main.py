@@ -40,10 +40,10 @@ ecran = Screen()
 ecran.begin()  # en premier : l'image prend beaucoup de mémoire
 batterie = Battery()
 if not batterie.begin():
-    print("No battery gauge:", batterie.error())
+    print('No battery gauge:', batterie.error())
     ecran.clear()
-    ecran.title("BATTERY")
-    ecran.subtitle("No battery gauge", batterie.error())
+    ecran.title('BATTERY')
+    ecran.subtitle('No battery gauge', batterie.error())
     ecran.show()
     while True:
         sleep(1)
@@ -57,7 +57,7 @@ import bluetooth  # noqa: E402
 # UUID
 UUID_SERVICE = bluetooth.UUID(0x181A)
 UUID_DISTANCE = bluetooth.UUID(0x2A6E)
-UUID_NOM = bluetooth.UUID("12345678-1234-5678-1234-56789abcdef0")
+UUID_NOM = bluetooth.UUID('12345678-1234-5678-1234-56789abcdef0')
 APPARENCE_THERMOMETRE = const(768)
 INTERVALLE_ANNONCE_US = 250_000  # 250 ms
 ATTENTE_NOM_MS = 5000
@@ -65,9 +65,9 @@ ATTENTE_NOM_MS = 5000
 # Identité de la carte, d'après son adresse
 ble = bluetooth.BLE()
 ble.active(True)
-suffixe = "".join(f"{b:02X}" for b in ble.config("mac")[1][-2:])
-nom_carte = f"STeaMi-{suffixe}"
-print("Device name:", nom_carte)
+suffixe = ''.join(f'{b:02X}' for b in ble.config('mac')[1][-2:])
+nom_carte = f'STeaMi-{suffixe}'
+print('Device name:', nom_carte)
 
 dist = 0  # dernière distance lue, en mm
 clients = []  # 0 ou 1 nom : un seul central à la fois
@@ -88,7 +88,7 @@ async def mesurer_moyenne(duree_s, nom):
         valeurs.append(-batterie.current())  # négatif en décharge : consommation positive
         await asyncio.sleep(0.25)
     moyenne = sum(valeurs) / len(valeurs) if valeurs else 0
-    print(f"[{nom}] Moyenne {moyenne:.2f} mA")
+    print(f'[{nom}] Moyenne {moyenne:.2f} mA')
     return moyenne
 
 
@@ -97,7 +97,7 @@ async def tache_capteur():
     global dist
     while True:
         dist = distance.read()
-        car_distance.write(struct.pack("<h", int(dist)), send_update=True)
+        car_distance.write(struct.pack('<h', int(dist)), send_update=True)
         await asyncio.sleep_ms(1000)
 
 
@@ -105,24 +105,24 @@ async def tache_peripherique():
     """Annonce, attend un central et le nom qu'il écrit."""
     global index_client
     while True:
-        asyncio.create_task(mesurer_moyenne(0.25, "Advertise"))
+        asyncio.create_task(mesurer_moyenne(0.25, 'Advertise'))
         async with await aioble.advertise(
             INTERVALLE_ANNONCE_US,
             name=nom_carte,
             services=[UUID_SERVICE],
             appearance=APPARENCE_THERMOMETRE,
         ) as connexion:
-            print("Connection from", connexion.device)
+            print('Connection from', connexion.device)
 
             nom_client = None
             try:
-                asyncio.create_task(mesurer_moyenne(1, "Connexion"))
+                asyncio.create_task(mesurer_moyenne(1, 'Connexion'))
                 _, donnee = await car_nom.written(timeout_ms=ATTENTE_NOM_MS)
                 nom_client = donnee.decode()
                 clients.append(nom_client)
-                print("Client name received:", nom_client)
+                print('Client name received:', nom_client)
             except asyncio.TimeoutError:
-                print("No client name received.")
+                print('No client name received.')
 
             await connexion.disconnected(timeout_ms=None)
             if nom_client in clients:
@@ -137,8 +137,8 @@ async def tache_affichage():
         if clients:
             ecran.menu(clients, index_client)
         else:
-            ecran.text("No device", "CENTER")
-        ecran.text(f"{dist}mm", "S")
+            ecran.text('No device', 'CENTER')
+        ecran.text(f'{dist}mm', 'S')
         ecran.show()
         await asyncio.sleep(0.1)
 
@@ -147,8 +147,8 @@ async def tache_boutons():
     """A et B changent de client ; MENU ne fait rien."""
     global index_client
     while True:
-        a = boutons.was_pressed("A")
-        b = boutons.was_pressed("B")
+        a = boutons.was_pressed('A')
+        b = boutons.was_pressed('B')
         if a and clients:
             index_client = (index_client + 1) % len(clients)
         if b and clients:

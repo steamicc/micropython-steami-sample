@@ -12,28 +12,28 @@ from steami_screen import WHITE
 
 def afficher_appui(bouton):
     ecran.clear()
-    ecran.title("BUTTON", WHITE)
-    ecran.text(bouton, "CENTER", WHITE)
+    ecran.title('BUTTON', WHITE)
+    ecran.text(bouton, 'CENTER', WHITE)
     ecran.show()
 
 
 async def menu_boutons():
     ecran.clear()
-    ecran.title("BUTTON", WHITE)
+    ecran.title('BUTTON', WHITE)
     ecran.show()
 
-    print("--- BUTTON ---")
+    print('--- BUTTON ---')
 
     while True:
         bouton = await attendre_bouton()
-        if bouton == "A":
-            print("A button pressed")
-            afficher_appui("A")
-        elif bouton == "B":
-            print("B button pressed")
-            afficher_appui("B")
-        elif bouton == "MENU":
-            print("Menu button pressed")
-            afficher_appui("MENU")
+        if bouton == 'A':
+            print('A button pressed')
+            afficher_appui('A')
+        elif bouton == 'B':
+            print('B button pressed')
+            afficher_appui('B')
+        elif bouton == 'MENU':
+            print('Menu button pressed')
+            afficher_appui('MENU')
             await asyncio.sleep_ms(500)
             break

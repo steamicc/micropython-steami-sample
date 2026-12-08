@@ -32,18 +32,18 @@ ecran = Screen()
 ecran.begin()  # en premier : l'image prend beaucoup de mémoire
 batterie = Battery()
 if not batterie.begin():
-    print("No battery gauge:", batterie.error())
+    print('No battery gauge:', batterie.error())
     ecran.clear()
-    ecran.title("BATTERY")
-    ecran.subtitle("No battery gauge", batterie.error())
+    ecran.title('BATTERY')
+    ecran.subtitle('No battery gauge', batterie.error())
     ecran.show()
     while True:
         sleep(1)
 temperature = Temperature()
 humidite = Humidity()
 
-temp = float("nan")  # dernières valeurs lues
-hum = float("nan")
+temp = float('nan')  # dernières valeurs lues
+hum = float('nan')
 
 
 def attendre(ms, lire_temp, lire_hum):
@@ -74,38 +74,38 @@ def mesurer_moyenne(lire_temp, lire_hum):
 
 
 while True:
-    print("================================")
+    print('================================')
 
     # 1. Capteur au repos
     repos = mesurer_moyenne(False, False)
-    print(f"Consommation capteur OFF: {repos:.2f} mA")
+    print(f'Consommation capteur OFF: {repos:.2f} mA')
     sleep(1)
 
     # 2. Température seule
     conso_temp = mesurer_moyenne(True, False)
-    print(f"Temp: {temp:.1f}C, consommation TEMP: {conso_temp:.2f} mA")
+    print(f'Temp: {temp:.1f}C, consommation TEMP: {conso_temp:.2f} mA')
     sleep(1)
 
     # 3. Humidité seule
     conso_hum = mesurer_moyenne(False, True)
-    print(f"Hum: {hum:.1f}%, consommation HUM: {conso_hum:.2f} mA")
+    print(f'Hum: {hum:.1f}%, consommation HUM: {conso_hum:.2f} mA')
     sleep(1)
 
     # 4. Température et humidité
     conso_both = mesurer_moyenne(True, True)
-    print(f"Temp: {temp:.1f}C, Hum: {hum:.1f}%, consommation BOTH: {conso_both:.2f} mA")
+    print(f'Temp: {temp:.1f}C, Hum: {hum:.1f}%, consommation BOTH: {conso_both:.2f} mA')
 
     ecran.clear()
     show_lines(
         ecran,
         [
-            "Consommation",
-            f"OFF : {repos:.1f} mA",
-            f"TEMP: {conso_temp:.1f} mA",
-            f"HUM : {conso_hum:.1f} mA",
-            f"BOTH: {conso_both:.1f} mA",
-            f"T:{temp:.1f}C",
-            f"H:{hum:.1f}%",
+            'Consommation',
+            f'OFF : {repos:.1f} mA',
+            f'TEMP: {conso_temp:.1f} mA',
+            f'HUM : {conso_hum:.1f} mA',
+            f'BOTH: {conso_both:.1f} mA',
+            f'T:{temp:.1f}C',
+            f'H:{hum:.1f}%',
         ],
     )
     ecran.show()

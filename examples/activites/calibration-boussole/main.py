@@ -58,8 +58,8 @@ def afficher(lignes):
 
 magneto = Steami.lis2mdl()  # le pilote partagé, sans la calibration enregistrée
 if magneto is None:
-    print("Pas de magnétomètre : le LIS2MDL ne répond pas.")
-    afficher(["Pas de", "magnetometre"])
+    print('Pas de magnétomètre : le LIS2MDL ne répond pas.')
+    afficher(['Pas de', 'magnetometre'])
     while True:
         sleep_ms(1000)
 
@@ -68,9 +68,9 @@ enregistree = config.get_magnetometer_calibration() if config is not None else N
 if enregistree is None:
     print("Aucune calibration de la boussole n'est enregistrée sur la carte.")
 else:
-    print("Une calibration de la boussole est enregistrée sur la carte.")
+    print('Une calibration de la boussole est enregistrée sur la carte.')
     print("Ce programme ne l'applique pas : il mesure le capteur seul.")
-    afficher(["Calibration", "enregistree", "non appliquee"])
+    afficher(['Calibration', 'enregistree', 'non appliquee'])
     sleep_ms(2000)
 
 
@@ -89,8 +89,8 @@ def cap(x, y):
 
 def enregistrer():
     """Minimums et maximums de x, y, z pendant DUREE_MS ; None si le capteur ne répond plus."""
-    minimum = [float("inf")] * 3
-    maximum = [float("-inf")] * 3
+    minimum = [float('inf')] * 3
+    maximum = [float('-inf')] * 3
     debut = ticks_ms()
     while ticks_diff(ticks_ms(), debut) < DUREE_MS:
         champ = lire()
@@ -100,43 +100,43 @@ def enregistrer():
             minimum[axe] = min(minimum[axe], champ[axe])
             maximum[axe] = max(maximum[axe], champ[axe])
         reste = (DUREE_MS - ticks_diff(ticks_ms(), debut)) // 1000 + 1
-        afficher(["Tourner", "la carte", "{} s".format(reste)])
+        afficher(['Tourner', 'la carte', '{} s'.format(reste)])
         sleep_ms(50)
     return minimum, maximum
 
 
 centre = None
 intensite_min = intensite_max = None
-afficher(["Boussole", "A : calibrer"])
-print("Appuyer sur A, puis tourner lentement la carte à plat pendant 15 s.")
+afficher(['Boussole', 'A : calibrer'])
+print('Appuyer sur A, puis tourner lentement la carte à plat pendant 15 s.')
 
 while True:
-    if boutons.was_pressed("A"):
+    if boutons.was_pressed('A'):
         resultat = enregistrer()
         if resultat is None:
-            print("Le magnétomètre ne répond plus.")
-            afficher(["Mesure", "impossible"])
+            print('Le magnétomètre ne répond plus.')
+            afficher(['Mesure', 'impossible'])
             sleep_ms(2000)
             continue
         minimum, maximum = resultat
         cx = center(minimum[0], maximum[0], ETENDUE_MIN_UT)
         cy = center(minimum[1], maximum[1], ETENDUE_MIN_UT)
-        for axe, nom in enumerate("xyz"):
+        for axe, nom in enumerate('xyz'):
             print(
-                "{} : min {:.1f} max {:.1f} µT, demi-axe {:.1f} µT".format(
+                '{} : min {:.1f} max {:.1f} µT, demi-axe {:.1f} µT'.format(
                     nom, minimum[axe], maximum[axe], (maximum[axe] - minimum[axe]) / 2
                 )
             )
         if cx is None or cy is None:
             # L'ancienne correction est abandonnée : le message reste à l'écran jusqu'à A.
             centre = None
-            print("Pas assez tourné : faire au moins un tour complet, à plat, puis A.")
-            afficher(["Tourner", "davantage", "A : recommencer"])
+            print('Pas assez tourné : faire au moins un tour complet, à plat, puis A.')
+            afficher(['Tourner', 'davantage', 'A : recommencer'])
             continue
         centre = (cx, cy)
         intensite_min = intensite_max = None
-        print("Centre (écart à corriger) : x={:.1f} y={:.1f} µT".format(cx, cy))
-        afficher(["Centre (uT)", "x " + number(cx, 1), "y " + number(cy, 1)])
+        print('Centre (écart à corriger) : x={:.1f} y={:.1f} µT'.format(cx, cy))
+        afficher(['Centre (uT)', 'x ' + number(cx, 1), 'y ' + number(cy, 1)])
         sleep_ms(3000)
 
     if centre is not None:
@@ -150,10 +150,10 @@ while True:
             intensite_max = max(intensite_max, intensite)
             afficher(
                 [
-                    "Brut {:d}".format(round(cap(champ[0], champ[1])) % 360),
-                    "Corrige {:d}".format(round(cap(x, y)) % 360),
-                    "{:.1f} uT".format(intensite),
-                    "{:.0f} a {:.0f}".format(intensite_min, intensite_max),
+                    'Brut {:d}'.format(round(cap(champ[0], champ[1])) % 360),
+                    'Corrige {:d}'.format(round(cap(x, y)) % 360),
+                    '{:.1f} uT'.format(intensite),
+                    '{:.0f} a {:.0f}'.format(intensite_min, intensite_max),
                 ]
             )
     sleep_ms(200)

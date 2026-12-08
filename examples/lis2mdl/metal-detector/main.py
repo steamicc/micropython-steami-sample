@@ -37,7 +37,7 @@ def faire_barre(valeur, valeur_max, largeur=20):
     """Construit une barre de texte pour l'intensité de l'alerte."""
     bornee = min(max(valeur, 0.0), valeur_max)
     remplie = int((bornee / valeur_max) * largeur)
-    return "#" * remplie + "-" * (largeur - remplie)
+    return '#' * remplie + '-' * (largeur - remplie)
 
 
 def bip_alerte(ecart_ut):
@@ -51,8 +51,8 @@ def bip_alerte(ecart_ut):
 
 capteur = LIS2MDL(Steami.i2c())
 
-print("Exemple de détecteur de métaux LIS2MDL")
-print("Garder la carte loin de tout métal pendant la mesure de référence.")
+print('Exemple de détecteur de métaux LIS2MDL')
+print('Garder la carte loin de tout métal pendant la mesure de référence.')
 print()
 
 valeurs_reference = []
@@ -62,9 +62,9 @@ for _ in range(MESURES_REFERENCE):
 
 reference_ut = sum(valeurs_reference) / len(valeurs_reference)
 
-print("Intensité de référence : {:.2f} uT".format(reference_ut))
-print("Approcher un objet métallique du capteur.")
-print("Ctrl-C pour arrêter.")
+print('Intensité de référence : {:.2f} uT'.format(reference_ut))
+print('Approcher un objet métallique du capteur.')
+print('Ctrl-C pour arrêter.')
 print()
 
 while True:
@@ -74,7 +74,7 @@ while True:
 
     if ecart_ut >= ECART_ALERTE_MIN_UT:
         print(
-            "ALERTE  |B|={:.2f} uT  ecart={:.2f} uT  [{}]".format(
+            'ALERTE  |B|={:.2f} uT  ecart={:.2f} uT  [{}]'.format(
                 norme_ut,
                 ecart_ut,
                 barre,
@@ -83,7 +83,7 @@ while True:
         bip_alerte(ecart_ut)
     else:
         print(
-            "CALME   |B|={:.2f} uT  ecart={:.2f} uT  [{}]".format(
+            'CALME   |B|={:.2f} uT  ecart={:.2f} uT  [{}]'.format(
                 norme_ut,
                 ecart_ut,
                 barre,

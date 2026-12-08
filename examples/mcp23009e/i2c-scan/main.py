@@ -26,57 +26,57 @@ from mcp23009e.const import MCP23009_I2C_ADDR
 from steami import Steami
 
 # Maintient l'expandeur à zéro pendant une seconde, puis le relâche.
-reset = Pin("RST_EXPANDER")
+reset = Pin('RST_EXPANDER')
 reset.init(Pin.OUT)
 reset.value(0)
 sleep(1)
 reset.value(1)
 
 
-print("=" * 60)
-print("Scanner I2C - recherche de composants")
-print("=" * 60)
+print('=' * 60)
+print('Scanner I2C - recherche de composants')
+print('=' * 60)
 print()
 
 # (nom, nom du bus, broches) des deux bus de la carte
 bus = [
-    ("interne", "I2CINT", "SDA=PB9 SCL=PB8"),
-    ("externe", "I2CEXT", "SDA=PC1 SCL=PC0"),
+    ('interne', 'I2CINT', 'SDA=PB9 SCL=PB8'),
+    ('externe', 'I2CEXT', 'SDA=PC1 SCL=PC0'),
 ]
 
 for nom, id_bus, broches in bus:
     try:
-        print(f"Scan du bus I2C {nom}...")
-        i2c = Steami.i2c() if id_bus == "I2CINT" else I2C(id_bus)
+        print(f'Scan du bus I2C {nom}...')
+        i2c = Steami.i2c() if id_bus == 'I2CINT' else I2C(id_bus)
 
-        print(f"  Configuration : {broches}")
+        print(f'  Configuration : {broches}')
 
         # Scanne toutes les adresses de 0x08 à 0x77
         composants = i2c.scan()
 
         if composants:
-            print(f"  ✓ {len(composants)} composant(s) trouvé(s) :")
+            print(f'  ✓ {len(composants)} composant(s) trouvé(s) :')
             for adresse in composants:
-                print(f"    - 0x{adresse:02X} (décimal : {adresse})")
+                print(f'    - 0x{adresse:02X} (décimal : {adresse})')
 
                 if adresse == MCP23009_I2C_ADDR:
-                    print("      → Peut être le MCP23009E (adresse par défaut)")
+                    print('      → Peut être le MCP23009E (adresse par défaut)')
                 elif adresse in range(0x20, 0x28):
-                    print("      → Peut être un MCP23xxx")
+                    print('      → Peut être un MCP23xxx')
         else:
-            print(f"  ✗ Aucun composant trouvé sur le bus {nom}")
+            print(f'  ✗ Aucun composant trouvé sur le bus {nom}')
 
         print()
 
     except Exception as e:
-        print(f"  ✗ Erreur pendant le scan du bus {nom} : {e}")
+        print(f'  ✗ Erreur pendant le scan du bus {nom} : {e}')
         print()
 
-print("=" * 60)
-print("Scan terminé !")
+print('=' * 60)
+print('Scan terminé !')
 print()
-print("Remarques :")
+print('Remarques :')
 print("  - L'adresse par défaut du MCP23009E est 0x20 (décimal 32)")
-print("  - Les MCP23xxx standard utilisent 0x20 à 0x27")
+print('  - Les MCP23xxx standard utilisent 0x20 à 0x27')
 print("  - Vérifier l'adresse sur le schéma de la carte")
-print("=" * 60)
+print('=' * 60)

@@ -60,16 +60,16 @@ PAUSE_MS = 1000
 def verdict_confort(temp, hum, pres):
     """Rend un couple (texte, couleur) qui décrit le confort dans la pièce."""
     if TEMP_MIN <= temp <= TEMP_MAX and HUM_MIN <= hum <= HUM_MAX and PRES_MIN <= pres <= PRES_MAX:
-        return "IDEAL", GREEN
+        return 'IDEAL', GREEN
     if temp > 30 or hum > 75:
-        return "CHAUD", RED
+        return 'CHAUD', RED
     if temp < 15 or hum < 25:
-        return "FROID", GRAY
+        return 'FROID', GRAY
     if pres < PRES_MIN:
-        return "P BASSE", GRAY
+        return 'P BASSE', GRAY
     if pres > PRES_MAX:
-        return "P HAUTE", LIGHT
-    return "OK", WHITE
+        return 'P HAUTE', LIGHT
+    return 'OK', WHITE
 
 
 def dessiner(temp, hum, pres):
@@ -78,10 +78,10 @@ def dessiner(temp, hum, pres):
 
     ecran.clear()
     ecran.gauge(int(temp), min_val=0, max_val=50, color=couleur)
-    ecran.title("CLIMAT")
-    ecran.value("{:.1f}".format(temp), unit="C")
+    ecran.title('CLIMAT')
+    ecran.value('{:.1f}'.format(temp), unit='C')
     ecran.subtitle(
-        "H:{:.0f}%  P:{:.0f}hPa".format(hum, pres),
+        'H:{:.0f}%  P:{:.0f}hPa'.format(hum, pres),
         texte,
     )
     ecran.show()
@@ -90,15 +90,15 @@ def dessiner(temp, hum, pres):
 def dessiner_absence():
     """Dessine une image quand un capteur ne donne pas de mesure."""
     ecran.clear()
-    ecran.title("CLIMAT")
-    ecran.value("--", unit="C")
-    ecran.subtitle("pas de mesure")
+    ecran.title('CLIMAT')
+    ecran.value('--', unit='C')
+    ecran.subtitle('pas de mesure')
     ecran.show()
 
 
 # --- Boucle principale ---
-print("Station climat démarrée")
-print("Ctrl-C pour arrêter.")
+print('Station climat démarrée')
+print('Ctrl-C pour arrêter.')
 
 try:
     while True:
@@ -110,11 +110,11 @@ try:
             dessiner_absence()
         else:
             hum = max(0.0, min(100.0, hum))
-            print("T:{:.1f}C  H:{:.1f}%  P:{:.0f}hPa".format(temp, hum, pres))
+            print('T:{:.1f}C  H:{:.1f}%  P:{:.0f}hPa'.format(temp, hum, pres))
             dessiner(temp, hum, pres)
         sleep_ms(PAUSE_MS)
 except KeyboardInterrupt:
-    print("\nStation climat arrêtée.")
+    print('\nStation climat arrêtée.')
 finally:
     ecran.clear()
     ecran.show()

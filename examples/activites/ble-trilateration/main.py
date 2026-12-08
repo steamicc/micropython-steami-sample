@@ -70,13 +70,13 @@ ecran.begin()
 import aioble  # noqa: E402
 
 # === Noms des balises ===
-NOMS_BALISES = ["Beacon_M1", "Beacon_M2", "Beacon_M3"]
+NOMS_BALISES = ['Beacon_M1', 'Beacon_M2', 'Beacon_M3']
 
 # === Positions des balises en cm (mesurées sur place) ===
 POSITION_BALISES = {
-    "Beacon_M1": (0, 0),
-    "Beacon_M2": (420, 0),
-    "Beacon_M3": (330, 278),
+    'Beacon_M1': (0, 0),
+    'Beacon_M2': (420, 0),
+    'Beacon_M3': (330, 278),
 }
 
 # === Centre du triangle (cm) ===
@@ -91,17 +91,17 @@ RSSI_MAX_AGE_MS = 3000
 # === Étalonnage de l'affaiblissement (mesuré sur place) ===
 # RSSI_REF : RSSI à 1 mètre
 RSSI_REF = {
-    "Beacon_M1": -75,
-    "Beacon_M2": -75,
-    "Beacon_M3": -80,
+    'Beacon_M1': -75,
+    'Beacon_M2': -75,
+    'Beacon_M3': -80,
 }
 
 # Exposant d'affaiblissement n, tiré des mesures à 1 m et à 2 m :
 #   n = (RSSI_ref - RSSI_2m) / (10 * log10(2))
 EXPOSANT_N = {
-    "Beacon_M1": 3.99,
-    "Beacon_M2": 4.32,
-    "Beacon_M3": 2.66,
+    'Beacon_M1': 3.99,
+    'Beacon_M2': 4.32,
+    'Beacon_M3': 2.66,
 }
 
 # === Limite des distances ===
@@ -185,18 +185,18 @@ def choisir(titre, elements):
         ecran.clear()
         ecran.title(titre)
         ecran.menu(elements, selected=choix)
-        ecran.subtitle("UP/DOWN: nav", "RIGHT: OK")
+        ecran.subtitle('UP/DOWN: nav', 'RIGHT: OK')
         ecran.show()
 
         sleep_ms(150)
-        if boutons.is_pressed("UP"):
-            attendre_relache("UP")
+        if boutons.is_pressed('UP'):
+            attendre_relache('UP')
             choix = (choix - 1) % len(elements)
-        elif boutons.is_pressed("DOWN"):
-            attendre_relache("DOWN")
+        elif boutons.is_pressed('DOWN'):
+            attendre_relache('DOWN')
             choix = (choix + 1) % len(elements)
-        elif boutons.is_pressed("RIGHT"):
-            attendre_relache("RIGHT")
+        elif boutons.is_pressed('RIGHT'):
+            attendre_relache('RIGHT')
             return choix
 
 
@@ -307,7 +307,7 @@ def monde_vers_ecran(x, y):
 async def tache_ble_balise(nom_balise):
     """Annonce Beacon_Mx jusqu'à l'arrêt."""
     trame = construire_trame(nom_balise)
-    print(f"Beacon mode: advertising as {nom_balise}")
+    print(f'Beacon mode: advertising as {nom_balise}')
     while not arret:
         try:
             await aioble.advertise(
@@ -324,8 +324,8 @@ async def tache_affichage_balise(nom_balise):
     """Montre l'état de la balise à l'écran jusqu'à l'arrêt."""
     while not arret:
         ecran.clear()
-        ecran.title("BEACON")
-        ecran.subtitle(nom_balise, "Broadcasting", "LEFT: menu")
+        ecran.title('BEACON')
+        ecran.subtitle(nom_balise, 'Broadcasting', 'LEFT: menu')
         ecran.show()
         await asyncio.sleep_ms(1000)
 
@@ -334,8 +334,8 @@ async def tache_bouton_balise():
     """Attend LEFT pour quitter le mode balise."""
     global arret
     while not arret:
-        if boutons.is_pressed("LEFT"):
-            await attendre_relache_async("LEFT")
+        if boutons.is_pressed('LEFT'):
+            await attendre_relache_async('LEFT')
             arret = True
             return
         await asyncio.sleep_ms(100)
@@ -374,8 +374,8 @@ async def tache_affichage_mobile():
     nombre_tours = 0
 
     while not arret:
-        if boutons.is_pressed("LEFT"):
-            await attendre_relache_async("LEFT")
+        if boutons.is_pressed('LEFT'):
+            await attendre_relache_async('LEFT')
             arret = True
             break
 
@@ -384,7 +384,7 @@ async def tache_affichage_mobile():
         rssi = rssi_recents()
         nombre_tours += 1
         if nombre_tours % 5 == 0:
-            print("RSSI:", rssi)
+            print('RSSI:', rssi)
 
         # Distances d'après le RSSI lissé
         distances = {
@@ -426,11 +426,11 @@ async def tache_affichage_mobile():
         # Distances en bas
         if distances:
             morceaux = [
-                f"{nom[-2:]}:{int(distances[nom])}cm" for nom in NOMS_BALISES if nom in distances
+                f'{nom[-2:]}:{int(distances[nom])}cm' for nom in NOMS_BALISES if nom in distances
             ]
             ecran.subtitle(*morceaux)
         else:
-            ecran.subtitle("Scanning...", "LEFT: menu")
+            ecran.subtitle('Scanning...', 'LEFT: menu')
 
         ecran.show()
         await asyncio.sleep_ms(200)
@@ -452,34 +452,34 @@ while True:
     arret = False
     historique_rssi = {nom: [] for nom in NOMS_BALISES}
 
-    if choisir("SELECT MODE", ["MOBILE", "BEACON"]) == 1:
-        nom_balise = NOMS_BALISES[choisir("PICK BEACON", NOMS_BALISES)]
+    if choisir('SELECT MODE', ['MOBILE', 'BEACON']) == 1:
+        nom_balise = NOMS_BALISES[choisir('PICK BEACON', NOMS_BALISES)]
 
         ecran.clear()
-        ecran.title("BEACON")
-        ecran.subtitle(nom_balise, "Starting...")
+        ecran.title('BEACON')
+        ecran.subtitle(nom_balise, 'Starting...')
         ecran.show()
         sleep_ms(500)
 
         asyncio.run(lancer_balise(nom_balise))
 
         ecran.clear()
-        ecran.title("STOPPED")
-        ecran.subtitle("Back to menu")
+        ecran.title('STOPPED')
+        ecran.subtitle('Back to menu')
         ecran.show()
         sleep_ms(1000)
 
     else:
         ecran.clear()
-        ecran.title("TRILATERATION")
-        ecran.subtitle("Scanning...", "LEFT: menu")
+        ecran.title('TRILATERATION')
+        ecran.subtitle('Scanning...', 'LEFT: menu')
         ecran.show()
         sleep_ms(500)
 
         asyncio.run(lancer_mobile())
 
         ecran.clear()
-        ecran.title("STOPPED")
-        ecran.subtitle("Back to menu")
+        ecran.title('STOPPED')
+        ecran.subtitle('Back to menu')
         ecran.show()
         sleep_ms(1000)

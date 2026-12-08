@@ -25,13 +25,13 @@ SEUIL_MM = 200
 
 distance = Distance()
 if not distance.begin():
-    print("VL53L1X absent :", distance.error())  # un SystemExit n'afficherait rien
+    print('VL53L1X absent :', distance.error())  # un SystemExit n'afficherait rien
     raise SystemExit
 
 try:
     while True:
         mesure = distance.read()
-        print("Distance : {} mm".format(mesure))
+        print('Distance : {} mm'.format(mesure))
 
         # Mesure négative : le capteur ne voit rien à portée, ce n'est pas un objet à 0 mm.
         if 0 < mesure < SEUIL_MM:

@@ -27,10 +27,10 @@ while True:
     a = accelerometre.read()
     r = gyroscope.read()
     print(
-        "a = {:+.2f} {:+.2f} {:+.2f} g   rotation = {:+.0f} {:+.0f} {:+.0f} °/s".format(
+        'a = {:+.2f} {:+.2f} {:+.2f} g   rotation = {:+.0f} {:+.0f} {:+.0f} °/s'.format(
             a.x, a.y, a.z, r.x, r.y, r.z
         )
     )
     if accelerometre.is_shaken():
-        print("Secousse !")
+        print('Secousse !')
     sleep_ms(200)

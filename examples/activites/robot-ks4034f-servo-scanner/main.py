@@ -34,7 +34,7 @@ def scanner_environnement():
     """
     distances = {}
 
-    print("\n--- Scan en cours ---")
+    print('\n--- Scan en cours ---')
     for angle in SCAN_ANGLES:
         robot.set_servo_angle(angle)
         sleep(0.3)  # Attendre que le servo se positionne
@@ -43,8 +43,8 @@ def scanner_environnement():
         distances[angle] = distance
 
         # Visualisation simple
-        bars = "=" * min(distance // 2, 50)
-        print(f"  {angle:4d}°: {distance:3d}cm {bars}")
+        bars = '=' * min(distance // 2, 50)
+        print(f'  {angle:4d}°: {distance:3d}cm {bars}')
 
     # Retour au centre
     robot.set_servo_angle(0)
@@ -62,7 +62,7 @@ def meilleure_direction(distances):
     best_angle = max(distances, key=distances.get)
     best_distance = distances[best_angle]
 
-    print(f"\nMeilleure direction: {best_angle}° ({best_distance}cm)")
+    print(f'\nMeilleure direction: {best_angle}° ({best_distance}cm)')
 
     return best_angle, best_distance
 
@@ -73,7 +73,7 @@ def tourner_vers(target_angle):
     """
     if target_angle < -10:
         # Tourner à gauche
-        print(f"Tourner à gauche vers {target_angle}°")
+        print(f'Tourner à gauche vers {target_angle}°')
         turn_time = abs(target_angle) / 90  # Proportion de 90°
         robot.turn_left(50)
         sleep(turn_time)
@@ -81,7 +81,7 @@ def tourner_vers(target_angle):
 
     elif target_angle > 10:
         # Tourner à droite
-        print(f"Tourner à droite vers {target_angle}°")
+        print(f'Tourner à droite vers {target_angle}°')
         turn_time = abs(target_angle) / 90
         robot.turn_right(50)
         sleep(turn_time)
@@ -89,7 +89,7 @@ def tourner_vers(target_angle):
 
     else:
         # Continuer tout droit
-        print("Continuer tout droit")
+        print('Continuer tout droit')
 
 
 def main():
@@ -97,9 +97,9 @@ def main():
         print("Robot KS4034F introuvable (pas de réponse à l'adresse I2C 0x30)")
         return
 
-    print("Démonstration scanner ultrason")
-    print("Le robot scanne son environnement et évite les obstacles")
-    print("Appuyez sur Ctrl+C pour arrêter\n")
+    print('Démonstration scanner ultrason')
+    print('Le robot scanne son environnement et évite les obstacles')
+    print('Appuyez sur Ctrl+C pour arrêter\n')
 
     try:
         # Clignoter les LEDs pour indiquer le démarrage
@@ -114,9 +114,9 @@ def main():
         cycle = 0
         while True:
             cycle += 1
-            print(f"\n{'=' * 50}")
-            print(f"Cycle {cycle}")
-            print(f"{'=' * 50}")
+            print(f'\n{"=" * 50}')
+            print(f'Cycle {cycle}')
+            print(f'{"=" * 50}')
 
             # Scanner l'environnement
             distances = scanner_environnement()
@@ -127,8 +127,8 @@ def main():
             # Décider de l'action
             if best_distance < MIN_SAFE_DISTANCE:
                 # Tout est bloqué - reculer et rescanner
-                print(f"\nObstacles partout (< {MIN_SAFE_DISTANCE}cm)")
-                print("Action: Reculer et tourner")
+                print(f'\nObstacles partout (< {MIN_SAFE_DISTANCE}cm)')
+                print('Action: Reculer et tourner')
 
                 robot.set_led(LedCount.LEFT, LedState.ON)
                 robot.set_led(LedCount.RIGHT, LedState.ON)
@@ -144,7 +144,7 @@ def main():
 
             else:
                 # Voie dégagée - tourner vers la meilleure direction et avancer
-                print(f"\nVoie dégagée à {best_angle}°")
+                print(f'\nVoie dégagée à {best_angle}°')
 
                 # Indiquer la direction avec les LEDs
                 if best_angle < 0:
@@ -161,7 +161,7 @@ def main():
                 tourner_vers(best_angle)
 
                 # Avancer
-                print("Action: Avancer")
+                print('Action: Avancer')
                 robot.move_forward(40)
                 sleep(2)
                 robot.stop()
@@ -180,8 +180,8 @@ def main():
         robot.set_led(LedCount.LEFT, LedState.OFF)
         robot.set_led(LedCount.RIGHT, LedState.OFF)
         robot.cleanup()
-        print("Robot arrêté proprement")
+        print('Robot arrêté proprement')
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     main()

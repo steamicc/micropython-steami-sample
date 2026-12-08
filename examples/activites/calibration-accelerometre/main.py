@@ -53,7 +53,7 @@ def afficher(lignes):
 imu = Steami.ism330dl()  # le pilote partagé, sans la calibration enregistrée
 if imu is None:
     print("Pas d'accéléromètre : l'ISM330DL ne répond pas.")
-    afficher(["Pas", "d'accelerometre"])
+    afficher(['Pas', "d'accelerometre"])
     while True:
         sleep_ms(1000)
 
@@ -63,12 +63,12 @@ if enregistree is None:
     print("Aucune calibration de l'accéléromètre n'est enregistrée sur la carte.")
 else:
     print(
-        "Calibration enregistrée sur la carte : ox={:.3f} oy={:.3f} oz={:.3f} g.".format(
-            enregistree["ox"], enregistree["oy"], enregistree["oz"]
+        'Calibration enregistrée sur la carte : ox={:.3f} oy={:.3f} oz={:.3f} g.'.format(
+            enregistree['ox'], enregistree['oy'], enregistree['oz']
         )
     )
     print("Ce programme ne l'applique pas : il mesure le capteur seul.")
-    afficher(["Calibration", "enregistree", "non appliquee"])
+    afficher(['Calibration', 'enregistree', 'non appliquee'])
     sleep_ms(2000)
 
 
@@ -77,7 +77,7 @@ def lire():
     try:
         return imu.acceleration_g()
     except OSError:
-        nan = float("nan")
+        nan = float('nan')
         return (nan, nan, nan)
 
 
@@ -96,56 +96,56 @@ def valide(valeurs):
 
 ecart = None
 z_haut = None
-afficher(["A plat", "ecran en haut", "A : mesurer"])
-print("Poser la carte à plat, écran vers le haut, puis appuyer sur A.")
+afficher(['A plat', 'ecran en haut', 'A : mesurer'])
+print('Poser la carte à plat, écran vers le haut, puis appuyer sur A.')
 
 while True:
-    if boutons.was_pressed("A"):
-        afficher(["Mesure...", "ne pas bouger"])
+    if boutons.was_pressed('A'):
+        afficher(['Mesure...', 'ne pas bouger'])
         moyenne = mesurer()
         if not valide(moyenne):
             print("Mesure impossible : l'accéléromètre ne répond plus.")
-            afficher(["Mesure", "impossible"])
+            afficher(['Mesure', 'impossible'])
             sleep_ms(2000)
             continue
         ecart = tuple(moyenne[axe] - REFERENCE[axe] for axe in range(3))
         z_haut = moyenne[2]
-        print("Mesure (g)   : x={:.3f} y={:.3f} z={:.3f}".format(*moyenne))
-        print("Référence (g): x={:.3f} y={:.3f} z={:.3f}".format(*REFERENCE))
-        print("Écart (g)    : x={:.3f} y={:.3f} z={:.3f}".format(*ecart))
+        print('Mesure (g)   : x={:.3f} y={:.3f} z={:.3f}'.format(*moyenne))
+        print('Référence (g): x={:.3f} y={:.3f} z={:.3f}'.format(*REFERENCE))
+        print('Écart (g)    : x={:.3f} y={:.3f} z={:.3f}'.format(*ecart))
         afficher(
             [
-                "Ecart (g)",
-                "x " + number(ecart[0], 3),
-                "y " + number(ecart[1], 3),
-                "z " + number(ecart[2], 3),
+                'Ecart (g)',
+                'x ' + number(ecart[0], 3),
+                'y ' + number(ecart[1], 3),
+                'z ' + number(ecart[2], 3),
             ]
         )
         sleep_ms(3000)
 
-    if boutons.was_pressed("B"):
+    if boutons.was_pressed('B'):
         if z_haut is None:
             print("Mesurer d'abord la carte écran en haut (A).")
-            afficher(["Mesurer", "d'abord", "avec A"])
+            afficher(['Mesurer', "d'abord", 'avec A'])
             sleep_ms(3000)
             continue
-        afficher(["Ecran en bas", "Mesure...", "ne pas bouger"])
+        afficher(['Ecran en bas', 'Mesure...', 'ne pas bouger'])
         sleep_ms(2000)  # le temps de retourner la carte
         moyenne = mesurer()
         z_bas = moyenne[2]
         if z_bas != z_bas:  # nan
             print("Mesure impossible : l'accéléromètre ne répond plus.")
-            afficher(["Mesure", "impossible"])
+            afficher(['Mesure', 'impossible'])
         else:
-            print("Écran en bas : z={:.3f} g (référence {:.1f} g).".format(z_bas, REFERENCE_Z_BAS))
+            print('Écran en bas : z={:.3f} g (référence {:.1f} g).'.format(z_bas, REFERENCE_Z_BAS))
             resultat = two_point(z_haut, REFERENCE[2], z_bas, REFERENCE_Z_BAS, ECART_MIN_Z)
             if resultat is None:
-                print("Mesures trop proches : la carte était-elle bien retournée ?")
-                afficher(["Mesures", "trop proches"])
+                print('Mesures trop proches : la carte était-elle bien retournée ?')
+                afficher(['Mesures', 'trop proches'])
             else:
                 gain, decalage = resultat
-                print("Axe z : gain={:.4f} décalage={:.4f} g.".format(gain, decalage))
-                afficher(["Axe z", "gain {:.4f}".format(gain), "dec. " + number(decalage, 4)])
+                print('Axe z : gain={:.4f} décalage={:.4f} g.'.format(gain, decalage))
+                afficher(['Axe z', 'gain {:.4f}'.format(gain), 'dec. ' + number(decalage, 4)])
         sleep_ms(4000)
 
     if ecart is not None:
@@ -154,11 +154,11 @@ while True:
         if valide(corrigee):
             afficher(
                 [
-                    "Corrige (g)",
-                    "x " + number(corrigee[0], 3),
-                    "y " + number(corrigee[1], 3),
-                    "z " + number(corrigee[2], 3),
-                    "A : refaire",
+                    'Corrige (g)',
+                    'x ' + number(corrigee[0], 3),
+                    'y ' + number(corrigee[1], 3),
+                    'z ' + number(corrigee[2], 3),
+                    'A : refaire',
                 ]
             )
     sleep_ms(200)

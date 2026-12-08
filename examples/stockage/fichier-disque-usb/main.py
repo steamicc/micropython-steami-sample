@@ -25,12 +25,12 @@ from daplink_flash import DaplinkFlash
 from steami import Steami, Temperature
 
 fichier = DaplinkFlash(DaplinkBridge(Steami.i2c()))
-fichier.set_filename("TEMP", "CSV")  # TEMP.CSV sur le lecteur STEAMI
+fichier.set_filename('TEMP', 'CSV')  # TEMP.CSV sur le lecteur STEAMI
 
 temperature = Temperature()
-fichier.write_line("secondes;temperature")
+fichier.write_line('secondes;temperature')
 for seconde in range(30):
-    fichier.write_line("{};{:.2f}".format(seconde, temperature.read()))
+    fichier.write_line('{};{:.2f}'.format(seconde, temperature.read()))
     sleep(1)
 
-print("30 lignes ajoutées à TEMP.CSV")
+print('30 lignes ajoutées à TEMP.CSV')

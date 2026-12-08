@@ -37,7 +37,7 @@ ecran.begin()  # réserve l'image en mémoire, au début du programme
 # === Capteur ===
 distance = Distance()
 if not distance.begin():
-    print("VL53L1X absent :", distance.error())  # un SystemExit n'afficherait rien
+    print('VL53L1X absent :', distance.error())  # un SystemExit n'afficherait rien
     raise SystemExit
 
 
@@ -70,14 +70,14 @@ try:
         else:
             ecran.gauge(proximite, min_val=0, max_val=DISTANCE_MAX_MM, color=couleur)
 
-        ecran.title("RADAR")
+        ecran.title('RADAR')
 
         if proximite is None:
-            ecran.value("----", unit="mm")
-            ecran.subtitle("Hors de portée")
+            ecran.value('----', unit='mm')
+            ecran.subtitle('Hors de portée')
         else:
-            ecran.value(str(mesure), unit="mm")
-            ecran.subtitle("Proximité")
+            ecran.value(str(mesure), unit='mm')
+            ecran.subtitle('Proximité')
 
         ecran.show()
         sleep_ms(50)

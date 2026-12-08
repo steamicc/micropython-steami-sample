@@ -23,15 +23,15 @@ from steami_config import SteamiConfigSaveError
 
 config = Steami.config()
 if config is None:
-    print("Pas de zone de configuration : mettre à jour le DAPLink")
+    print('Pas de zone de configuration : mettre à jour le DAPLink')
 else:
-    config.board_name = "STeaMi-07"
+    config.board_name = 'STeaMi-07'
     for essai in range(3):
         try:
             config.save()
-            print("Enregistré")
+            print('Enregistré')
             break
         except SteamiConfigSaveError as erreur:
-            print("Échec :", erreur)
+            print('Échec :', erreur)
             if not erreur.zone_may_be_empty:
                 break  # la zone n'a pas été touchée : inutile de réessayer

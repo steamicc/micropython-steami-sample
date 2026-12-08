@@ -21,13 +21,13 @@ SCAN_MS = 1000  # ...puis écouter les relais 1 s
 
 def next_peripheral(name):
     """P1 envoie à P2, P2 à P3 et P3 à P1."""
-    peripherals = [n for n in NODES if n.startswith("STeaMi-P")]
+    peripherals = [n for n in NODES if n.startswith('STeaMi-P')]
     return peripherals[(peripherals.index(name) + 1) % len(peripherals)]
 
 
 async def ble_task(device_name, distance, leds, color):
     dst = next_peripheral(device_name)
-    print(f"Peripheral {device_name} active, sends to {dst}")
+    print(f'Peripheral {device_name} active, sends to {dst}')
     # Départ aléatoire : après un redémarrage, les relais ignoreraient un départ à 0
     # tant qu'il n'a pas rattrapé le dernier numéro qu'ils ont vu.
     seq = random.getrandbits(8)
@@ -46,7 +46,7 @@ async def ble_task(device_name, distance, leds, color):
             )
         except asyncio.TimeoutError:
             pass  # Fin normale d'une annonce non connectable
-        print(f"{device_name} sent {mm} mm to {dst} (seq {seq})")
+        print(f'{device_name} sent {mm} mm to {dst} (seq {seq})')
 
         # === Recevoir les messages adressés à ce périphérique ===
         async with aioble.scan(
@@ -54,7 +54,7 @@ async def ble_task(device_name, distance, leds, color):
         ) as scanner:
             async for result in scanner:
                 name = result.name()
-                if not name or not name.startswith("STeaMi-R"):
+                if not name or not name.startswith('STeaMi-R'):
                     continue
                 message = decode(result.adv_data)
                 if not message:
@@ -66,14 +66,14 @@ async def ble_task(device_name, distance, leds, color):
                     leds.on(color)
                 else:
                     leds.off(color)
-                print(f"{device_name} received {value} mm from {src} via {name} ({hop} hops)")
+                print(f'{device_name} received {value} mm from {src} via {name} ({hop} hops)')
 
 
 async def display_task(screen, name):
     while True:
         screen.clear()
         # Deux lignes centrées sur l'écran, séparées d'une hauteur de texte plus une marge
-        label = "Peripheral node"
+        label = 'Peripheral node'
         step = screen.text_height() + screen.u(2)
         y = (screen.height - step - screen.text_height()) // 2
         screen.text(label, ((screen.width - len(label) * 8) // 2, y))

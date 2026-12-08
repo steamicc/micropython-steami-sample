@@ -21,21 +21,21 @@ import micropython
 from steami import Screen
 
 gc.collect()
-print("Tas pour les objets :", gc.mem_free() + gc.mem_alloc(), "octets")
-print("Libre au départ :", gc.mem_free(), "octets")
+print('Tas pour les objets :', gc.mem_free() + gc.mem_alloc(), 'octets')
+print('Libre au départ :', gc.mem_free(), 'octets')
 
 screen = Screen()
 screen.begin()  # réserve l'image de l'écran avant le reste du programme
 gc.collect()
-print("Écran :", screen.chip(), screen.width, "x", screen.height)
-print("État :", screen.error() or "OK")
-print("Libre après l'écran :", gc.mem_free(), "octets")
+print('Écran :', screen.chip(), screen.width, 'x', screen.height)
+print('État :', screen.error() or 'OK')
+print("Libre après l'écran :", gc.mem_free(), 'octets')
 
 from steami import Temperature  # noqa: E402
 
 temperature = Temperature()
-print("Température :", temperature.read(), "°C")
+print('Température :', temperature.read(), '°C')
 gc.collect()
-print("Libre après Temperature :", gc.mem_free(), "octets")
+print('Libre après Temperature :', gc.mem_free(), 'octets')
 
 micropython.mem_info()

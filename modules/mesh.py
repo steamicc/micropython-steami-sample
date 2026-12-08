@@ -27,19 +27,19 @@ et Arduino peuvent se mélanger dans un même maillage.
 import struct
 
 NODES = (
-    "STeaMi-P1",
-    "STeaMi-P2",
-    "STeaMi-P3",
-    "STeaMi-R1",
-    "STeaMi-R2",
-    "STeaMi-R3",
+    'STeaMi-P1',
+    'STeaMi-P2',
+    'STeaMi-P3',
+    'STeaMi-R1',
+    'STeaMi-R2',
+    'STeaMi-R3',
 )
 
 KEY = 0x5A  # Clé XOR commune : masque les données, mais ce n'est pas un vrai chiffrement
 COMPANY_ID = 0xFFFF  # Réservé par le Bluetooth SIG aux essais et aux prototypes
 MAX_HOPS = 3  # Un relais abandonne un message déjà passé par 3 relais
 
-_MESSAGE = "<BBBBh"
+_MESSAGE = '<BBBBh'
 
 
 def xor_encrypt(data):
@@ -54,7 +54,7 @@ def encode(name, src, dst, seq, hop, value):
     mais garde src, pour que les autres reconnaissent un doublon.
     """
     message = struct.pack(_MESSAGE, NODES.index(src), NODES.index(dst), seq & 0xFF, hop, value)
-    man_data = struct.pack("<H", COMPANY_ID) + xor_encrypt(message)
+    man_data = struct.pack('<H', COMPANY_ID) + xor_encrypt(message)
     name = name.encode()
     payload = bytearray()
     payload += bytes((2, 0x01, 0x06))  # Flags : LE General Discoverable
@@ -74,7 +74,7 @@ def decode(adv_data):
             break
         if adv_data[i + 1] == 0xFF:
             man_data = bytes(adv_data[i + 2 : i + 1 + length])
-            if len(man_data) != 8 or struct.unpack("<H", man_data[:2])[0] != COMPANY_ID:
+            if len(man_data) != 8 or struct.unpack('<H', man_data[:2])[0] != COMPANY_ID:
                 return None
             src, dst, seq, hop, value = struct.unpack(_MESSAGE, xor_encrypt(man_data[2:]))
             if src >= len(NODES) or dst >= len(NODES):

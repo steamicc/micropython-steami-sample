@@ -7,7 +7,7 @@ import importlib.util
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-spec = importlib.util.spec_from_file_location("show_lines", ROOT / "modules" / "show_lines.py")
+spec = importlib.util.spec_from_file_location('show_lines', ROOT / 'modules' / 'show_lines.py')
 assert spec and spec.loader
 show_lines = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(show_lines)
@@ -41,16 +41,16 @@ class FakeScreen:
 
 def test_lines_are_centred_and_stacked() -> None:
     screen = FakeScreen()
-    show_lines.show_lines(screen, ["ab", "cdef"])
+    show_lines.show_lines(screen, ['ab', 'cdef'])
     (t1, (x1, y1)), (t2, (x2, y2)) = screen.drawn
-    assert (t1, t2) == ("ab", "cdef")
+    assert (t1, t2) == ('ab', 'cdef')
     assert x1 == (128 - 16) // 2
     assert x2 == (128 - 32) // 2
     assert y2 > y1
 
 
 def test_gap_shrinks_until_the_lines_fit_the_circle() -> None:
-    wide = ["x" * 15] * 8  # too wide and too high for the circle at gap 2
+    wide = ['x' * 15] * 8  # too wide and too high for the circle at gap 2
     screen = FakeScreen()
     show_lines.show_lines(screen, wide, gap=2)
     ys = [at[1] for _, at in screen.drawn]

@@ -51,7 +51,7 @@ PAUSE_SCAN_S = 0.1
 MAX_MESURES = 100  # mesures gardées par capteur
 MAX_CAPTEURS = 8  # capteurs gardés en mémoire
 
-GRANDEURS = ["temperature", "humidity", "batteryLevel", "batteryPercentage"]
+GRANDEURS = ['temperature', 'humidity', 'batteryLevel', 'batteryPercentage']
 # Noms BLE des capteurs à suivre ; vide : tous les thermomètres lisibles
 CAPTEURS_SUIVIS = []
 
@@ -71,10 +71,10 @@ def garder(adresse, m):
 
     mesures[adresse].append(
         {
-            "temperature": m["temperature"],
-            "humidity": m["humidity"],
-            "batteryLevel": m["voltage"],  # en volts
-            "batteryPercentage": m["battery"],  # en %
+            'temperature': m['temperature'],
+            'humidity': m['humidity'],
+            'batteryLevel': m['voltage'],  # en volts
+            'batteryPercentage': m['battery'],  # en %
         }
     )
 
@@ -82,15 +82,15 @@ def garder(adresse, m):
         mesures[adresse].pop(0)
 
     print(
-        "-> {}: {} C, {} %, battery {} %".format(
-            noms_capteurs.get(adresse, adresse), m["temperature"], m["humidity"], m["battery"]
+        '-> {}: {} C, {} %, battery {} %'.format(
+            noms_capteurs.get(adresse, adresse), m['temperature'], m['humidity'], m['battery']
         )
     )
 
 
 async def tache_scan():
     """Écoute les annonces et garde les mesures des capteurs lisibles."""
-    print("---Starting Scan---")
+    print('---Starting Scan---')
     while True:
         async with aioble.scan(
             DUREE_SCAN_MS, interval_us=INTERVALLE_SCAN_US, window_us=FENETRE_SCAN_US, active=True
@@ -99,9 +99,9 @@ async def tache_scan():
                 # La donnée de service des formats pvvx est dans l'annonce ; le nom BLE
                 # peut n'arriver que dans la réponse de scan.
                 m = decode(resultat.adv_data) or decode(resultat.resp_data)
-                if m is None or m["format"] == "mibeacon":
+                if m is None or m['format'] == 'mibeacon':
                     continue
-                adresse = m["mac"] or resultat.device.addr_hex().upper()
+                adresse = m['mac'] or resultat.device.addr_hex().upper()
                 nom = resultat.name()
                 if nom:
                     noms_capteurs[adresse] = nom
@@ -126,14 +126,14 @@ async def tache_affichage():
         ecran.clear()
 
         if not mesures:
-            ecran.text("Scanning ...", "CENTER")
+            ecran.text('Scanning ...', 'CENTER')
             ecran.show()
             await asyncio.sleep(2)
             continue
 
         # Rang du capteur choisi
         nb_capteurs = len(mesures)
-        ecran.text(f"{index_capteur + 1}/{nb_capteurs}", "N")
+        ecran.text(f'{index_capteur + 1}/{nb_capteurs}', 'N')
 
         # Nom du capteur choisi
         adresse = list(mesures.keys())[index_capteur]
@@ -167,9 +167,9 @@ async def tache_affichage():
 
         # Minimum et maximum
         ecran.line(0, u(78), ecran.width - 1, u(78), DARK)
-        for fmt in ("{:.2f}", "{:.1f}", "{:.0f}"):  # moins de décimales si trop large
-            texte_min = fmt.format(mini) + " <"
-            texte_max = "> " + fmt.format(maxi)
+        for fmt in ('{:.2f}', '{:.1f}', '{:.0f}'):  # moins de décimales si trop large
+            texte_min = fmt.format(mini) + ' <'
+            texte_max = '> ' + fmt.format(maxi)
             if (len(texte_min) + len(texte_max)) * 8 + 4 <= ecran.width - 2 * u(6):
                 break
         hauteur_ligne = ecran.text_height() + u(2)  # une ligne + marge
@@ -180,19 +180,19 @@ async def tache_affichage():
 
         # Dernière valeur reçue
         if valeurs:
-            if grandeur == "temperature":
-                unite = "C"
-            elif grandeur == "batteryLevel":
-                unite = "V"
+            if grandeur == 'temperature':
+                unite = 'C'
+            elif grandeur == 'batteryLevel':
+                unite = 'V'
             else:
-                unite = "%"
-            derniere = f"{grandeur[0].upper()}: {valeurs[-1]:.2f}{unite}"
+                unite = '%'
+            derniere = f'{grandeur[0].upper()}: {valeurs[-1]:.2f}{unite}'
             ecran.text(derniere, (centrer_x(derniere), y))
 
         # Temps écoulé depuis le démarrage
         y += hauteur_ligne - u(1)
         ecran.line(0, y, ecran.width - 1, y, DARK)
-        ecran.text(f"{ticks_diff(ticks_ms(), debut) // 1000}s", "S")
+        ecran.text(f'{ticks_diff(ticks_ms(), debut) // 1000}s', 'S')
 
         ecran.show()
         await asyncio.sleep(1)
@@ -202,9 +202,9 @@ async def tache_boutons():
     """A : capteur suivant ; B : grandeur suivante. Un appui = un pas."""
     global index_capteur, index_grandeur
     while True:
-        if boutons.was_pressed("A") and nb_capteurs > 0:
+        if boutons.was_pressed('A') and nb_capteurs > 0:
             index_capteur = (index_capteur + 1) % nb_capteurs
-        if boutons.was_pressed("B"):
+        if boutons.was_pressed('B'):
             index_grandeur = (index_grandeur + 1) % len(GRANDEURS)
         await asyncio.sleep(0.1)
 

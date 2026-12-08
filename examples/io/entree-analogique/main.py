@@ -20,9 +20,9 @@ from time import sleep_ms
 
 from machine import ADC, Pin
 
-capteur = ADC(Pin("P2"))
+capteur = ADC(Pin('P2'))
 
 for _ in range(20):
     brut = capteur.read_u16()
-    print("{:5d}  {:.2f} V".format(brut, brut * 3.3 / 65535))
+    print('{:5d}  {:.2f} V'.format(brut, brut * 3.3 / 65535))
     sleep_ms(500)

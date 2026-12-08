@@ -20,10 +20,10 @@ from steami import Chip, Function, Status, Steami
 
 Steami.begin()
 if not Steami.has(Function.LIGHT):
-    print("Pas de capteur de lumière sur cette carte")
+    print('Pas de capteur de lumière sur cette carte')
 
 while True:
-    temperature = float("nan")
+    temperature = float('nan')
     try:
         if Steami.is_v1c():
             if Steami.claim(Chip.BME280) == Status.OK:
@@ -32,5 +32,5 @@ while True:
             temperature = Steami.wsen_hids().temperature()
     except OSError:
         pass  # une lecture a échoué : la ligne affiche nan
-    print("Température : {:.2f} °C".format(temperature))
+    print('Température : {:.2f} °C'.format(temperature))
     sleep(1)

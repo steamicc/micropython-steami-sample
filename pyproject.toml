@@ -24,7 +24,10 @@ line-length = 99
 target-version = "py310"
 
 [tool.ruff.format]
-# The defaults of ruff format (double quotes, spaces, line-length above).
+# Single quotes, like the code of the Vittascience blocks (the main.py shown on
+# the wiki then looks like the MicroPython tab of the blocks). The rest is the
+# default of ruff format (spaces, line-length above).
+quote-style = "single"
 
 [tool.ruff.lint]
 select = ["E", "F", "W"]

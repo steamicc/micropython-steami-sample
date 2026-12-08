@@ -41,8 +41,8 @@ from steami import Steami
 
 NB_MANCHES = 5
 
-reset = Pin("RST_EXPANDER", Pin.OUT)
-interruption = Pin("INT_EXPANDER", Pin.IN)
+reset = Pin('RST_EXPANDER', Pin.OUT)
+interruption = Pin('INT_EXPANDER', Pin.IN)
 
 mcp = MCP23009E(
     Steami.i2c(),
@@ -52,10 +52,10 @@ mcp = MCP23009E(
 )
 
 BOUTONS = {
-    MCP23009_BTN_UP: "UP",
-    MCP23009_BTN_DOWN: "DOWN",
-    MCP23009_BTN_LEFT: "LEFT",
-    MCP23009_BTN_RIGHT: "RIGHT",
+    MCP23009_BTN_UP: 'UP',
+    MCP23009_BTN_DOWN: 'DOWN',
+    MCP23009_BTN_LEFT: 'LEFT',
+    MCP23009_BTN_RIGHT: 'RIGHT',
 }
 
 bouton_appuye = None
@@ -77,16 +77,16 @@ for numero_broche, nom in BOUTONS.items():
     mcp.setup(numero_broche, MCP23009_DIR_INPUT, pullup=MCP23009_PULLUP)
     mcp.interrupt_on_falling(numero_broche, fabriquer_callback(numero_broche, nom))
 
-print("=================================")
-print("Chronomètre de réaction")
-print("=================================\n")
+print('=================================')
+print('Chronomètre de réaction')
+print('=================================\n')
 print("Appuyer sur un bouton du D-PAD quand GO ! s'écrit.")
-print("Ne pas appuyer trop tôt.\n")
+print('Ne pas appuyer trop tôt.\n')
 
 scores = []
 
 for numero_manche in range(NB_MANCHES):
-    print("Manche", numero_manche + 1)
+    print('Manche', numero_manche + 1)
 
     # Attendre que tous les boutons soient relâchés
     while True:
@@ -106,7 +106,7 @@ for numero_manche in range(NB_MANCHES):
     while ecoule < delai_ms:
         for numero_broche, nom in BOUTONS.items():
             if mcp.get_level(numero_broche) == MCP23009_LOGIC_LOW:
-                print("Trop tôt ! Faux départ sur", nom)
+                print('Trop tôt ! Faux départ sur', nom)
                 faux_depart = True
                 break
         if faux_depart:
@@ -123,7 +123,7 @@ for numero_manche in range(NB_MANCHES):
     attente_appui = True
     heure_go = ticks_ms()
 
-    print("GO !")
+    print('GO !')
 
     while bouton_appuye is None:
         sleep_ms(1)
@@ -132,15 +132,15 @@ for numero_manche in range(NB_MANCHES):
     reaction_ms = ticks_diff(heure_appui, heure_go)
     scores.append(reaction_ms)
 
-    print("Bouton :", bouton_appuye)
-    print("Temps de réaction :", reaction_ms, "ms\n")
+    print('Bouton :', bouton_appuye)
+    print('Temps de réaction :', reaction_ms, 'ms\n')
 
 if scores:
     meilleur = min(scores)
     moyenne = sum(scores) // len(scores)
-    print("Terminé !")
-    print("Manches valides :", len(scores), "/", NB_MANCHES)
-    print("Meilleur :", meilleur, "ms")
-    print("Moyenne :", moyenne, "ms")
+    print('Terminé !')
+    print('Manches valides :', len(scores), '/', NB_MANCHES)
+    print('Meilleur :', meilleur, 'ms')
+    print('Moyenne :', moyenne, 'ms')
 else:
-    print("Aucune manche valide.")
+    print('Aucune manche valide.')

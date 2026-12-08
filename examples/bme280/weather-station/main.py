@@ -47,7 +47,7 @@ capteur.set_iir_filter(FILTER_16)
 capteur.set_continuous(standby=STANDBY_1000_MS)
 
 # Préparation de l'écriture dans la flash
-fichier.set_filename("WEATHER", "CSV")
+fichier.set_filename('WEATHER', 'CSV')
 
 # Le fichier n'est jamais effacé ici : une nouvelle exécution ajoute ses lignes à la suite. Pour
 # repartir de zéro, appeler une fois fichier.clear_flash(), puis read_sector(0) pour attendre la
@@ -58,19 +58,19 @@ try:
 except OSError:
     fichier_vide = True
 if fichier_vide:
-    fichier.write_line("temperature;pression;humidite;altitude")
+    fichier.write_line('temperature;pression;humidite;altitude')
 
 while True:
     temperature, pression, humidite = capteur.read()
     altitude = capteur.altitude(pressure_hpa=pression)
 
     print(
-        "T : {:.1f} C  P : {:.1f} hPa  H : {:.1f} %RH  Alt : {:.0f} m".format(
+        'T : {:.1f} C  P : {:.1f} hPa  H : {:.1f} %RH  Alt : {:.0f} m'.format(
             temperature, pression, humidite, altitude
         )
     )
     fichier.write_line(
-        "{:.1f};{:.1f};{:.1f};{:.0f}".format(temperature, pression, humidite, altitude)
+        '{:.1f};{:.1f};{:.1f};{:.0f}'.format(temperature, pression, humidite, altitude)
     )
 
     sleep(5)

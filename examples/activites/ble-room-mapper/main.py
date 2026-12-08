@@ -53,16 +53,16 @@ ecran.begin()
 import aioble  # noqa: E402
 
 # === Noms des balises ===
-NOMS_BALISES = ["Beacon_M1", "Beacon_M2", "Beacon_M3"]
+NOMS_BALISES = ['Beacon_M1', 'Beacon_M2', 'Beacon_M3']
 
 # === Décalages d'étalonnage du RSSI (dB, propres à vos cartes) ===
 # Deux cartes à la même distance ne donnent pas toujours le même RSSI. Pour comparer les
 # balises, coller le scanner contre chacune à tour de rôle, noter le RSSI affiché et
 # ajouter le décalage qui les ramène à la même valeur.
 DECALAGE_RSSI = {
-    "Beacon_M1": 0,
-    "Beacon_M2": 0,
-    "Beacon_M3": 0,
+    'Beacon_M1': 0,
+    'Beacon_M2': 0,
+    'Beacon_M3': 0,
 }
 
 # Une balise muette depuis ce délai est affichée « --- » et n'est pas enregistrée.
@@ -126,18 +126,18 @@ def choisir(titre, elements):
         ecran.clear()
         ecran.title(titre)
         ecran.menu(elements, selected=choix)
-        ecran.subtitle("UP/DOWN: nav", "RIGHT: OK")
+        ecran.subtitle('UP/DOWN: nav', 'RIGHT: OK')
         ecran.show()
 
         sleep_ms(150)
-        if boutons.is_pressed("UP"):
-            attendre_relache("UP")
+        if boutons.is_pressed('UP'):
+            attendre_relache('UP')
             choix = (choix - 1) % len(elements)
-        elif boutons.is_pressed("DOWN"):
-            attendre_relache("DOWN")
+        elif boutons.is_pressed('DOWN'):
+            attendre_relache('DOWN')
             choix = (choix + 1) % len(elements)
-        elif boutons.is_pressed("RIGHT"):
-            attendre_relache("RIGHT")
+        elif boutons.is_pressed('RIGHT'):
+            attendre_relache('RIGHT')
             return choix
 
 
@@ -149,7 +149,7 @@ def choisir(titre, elements):
 async def tache_ble_balise(nom_balise):
     """Annonce Beacon_Mx jusqu'à l'arrêt."""
     trame = construire_trame(nom_balise)
-    print(f"Beacon mode: advertising as {nom_balise}")
+    print(f'Beacon mode: advertising as {nom_balise}')
     while not arret:
         try:
             await aioble.advertise(
@@ -166,8 +166,8 @@ async def tache_affichage_balise(nom_balise):
     """Montre l'état de la balise à l'écran jusqu'à l'arrêt."""
     while not arret:
         ecran.clear()
-        ecran.title("BEACON")
-        ecran.subtitle(nom_balise, "Broadcasting", "LEFT: menu")
+        ecran.title('BEACON')
+        ecran.subtitle(nom_balise, 'Broadcasting', 'LEFT: menu')
         ecran.show()
         await asyncio.sleep_ms(1000)
 
@@ -176,8 +176,8 @@ async def tache_bouton_balise():
     """Attend LEFT pour quitter le mode balise."""
     global arret
     while not arret:
-        if boutons.is_pressed("LEFT"):
-            await attendre_relache_async("LEFT")
+        if boutons.is_pressed('LEFT'):
+            await attendre_relache_async('LEFT')
             arret = True
             return
         await asyncio.sleep_ms(100)
@@ -215,42 +215,42 @@ async def tache_affichage_scanner():
     global numero_point, arret
 
     while not arret:
-        if boutons.is_pressed("RIGHT"):
-            await attendre_relache_async("RIGHT")
+        if boutons.is_pressed('RIGHT'):
+            await attendre_relache_async('RIGHT')
             mesures = rssi_recents()
             if mesures:
                 numero_point += 1
                 for nom, rssi in mesures.items():
-                    ligne = f"{numero_point},{nom},{rssi}"
+                    ligne = f'{numero_point},{nom},{rssi}'
                     fichier.write_line(ligne)
                     print(ligne)
 
                 ecran.clear()
-                ecran.title(f"Point {numero_point} OK")
-                ecran.subtitle(f"{len(mesures)} beacons", "RIGHT: next", "LEFT: stop")
+                ecran.title(f'Point {numero_point} OK')
+                ecran.subtitle(f'{len(mesures)} beacons', 'RIGHT: next', 'LEFT: stop')
                 ecran.show()
                 await asyncio.sleep_ms(800)
 
-        elif boutons.is_pressed("LEFT"):
-            await attendre_relache_async("LEFT")
+        elif boutons.is_pressed('LEFT'):
+            await attendre_relache_async('LEFT')
             arret = True
             break
 
         else:
             ecran.clear()
-            ecran.title("ROOM MAPPER")
+            ecran.title('ROOM MAPPER')
 
             mesures = rssi_recents()
             y = ecran.u(40)
             hauteur_ligne = ecran.text_height() + ecran.u(6)  # une ligne + l'espace
             for nom in NOMS_BALISES:
-                rssi = mesures.get(nom, "---")
-                libelle = f"{nom[-2:]}: {rssi} dBm"
+                rssi = mesures.get(nom, '---')
+                libelle = f'{nom[-2:]}: {rssi} dBm'
                 x = (ecran.width - ecran.text_width(libelle)) // 2
                 ecran.text(libelle, (x, y), LIGHT)
                 y += hauteur_ligne
 
-            ecran.subtitle(f"#{numero_point}", "R:rec L:stop")
+            ecran.subtitle(f'#{numero_point}', 'R:rec L:stop')
             ecran.show()
 
         await asyncio.sleep_ms(200)
@@ -273,7 +273,7 @@ def flash_non_vide():
     précédent ou un autre fichier) que la nouvelle session détruirait.
     """
     flash = Steami.daplink_flash()
-    return flash is not None and flash.read(1) not in (b"", b"\xff")
+    return flash is not None and flash.read(1) not in (b'', b'\xff')
 
 
 while True:
@@ -283,13 +283,13 @@ while True:
     arret = False
 
     # Menu du mode
-    if choisir("SELECT MODE", ["SCANNER", "BEACON"]) == 1:
+    if choisir('SELECT MODE', ['SCANNER', 'BEACON']) == 1:
         # Mode balise : choix de l'identifiant
-        nom_balise = NOMS_BALISES[choisir("PICK BEACON", NOMS_BALISES)]
+        nom_balise = NOMS_BALISES[choisir('PICK BEACON', NOMS_BALISES)]
 
         ecran.clear()
-        ecran.title("BEACON")
-        ecran.subtitle(nom_balise, "Starting...")
+        ecran.title('BEACON')
+        ecran.subtitle(nom_balise, 'Starting...')
         ecran.show()
         sleep_ms(500)
 
@@ -297,22 +297,22 @@ while True:
 
         # Retour au menu après LEFT
         ecran.clear()
-        ecran.title("STOPPED")
-        ecran.subtitle("Back to menu")
+        ecran.title('STOPPED')
+        ecran.subtitle('Back to menu')
         ecran.show()
         sleep_ms(1000)
 
     else:
         # Mode scanner : l'entrée efface le relevé précédent, après confirmation
-        if flash_non_vide() and choisir("FLASH NOT EMPTY", ["KEEP FILE", "ERASE IT"]) == 0:
+        if flash_non_vide() and choisir('FLASH NOT EMPTY', ['KEEP FILE', 'ERASE IT']) == 0:
             continue
-        fichier.set_name("RSSI_MAP", "CSV")
+        fichier.set_name('RSSI_MAP', 'CSV')
         fichier.clear()
-        fichier.write_line("point_id,beacon_name,rssi")
+        fichier.write_line('point_id,beacon_name,rssi')
 
         ecran.clear()
-        ecran.title("ROOM MAPPER")
-        ecran.subtitle("RIGHT: record", "LEFT: stop")
+        ecran.title('ROOM MAPPER')
+        ecran.subtitle('RIGHT: record', 'LEFT: stop')
         ecran.show()
         sleep_ms(500)
 
@@ -320,10 +320,10 @@ while True:
 
         # Résumé, puis retour au menu
         ecran.clear()
-        ecran.title("SAVED!")
-        ecran.subtitle(f"{numero_point} points", "RSSI_MAP.CSV", "RIGHT: menu")
+        ecran.title('SAVED!')
+        ecran.subtitle(f'{numero_point} points', 'RSSI_MAP.CSV', 'RIGHT: menu')
         ecran.show()
 
-        while not boutons.is_pressed("RIGHT"):
+        while not boutons.is_pressed('RIGHT'):
             sleep_ms(100)
-        attendre_relache("RIGHT")
+        attendre_relache('RIGHT')

@@ -25,7 +25,7 @@ from steami_screen import RED
 SOURIRE = (0x00, 0x24, 0x24, 0x00, 0x00, 0x42, 0x3C, 0x00)
 
 # Les six visages intégrés (noms de `steami_screen`), puis le dessin personnel
-NOMS = ["HAPPY", "SAD", "SURPRISED", "SLEEPING", "ANGRY", "LOVE", "SOURIRE"]
+NOMS = ['HAPPY', 'SAD', 'SURPRISED', 'SLEEPING', 'ANGRY', 'LOVE', 'SOURIRE']
 NOMBRE = len(NOMS)
 
 screen = Screen()
@@ -33,20 +33,20 @@ screen.begin()
 boutons = Buttons()
 boutons.begin()
 choix = 0
-print("Bouton A : visage suivant, bouton B : visage précédent")
+print('Bouton A : visage suivant, bouton B : visage précédent')
 
 while True:
     avant = choix
-    if boutons.was_pressed("A"):
+    if boutons.was_pressed('A'):
         choix = (choix + 1) % NOMBRE
-    if boutons.was_pressed("B"):
+    if boutons.was_pressed('B'):
         choix = (choix + NOMBRE - 1) % NOMBRE
     if choix != avant:
         print(NOMS[choix])
 
     screen.clear()
     if choix == 5:
-        screen.face("love", color=RED)  # un cœur rouge
+        screen.face('love', color=RED)  # un cœur rouge
     elif choix < 5:
         screen.face(NOMS[choix].lower())  # un des six visages intégrés
     else:

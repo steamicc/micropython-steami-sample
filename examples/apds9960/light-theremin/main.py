@@ -40,12 +40,12 @@ NB_NOTES = len(NOTES_PENTATONIQUES)
 apds = APDS9960(Steami.i2c())
 apds.enable_light_sensor()
 
-print("=======================")
-print("  Thérémine de lumière ")
-print("=======================")
-print("Bouger la main au-dessus du capteur.")
-print("Le couvrir complètement coupe le son.")
-print("Ctrl-C pour arrêter.")
+print('=======================')
+print('  Thérémine de lumière ')
+print('=======================')
+print('Bouger la main au-dessus du capteur.')
+print('Le couvrir complètement coupe le son.')
+print('Ctrl-C pour arrêter.')
 
 # MÉMOIRE : la dernière fréquence jouée
 derniere_freq = 0
@@ -58,7 +58,7 @@ try:
             # Ne touche au matériel et à la console que si le son n'était pas déjà coupé
             if derniere_freq != 0:
                 no_tone()
-                print("Muet")
+                print('Muet')
                 derniere_freq = 0
         else:
             # Borne la lumière à la plage attendue pour rester dans le tableau
@@ -79,16 +79,16 @@ try:
             if freq != derniere_freq:
                 tone(freq)
                 print(
-                    "Lumière : {} | Note : {} | Fréquence : {} Hz".format(
+                    'Lumière : {} | Note : {} | Fréquence : {} Hz'.format(
                         lumiere, indice_note, freq
                     ),
-                    end="\r",
+                    end='\r',
                 )
                 derniere_freq = freq
 
         sleep_ms(20)
 
 except KeyboardInterrupt:
-    print("\nThérémine arrêté.")
+    print('\nThérémine arrêté.')
 finally:
     no_tone()

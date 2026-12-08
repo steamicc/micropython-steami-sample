@@ -45,7 +45,7 @@ PERIODE_MS = 60000
 # Mettre à True pour effacer la flash du DAPLink au démarrage (DESTRUCTIF).
 EFFACER_AU_DEMARRAGE = False
 
-ENTETE = "seconds,voltage_mv,charge_percent,current_ma,remaining_mah"
+ENTETE = 'seconds,voltage_mv,charge_percent,current_ma,remaining_mah'
 
 
 def arreter(message):
@@ -63,7 +63,7 @@ except OSError:
     jauge = None
 
 if jauge is None:
-    arreter("BQ27441 absent : vérifier le câblage.")
+    arreter('BQ27441 absent : vérifier le câblage.')
 
 pont = DaplinkBridge(i2c)
 flash = DaplinkFlash(pont)
@@ -74,7 +74,7 @@ except OSError:
     pont_trouve = False
 
 if not pont_trouve:
-    arreter("Pont DAPLink introuvable.")
+    arreter('Pont DAPLink introuvable.')
 
 if EFFACER_AU_DEMARRAGE:
     # clear_flash() n'attend pas la fin de l'effacement : read_sector() l'attend, et un
@@ -85,12 +85,12 @@ if EFFACER_AU_DEMARRAGE:
     except OSError:
         efface = False
     if not efface:
-        arreter("Effacement du fichier impossible.")
+        arreter('Effacement du fichier impossible.')
 
 try:
-    flash.set_filename("BATTERY", "CSV")
+    flash.set_filename('BATTERY', 'CSV')
 except OSError:
-    arreter("Nommage du fichier impossible.")
+    arreter('Nommage du fichier impossible.')
 
 # Le fichier finit à son premier octet 0xFF : quand le tout premier octet est 0xFF, le fichier
 # est vide et il lui faut l'en-tête CSV. (read(1) rendrait cet octet brut au lieu de s'y
@@ -104,15 +104,15 @@ if fichier_vide:
     try:
         flash.write_line(ENTETE)
     except OSError:
-        print("Écriture impossible (flash pleine ?).")
+        print('Écriture impossible (flash pleine ?).')
 
-print("Journal dans BATTERY.CSV, une ligne par minute.")
+print('Journal dans BATTERY.CSV, une ligne par minute.')
 
 debut_ms = ticks_ms()
 
 while True:
     try:
-        ligne = "{},{},{},{},{}".format(
+        ligne = '{},{},{},{},{}'.format(
             ticks_diff(ticks_ms(), debut_ms) // 1000,
             jauge.voltage_mv(),
             jauge.state_of_charge(),
@@ -122,15 +122,15 @@ while True:
     except OSError:
         # La jauge ne répond plus quand la batterie est retirée : sauter cette ligne et
         # réessayer à la période suivante.
-        print("Lecture du BQ27441 impossible.")
+        print('Lecture du BQ27441 impossible.')
         sleep_ms(PERIODE_MS)
         continue
 
     try:
         flash.write_line(ligne)
     except OSError:
-        print("Écriture impossible (flash pleine ?).")
+        print('Écriture impossible (flash pleine ?).')
     else:
-        print("Enregistré : " + ligne)
+        print('Enregistré : ' + ligne)
 
     sleep_ms(PERIODE_MS)

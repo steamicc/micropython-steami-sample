@@ -35,71 +35,71 @@ from pathlib import Path
 # Modules built into the firmware: py/, extmod/ and ports/stm32 of the fork.
 BUILTIN = frozenset(
     {
-        "__main__",
-        "_asyncio",
-        "_thread",
-        "array",
-        "binascii",
-        "bluetooth",
-        "builtins",
-        "cmath",
-        "collections",
-        "cryptolib",
-        "deflate",
-        "errno",
-        "framebuf",
-        "gc",
-        "hashlib",
-        "heapq",
-        "io",
-        "json",
-        "machine",
-        "marshal",
-        "math",
-        "micropython",
-        "network",
-        "os",
-        "platform",
-        "pyb",
-        "random",
-        "re",
-        "select",
-        "socket",
-        "stm",
-        "struct",
-        "sys",
-        "time",
-        "uctypes",
-        "vfs",
-        "weakref",
+        '__main__',
+        '_asyncio',
+        '_thread',
+        'array',
+        'binascii',
+        'bluetooth',
+        'builtins',
+        'cmath',
+        'collections',
+        'cryptolib',
+        'deflate',
+        'errno',
+        'framebuf',
+        'gc',
+        'hashlib',
+        'heapq',
+        'io',
+        'json',
+        'machine',
+        'marshal',
+        'math',
+        'micropython',
+        'network',
+        'os',
+        'platform',
+        'pyb',
+        'random',
+        're',
+        'select',
+        'socket',
+        'stm',
+        'struct',
+        'sys',
+        'time',
+        'uctypes',
+        'vfs',
+        'weakref',
     }
 )
 
 # `import ufoo` still loads the built-in `foo` for the extensible built-in
 # modules (py/objmodule.c, mp_module_get_builtin); `usys` is a special case.
 U_ALIASES = frozenset(
-    "u" + name
+    'u' + name
     for name in (
-        "array",
-        "binascii",
-        "bluetooth",
-        "collections",
-        "cryptolib",
-        "errno",
-        "hashlib",
-        "heapq",
-        "io",
-        "json",
-        "machine",
-        "os",
-        "platform",
-        "random",
-        "re",
-        "select",
-        "socket",
-        "struct",
-        "sys",
-        "time",
+        'array',
+        'binascii',
+        'bluetooth',
+        'collections',
+        'cryptolib',
+        'errno',
+        'hashlib',
+        'heapq',
+        'io',
+        'json',
+        'machine',
+        'os',
+        'platform',
+        'random',
+        're',
+        'select',
+        'socket',
+        'struct',
+        'sys',
+        'time',
     )
 )
 
@@ -115,44 +115,44 @@ U_ALIASES = frozenset(
 # (examples only): `ble` is not importable on the board.
 FROZEN = frozenset(
     {
-        "aioble",
-        "apds9960",
-        "asyncio",
-        "bme280",
-        "bq27441",
-        "daplink_bridge",
-        "daplink_flash",
-        "dht",
-        "gc9a01",
-        "im34dt05",
-        "_im34dt05",
-        "ism330dl",
-        "lis2mdl",
-        "mcp23009e",
-        "onewire",
-        "ssd1327",
-        "steami",
-        "steami_config",
-        "steami_screen",
-        "uasyncio",
-        "vl53l1x",
-        "wsen_hids",
-        "wsen_pads",
+        'aioble',
+        'apds9960',
+        'asyncio',
+        'bme280',
+        'bq27441',
+        'daplink_bridge',
+        'daplink_flash',
+        'dht',
+        'gc9a01',
+        'im34dt05',
+        '_im34dt05',
+        'ism330dl',
+        'lis2mdl',
+        'mcp23009e',
+        'onewire',
+        'ssd1327',
+        'steami',
+        'steami_config',
+        'steami_screen',
+        'uasyncio',
+        'vl53l1x',
+        'wsen_hids',
+        'wsen_pads',
     }
 )
 
 # Folders that do not hold board code.
-SKIPPED_DIRS = frozenset({"scripts", "modules", "node_modules", "__pycache__", "build", "dist"})
+SKIPPED_DIRS = frozenset({'scripts', 'modules', 'node_modules', '__pycache__', 'build', 'dist'})
 
 
 def is_skipped(path: Path, root: Path) -> bool:
     parts = path.relative_to(root).parts[:-1]
-    return any(part in SKIPPED_DIRS or part.startswith(".") for part in parts)
+    return any(part in SKIPPED_DIRS or part.startswith('.') for part in parts)
 
 
 def is_local(name: str, folder: Path) -> bool:
     """A file or a package of `folder`, the folder of the program."""
-    return (folder / f"{name}.py").is_file() or (folder / name / "__init__.py").is_file()
+    return (folder / f'{name}.py').is_file() or (folder / name / '__init__.py').is_file()
 
 
 def imported_modules(tree: ast.AST) -> list[tuple[int, str]]:
@@ -160,31 +160,31 @@ def imported_modules(tree: ast.AST) -> list[tuple[int, str]]:
     found = []
     for node in ast.walk(tree):
         if isinstance(node, ast.Import):
-            found.extend((node.lineno, alias.name.split(".")[0]) for alias in node.names)
+            found.extend((node.lineno, alias.name.split('.')[0]) for alias in node.names)
         elif isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
-            found.append((node.lineno, node.module.split(".")[0]))
+            found.append((node.lineno, node.module.split('.')[0]))
     return found
 
 
 def check_file(path: Path) -> list[str]:
     try:
-        tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+        tree = ast.parse(path.read_text(encoding='utf-8'), filename=str(path))
     except (SyntaxError, UnicodeDecodeError) as error:
-        return [f"{path}: cannot be parsed ({error})"]
+        return [f'{path}: cannot be parsed ({error})']
     problems = []
     for line, name in imported_modules(tree):
         if name in BUILTIN or name in U_ALIASES or name in FROZEN or is_local(name, path.parent):
             continue
         problems.append(
             f"{path}:{line}: import of '{name}', which is neither a MicroPython built-in "
-            "module, a module frozen in the STeaMi firmware nor a file next to the program"
+            'module, a module frozen in the STeaMi firmware nor a file next to the program'
         )
     return problems
 
 
 def check_tree(root: Path) -> list[str]:
     problems = []
-    for path in sorted(root.rglob("*.py")):
+    for path in sorted(root.rglob('*.py')):
         if not is_skipped(path, root):
             problems.extend(
                 message.replace(str(path), str(path.relative_to(root)), 1)
@@ -195,18 +195,18 @@ def check_tree(root: Path) -> list[str]:
 
 def main(argv: list[str]) -> int:
     if len(argv) > 2:
-        print("Usage: check-imports.py [ROOT]", file=sys.stderr)
+        print('Usage: check-imports.py [ROOT]', file=sys.stderr)
         return 2
     root = Path(argv[1]) if len(argv) == 2 else Path(__file__).resolve().parent.parent
     problems = check_tree(root.resolve())
     for problem in problems:
         print(problem)
     if problems:
-        print(f"{len(problems)} import(s) cannot be resolved on the board.", file=sys.stderr)
+        print(f'{len(problems)} import(s) cannot be resolved on the board.', file=sys.stderr)
         return 1
-    print("All the imports can be resolved on the board.")
+    print('All the imports can be resolved on the board.')
     return 0
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     sys.exit(main(sys.argv))

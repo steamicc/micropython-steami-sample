@@ -23,16 +23,16 @@ screen.begin()
 boutons = Buttons()
 boutons.begin()
 
-elements = ["Température", "Humidité", "Pression", "Boussole"]
+elements = ['Température', 'Humidité', 'Pression', 'Boussole']
 choix = 0
 
 while True:
-    if boutons.was_pressed("UP"):
+    if boutons.was_pressed('UP'):
         choix = (choix - 1) % len(elements)  # au-dessus du premier : le dernier
-    if boutons.was_pressed("DOWN"):
+    if boutons.was_pressed('DOWN'):
         choix = (choix + 1) % len(elements)  # l'indice reste dans la liste
     screen.clear()
-    screen.title("Menu")
+    screen.title('Menu')
     screen.menu(elements, selected=choix)
     screen.show()
     sleep_ms(20)

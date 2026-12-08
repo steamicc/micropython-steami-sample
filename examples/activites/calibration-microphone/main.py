@@ -58,8 +58,8 @@ def afficher(lignes):
 
 micro = Microphone()
 if not micro.begin():
-    print("Pas de microphone :", micro.error())
-    afficher(["Pas de", "microphone"])
+    print('Pas de microphone :', micro.error())
+    afficher(['Pas de', 'microphone'])
     while True:
         sleep_ms(1000)
 micro.set_window(FENETRE_MS)
@@ -70,10 +70,10 @@ if enregistree is None:
     decalage_enregistre = 0.0
     print("Aucune calibration du microphone n'est enregistrée sur la carte.")
 else:
-    decalage_enregistre = enregistree["offset"]
-    print("Calibration enregistrée sur la carte : {:+.1f} dB.".format(decalage_enregistre))
-    print("Ce programme la retire : il mesure le microphone seul.")
-    afficher(["Calibration", "enregistree", "non appliquee"])
+    decalage_enregistre = enregistree['offset']
+    print('Calibration enregistrée sur la carte : {:+.1f} dB.'.format(decalage_enregistre))
+    print('Ce programme la retire : il mesure le microphone seul.')
+    afficher(['Calibration', 'enregistree', 'non appliquee'])
     sleep_ms(2000)
 
 
@@ -93,41 +93,41 @@ def moyenne_5_s():
 
 
 ecart = None
-afficher(["Microphone", "MENU : mesurer"])
-print("Jouer le son de référence, puis appuyer sur MENU.")
+afficher(['Microphone', 'MENU : mesurer'])
+print('Jouer le son de référence, puis appuyer sur MENU.')
 
 while True:
-    if boutons.was_pressed("MENU"):
-        afficher(["Mesure 5 s", "garder le son"])
+    if boutons.was_pressed('MENU'):
+        afficher(['Mesure 5 s', 'garder le son'])
         moyenne = moyenne_5_s()
         if moyenne != moyenne:  # nan
-            print("Aucun niveau mesuré : rien à comparer.")
-            afficher(["Aucun niveau", "mesure"])
+            print('Aucun niveau mesuré : rien à comparer.')
+            afficher(['Aucun niveau', 'mesure'])
             sleep_ms(2000)
             continue
-        print("Mesure moyenne : {:.1f} dB SPL".format(moyenne))
-        reference = ask_value(ecran, boutons, "Sonometre", round(moyenne), PAS_DB, "dB", 0)
+        print('Mesure moyenne : {:.1f} dB SPL'.format(moyenne))
+        reference = ask_value(ecran, boutons, 'Sonometre', round(moyenne), PAS_DB, 'dB', 0)
         ecart = moyenne - reference
         print(
-            "Mesure {:.1f} dB, référence {} dB : écart = {} dB.".format(
+            'Mesure {:.1f} dB, référence {} dB : écart = {} dB.'.format(
                 moyenne, reference, number(ecart, 1, True)
             )
         )
-        afficher(["Ecart (dB)", number(ecart, 1, True)])
+        afficher(['Ecart (dB)', number(ecart, 1, True)])
         sleep_ms(3000)
 
     if micro.level_ready():
         niveau = lire()
         if niveau == niveau:  # faux pour nan
             if ecart is None:
-                afficher(["Mesure (dB)", "{:.1f}".format(niveau), "MENU : mesurer"])
+                afficher(['Mesure (dB)', '{:.1f}'.format(niveau), 'MENU : mesurer'])
             else:
                 afficher(
                     [
-                        "Mesure {:.1f}".format(niveau),
-                        "Corrige (dB)",
-                        "{:.1f}".format(niveau - ecart),
-                        "MENU : refaire",
+                        'Mesure {:.1f}'.format(niveau),
+                        'Corrige (dB)',
+                        '{:.1f}'.format(niveau - ecart),
+                        'MENU : refaire',
                     ]
                 )
     sleep_ms(10)

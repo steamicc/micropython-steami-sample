@@ -51,10 +51,10 @@ try:
 
         humidite, temperature = capteur.read()
 
-        print("T = {:.2f} C  |  H = {:.1f} %".format(temperature, humidite))
+        print('T = {:.2f} C  |  H = {:.1f} %'.format(temperature, humidite))
 
         if humidite > SEUIL_HUMIDITE:
-            print("Attention : humidité trop haute (risque de moisissure).")
+            print('Attention : humidité trop haute (risque de moisissure).')
             bipper()
 
         # Attend la prochaine mesure à 1 Hz. L'attente de 10 ms ci-dessus ne sert que pour la

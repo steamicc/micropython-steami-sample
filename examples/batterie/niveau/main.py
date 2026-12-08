@@ -21,13 +21,13 @@ batterie = Battery()
 if batterie.begin():
     while True:
         print(
-            "{} %  {:.2f} V  {} mA{}".format(
+            '{} %  {:.2f} V  {} mA{}'.format(
                 batterie.percent(),
                 batterie.voltage(),
                 batterie.current(),
-                "  (en charge)" if batterie.is_charging() else "",
+                '  (en charge)' if batterie.is_charging() else '',
             )
         )
         sleep(2)
 else:
-    print("Pas de jauge :", batterie.error())
+    print('Pas de jauge :', batterie.error())

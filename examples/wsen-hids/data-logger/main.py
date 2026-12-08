@@ -40,22 +40,22 @@ capteur = WSEN_HIDS(i2c)
 pont = DaplinkBridge(i2c)
 fichier = DaplinkFlash(pont)
 
-fichier.set_filename("DATA", "CSV")
+fichier.set_filename('DATA', 'CSV')
 if EFFACER_AU_DEMARRAGE:
     fichier.clear_flash()
     sleep_ms(500)
-    print("Flash effacée.")
+    print('Flash effacée.')
 
 debut_ms = ticks_ms()
 
-print("secondes,humidite,temperature")
-fichier.write_line("secondes,humidite,temperature")
+print('secondes,humidite,temperature')
+fichier.write_line('secondes,humidite,temperature')
 
 while True:
     humidite, temperature = capteur.read_one_shot()
     ecoule_s = ticks_diff(ticks_ms(), debut_ms) // 1000
 
-    print("{},{:.2f},{:.2f}".format(ecoule_s, humidite, temperature))
-    fichier.write_line("{},{:.2f},{:.2f}".format(ecoule_s, humidite, temperature))
+    print('{},{:.2f},{:.2f}'.format(ecoule_s, humidite, temperature))
+    fichier.write_line('{},{:.2f},{:.2f}'.format(ecoule_s, humidite, temperature))
 
     sleep_ms(5000)

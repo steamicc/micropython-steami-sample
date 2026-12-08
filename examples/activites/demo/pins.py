@@ -31,7 +31,7 @@ lumiere = Light()  # lumiere.read() : lumière ambiante brute (V1a/V1b seulement
 async def attendre_bouton():
     """Attend un appui sur A, B ou MENU et renvoie son nom."""
     while True:
-        for nom in ("A", "B", "MENU"):
+        for nom in ('A', 'B', 'MENU'):
             if boutons.was_pressed(nom):
                 return nom
         await asyncio.sleep_ms(20)

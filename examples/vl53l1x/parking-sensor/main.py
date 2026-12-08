@@ -49,11 +49,11 @@ except OSError:
     capteur = None
 
 if capteur is None:
-    print("VL53L1X absent. Vérifier le bus I2C interne.")
+    print('VL53L1X absent. Vérifier le bus I2C interne.')
     raise SystemExit
 
 capteur.start_ranging()
-print("VL53L1X : radar de recul")
+print('VL53L1X : radar de recul')
 
 # Comme si le dernier bip était ancien : le premier bip vient tout de suite.
 dernier_bip_ms = ticks_add(ticks_ms(), -PAUSE_MAX_MS)
@@ -65,7 +65,7 @@ try:
             continue
 
         distance = capteur.distance_mm()
-        print("Distance : {} mm".format(distance))
+        print('Distance : {} mm'.format(distance))
 
         # Rien à portée : rester muet.
         if distance == 0 or distance > DISTANCE_MAX_MM:

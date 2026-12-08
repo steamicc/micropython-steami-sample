@@ -55,7 +55,7 @@ DECALAGE_Y = (ecran.height - LIGNES * CASE) // 2
 
 def attendre_menu():
     """Attend un appui sur MENU (un appui fait avant ne compte pas)."""
-    while boutons.wait_for_press() != "MENU":
+    while boutons.wait_for_press() != 'MENU':
         pass
 
 
@@ -169,11 +169,11 @@ def partie():
         sleep_ms(50)
 
         # Lecture des boutons
-        if boutons.was_pressed("A"):
+        if boutons.was_pressed('A'):
             col_curseur = (col_curseur + 1) % COLONNES
-        if boutons.was_pressed("B"):
+        if boutons.was_pressed('B'):
             col_curseur = (col_curseur - 1) % COLONNES
-        if boutons.was_pressed("MENU"):
+        if boutons.was_pressed('MENU'):
             # Pose le jeton dans la case libre la plus basse de la colonne
             for y in range(LIGNES - 1, -1, -1):
                 if plateau[y][col_curseur] == 0:
@@ -190,21 +190,21 @@ def partie():
 def ecran_fin(gagnant):
     ecran.clear()
     if gagnant == CROIX:
-        ecran.text("Cross Wins!", "CENTER", WHITE)
+        ecran.text('Cross Wins!', 'CENTER', WHITE)
     elif gagnant == ROND:
-        ecran.text("Circle Wins!", "CENTER", WHITE)
+        ecran.text('Circle Wins!', 'CENTER', WHITE)
     else:
-        ecran.text("Draw!", "CENTER", WHITE)
+        ecran.text('Draw!', 'CENTER', WHITE)
     # 15 caractères ne tiennent pas sur une ligne de l'écran rond de 240 px
-    ecran.subtitle("MENU to", "restart", color=LIGHT)
+    ecran.subtitle('MENU to', 'restart', color=LIGHT)
     ecran.show()
     attendre_menu()
 
 
 def ecran_menu():
     ecran.clear()
-    ecran.text("Puissance 4", "CENTER", WHITE)
-    ecran.subtitle("MENU to start", color=LIGHT)
+    ecran.text('Puissance 4', 'CENTER', WHITE)
+    ecran.subtitle('MENU to start', color=LIGHT)
     ecran.show()
     attendre_menu()
 

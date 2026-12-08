@@ -53,17 +53,17 @@ def formater_duree(minutes):
     longues.
     """
     if minutes > DUREE_MAX_MIN:
-        return ">99h"
+        return '>99h'
     if minutes >= 60:
-        return "{}h{:02d}".format(minutes // 60, minutes % 60)
-    return "{}min".format(minutes)
+        return '{}h{:02d}'.format(minutes // 60, minutes % 60)
+    return '{}min'.format(minutes)
 
 
 def afficher_sans_jauge():
     """Montre que la jauge ne répond pas."""
     ecran.clear()
-    ecran.title("Batterie")
-    ecran.text("Pas de jauge", at="CENTER", color=RED)
+    ecran.title('Batterie')
+    ecran.text('Pas de jauge', at='CENTER', color=RED)
     ecran.show()
 
 
@@ -72,29 +72,29 @@ def lire_etat():
     courant_ma = jauge.current_average()
     pourcentage = jauge.state_of_charge()
 
-    titre = "Repos"
+    titre = 'Repos'
     couleur_barre = LIGHT
-    estimation = ""
+    estimation = ''
 
     if courant_ma > COURANT_REPOS_MA:
-        titre = "En charge"
+        titre = 'En charge'
         couleur_barre = GREEN
         # Temps jusqu'à la charge complète : la capacité qui manque, au courant actuel.
         pleine = jauge.capacity_full()
         restante = jauge.capacity_remaining()
         if pleine > restante:
-            estimation = "plein " + formater_duree((pleine - restante) * 60 // courant_ma)
+            estimation = 'plein ' + formater_duree((pleine - restante) * 60 // courant_ma)
     elif courant_ma < -COURANT_REPOS_MA:
-        titre = "Sur batterie"
+        titre = 'Sur batterie'
         couleur_barre = RED if pourcentage <= 20 else YELLOW
         # Temps jusqu'à la batterie vide : la capacité restante, au courant actuel.
         restante = jauge.capacity_remaining()
-        estimation = "vide " + formater_duree(restante * 60 // -courant_ma)
+        estimation = 'vide ' + formater_duree(restante * 60 // -courant_ma)
     elif pourcentage >= 100:
-        titre = "Plein"
+        titre = 'Plein'
         couleur_barre = GREEN
 
-    return titre, pourcentage, couleur_barre, "{:+d} mA".format(courant_ma), estimation
+    return titre, pourcentage, couleur_barre, '{:+d} mA'.format(courant_ma), estimation
 
 
 try:
@@ -103,7 +103,7 @@ except OSError:
     jauge = None
 
 if jauge is None:
-    print("BQ27441 absent : vérifier le câblage.")
+    print('BQ27441 absent : vérifier le câblage.')
     afficher_sans_jauge()
     raise SystemExit
 
@@ -113,7 +113,7 @@ while True:
     except OSError:
         # La jauge ne répond plus quand la batterie est retirée : réessayer à l'affichage
         # suivant.
-        print("Lecture du BQ27441 impossible.")
+        print('Lecture du BQ27441 impossible.')
         afficher_sans_jauge()
         sleep_ms(PERIODE_MS)
         continue
@@ -123,14 +123,14 @@ while True:
     # y_offset -12 (en unités de 128 px) pour les deux, comme l'exemple ScreenBattery de la
     # bibliothèque Arduino de la carte : la valeur, la barre et deux lignes de sous-titre
     # tiennent ensemble.
-    ecran.value(pourcentage, unit="%", at="CENTER", color=WHITE, scale=2, y_offset=-12)
+    ecran.value(pourcentage, unit='%', at='CENTER', color=WHITE, scale=2, y_offset=-12)
     ecran.bar(pourcentage, max_val=100, y_offset=-12, color=couleur_barre)
     ecran.subtitle(courant, estimation)
     ecran.show()
 
     if estimation:
-        print("{}, {} %, {}, {}".format(titre, pourcentage, courant, estimation))
+        print('{}, {} %, {}, {}'.format(titre, pourcentage, courant, estimation))
     else:
-        print("{}, {} %, {}".format(titre, pourcentage, courant))
+        print('{}, {} %, {}'.format(titre, pourcentage, courant))
 
     sleep_ms(PERIODE_MS)

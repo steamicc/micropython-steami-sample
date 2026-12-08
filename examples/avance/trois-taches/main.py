@@ -22,8 +22,8 @@ from steami import Screen, Temperature
 screen = Screen()
 screen.begin()
 temperature = Temperature()
-led = Pin("LED_BLUE", Pin.OUT)
-bouton_a = Pin("A_BUTTON", Pin.IN, Pin.PULL_UP)
+led = Pin('LED_BLUE', Pin.OUT)
+bouton_a = Pin('A_BUTTON', Pin.IN, Pin.PULL_UP)
 
 # Un ThreadSafeFlag peut être levé depuis une interruption.
 appui = asyncio.ThreadSafeFlag()
@@ -41,8 +41,8 @@ async def clignoter():
 async def afficher():
     while True:
         screen.clear()
-        screen.title("asyncio")
-        screen.value(temperature.read(), label="Temp", unit="C")
+        screen.title('asyncio')
+        screen.value(temperature.read(), label='Temp', unit='C')
         screen.show()
         await asyncio.sleep(2)
 
@@ -52,7 +52,7 @@ async def compter():
     while True:
         await appui.wait()
         appuis += 1
-        print("Appuis sur A :", appuis)
+        print('Appuis sur A :', appuis)
 
 
 async def main():

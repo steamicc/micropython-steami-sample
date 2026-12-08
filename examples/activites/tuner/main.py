@@ -81,7 +81,7 @@ A4_HZ = 440.0
 JUSTE_CENTS = 5  # la note passe au vert dans cet écart
 PERIODE_MS = 100
 
-NOMS_NOTES = ("C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B")
+NOMS_NOTES = ('C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B')
 LN2 = math.log(2)  # math.log2 n'est pas dans tous les firmwares MicroPython
 
 # L'écran en premier : son image demande un gros bloc de RAM, que les tampons du microphone
@@ -91,10 +91,10 @@ ecran.begin()
 
 micro = Microphone()
 if not micro.begin():
-    print("No microphone:", micro.error())
+    print('No microphone:', micro.error())
     ecran.clear()
-    ecran.title("TUNER")
-    ecran.subtitle("No microphone", micro.error())
+    ecran.title('TUNER')
+    ecran.subtitle('No microphone', micro.error())
     ecran.show()
     while True:
         sleep_ms(1000)
@@ -113,19 +113,19 @@ def note_de(hz):
 def dessiner(hz, nom, cents):
     """La note (nom, cents) ou « -- » quand nom est None."""
     ecran.clear()
-    ecran.title("TUNER")
+    ecran.title('TUNER')
     if nom is not None:
         couleur = GREEN if abs(cents) <= JUSTE_CENTS else YELLOW
         ecran.value(nom, color=couleur)
-        ecran.subtitle("{:.1f} Hz".format(hz), "{:+d} cents".format(cents))
-        print("{:.1f} Hz  {} {:+d} cents".format(hz, nom, cents))
+        ecran.subtitle('{:.1f} Hz'.format(hz), '{:+d} cents'.format(cents))
+        print('{:.1f} Hz  {} {:+d} cents'.format(hz, nom, cents))
     else:
-        ecran.value("--", color=GRAY)
-        ecran.subtitle("Play a note")
+        ecran.value('--', color=GRAY)
+        ecran.subtitle('Play a note')
     ecran.show()
 
 
-print("Make a sound: whistle, sing or play a note.")
+print('Make a sound: whistle, sing or play a note.')
 precedente = None  # la note de la mesure d'avant, None si elle n'en donnait pas
 while True:
     hz = micro.frequency(MIN_DB)

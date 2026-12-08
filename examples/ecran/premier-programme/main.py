@@ -21,9 +21,9 @@ from steami import Screen
 screen = Screen()
 if screen.begin():  # réserve l'image en mémoire, au début du programme
     screen.clear()
-    screen.title("STeaMi")
-    screen.value(21.5, unit="°C", label="TEMP")
-    screen.subtitle("Bonjour !")
+    screen.title('STeaMi')
+    screen.value(21.5, unit='°C', label='TEMP')
+    screen.subtitle('Bonjour !')
     screen.show()
 else:
     print("Pas d'écran :", screen.error())

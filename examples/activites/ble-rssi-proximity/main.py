@@ -45,7 +45,7 @@ import aioble  # noqa: E402
 
 # Même nom que la première balise de ble-hot-cold, ble-room-mapper et ble-trilateration :
 # une seule carte balise sert à tous.
-NOM_BALISE = "Beacon_M1"
+NOM_BALISE = 'Beacon_M1'
 
 # === Boutons ===
 boutons = Buttons()
@@ -90,17 +90,17 @@ def couleur_proximite(proximite):
 
 def choisir_mode():
     """Compte à rebours de 10 s : UP tenu à la fin d'une seconde choisit la balise."""
-    print("Hold UP button for BEACON mode, release for SCANNER mode.")
+    print('Hold UP button for BEACON mode, release for SCANNER mode.')
     for reste in range(CHOIX_MODE_S, 0, -1):
         ecran.clear()
-        ecran.title("SELECT MODE")
-        ecran.subtitle("UP: BEACON", "else: SCANNER", f"{reste}s...")
+        ecran.title('SELECT MODE')
+        ecran.subtitle('UP: BEACON', 'else: SCANNER', f'{reste}s...')
         ecran.show()
         sleep_ms(1000)
-        if boutons.is_pressed("UP"):
-            print("Button UP held -> BEACON mode")
+        if boutons.is_pressed('UP'):
+            print('Button UP held -> BEACON mode')
             return True
-    print("Button UP released -> SCANNER mode")
+    print('Button UP released -> SCANNER mode')
     return False
 
 
@@ -112,7 +112,7 @@ def choisir_mode():
 async def tache_ble_balise():
     """Annonce NOM_BALISE sans arrêt."""
     trame = construire_trame(NOM_BALISE)
-    print(f"Beacon mode: advertising as {NOM_BALISE}")
+    print(f'Beacon mode: advertising as {NOM_BALISE}')
     while True:
         try:
             await aioble.advertise(
@@ -129,8 +129,8 @@ async def tache_affichage_balise():
     """Montre l'état de la balise à l'écran."""
     while True:
         ecran.clear()
-        ecran.title("BEACON")
-        ecran.subtitle(NOM_BALISE, "Broadcasting")
+        ecran.title('BEACON')
+        ecran.subtitle(NOM_BALISE, 'Broadcasting')
         ecran.show()
         await asyncio.sleep_ms(1000)
 
@@ -162,19 +162,19 @@ async def tache_ble_scanner():
             async for resultat in scanner:
                 if resultat.name() == NOM_BALISE:
                     rssi_courant = moyenne_rssi(resultat.rssi)
-                    print(f"RSSI: {resultat.rssi} dBm, average: {rssi_courant} dBm")
+                    print(f'RSSI: {resultat.rssi} dBm, average: {rssi_courant} dBm')
                     compteur_affichage += 1
                     # L'écran est redessiné toutes les 3 réceptions de la balise.
                     if compteur_affichage >= 3:
                         compteur_affichage = 0
                         proximite = rssi_vers_proximite(rssi_courant)
                         ecran.clear()
-                        ecran.title("PROXIMITY")
+                        ecran.title('PROXIMITY')
                         ecran.gauge(
                             proximite, min_val=0, max_val=100, color=couleur_proximite(proximite)
                         )
-                        ecran.value(str(rssi_courant), unit="dBm")
-                        ecran.subtitle(f"{proximite}%")
+                        ecran.value(str(rssi_courant), unit='dBm')
+                        ecran.subtitle(f'{proximite}%')
                         ecran.show()
 
 
@@ -185,8 +185,8 @@ async def tache_ble_scanner():
 est_balise = choisir_mode()
 
 ecran.clear()
-ecran.title("BEACON MODE" if est_balise else "SCANNER MODE")
-ecran.subtitle("Starting...")
+ecran.title('BEACON MODE' if est_balise else 'SCANNER MODE')
+ecran.subtitle('Starting...')
 ecran.show()
 sleep_ms(1000)
 asyncio.run(lancer_balise() if est_balise else tache_ble_scanner())

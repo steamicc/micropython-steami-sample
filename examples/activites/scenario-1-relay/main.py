@@ -47,8 +47,8 @@ import bluetooth  # noqa: E402
 ble = bluetooth.BLE()
 ble.active(True)
 
-NOM_CARTE = "STeaMi-R"
-print("Device name:", NOM_CARTE)
+NOM_CARTE = 'STeaMi-R'
+print('Device name:', NOM_CARTE)
 
 DUREE_SCAN_MS = 500
 DUREE_ANNONCE_MS = 500
@@ -88,31 +88,31 @@ def centrer_x(gabarit):
 async def tache_ble():
     global distance_relayee
     while True:
-        print("BLE Task: Starting scan...")
+        print('BLE Task: Starting scan...')
         async with aioble.scan(
             DUREE_SCAN_MS, interval_us=30000, window_us=30000, active=True
         ) as scanner:
-            print("BLE Task: Scanning...")
+            print('BLE Task: Scanning...')
             async for resultat in scanner:
                 nom = resultat.name()
-                if nom and nom.startswith("STeaMi") and nom != NOM_CARTE:
+                if nom and nom.startswith('STeaMi') and nom != NOM_CARTE:
                     donnee = donnee_constructeur(resultat.adv_data)
                     if donnee and len(donnee) == 2:
-                        (distance,) = struct.unpack("h", donnee)
+                        (distance,) = struct.unpack('h', donnee)
                         cartes[nom] = (distance, ticks_ms())
-                        print(f"Received from {nom}: {distance} mm")
-                        if nom.startswith("STeaMi-S"):
+                        print(f'Received from {nom}: {distance} mm')
+                        if nom.startswith('STeaMi-S'):
                             distance_relayee = distance
 
         await asyncio.sleep_ms(DUREE_SCAN_MS + 50)
 
-        print("BLE Task: Advertising...")
+        print('BLE Task: Advertising...')
         if distance_relayee is not None:
             if distance_relayee < 0 or distance_relayee > SEUIL_MM:  # -1 : rien à portée
-                commande = struct.pack("b", 0)
+                commande = struct.pack('b', 0)
                 leds.on(Led.RED)
             else:
-                commande = struct.pack("b", 1)
+                commande = struct.pack('b', 1)
                 leds.on(Led.GREEN)
             trame = trame_annonce(NOM_CARTE, commande)
             try:
@@ -122,9 +122,9 @@ async def tache_ble():
                     connectable=False,
                     timeout_ms=DUREE_ANNONCE_MS,
                 )
-                print("Advertisement done.")
+                print('Advertisement done.')
             except asyncio.TimeoutError:
-                print("Advertisement timeout (non-connectable).")
+                print('Advertisement timeout (non-connectable).')
             finally:
                 leds.off()
                 distance_relayee = None
@@ -141,7 +141,7 @@ async def tache_energie():
 async def tache_affichage():
     while True:
         ecran.clear()
-        ecran.text(NOM_CARTE, "N")
+        ecran.text(NOM_CARTE, 'N')
 
         recentes = sorted(cartes.items(), key=lambda c: c[1][1], reverse=True)[:3]
 
@@ -149,10 +149,10 @@ async def tache_affichage():
         y = ecran.u(36)
         pas = ecran.text_height() + ecran.u(2)
         for nom, (valeur, _) in recentes:
-            ecran.text(f"{nom[-4:]}: {valeur}", (centrer_x("XXXX: XXX"), y))
+            ecran.text(f'{nom[-4:]}: {valeur}', (centrer_x('XXXX: XXX'), y))
             y += pas
 
-        ecran.text(f"I: {courant:.1f} mA", (centrer_x("I: XX.X mA"), y + ecran.u(5)))
+        ecran.text(f'I: {courant:.1f} mA', (centrer_x('I: XX.X mA'), y + ecran.u(5)))
         ecran.show()
         await asyncio.sleep(0.5)
 

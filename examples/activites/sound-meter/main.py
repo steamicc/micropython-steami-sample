@@ -59,16 +59,16 @@ ecran.begin()
 
 micro = Microphone()
 if not micro.begin():
-    print("No microphone:", micro.error())
+    print('No microphone:', micro.error())
     ecran.clear()
-    ecran.title("SOUND METER")
-    ecran.subtitle("No microphone", micro.error())
+    ecran.title('SOUND METER')
+    ecran.subtitle('No microphone', micro.error())
     ecran.show()
     while True:
         sleep_ms(1000)
 
 micro.set_window(FENETRE_MS)
-print("Microphone:", micro.chip())
+print('Microphone:', micro.chip())
 
 
 def couleur(db):
@@ -83,12 +83,12 @@ def dessiner(db, le_plus_fort):
     ecran.clear()
     # La jauge d'abord : les textes sont dessinés par-dessus l'arc.
     ecran.gauge(db, JAUGE_MIN, JAUGE_MAX, color=couleur(db))
-    ecran.title("SOUND")
+    ecran.title('SOUND')
     if db == db:  # faux pour nan
-        ecran.value("{:.0f}".format(db), unit="dB SPL")
+        ecran.value('{:.0f}'.format(db), unit='dB SPL')
     else:
-        ecran.value("--", unit="dB SPL")
-    ecran.subtitle("max {:.0f}".format(le_plus_fort))
+        ecran.value('--', unit='dB SPL')
+    ecran.subtitle('max {:.0f}'.format(le_plus_fort))
     ecran.show()
 
 
@@ -98,6 +98,6 @@ while True:
         db = micro.read()
         if db > le_plus_fort:  # faux pour nan
             le_plus_fort = db
-        print("{:.1f} dB SPL (max {:.1f})".format(db, le_plus_fort))
+        print('{:.1f} dB SPL (max {:.1f})'.format(db, le_plus_fort))
         dessiner(db, le_plus_fort)
     sleep_ms(10)

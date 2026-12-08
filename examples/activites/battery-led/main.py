@@ -31,10 +31,10 @@ ecran = Screen()
 ecran.begin()  # en premier : l'image prend beaucoup de mémoire
 batterie = Battery()
 if not batterie.begin():
-    print("No battery gauge:", batterie.error())
+    print('No battery gauge:', batterie.error())
     ecran.clear()
-    ecran.title("BATTERY")
-    ecran.subtitle("No battery gauge", batterie.error())
+    ecran.title('BATTERY')
+    ecran.subtitle('No battery gauge', batterie.error())
     ecran.show()
     while True:
         sleep(1)
@@ -91,27 +91,27 @@ try:
         show_lines(
             ecran,
             [
-                f"T : {temoin:.1f} mA",
-                f"R : {rouge:.1f} mA",
-                f"V : {verte:.1f} mA",
-                f"B : {bleue:.1f} mA",
-                f"R+V : {rv:.1f} mA",
-                f"R+B : {rb:.1f} mA",
-                f"V+B : {vb:.1f} mA",
-                f"All : {toutes:.1f} mA",
+                f'T : {temoin:.1f} mA',
+                f'R : {rouge:.1f} mA',
+                f'V : {verte:.1f} mA',
+                f'B : {bleue:.1f} mA',
+                f'R+V : {rv:.1f} mA',
+                f'R+B : {rb:.1f} mA',
+                f'V+B : {vb:.1f} mA',
+                f'All : {toutes:.1f} mA',
             ],
         )
         ecran.show()
 
-        print("========== Resultats ==========")
-        print(f"Temoin : {temoin:.2f} mA")
-        afficher_ecart("Rouge: ", rouge, temoin)
-        afficher_ecart("Vert : ", verte, temoin)
-        afficher_ecart("Bleu : ", bleue, temoin)
-        afficher_ecart("Rouge + Vert: ", rv, temoin)
-        afficher_ecart("Rouge + Bleu: ", rb, temoin)
-        afficher_ecart("Vert + Bleu : ", vb, temoin)
-        afficher_ecart("Toutes LEDs: ", toutes, temoin)
+        print('========== Resultats ==========')
+        print(f'Temoin : {temoin:.2f} mA')
+        afficher_ecart('Rouge: ', rouge, temoin)
+        afficher_ecart('Vert : ', verte, temoin)
+        afficher_ecart('Bleu : ', bleue, temoin)
+        afficher_ecart('Rouge + Vert: ', rv, temoin)
+        afficher_ecart('Rouge + Bleu: ', rb, temoin)
+        afficher_ecart('Vert + Bleu : ', vb, temoin)
+        afficher_ecart('Toutes LEDs: ', toutes, temoin)
 
         sleep(10)  # avant de relancer les mesures
 finally:

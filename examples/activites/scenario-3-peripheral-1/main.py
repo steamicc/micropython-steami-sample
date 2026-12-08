@@ -58,4 +58,4 @@ leds = Led()
 
 from peripheral_base import run  # noqa: E402  (après ecran.begin() : le tampon est alloué d'un bloc)
 
-asyncio.run(run("STeaMi-P1", ecran, distance, leds, Led.GREEN))
+asyncio.run(run('STeaMi-P1', ecran, distance, leds, Led.GREEN))

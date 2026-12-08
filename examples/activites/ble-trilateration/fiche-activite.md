@@ -79,9 +79,9 @@ Dans `main.py`, adapter les positions des balises (en cm) :
 
 ```python
 POSITION_BALISES = {
-    "Beacon_M1": (0, 0),
-    "Beacon_M2": (420, 0),
-    "Beacon_M3": (330, 278),
+    'Beacon_M1': (0, 0),
+    'Beacon_M2': (420, 0),
+    'Beacon_M3': (330, 278),
 }
 ```
 
@@ -105,8 +105,8 @@ Deux bornes dépendent aussi de la salle : `DIST_MAX_CM` (430 : un peu plus que 
 Chaque balise a deux paramètres de propagation :
 
 ```python
-RSSI_REF = {"Beacon_M1": -75, "Beacon_M2": -75, "Beacon_M3": -80}
-EXPOSANT_N = {"Beacon_M1": 3.99, "Beacon_M2": 4.32, "Beacon_M3": 2.66}
+RSSI_REF = {'Beacon_M1': -75, 'Beacon_M2': -75, 'Beacon_M3': -80}
+EXPOSANT_N = {'Beacon_M1': 3.99, 'Beacon_M2': 4.32, 'Beacon_M3': 2.66}
 ```
 
 | Paramètre | Sens |

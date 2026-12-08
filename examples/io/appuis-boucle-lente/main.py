@@ -22,11 +22,11 @@ from steami import Buttons
 
 boutons = Buttons()
 boutons.begin()
-boutons.get_presses("A")  # premier appel : les appuis comptent à partir d'ici
+boutons.get_presses('A')  # premier appel : les appuis comptent à partir d'ici
 
-print("Taper plusieurs fois sur A ou sur UP, pendant 10 secondes")
+print('Taper plusieurs fois sur A ou sur UP, pendant 10 secondes')
 for _ in range(10):
     sleep(1)  # une boucle lente : la carte fait autre chose pendant ce temps
-    a = boutons.get_presses("A")
-    haut = boutons.get_presses("UP")
-    print("A : {} appui(s), UP : {} appui(s)".format(a, haut))
+    a = boutons.get_presses('A')
+    haut = boutons.get_presses('UP')
+    print('A : {} appui(s), UP : {} appui(s)'.format(a, haut))

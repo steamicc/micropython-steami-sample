@@ -21,12 +21,12 @@ from time import sleep_ms
 
 from steami import Buttons
 
-NOMS = ("UP", "DOWN", "LEFT", "RIGHT")
-SECRET = ["UP", "UP", "DOWN", "LEFT", "RIGHT"]
+NOMS = ('UP', 'DOWN', 'LEFT', 'RIGHT')
+SECRET = ['UP', 'UP', 'DOWN', 'LEFT', 'RIGHT']
 
 boutons = Buttons()
 if not boutons.begin():
-    print("D-PAD absent :", boutons.error())  # un SystemExit n'afficherait rien
+    print('D-PAD absent :', boutons.error())  # un SystemExit n'afficherait rien
     raise SystemExit
 
 
@@ -49,10 +49,10 @@ def attendre_bouton():
         sleep_ms(20)
 
 
-print("=================================")
-print("Serrure à combinaison")
-print("=================================\n")
-print("Saisir la séquence secrète du D-PAD.\n")
+print('=================================')
+print('Serrure à combinaison')
+print('=================================\n')
+print('Saisir la séquence secrète du D-PAD.\n')
 
 saisie = []
 
@@ -60,15 +60,15 @@ while True:
     bouton = attendre_bouton()
     saisie.append(bouton)
 
-    print("Saisie :", "-".join(saisie))
+    print('Saisie :', '-'.join(saisie))
 
     if saisie != SECRET[: len(saisie)]:
-        print("FAUX")
+        print('FAUX')
         saisie = []
         print()
         continue
 
     if len(saisie) == len(SECRET):
-        print("OUVERT")
+        print('OUVERT')
         saisie = []
         print()

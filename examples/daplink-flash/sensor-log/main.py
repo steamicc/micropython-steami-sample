@@ -34,21 +34,21 @@ from steami import Steami
 
 # --- Configuration ---
 NB_LIGNES = 200
-NOM_FICHIER = "SENSORS"
-EXTENSION = "CSV"
+NOM_FICHIER = 'SENSORS'
+EXTENSION = 'CSV'
 
 # --- Initialisation ---
 pont = DaplinkBridge(Steami.i2c())
 fichier = DaplinkFlash(pont)
-print("WHO_AM_I du DAPLink Flash : 0x{:02X}".format(pont.device_id()))
+print('WHO_AM_I du DAPLink Flash : 0x{:02X}'.format(pont.device_id()))
 
 # --- Génération et écriture des mesures ---
-print("Écriture de {} lignes dans {}.{} ...".format(NB_LIGNES, NOM_FICHIER, EXTENSION))
+print('Écriture de {} lignes dans {}.{} ...'.format(NB_LIGNES, NOM_FICHIER, EXTENSION))
 fichier.set_filename(NOM_FICHIER, EXTENSION)
 fichier.clear_flash()
 sleep_ms(500)
 
-fichier.write_line("id;temperature;humidite;pression")
+fichier.write_line('id;temperature;humidite;pression')
 
 # Générateur pseudo-aléatoire simple (congruentiel linéaire)
 graine = 12345
@@ -60,20 +60,20 @@ for numero in range(NB_LIGNES):
     graine = (graine * 1103515245 + 12345) & 0x7FFFFFFF
     pression = 990.0 + (graine % 5000) / 100.0
 
-    ligne = "{};{:.1f};{:.1f};{:.1f}".format(numero, temperature, humidite, pression)
-    fichier.write(ligne + "\n")
+    ligne = '{};{:.1f};{:.1f};{:.1f}'.format(numero, temperature, humidite, pression)
+    fichier.write(ligne + '\n')
 
-print("Écriture terminée.")
+print('Écriture terminée.')
 sleep_ms(100)
 
 # --- Relecture et statistiques ---
-print("Relecture...")
+print('Relecture...')
 contenu = fichier.read()
-lignes = contenu.decode().split("\n")
+lignes = contenu.decode().split('\n')
 
 # On saute l'en-tête et les lignes vides
 lignes_donnees = [ligne for ligne in lignes[1:] if ligne]
-print("{} lignes de données lues.".format(len(lignes_donnees)))
+print('{} lignes de données lues.'.format(len(lignes_donnees)))
 
 somme_temp = 0.0
 somme_hum = 0.0
@@ -87,7 +87,7 @@ pres_max = -9999.0
 nombre = 0
 
 for ligne in lignes_donnees:
-    champs = ligne.split(";")
+    champs = ligne.split(';')
     if len(champs) != 4:
         continue
     temperature = float(champs[1])
@@ -108,10 +108,10 @@ for ligne in lignes_donnees:
     nombre += 1
 
 print()
-print("=== Statistiques ({} lignes) ===".format(nombre))
-print("               Min      Moy      Max")
-print("Temp (°C) : {:7.1f}  {:7.1f}  {:7.1f}".format(temp_min, somme_temp / nombre, temp_max))
-print("Hum (%) :   {:7.1f}  {:7.1f}  {:7.1f}".format(hum_min, somme_hum / nombre, hum_max))
-print("Pres (hPa) :{:7.1f}  {:7.1f}  {:7.1f}".format(pres_min, somme_pres / nombre, pres_max))
+print('=== Statistiques ({} lignes) ==='.format(nombre))
+print('               Min      Moy      Max')
+print('Temp (°C) : {:7.1f}  {:7.1f}  {:7.1f}'.format(temp_min, somme_temp / nombre, temp_max))
+print('Hum (%) :   {:7.1f}  {:7.1f}  {:7.1f}'.format(hum_min, somme_hum / nombre, hum_max))
+print('Pres (hPa) :{:7.1f}  {:7.1f}  {:7.1f}'.format(pres_min, somme_pres / nombre, pres_max))
 print()
-print("Taille du fichier : {} octets".format(len(contenu)))
+print('Taille du fichier : {} octets'.format(len(contenu)))

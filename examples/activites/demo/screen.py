@@ -13,11 +13,11 @@ from time import sleep_ms, ticks_diff, ticks_ms
 from pins import afficher_menu, attendre_bouton, boucler, boutons, ecran
 from steami_screen import BLACK, BLUE, DARK, GRAY, GREEN, LIGHT, RED, WHITE, YELLOW
 
-ECRANS = ["TEXT", "GRAY", "ANIM", "STEAMI", "EXIT"]
+ECRANS = ['TEXT', 'GRAY', 'ANIM', 'STEAMI', 'EXIT']
 
 
 def menu_appuye():
-    return boutons.was_pressed("MENU")
+    return boutons.was_pressed('MENU')
 
 
 def attendre_sortie():
@@ -113,32 +113,32 @@ def afficher_cube():
 # Les deux images du visage, 12 x 12 cases : yeux ouverts, puis clin d'œil.
 VISAGE = (
     (
-        "000000000000",
-        "000000000000",
-        "000000000000",
-        "011100001110",
-        "111110011111",
-        "110110011011",
-        "000000000000",
-        "000000000000",
-        "000000000000",
-        "000000000000",
-        "000000000000",
-        "000000000000",
+        '000000000000',
+        '000000000000',
+        '000000000000',
+        '011100001110',
+        '111110011111',
+        '110110011011',
+        '000000000000',
+        '000000000000',
+        '000000000000',
+        '000000000000',
+        '000000000000',
+        '000000000000',
     ),
     (
-        "000000000000",
-        "000000000000",
-        "000000000000",
-        "011100001110",
-        "111110011111",
-        "111010011101",
-        "000000000000",
-        "000000000000",
-        "000000000000",
-        "000000000000",
-        "000000000000",
-        "000000000000",
+        '000000000000',
+        '000000000000',
+        '000000000000',
+        '011100001110',
+        '111110011111',
+        '111010011101',
+        '000000000000',
+        '000000000000',
+        '000000000000',
+        '000000000000',
+        '000000000000',
+        '000000000000',
     ),
 )
 
@@ -158,7 +158,7 @@ def afficher_visage():
             s = (s + 1) % 2
             for y in range(12):
                 for x in range(12):
-                    couleur = WHITE if VISAGE[s][y][x] == "1" else BLACK
+                    couleur = WHITE if VISAGE[s][y][x] == '1' else BLACK
                     ecran.rect(
                         x * case + decalage, y * case + decalage, case, case, couleur, fill=True
                     )
@@ -178,19 +178,19 @@ def montrer_ecran(index):
 
 
 async def menu_ecran():
-    print("--- SCREEN ---")
+    print('--- SCREEN ---')
     index = 0
     while True:
-        afficher_menu("SCREEN", ECRANS, index)
+        afficher_menu('SCREEN', ECRANS, index)
         bouton = await attendre_bouton()
-        if bouton == "A":
-            print("A")
+        if bouton == 'A':
+            print('A')
             index -= 1
-        elif bouton == "B":
-            print("B")
+        elif bouton == 'B':
+            print('B')
             index += 1
-        elif bouton == "MENU":
-            if ECRANS[index] == "EXIT":
+        elif bouton == 'MENU':
+            if ECRANS[index] == 'EXIT':
                 break
             montrer_ecran(index)
 

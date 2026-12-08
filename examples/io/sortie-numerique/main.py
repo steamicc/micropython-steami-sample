@@ -17,7 +17,7 @@ from time import sleep_ms
 
 from machine import Pin
 
-led = Pin("P0", Pin.OUT)
+led = Pin('P0', Pin.OUT)
 
 try:
     for _ in range(10):

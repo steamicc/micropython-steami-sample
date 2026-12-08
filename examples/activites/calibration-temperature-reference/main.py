@@ -83,10 +83,10 @@ def bridge_detected(bridge):
 def open_config(bridge, config, found_at_startup):
     """Load the config zone; True when it can be used, False after printing why not."""
     if not bridge_detected(bridge):
-        print("DAPLink bridge not detected.")
+        print('DAPLink bridge not detected.')
         return False
     if not bridge.has_config_zone():
-        print("No config zone: update the DAPLink firmware of the board.")
+        print('No config zone: update the DAPLink firmware of the board.')
         return False
     for attempt in range(3):
         if attempt:
@@ -94,17 +94,17 @@ def open_config(bridge, config, found_at_startup):
         try:
             config.load_strict()
         except ValueError:
-            print("The config zone does not hold valid JSON: nothing changed.")
+            print('The config zone does not hold valid JSON: nothing changed.')
             return False
         if not config.is_empty():
             return True
     if found_at_startup:
         print(
-            "The config zone reads empty, but the board read it at startup: "
-            "nothing changed, reset the board and try again."
+            'The config zone reads empty, but the board read it at startup: '
+            'nothing changed, reset the board and try again.'
         )
         return False
-    print("The config zone is empty: a new one is written.")
+    print('The config zone is empty: a new one is written.')
     return True
 
 
@@ -113,20 +113,20 @@ def save_config(config):
     for attempt in range(3):
         if attempt:
             sleep_ms(200)
-            print("Saving again...")
+            print('Saving again...')
         try:
             config.save()
             return True
         except SteamiConfigSaveError as err:
-            print("\nSave failed: {}.".format(err))
+            print('\nSave failed: {}.'.format(err))
             if not err.zone_may_be_empty:
-                print("The config zone was not changed: nothing saved.")
+                print('The config zone was not changed: nothing saved.')
                 return False
     print(
-        "The config zone may now be empty: the settings it held (board name, "
-        "revision, calibrations) are lost and must be saved again. Run this "
-        "example again; if it reports that the zone does not hold valid "
-        "JSON, erase the zone first with the erase_config example."
+        'The config zone may now be empty: the settings it held (board name, '
+        'revision, calibrations) are lost and must be saved again. Run this '
+        'example again; if it reports that the zone does not hold valid '
+        'JSON, erase the zone first with the erase_config example.'
     )
     return False
 
@@ -135,21 +135,21 @@ release = Steami.begin()
 if release == Release.UNKNOWN:
     arreter(
         'Unknown board release: call Steami.begin("V1c") (or "V1b", "V1a").',
-        ["Revision", "inconnue"],
+        ['Revision', 'inconnue'],
     )
 
 if release == Release.V1C:
-    nom, capteur = "bme280", Steami.bme280()
+    nom, capteur = 'bme280', Steami.bme280()
 else:
-    nom, capteur = "wsen_hids", Steami.wsen_hids()
+    nom, capteur = 'wsen_hids', Steami.wsen_hids()
 if capteur is None:
-    arreter("The reference sensor {} does not answer.".format(nom), ["Pas de capteur"])
+    arreter('The reference sensor {} does not answer.'.format(nom), ['Pas de capteur'])
 
 bridge = DaplinkBridge(Steami.i2c())
 config = SteamiConfig(bridge)
 board_config = Steami.config()  # ce que la carte a lu dans la zone au démarrage
 if not open_config(bridge, config, board_config is not None and not board_config.is_empty()):
-    arreter("Rien n'a été écrit.", ["Zone de config", "inutilisable"])
+    arreter("Rien n'a été écrit.", ['Zone de config', 'inutilisable'])
 
 capteur.set_temp_offset(0.0)  # mesurer le capteur seul
 
@@ -158,12 +158,12 @@ def lire():
     try:
         return capteur.temperature()
     except OSError:
-        return float("nan")
+        return float('nan')
 
 
 # Comme le programme des élèves : moyenne des 10 dernières secondes, affichée en continu,
 # jusqu'à MENU. Attendre qu'elle ne bouge plus avant d'appuyer.
-print("Attendre que la mesure soit stable (une dizaine de minutes), puis MENU.")
+print('Attendre que la mesure soit stable (une dizaine de minutes), puis MENU.')
 mesures = []
 dernier = ticks_ms() - PERIODE_MS
 while True:
@@ -173,59 +173,59 @@ while True:
         mesures = mesures[-NB_MESURES:]
         mesure = mean(mesures)
         if mesure != mesure:  # nan
-            afficher(["Mesure", "impossible"])
+            afficher(['Mesure', 'impossible'])
         else:
-            afficher(["Carte (C)", number(mesure, 1), "MENU : reference"])
-    if boutons.was_pressed("MENU"):
+            afficher(['Carte (C)', number(mesure, 1), 'MENU : reference'])
+    if boutons.was_pressed('MENU'):
         mesure = mean(mesures)
         if len(mesures) == NB_MESURES and mesure == mesure:
             break
-        print("Pas encore {} mesures valides : attendre, puis MENU.".format(NB_MESURES))
+        print('Pas encore {} mesures valides : attendre, puis MENU.'.format(NB_MESURES))
         if len(mesures) < NB_MESURES:
-            afficher(["Patienter", "encore {} s".format(NB_MESURES - len(mesures))])
+            afficher(['Patienter', 'encore {} s'.format(NB_MESURES - len(mesures))])
             sleep_ms(PERIODE_MS)
     sleep_ms(50)
-print("Capteur {} : {:.2f} °C (moyenne sur {} s)".format(nom, mesure, NB_MESURES))
+print('Capteur {} : {:.2f} °C (moyenne sur {} s)'.format(nom, mesure, NB_MESURES))
 
-reference = ask_value(ecran, boutons, "Thermometre", round(mesure, 1), PAS_C, "C", 1)
+reference = ask_value(ecran, boutons, 'Thermometre', round(mesure, 1), PAS_C, 'C', 1)
 decalage = reference - mesure
 if abs(decalage) > DECALAGE_MAX_C:
     arreter(
         "Décalage de {:+.2f} °C, au-delà de {:.0f} °C : rien n'a été écrit. "
-        "Vérifier le thermomètre et la valeur saisie.".format(decalage, DECALAGE_MAX_C),
-        ["Decalage", "trop grand", "rien ecrit"],
+        'Vérifier le thermomètre et la valeur saisie.'.format(decalage, DECALAGE_MAX_C),
+        ['Decalage', 'trop grand', 'rien ecrit'],
     )
 print(
-    "Référence {:.1f} °C : décalage à enregistrer = {:+.2f} °C (gain 1).".format(
+    'Référence {:.1f} °C : décalage à enregistrer = {:+.2f} °C (gain 1).'.format(
         reference, decalage
     )
 )
-afficher(["Decalage", number(decalage, 2, True) + " C", "A : enregistrer", "B : annuler"])
+afficher(['Decalage', number(decalage, 2, True) + ' C', 'A : enregistrer', 'B : annuler'])
 
 while True:
     touche = boutons.wait_for_press()
-    if touche == "B":
-        arreter("Annulé : rien n'a été écrit.", ["Annule"])
-    if touche == "A":
+    if touche == 'B':
+        arreter("Annulé : rien n'a été écrit.", ['Annule'])
+    if touche == 'A':
         break
 
 config.set_temperature_calibration(nom, gain=1.0, offset=decalage)
-if nom == "wsen_hids":
+if nom == 'wsen_hids':
     # steami lit l'ancienne clé "hts" quand "hid" est neutre : la retirer, comme l'outil.
-    config.clear_temperature_calibration("hts221")
+    config.clear_temperature_calibration('hts221')
 if not save_config(config):
-    arreter("Échec de l'enregistrement.", ["Echec"])
+    arreter("Échec de l'enregistrement.", ['Echec'])
 
 try:
     config.load_strict()
 except (OSError, ValueError):
-    arreter("The config zone could not be read back.", ["Relecture", "impossible"])
+    arreter('The config zone could not be read back.', ['Relecture', 'impossible'])
 relue = config.get_temperature_calibration(nom)
 if relue is None:
-    arreter("La correction relue est absente.", ["Relecture", "impossible"])
+    arreter('La correction relue est absente.', ['Relecture', 'impossible'])
 print(
-    "Enregistré et relu : {} gain={:.4f} décalage={:+.2f} °C.".format(
-        nom, relue["gain"], relue["offset"]
+    'Enregistré et relu : {} gain={:.4f} décalage={:+.2f} °C.'.format(
+        nom, relue['gain'], relue['offset']
     )
 )
-afficher(["Enregistre", number(relue["offset"], 2, True) + " C"])
+afficher(['Enregistre', number(relue['offset'], 2, True) + ' C'])

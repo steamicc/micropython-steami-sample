@@ -108,7 +108,7 @@ def dessiner_cactus(x):
 
 def attendre_menu():
     """Attend un appui sur MENU (un appui fait avant ne compte pas)."""
-    while boutons.wait_for_press() != "MENU":
+    while boutons.wait_for_press() != 'MENU':
         pass
 
 
@@ -120,8 +120,8 @@ def appui(nom):
 
 def ecran_menu():
     ecran.clear()
-    ecran.text("Dino Steam", "CENTER", WHITE)
-    ecran.subtitle("Menu to start", "A/B to jump", color=DARK)
+    ecran.text('Dino Steam', 'CENTER', WHITE)
+    ecran.subtitle('Menu to start', 'A/B to jump', color=DARK)
     ecran.show()
     attendre_menu()
 
@@ -153,8 +153,8 @@ def partie():
         dessiner_cactus(pos_cactus)
 
         # Gestion du saut
-        saut_a = appui("A")
-        saut_b = appui("B")
+        saut_a = appui('A')
+        saut_b = appui('B')
         if saut_a and y_steami == SOL_Y:
             vitesse_y = SAUT_PETIT
         if saut_b and y_steami == SOL_Y:
@@ -171,7 +171,7 @@ def partie():
         dessiner_steami(STEAMI_X, int(y_steami))
 
         # Score
-        ecran.text(str(points), "S", WHITE)
+        ecran.text(str(points), 'S', WHITE)
 
         # Collision (en entiers pour comparer correctement)
         cactus_x = int(pos_cactus)
@@ -179,8 +179,8 @@ def partie():
             return points  # perdu : rend le score
 
         # Pause
-        if boutons.was_pressed("MENU"):
-            ecran.text("Pause", "N", WHITE)
+        if boutons.was_pressed('MENU'):
+            ecran.text('Pause', 'N', WHITE)
             ecran.show()
             attendre_menu()
 
@@ -190,10 +190,10 @@ def partie():
 
 def ecran_fin(points):
     ecran.clear()
-    ecran.text("GAME OVER!", "N", WHITE)
-    ecran.text("Score: {}".format(points), "CENTER", WHITE)
+    ecran.text('GAME OVER!', 'N', WHITE)
+    ecran.text('Score: {}'.format(points), 'CENTER', WHITE)
     # 15 caractères ne tiennent pas sur une ligne de l'écran rond de 240 px
-    ecran.subtitle("Menu to", "restart", color=DARK)
+    ecran.subtitle('Menu to', 'restart', color=DARK)
     ecran.show()
     attendre_menu()
 

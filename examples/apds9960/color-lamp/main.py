@@ -67,17 +67,17 @@ def texte_centre(texte, y, couleur):
     screen.text(texte, at=(x, screen.u(y)), color=couleur)
 
 
-print("=======================")
-print("    Lampe de couleur   ")
-print("=======================")
-print("Ctrl-C pour arrêter.")
+print('=======================')
+print('    Lampe de couleur   ')
+print('=======================')
+print('Ctrl-C pour arrêter.')
 
 try:
     # Phase de calibration automatique
-    print("Calibration de la lumière ambiante... Laisser le capteur découvert.")
+    print('Calibration de la lumière ambiante... Laisser le capteur découvert.')
     screen.clear()
-    texte_centre("Calibration...", CALIB_TEXTE1_Y, CALIB_COULEUR)
-    texte_centre("Ne pas couvrir", CALIB_TEXTE2_Y, CALIB_COULEUR)
+    texte_centre('Calibration...', CALIB_TEXTE1_Y, CALIB_COULEUR)
+    texte_centre('Ne pas couvrir', CALIB_TEXTE2_Y, CALIB_COULEUR)
     screen.show()
 
     total_c = 0
@@ -94,7 +94,7 @@ try:
     if clair_max <= 0:
         clair_max = 1  # évite la division par zéro en lumière très faible
 
-    print("Calibration terminée. Limite fixée à :", clair_max)
+    print('Calibration terminée. Limite fixée à :', clair_max)
     sleep_ms(500)
 
     # Boucle principale
@@ -114,34 +114,34 @@ try:
         couleur_texte = BLACK if niveau_fond > 7 else WHITE
 
         # Couleur dominante
-        nom_dominante = "SOMBRE"
+        nom_dominante = 'SOMBRE'
         if c > CLAIR_MIN:
             if r > g + SEUIL_DOMINANTE and r > b + SEUIL_DOMINANTE:
-                nom_dominante = "ROUGE"
+                nom_dominante = 'ROUGE'
             elif g > r + SEUIL_DOMINANTE and g > b + SEUIL_DOMINANTE:
-                nom_dominante = "VERT"
+                nom_dominante = 'VERT'
             elif b > r + SEUIL_DOMINANTE and b > g + SEUIL_DOMINANTE:
-                nom_dominante = "BLEU"
+                nom_dominante = 'BLEU'
             else:
-                nom_dominante = "MIXTE"
+                nom_dominante = 'MIXTE'
 
         # Dessin
         screen.clear(couleur_fond)
 
-        texte_centre("Dominante :", TITRE_Y, couleur_texte)
+        texte_centre('Dominante :', TITRE_Y, couleur_texte)
         texte_centre(nom_dominante, COULEUR_Y, couleur_texte)
 
         # Valeurs RGBC brutes dans une grille de 2 x 2
-        texte_en("R:{}".format(r), GRILLE_COL1_X, GRILLE_LIGNE1_Y, couleur_texte)
-        texte_en("G:{}".format(g), GRILLE_COL2_X, GRILLE_LIGNE1_Y, couleur_texte)
-        texte_en("B:{}".format(b), GRILLE_COL1_X, GRILLE_LIGNE2_Y, couleur_texte)
-        texte_en("C:{}".format(c), GRILLE_COL2_X, GRILLE_LIGNE2_Y, couleur_texte)
+        texte_en('R:{}'.format(r), GRILLE_COL1_X, GRILLE_LIGNE1_Y, couleur_texte)
+        texte_en('G:{}'.format(g), GRILLE_COL2_X, GRILLE_LIGNE1_Y, couleur_texte)
+        texte_en('B:{}'.format(b), GRILLE_COL1_X, GRILLE_LIGNE2_Y, couleur_texte)
+        texte_en('C:{}'.format(c), GRILLE_COL2_X, GRILLE_LIGNE2_Y, couleur_texte)
 
         screen.show()
         sleep_ms(100)  # lecture lente : pas de scintillement, texte lisible
 
 except KeyboardInterrupt:
-    print("\nLampe de couleur arrêtée.")
+    print('\nLampe de couleur arrêtée.')
 finally:
     # Éteint le capteur et vide l'écran à la sortie
     apds.disable_light_sensor()

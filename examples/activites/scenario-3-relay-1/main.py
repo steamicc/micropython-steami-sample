@@ -56,4 +56,4 @@ ecran.begin()  # en premier : l'image prend beaucoup de mémoire
 
 from relay_base import run  # noqa: E402  (après ecran.begin() : le tampon est alloué d'un bloc)
 
-asyncio.run(run("STeaMi-R1", ecran))
+asyncio.run(run('STeaMi-R1', ecran))

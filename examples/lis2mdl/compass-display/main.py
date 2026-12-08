@@ -35,35 +35,35 @@ mag.set_heading_filter(0.2)
 try:
     # Phase de calibration
     screen.clear()
-    screen.title("BOUSSOLE")
-    screen.text("Calibration...")
-    screen.subtitle("Tourner", "à plat")
+    screen.title('BOUSSOLE')
+    screen.text('Calibration...')
+    screen.subtitle('Tourner', 'à plat')
     screen.show()
     sleep_ms(1000)
 
     print(
-        "Faire tourner la carte à plat sur un tour complet pour la calibration, "
-        "pendant environ 25 secondes..."
+        'Faire tourner la carte à plat sur un tour complet pour la calibration, '
+        'pendant environ 25 secondes...'
     )
     try:
         mag.calibrate_minmax_2d(samples=1000, delay_ms=20)
     except OSError:
-        print("Erreur de lecture : calibration inchangée.")
+        print('Erreur de lecture : calibration inchangée.')
     else:
         if mag.unturned_axis(flat=True):
             print("Un axe n'a pas assez tourné : réinitialiser la carte et recommencer.")
         else:
-            print("Calibration terminée.")
+            print('Calibration terminée.')
 
-    print("Faire tourner la carte à plat sur un tour complet pour un meilleur résultat.")
-    print("cap_deg,direction")
+    print('Faire tourner la carte à plat sur un tour complet pour un meilleur résultat.')
+    print('cap_deg,direction')
 
     # Boucle principale de la boussole
     while True:
         cap_deg = mag.heading_flat_only()
         direction = mag.direction_label(cap_deg)
 
-        print("{:.1f},{}".format(cap_deg, direction))
+        print('{:.1f},{}'.format(cap_deg, direction))
 
         # Dessin (entièrement confié au composant boussole de steami_screen)
         screen.clear()

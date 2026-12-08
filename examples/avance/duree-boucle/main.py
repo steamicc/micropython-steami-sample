@@ -40,12 +40,12 @@ def somme_viper(n: int) -> int:
     return total
 
 
-for nom, fonction in (("bytecode", somme), ("native", somme_native), ("viper", somme_viper)):
+for nom, fonction in (('bytecode', somme), ('native', somme_native), ('viper', somme_viper)):
     debut = time.ticks_us()
     resultat = fonction(10000)
     duree = time.ticks_diff(time.ticks_us(), debut)
-    print(nom, ":", resultat, "en", duree, "µs")
+    print(nom, ':', resultat, 'en', duree, 'µs')
 
 # Les entiers de viper font 32 bits : au-delà, le calcul déborde.
-print("somme(100000) :", somme(100000))
-print("somme_viper(100000) :", somme_viper(100000))
+print('somme(100000) :', somme(100000))
+print('somme_viper(100000) :', somme_viper(100000))

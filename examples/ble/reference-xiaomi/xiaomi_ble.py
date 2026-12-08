@@ -65,7 +65,7 @@ for _i in range(0x15, 0x2E):  # binary sensors
 
 
 def _mac(octets):
-    return ":".join("{:02X}".format(b) for b in octets)
+    return ':'.join('{:02X}'.format(b) for b in octets)
 
 
 def _service_data(frame):
@@ -84,26 +84,26 @@ def _service_data(frame):
 
 
 def _pvvx(d):
-    t, h, mv, percent = struct.unpack("<hHHB", d[6:13])
+    t, h, mv, percent = struct.unpack('<hHHB', d[6:13])
     return {
-        "format": "pvvx",
-        "mac": _mac(d[5 - i] for i in range(6)),
-        "temperature": t / 100,
-        "humidity": h / 100,
-        "battery": percent,
-        "voltage": mv / 1000,
+        'format': 'pvvx',
+        'mac': _mac(d[5 - i] for i in range(6)),
+        'temperature': t / 100,
+        'humidity': h / 100,
+        'battery': percent,
+        'voltage': mv / 1000,
     }
 
 
 def _atc1441(d):
-    t, h, percent, mv = struct.unpack(">hBBH", d[6:12])
+    t, h, percent, mv = struct.unpack('>hBBH', d[6:12])
     return {
-        "format": "atc1441",
-        "mac": _mac(d[0:6]),
-        "temperature": t / 10,
-        "humidity": float(h),
-        "battery": percent,
-        "voltage": mv / 1000,
+        'format': 'atc1441',
+        'mac': _mac(d[0:6]),
+        'temperature': t / 10,
+        'humidity': float(h),
+        'battery': percent,
+        'voltage': mv / 1000,
     }
 
 
@@ -111,12 +111,12 @@ def _bthome(d):
     if not d or d[0] & 0x01:  # empty or encrypted
         return None
     m = {
-        "format": "bthome",
-        "mac": None,
-        "temperature": None,
-        "humidity": None,
-        "battery": None,
-        "voltage": None,
+        'format': 'bthome',
+        'mac': None,
+        'temperature': None,
+        'humidity': None,
+        'battery': None,
+        'voltage': None,
     }
     i = 1
     while i < len(d):
@@ -126,19 +126,19 @@ def _bthome(d):
             break  # unknown or truncated object: keep what came before
         v = d[i + 1 : i + 1 + size]
         if oid == 0x01:
-            m["battery"] = v[0]
+            m['battery'] = v[0]
         elif oid == 0x02:
-            m["temperature"] = struct.unpack("<h", v)[0] / 100
+            m['temperature'] = struct.unpack('<h', v)[0] / 100
         elif oid == 0x45:
-            m["temperature"] = struct.unpack("<h", v)[0] / 10
+            m['temperature'] = struct.unpack('<h', v)[0] / 10
         elif oid == 0x03:
-            m["humidity"] = struct.unpack("<H", v)[0] / 100
+            m['humidity'] = struct.unpack('<H', v)[0] / 100
         elif oid == 0x2E:
-            m["humidity"] = float(v[0])
+            m['humidity'] = float(v[0])
         elif oid == 0x0C:
-            m["voltage"] = struct.unpack("<H", v)[0] / 1000
+            m['voltage'] = struct.unpack('<H', v)[0] / 1000
         i += 1 + size
-    if m["temperature"] is None and m["humidity"] is None:
+    if m['temperature'] is None and m['humidity'] is None:
         return None
     return m
 
@@ -149,7 +149,7 @@ def decode(frame):
     Returns a dict: format, mac (None for BTHome: use the BLE address),
     temperature (°C), humidity (% RH), battery (%), voltage (V).
     """
-    for uuid, d in _service_data(frame or b""):
+    for uuid, d in _service_data(frame or b''):
         if uuid == UUID_ENV and len(d) >= 15:
             return _pvvx(d)
         if uuid == UUID_ENV and len(d) >= 13:
@@ -159,7 +159,7 @@ def decode(frame):
             if m:
                 return m
         if uuid == UUID_MIBEACON:
-            return {"format": "mibeacon"}
+            return {'format': 'mibeacon'}
     return None
 
 

@@ -20,47 +20,47 @@ import aioble
 
 ble = bluetooth.BLE()
 ble.active(True)
-aioble.config(gap_name="STeaMi")
+aioble.config(gap_name='STeaMi')
 
-ELEMENTS = ["RECEIVE", "EMIT", "EXIT"]
+ELEMENTS = ['RECEIVE', 'EMIT', 'EXIT']
 
 
 async def lancer_ble(index):
     if index == 0:
-        print("BLE RECEIVE")
+        print('BLE RECEIVE')
         ecran.clear()
-        ecran.text("BLE SCAN ... ", "CENTER", WHITE)
+        ecran.text('BLE SCAN ... ', 'CENTER', WHITE)
         ecran.show()
         resultats = await ble_recevoir()
         await afficher_resultats(resultats)
     elif index == 1:
-        print("BLE EMIT")
+        print('BLE EMIT')
         await lancer_ble_adv()
         await asyncio.sleep(0.2)
 
 
 async def menu_ble():
-    print("--- BLE ---")
+    print('--- BLE ---')
 
     index = 0
-    afficher_menu("BLE", ELEMENTS, index)
+    afficher_menu('BLE', ELEMENTS, index)
 
     while True:
         bouton = await attendre_bouton()
-        if bouton == "A":
+        if bouton == 'A':
             index -= 1
-        elif bouton == "B":
+        elif bouton == 'B':
             index += 1
-        elif bouton == "MENU":
-            if ELEMENTS[index] == "EXIT":
+        elif bouton == 'MENU':
+            if ELEMENTS[index] == 'EXIT':
                 break
             await lancer_ble(index)
         index = boucler(index, len(ELEMENTS))
-        afficher_menu("BLE", ELEMENTS, index)
+        afficher_menu('BLE', ELEMENTS, index)
 
 
 async def ble_recevoir():
-    print("START BLE SCAN")
+    print('START BLE SCAN')
     resultats = []
     adresses_vues = set()
     async with aioble.scan(1000, interval_us=30000, window_us=30000, active=True) as scanner:
@@ -71,18 +71,18 @@ async def ble_recevoir():
                 adresses_vues.add(adresse)
                 resultats.append(resultat)
 
-    print("END BLE SCAN")
+    print('END BLE SCAN')
     return resultats
 
 
 async def afficher_resultats(resultats):
-    print("BLE SCAN RESULTS")
+    print('BLE SCAN RESULTS')
 
     if not resultats:
-        print("Aucun résultat à afficher.")
+        print('Aucun résultat à afficher.')
         ecran.clear()
-        ecran.title("RESULTS", WHITE)
-        afficher_ligne("No results", 50)
+        ecran.title('RESULTS', WHITE)
+        afficher_ligne('No results', 50)
         ecran.show()
         await asyncio.sleep(2)
         return
@@ -90,23 +90,23 @@ async def afficher_resultats(resultats):
     index = 0
     while True:
         r = resultats[index]
-        mac = "".join(["%02x" % b for b in r.device.addr]).upper()
-        print(f"{index + 1}/{len(resultats)}: {mac} rssi={r.rssi} name={r.name()}")
+        mac = ''.join(['%02x' % b for b in r.device.addr]).upper()
+        print(f'{index + 1}/{len(resultats)}: {mac} rssi={r.rssi} name={r.name()}')
 
         ecran.clear()
-        ecran.title("RESULTS", WHITE)
-        afficher_ligne(f"{index + 1}/{len(resultats)}", 32)
-        afficher_ligne("MAC address:", 44)
+        ecran.title('RESULTS', WHITE)
+        afficher_ligne(f'{index + 1}/{len(resultats)}', 32)
+        afficher_ligne('MAC address:', 44)
         afficher_ligne(mac, 54)
-        afficher_ligne(f"RSSI : {r.rssi}", 70)
-        afficher_ligne(f"Name : {r.name()}", 82)
+        afficher_ligne(f'RSSI : {r.rssi}', 70)
+        afficher_ligne(f'Name : {r.name()}', 82)
         ecran.show()
 
         bouton = await attendre_bouton()
-        if bouton == "A":
+        if bouton == 'A':
             index -= 1
-        elif bouton == "B":
+        elif bouton == 'B':
             index += 1
-        elif bouton == "MENU":
+        elif bouton == 'MENU':
             break
         index = boucler(index, len(resultats))

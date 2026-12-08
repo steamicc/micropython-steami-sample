@@ -47,8 +47,8 @@ from steami import Buttons, Screen
 from steami_screen import GRAY, GREEN, LIGHT, WHITE, YELLOW
 
 # Les noms que comprend `Buttons`, et ceux de l'écran (comme le croquis Arduino).
-NOMS_BOUTONS = ("A", "B", "MENU", "UP", "DOWN", "LEFT", "RIGHT")
-NOMS = ("A", "B", "MENU", "HAUT", "BAS", "GAUCHE", "DROITE")
+NOMS_BOUTONS = ('A', 'B', 'MENU', 'UP', 'DOWN', 'LEFT', 'RIGHT')
+NOMS = ('A', 'B', 'MENU', 'HAUT', 'BAS', 'GAUCHE', 'DROITE')
 COMPTE_A_REBOURS = 3  # secondes
 DUREE_MS = 20000  # durée du comptage
 PAUSE_MS = 5  # entre deux lectures des boutons
@@ -60,7 +60,7 @@ ecran.begin()
 
 boutons = Buttons()
 if not boutons.begin():
-    print("D-pad unavailable:", boutons.error())
+    print('D-pad unavailable:', boutons.error())
 
 # Positions des lignes, calculées une fois.
 X = (ecran.width - CARACTERES_PAR_LIGNE * 8) // 2  # 8 px par caractère, sur les deux écrans
@@ -70,9 +70,9 @@ PAS = ecran.text_height() + ecran.u(2)
 
 def dessiner_compte_a_rebours(n):
     ecran.clear()
-    ecran.title("COMPTEUR")
-    ecran.value(n, label="Prêt ?", color=YELLOW, scale=3)
-    ecran.subtitle("Taper pendant {} s".format(DUREE_MS // 1000))
+    ecran.title('COMPTEUR')
+    ecran.value(n, label='Prêt ?', color=YELLOW, scale=3)
+    ecran.subtitle('Taper pendant {} s'.format(DUREE_MS // 1000))
     ecran.show()
 
 
@@ -82,7 +82,7 @@ def dessiner_comptes(titre, comptes, bas, couleur_bas):
     ecran.clear()
     ecran.title(titre)
     for i, nom in enumerate(NOMS):
-        ligne = "{:<6}{:>4}".format(nom, comptes[i])
+        ligne = '{:<6}{:>4}'.format(nom, comptes[i])
         ecran.text(ligne, (X, Y + i * PAS), WHITE if comptes[i] else GRAY)
     ecran.subtitle(bas, color=couleur_bas)
     ecran.show()
@@ -102,7 +102,7 @@ def lire_tapes(comptes):
         if n:
             comptes[i] += n
             change = True
-            print("{} +{} (total {})".format(NOMS[i], n, comptes[i]))
+            print('{} +{} (total {})'.format(NOMS[i], n, comptes[i]))
     return change
 
 
@@ -124,21 +124,21 @@ def compter():
             change = True
         reste = (DUREE_MS - ecoule + 999) // 1000  # secondes entières, arrondies en haut
         if change or reste != reste_affiche:
-            dessiner_comptes("reste {} s".format(reste), comptes, "Tapez !", LIGHT)
+            dessiner_comptes('reste {} s'.format(reste), comptes, 'Tapez !', LIGHT)
             reste_affiche = reste
             change = False
         sleep_ms(PAUSE_MS)
 
 
 def ecrire_totaux(comptes):
-    print("Totaux :")
+    print('Totaux :')
     for i, nom in enumerate(NOMS):
-        print("  {:<6} {}".format(nom, comptes[i]))
-    print("  total  {}".format(sum(comptes)))
+        print('  {:<6} {}'.format(nom, comptes[i]))
+    print('  total  {}'.format(sum(comptes)))
 
 
 while True:
-    print("Prêt...")
+    print('Prêt...')
     for n in range(COMPTE_A_REBOURS, 0, -1):
         t0 = ticks_ms()
         dessiner_compte_a_rebours(n)
@@ -148,8 +148,8 @@ while True:
     print("C'est parti : {} s".format(DUREE_MS // 1000))
     comptes = compter()
     ecrire_totaux(comptes)
-    dessiner_comptes("TOTAL {}".format(sum(comptes)), comptes, "MENU pour rejouer", GREEN)
-    print("MENU pour recommencer")
+    dessiner_comptes('TOTAL {}'.format(sum(comptes)), comptes, 'MENU pour rejouer', GREEN)
+    print('MENU pour recommencer')
     # wait_for_press() ignore les appuis faits avant l'appel.
-    while boutons.wait_for_press() != "MENU":
+    while boutons.wait_for_press() != 'MENU':
         pass
