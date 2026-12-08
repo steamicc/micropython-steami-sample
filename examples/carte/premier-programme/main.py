@@ -1,0 +1,26 @@
+"""Carte : le premier programme en blocs Vittascience.
+
+Affiche chaque seconde la température sur l'écran (titre « Bonjour », valeur en °C) et l'écrit
+dans la console, sans fin.
+
+Matériel : le capteur de température et l'écran de la carte, sur toutes les révisions. Aucun
+montage.
+
+Lancer depuis le dossier du programme : `mpremote mount . run main.py`.
+"""
+
+from steami import Screen
+from steami import Temperature
+import utime
+
+steami_screen = Screen()
+steami_screen.begin()
+steami_temperature = Temperature()
+
+while True:
+    steami_screen.clear()
+    steami_screen.title('Bonjour')
+    steami_screen.value(round(steami_temperature.read(), 1), unit='°C')
+    steami_screen.show()
+    print(str(steami_temperature.read()))
+    utime.sleep(1)
