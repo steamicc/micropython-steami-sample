@@ -19,3 +19,72 @@ steami-screen  # exemple de pilote
 vl53l1x  # exemple de pilote
 wsen-hids  # exemple de pilote
 wsen-pads  # exemple de pilote
+
+# Asynchronous programs
+activites/demo  # asyncio : aucun bloc asynchrone
+activites/scenario-3-peripheral-1  # asyncio : aucun bloc asynchrone
+activites/scenario-3-peripheral-2  # asyncio : aucun bloc asynchrone
+activites/scenario-3-peripheral-3  # asyncio : aucun bloc asynchrone
+activites/scenario-3-relay-1  # asyncio : aucun bloc asynchrone
+activites/scenario-3-relay-2  # asyncio : aucun bloc asynchrone
+activites/scenario-3-relay-3  # asyncio : aucun bloc asynchrone
+avance/trois-taches  # asyncio : aucun bloc asynchrone
+
+# Bluetooth Low Energy (asyncio, aioble)
+activites/battery-ble-mode  # BLE : aucun bloc Bluetooth
+activites/battery-ble-scan-adv  # BLE : aucun bloc Bluetooth
+activites/battery-ble-talk-central  # BLE : aucun bloc Bluetooth
+activites/battery-ble-talk-peripheral  # BLE : aucun bloc Bluetooth
+activites/ble-beacon  # BLE : aucun bloc Bluetooth
+activites/ble-hot-cold  # BLE : aucun bloc Bluetooth
+activites/ble-room-mapper  # BLE : aucun bloc Bluetooth
+activites/ble-rssi-proximity  # BLE : aucun bloc Bluetooth
+activites/ble-steami-adv  # BLE : aucun bloc Bluetooth
+activites/ble-steami-talk-central  # BLE : aucun bloc Bluetooth
+activites/ble-steami-talk-peripheral  # BLE : aucun bloc Bluetooth
+activites/ble-thermometer-scanner  # BLE : aucun bloc Bluetooth
+activites/ble-trilateration  # BLE : aucun bloc Bluetooth
+activites/scenario-1-peripheral-1  # BLE : aucun bloc Bluetooth
+activites/scenario-1-peripheral-2  # BLE : aucun bloc Bluetooth
+activites/scenario-1-relay  # BLE : aucun bloc Bluetooth
+activites/scenario-2-peripheral-1  # BLE : aucun bloc Bluetooth
+activites/scenario-2-peripheral-2  # BLE : aucun bloc Bluetooth
+activites/scenario-2-relay-1  # BLE : aucun bloc Bluetooth
+activites/scenario-2-relay-2  # BLE : aucun bloc Bluetooth
+ble/reference-xiaomi  # BLE : aucun bloc Bluetooth
+communication/ble-temperature  # BLE : aucun bloc Bluetooth
+communication/ble-voisins  # BLE : aucun bloc Bluetooth
+
+# Bytes and buffers
+microphone/echantillons  # octets/struct
+
+# Low-level access to the components (buses, drivers, timers, memory)
+avance/duree-boucle  # accès bas niveau au composant
+avance/interruption  # accès bas niveau au composant
+avance/memoire-libre  # accès bas niveau au composant
+avance/timer  # accès bas niveau au composant
+carte/drivers-partages  # accès bas niveau au composant
+carte/mes-drivers  # accès bas niveau au composant
+communication/bme280-externe  # accès bas niveau au composant
+communication/i2c-externe  # accès bas niveau au composant
+communication/i2c-interne  # accès bas niveau au composant
+communication/jacdac  # accès bas niveau au composant
+communication/spi2  # accès bas niveau au composant
+stockage/fichier-disque-usb  # accès bas niveau au composant
+
+# Configuration zone of the board
+activites/calibration-temperature-reference  # accès bas niveau à la zone de configuration
+stockage/echec-enregistrement  # accès bas niveau à la zone de configuration
+stockage/lire-configuration  # accès bas niveau à la zone de configuration
+stockage/modifier-configuration-v1a  # accès bas niveau à la zone de configuration
+stockage/modifier-configuration-v1b  # accès bas niveau à la zone de configuration
+stockage/modifier-configuration-v1c  # accès bas niveau à la zone de configuration
+
+# Robot KS4034F and servo
+activites/pwm-servo-sweep  # pilote du robot : aucun bloc robot
+activites/robot-ks4034f-complete  # pilote du robot : aucun bloc robot
+activites/robot-ks4034f-control-motors  # pilote du robot : aucun bloc robot
+activites/robot-ks4034f-line-follower  # pilote du robot : aucun bloc robot
+activites/robot-ks4034f-servo-scanner  # pilote du robot : aucun bloc robot
+activites/robot-ks4034f-simple  # pilote du robot : aucun bloc robot
+activites/robot-ks4034f-ultrasonic  # pilote du robot : aucun bloc robot
