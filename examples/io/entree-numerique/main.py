@@ -26,6 +26,9 @@ debut = ticks_ms()
 while ticks_diff(ticks_ms(), debut) < 15000:
     niveau = contact.value()
     if niveau != dernier:
-        print('P1 relié à GND' if niveau == 0 else "P1 en l'air")
+        if niveau == 0:
+            print('P1 relié à GND')
+        else:
+            print("P1 en l'air")
         dernier = niveau
     sleep_ms(20)

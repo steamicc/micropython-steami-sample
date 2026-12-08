@@ -21,7 +21,11 @@ Lancer depuis le dossier du programme : `mpremote mount . run main.py`.
 
 from steami import Accelerometer, Magnetometer, Steami, Temperature
 
-print('Température :', Temperature().read(), '°C')
-print('Accélération :', Accelerometer().read())
-print('Champ magnétique :', Magnetometer().read())
+temperature = Temperature()
+accelerometre = Accelerometer()
+magnetometre = Magnetometer()
+
+print('Température :', temperature.read(), '°C')
+print('Accélération :', accelerometre.read())
+print('Champ magnétique :', magnetometre.read())
 Steami.print_info()
