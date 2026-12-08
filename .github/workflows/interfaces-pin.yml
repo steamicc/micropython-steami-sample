@@ -7,13 +7,16 @@ name: Pin steamicc/interfaces
 #   gh workflow run interfaces-pin.yml -f commit=<40 hex>
 #
 # The ref of interfaces.json is kept; the commit must exist in
-# steamicc/interfaces. The branch is chore/interfaces-<short sha>; a run for a
-# commit that is already pinned, or whose branch already exists, writes nothing.
+# steamicc/interfaces. The branch is chore/interfaces-<short sha>. A run for a
+# commit that is already pinned writes nothing. When the branch already exists
+# (a previous run pushed it, then failed to open the pull request), the run
+# opens the pull request on it unless one is already open.
 #
-# The pull request is opened with GITHUB_TOKEN: GitHub does not start
-# workflows on a pull request opened or pushed by GITHUB_TOKEN, so lint,
-# blocs and pr-title do not run by themselves on it. Close and reopen it, or
-# push a commit to its branch, to run them.
+# The branch is pushed and the pull request opened with a token of the release
+# App (RELEASE_APP_ID / RELEASE_APP_SECRET, as release.yml), limited to this
+# repository: unlike GITHUB_TOKEN, it starts the checks of the pull request,
+# and the repository does not let GitHub Actions open pull requests. The App's
+# installation needs the Contents and Pull requests write permissions.
 
 on:
   workflow_dispatch:
@@ -34,15 +37,13 @@ jobs:
   pin:
     name: Pin steamicc/interfaces
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
-      pull-requests: write
     env:
       COMMIT: ${{ inputs.commit }}
-      GH_TOKEN: ${{ github.token }}
       REPO: ${{ github.repository }}
     steps:
       - name: Validate the commit
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           if ! [[ "$COMMIT" =~ ^[0-9a-f]{40}$ ]]; then
@@ -54,34 +55,65 @@ jobs:
             exit 1
           fi
 
+      - name: Generate token
+        id: generate_token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ secrets.RELEASE_APP_ID }}
+          private-key: ${{ secrets.RELEASE_APP_SECRET }}
+          owner: steamicc
+          repositories: micropython-steami-sample
+          # Pushes the branch and opens the pull request.
+          permission-contents: write
+          permission-pull-requests: write
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: main
+          persist-credentials: false
 
       - name: Write interfaces.json and open the pull request
+        env:
+          GH_TOKEN: ${{ steps.generate_token.outputs.token }}
         run: |
           set -euo pipefail
           short="${COMMIT:0:7}"
           branch="chore/interfaces-$short"
+          title="chore(blocs): Pin steamicc/interfaces $short."
           current="$(jq -r '.commit' interfaces.json)"
           if [ "$current" = "$COMMIT" ]; then
             echo "::notice::interfaces.json already pins $COMMIT: nothing to do."
             exit 0
           fi
-          if git ls-remote --exit-code --heads origin "$branch" >/dev/null; then
-            echo "::notice::Branch $branch already exists: nothing written (see its pull request)."
-            exit 0
+
+          # The token goes to git through one command's header only, never to
+          # .git/config.
+          auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          echo "::add-mask::$auth"
+          git_auth() {
+            git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $auth" "$@"
+          }
+
+          if git_auth ls-remote --exit-code --heads origin "$branch" >/dev/null; then
+            # Only the pull requests whose branch is in this repository count.
+            open="$(gh pr list -R "$REPO" --head "$branch" --state open \
+              --json number,isCrossRepository --jq '[.[] | select(.isCrossRepository | not) | .number] | first // empty')"
+            if [ -n "$open" ]; then
+              echo "::notice::Branch $branch already has the open pull request #$open: nothing to do."
+              exit 0
+            fi
+            echo "::warning::Branch $branch exists without an open pull request: opening it on that branch."
+          else
+            jq --arg commit "$COMMIT" '.commit = $commit' interfaces.json > interfaces.json.new
+            mv interfaces.json.new interfaces.json
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git switch -c "$branch"
+            git add interfaces.json
+            git commit -m "$title"
+            git_auth push origin "$branch"
           fi
-          jq --arg commit "$COMMIT" '.commit = $commit' interfaces.json > interfaces.json.new
-          mv interfaces.json.new interfaces.json
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git switch -c "$branch"
-          git add interfaces.json
-          git commit -m "chore(blocs): Pin steamicc/interfaces $short."
-          git push origin "$branch"
-          gh pr create -R "$REPO" --base main --head "$branch" \
-            --title "chore(blocs): Pin steamicc/interfaces $short." \
+          gh pr create -R "$REPO" --base main --head "$branch" --title "$title" \
             --body "Pins steamicc/interfaces at https://github.com/steamicc/interfaces/commit/$COMMIT (was $current).
 
-          Opened by the workflow interfaces-pin.yml. It used GITHUB_TOKEN, so the checks do not start by themselves: close and reopen this pull request to run them, then read the report of the blocs job."
+          Opened by the workflow interfaces-pin.yml. The report of the blocs job (lint.yml) shows which examples convert to blocks with this commit."

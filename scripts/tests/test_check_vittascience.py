@@ -101,36 +101,39 @@ def test_the_source_is_the_variant_when_there_is_one(tmp_path):
 
 # Docstring
 
+# Inputs and the outputs of stripSampleDocstring of the wiki (plugins/remark-code-file.js of
+# steamicc/wiki_steami, main), computed by running the JavaScript function with node.
+WIKI_CASES = [
+    (
+        '"""IO : LED.\n\nLong text.\n"""\n\n\nfrom steami import Led\n\nled = Led()\n',
+        'from steami import Led\n\nled = Led()\n',
+    ),
+    (
+        '"""Doc é."""\r\nimport time  \r\n\r\n\r\nx = "a"\t# c\r\n',
+        'import time  \r\n\r\n\r\nx = "a"\t# c\r\n',
+    ),
+    ('# SPDX\n"""Doc."""\nx = 1\n', '# SPDX\n"""Doc."""\nx = 1\n'),
+    ("'''Single.'''\nx = 1\n", 'x = 1\n'),
+    ('"Doc."\nx = 1\n', '"Doc."\nx = 1\n'),
+    ('r"""Raw."""\nx = 1\n', 'r"""Raw."""\nx = 1\n'),
+    ('\n"""Doc."""\nx = 1\n', '\n"""Doc."""\nx = 1\n'),
+    ('"""Doc."""\n\x0c\nx = 1\n', '\x0c\nx = 1\n'),
+    ('"""Doc."""\r\rx = 1\r', '"""Doc."""\r\rx = 1\r'),
+    ('"""Doc."""\n  \t\n \nx = 1\n', 'x = 1\n'),
+    ('"""Esc \\""" still."""\nx = 1\n', 'x = 1\n'),
+    ('"""Doc."""; x = 1\n', '"""Doc."""; x = 1\n'),
+    ('"""Doc."""  # note\nx = 1\n', '"""Doc."""  # note\nx = 1\n'),
+    ('"""Only a docstring."""\n', '"""Only a docstring."""\n'),
+    ('"""Unclosed\nx = 1\n', '"""Unclosed\nx = 1\n'),
+    ('x = 1\n', 'x = 1\n'),
+    ('"""Écran : été."""\nx = 1\n', 'x = 1\n'),
+    ('"""Doc."""', '"""Doc."""'),
+]
 
-def test_strip_docstring_removes_it_and_the_blank_lines_after_it():
-    text = '"""IO : LED.\n\nLong text.\n"""\n\n\nfrom steami import Led\n\nled = Led()\n'
-    assert check.strip_docstring(text) == 'from steami import Led\n\nled = Led()\n'
 
-
-def test_strip_docstring_keeps_the_rest_byte_for_byte():
-    text = '"""Doc é."""\r\nimport time  \r\n\r\n\r\nx = "a"\t# c\r\n'
-    assert check.strip_docstring(text) == 'import time  \r\n\r\n\r\nx = "a"\t# c\r\n'
-
-
-def test_strip_docstring_keeps_a_comment_above_it():
-    text = '# SPDX\n"""Doc."""\nx = 1\n'
-    assert check.strip_docstring(text) == '# SPDX\nx = 1\n'
-
-
-def test_strip_docstring_leaves_files_it_cannot_cut_safely():
-    for text in (
-        'x = 1\n',
-        '"""Doc."""; x = 1\n',
-        '"""Doc."""  # note\nx = 1\n',
-        '"""Only a docstring."""\n',
-        'def (:\n',
-    ):
-        assert check.strip_docstring(text) == text
-
-
-def test_strip_docstring_with_accents_on_its_last_line():
-    text = '"""Écran : été."""\nx = 1\n'
-    assert check.strip_docstring(text) == 'x = 1\n'
+@pytest.mark.parametrize(('text', 'expected'), WIKI_CASES)
+def test_strip_docstring_does_what_the_wiki_does(text, expected):
+    assert check.strip_docstring(text) == expected
 
 
 # Pin
@@ -262,3 +265,19 @@ def test_classify_puts_a_multi_line_generic_block_on_one_line():
     assert details == ['untranslatable_block: for a in b: if a: pass']
     _, details = check.classify(entry('x.py', error='Bad\n  thing'), None)
     assert details == ['Bad', 'thing']
+
+
+def test_run_py2vitta_stops_a_run_that_takes_too_long(tmp_path):
+    script = tmp_path / 'interfaces' / check.PY2VITTA
+    script.parent.mkdir(parents=True)
+    script.write_text('import time\nprint("started", flush=True)\ntime.sleep(60)\n')
+    with pytest.raises(RuntimeError, match='did not finish within 1 s'):
+        check.run_py2vitta(tmp_path / 'interfaces', [], tmp_path, timeout=1)
+
+
+def test_run_py2vitta_without_a_report_is_an_error(tmp_path):
+    script = tmp_path / 'interfaces' / check.PY2VITTA
+    script.parent.mkdir(parents=True)
+    script.write_text('import sys\nsys.exit(3)\n')
+    with pytest.raises(RuntimeError, match='no report .exit 3.'):
+        check.run_py2vitta(tmp_path / 'interfaces', [], tmp_path)

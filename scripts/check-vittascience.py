@@ -9,8 +9,8 @@ blocks with no generic block, the project reopens in block mode, and the blocks 
 program exactly (once py2vitta has normalized it).
 
 The program given to py2vitta is `main-vittascience.py` when the example has one (a variant
-written the way the blocks regenerate it), else `main.py`, without its module docstring and
-the blank lines after it, as the wiki shows it; the rest is kept byte for byte.
+written the way the blocks regenerate it), else `main.py`, without its leading docstring and
+the blank lines after it, by the rule of the wiki; the rest is kept byte for byte.
 
 `blocs-exemptes.txt`, at the root of the repository, holds one entry per line: `<page>`
 (the whole page, e.g. a driver page) or `<page>/<example>`, then `  # reason`. The reason is
@@ -32,12 +32,11 @@ one example does not convert; 2 bad exemption file or pin, or py2vitta gave no r
 from __future__ import annotations
 
 import argparse
-import ast
 import html
-import io
 import json
 import os
 import re
+import signal
 import subprocess
 import sys
 import tempfile
@@ -54,8 +53,13 @@ ENTRY = re.compile(
     r'^(?P<path>[a-z0-9]+(?:-[a-z0-9]+)*(?:/[a-z0-9]+(?:-[a-z0-9]+)*)?)\s*(?:#(?P<reason>.*))?$'
 )
 SHA = re.compile(r'^[0-9a-f]{40}$')
+# The blank lines after the docstring, as the wiki removes them.
+BLANK_LINES = re.compile(r'^(?:[ \t]*\r?\n)+')
 # Header line of a file in the output of py2vitta: `[OK] name.py -> ...`, `[ERROR] name.py: ...`.
 HEADER = re.compile(r'^\[(?P<status>OK|WARN|ERROR)\] (?P<name>\S+?\.py)(?: -> |: )')
+
+# Seconds py2vitta may take on all the examples (about 35 s for 106 of them in 2026).
+PY2VITTA_TIMEOUT = 15 * 60
 
 MAX_DETAIL_LINES = 6
 MAX_DETAIL_WIDTH = 120
@@ -119,37 +123,28 @@ def choose_source(example: Path) -> Path:
 
 
 def strip_docstring(text: str) -> str:
-    """`text` without its module docstring and the blank lines after it.
+    """`text` without its leading docstring and the blank lines after it, as the wiki shows it.
 
-    Only whole lines are cut, so the rest stays byte for byte. The text is returned unchanged
-    when it has no docstring, cannot be parsed, shares a line of the docstring with code or a
-    comment, or would be left empty.
+    A literal port of stripSampleDocstring (plugins/remark-code-file.js of
+    steamicc/wiki_steami): only a text that starts, at its first character, with triple quotes
+    whose closing quotes end their line is changed; the rest is kept byte for byte. A comment,
+    a blank line or a string prefix (`r`) before the quotes, code after the closing quotes, an
+    unclosed docstring or a text left blank: nothing is removed.
     """
-    try:
-        tree = ast.parse(text)
-    except SyntaxError:
+    quotes = text[:3]
+    if quotes not in ('"""', "'''"):
         return text
-    if not tree.body:
+    i = 3
+    while i < len(text) and not text.startswith(quotes, i):
+        i += 2 if text[i] == '\\' else 1
+    if i >= len(text):
         return text
-    first = tree.body[0]
-    if not (
-        isinstance(first, ast.Expr)
-        and isinstance(first.value, ast.Constant)
-        and isinstance(first.value.value, str)
-    ):
+    end = i + 3
+    end_of_line = text.find('\n', end)
+    if end_of_line == -1 or text[end:end_of_line].strip():
         return text
-    # Lines split on \n, \r\n and \r only, like the parser counts them.
-    lines = io.StringIO(text, newline='').readlines()
-    start, end = first.lineno - 1, first.end_lineno
-    # The offsets of ast are in UTF-8 bytes.
-    before = lines[start].encode('utf-8')[: first.col_offset]
-    after = lines[end - 1].encode('utf-8')[first.end_col_offset :]
-    if before.strip() or after.strip():
-        return text
-    while end < len(lines) and not lines[end].strip():
-        end += 1
-    rest = ''.join(lines[:start] + lines[end:])
-    return rest if rest.strip() else text
+    rest = BLANK_LINES.sub('', text[end_of_line + 1 :], count=1)
+    return text if not rest.strip() else rest
 
 
 def read_pin(path: Path) -> dict[str, str]:
@@ -271,10 +266,14 @@ def prepared_name(identifier: str) -> str:
     return identifier.replace('/', '__') + '.py'
 
 
-def run_py2vitta(interfaces: Path, inputs: list[Path], work: Path) -> tuple[list[dict], str]:
+def run_py2vitta(
+    interfaces: Path, inputs: list[Path], work: Path, timeout: int = PY2VITTA_TIMEOUT
+) -> tuple[list[dict], str]:
     """The JSON report and the stdout of one run of py2vitta on every input."""
     report = work / 'report.json'
-    process = subprocess.run(
+    # A session of its own: on a timeout, Chrome and the HTTP server that py2vitta started
+    # are killed with it.
+    process = subprocess.Popen(
         [
             sys.executable,
             '-B',
@@ -287,15 +286,22 @@ def run_py2vitta(interfaces: Path, inputs: list[Path], work: Path) -> tuple[list
             '--report',
             str(report),
         ],
-        capture_output=True,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
         text=True,
-        check=False,
+        start_new_session=True,
     )
-    sys.stderr.write(process.stdout)
-    sys.stderr.write(process.stderr)
+    try:
+        stdout, stderr = process.communicate(timeout=timeout)
+    except subprocess.TimeoutExpired:
+        os.killpg(process.pid, signal.SIGKILL)
+        stdout, stderr = process.communicate()
+        sys.stderr.write(stdout + stderr)
+        raise RuntimeError(f'py2vitta did not finish within {timeout} s: stopped') from None
+    sys.stderr.write(stdout + stderr)
     if not report.is_file():
         raise RuntimeError(f'py2vitta wrote no report (exit {process.returncode})')
-    return json.loads(report.read_text(encoding='utf-8')), process.stdout
+    return json.loads(report.read_text(encoding='utf-8')), stdout
 
 
 def main(argv: list[str]) -> int:
