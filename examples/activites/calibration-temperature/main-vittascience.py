@@ -1,8 +1,8 @@
 """Activité « Calibrer la température », version en blocs Vittascience.
 
 Le programme de la page Blocs du wiki : la référence (23,1 °C, à remplacer par la valeur d'un
-thermomètre posé à côté de la carte) est écrite dans le programme. A mesure l'écart (moyenne de
-10 mesures moins la référence), puis l'écran affiche la température corrigée (mesure - écart).
+thermomètre posé à côté de la carte) est écrite dans le programme. Un appui sur A mesure l'écart
+(moyenne de 10 mesures moins la référence), puis l'écran affiche la température corrigée (mesure - écart).
 Ne modifie rien sur la carte.
 
 Matériel : le capteur de température et l'écran de la carte, sur toutes les révisions, et un

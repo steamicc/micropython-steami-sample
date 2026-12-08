@@ -2,7 +2,8 @@
 
 Le programme de la page Blocs du wiki : garde le minimum et le maximum du champ magnétique sur x
 et sur y pendant que la carte tourne à plat, et affiche le centre du cercle décrit ((minimum +
-maximum) / 2), qui est l'écart à corriger. A repart de zéro. Ne modifie rien sur la carte.
+maximum) / 2), qui est l'écart à corriger. Un appui sur A remet les valeurs à zéro. Ne modifie
+rien sur la carte.
 
 Matériel : le magnétomètre et l'écran de la carte, sur toutes les révisions, loin des aimants.
 

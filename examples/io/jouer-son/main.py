@@ -3,7 +3,7 @@
 Tant que A est appuyé, relance une note de 440 Hz de 100 ms toutes les 100 ms : le son paraît
 continu et s'arrête au plus 100 ms après le relâchement. Sans fin.
 
-Matériel : le buzzer et le bouton A de la carte, sur toutes les révisions. Aucun montage.
+Matériel : le buzzer et le bouton A de la carte. Aucun montage.
 
 Lancer depuis le dossier du programme : `mpremote mount . run main.py`.
 """

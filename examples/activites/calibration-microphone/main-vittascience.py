@@ -1,8 +1,8 @@
 """Activité « Calibrer le microphone », version en blocs Vittascience.
 
 Le programme de la page Blocs du wiki : la référence (70 dB, à remplacer par le niveau lu sur
-un sonomètre) est écrite dans le programme. A mesure l'écart (moyenne de 25 mesures moins la
-référence), puis l'écran affiche le niveau corrigé (mesure - écart). Ne modifie rien sur la carte.
+un sonomètre) est écrite dans le programme. Un appui sur A mesure l'écart
+(moyenne de 25 mesures moins la référence), puis l'écran affiche le niveau corrigé (mesure - écart). Ne modifie rien sur la carte.
 
 Matériel : le microphone et l'écran de la carte, sur toutes les révisions, un sonomètre et un
 haut-parleur.

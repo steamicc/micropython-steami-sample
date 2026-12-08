@@ -1,8 +1,8 @@
 """Activité « Calibrer l'accéléromètre », version en blocs Vittascience.
 
 Le programme de la page Blocs du wiki : la pesanteur sert de référence (-1 g sur l'axe z, carte à
-plat, écran vers le haut). A mesure l'écart (moyenne de 50 lectures moins la référence), puis
-l'écran affiche la mesure corrigée (mesure - écart) en continu. Ne modifie rien sur la carte.
+plat, écran vers le haut). Un appui sur A mesure l'écart
+(moyenne de 50 lectures moins la référence), puis l'écran affiche la mesure corrigée (mesure - écart) en continu. Ne modifie rien sur la carte.
 
 Matériel : l'accéléromètre et l'écran de la carte, sur toutes les révisions.
 

@@ -3,8 +3,7 @@
 Chaque bouton allume une couleur de la LED tant qu'il est appuyé : A en rouge, B en vert, MENU
 en bleu. La LED s'éteint au relâchement. Sans fin.
 
-Matériel : les boutons A, B et MENU et la LED RVB de la carte, sur toutes les révisions. Aucun
-montage.
+Matériel : les boutons A, B et MENU et la LED RVB de la carte. Aucun montage.
 
 Lancer depuis le dossier du programme : `mpremote mount . run main.py`.
 """

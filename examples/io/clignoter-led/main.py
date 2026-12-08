@@ -3,7 +3,7 @@
 Allume tour à tour la LED rouge, verte puis bleue, 500 ms chacune, et écrit la couleur dans la
 console, sans fin.
 
-Matériel : la LED RVB de la carte, sur toutes les révisions. Aucun montage.
+Matériel : la LED RVB de la carte. Aucun montage.
 
 Lancer depuis le dossier du programme : `mpremote mount . run main.py`.
 """
