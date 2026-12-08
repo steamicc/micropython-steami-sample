@@ -1,7 +1,7 @@
 """IO : lire le pad P24.
 
 Règle le pad P24 en entrée avec tirage vers le haut, puis écrit chaque seconde sa valeur sur la
-console série (`mpremote`) : 1 tant que le pad_p24 est libre, 0 quand il est relié à la masse (GND).
+console série (`mpremote`) : 1 tant que le pad P24 est libre, 0 quand il est relié à la masse (GND).
 Boucle sans fin (Ctrl-C pour arrêter).
 
 Matériel : le pad P24 de l'expandeur de la carte, sur toutes les révisions. Pour voir passer la
