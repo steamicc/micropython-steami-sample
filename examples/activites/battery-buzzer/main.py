@@ -34,10 +34,10 @@ ecran = Screen()
 ecran.begin()  # en premier : l'image prend beaucoup de mémoire
 batterie = Battery()
 if not batterie.begin():
-    print("No battery gauge:", batterie.error())
+    print('No battery gauge:', batterie.error())
     ecran.clear()
-    ecran.title("BATTERY")
-    ecran.subtitle("No battery gauge", batterie.error())
+    ecran.title('BATTERY')
+    ecran.subtitle('No battery gauge', batterie.error())
     ecran.show()
     while True:
         sleep(1)
@@ -87,26 +87,26 @@ def mesurer_moyenne(f, d):
 
 
 try:
-    print("==== Mesure consommation buzzer ====")
+    print('==== Mesure consommation buzzer ====')
     temoin = mesurer_moyenne(0, 0)  # buzzer muet
-    print(f"Conso témoin (buzzer OFF): {temoin:.2f} mA")
+    print(f'Conso témoin (buzzer OFF): {temoin:.2f} mA')
 
     for f in FREQUENCES:
         for d in DUREES:
             courant = mesurer_moyenne(f, d)
             print(
-                f"Freq: {f} Hz | Duree: {d} ms | Conso: {courant:.2f} mA"
-                f" | Diff: {courant - temoin:.2f} mA"
+                f'Freq: {f} Hz | Duree: {d} ms | Conso: {courant:.2f} mA'
+                f' | Diff: {courant - temoin:.2f} mA'
             )
 
             ecran.clear()
             show_lines(
                 ecran,
                 [
-                    f"Freq : {f}Hz",
-                    f"Duree: {d}ms",
-                    f"Conso: {courant:.1f}mA",
-                    f"Diff : {courant - temoin:.1f}mA",
+                    f'Freq : {f}Hz',
+                    f'Duree: {d}ms',
+                    f'Conso: {courant:.1f}mA',
+                    f'Diff : {courant - temoin:.1f}mA',
                 ],
             )
             ecran.show()
@@ -116,6 +116,6 @@ try:
             ecran.show()
             sleep(1)
 
-    print("==== Fin des mesures ====")
+    print('==== Fin des mesures ====')
 finally:
     no_tone()

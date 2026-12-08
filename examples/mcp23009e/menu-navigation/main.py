@@ -31,15 +31,15 @@ ecran.begin()  # réserve l'image en mémoire, au début du programme
 
 boutons = Buttons()
 if not boutons.begin():
-    print("D-PAD absent :", boutons.error())  # un SystemExit n'afficherait rien
+    print('D-PAD absent :', boutons.error())  # un SystemExit n'afficherait rien
     raise SystemExit
 
-NOMS = ("UP", "DOWN", "LEFT", "RIGHT")
+NOMS = ('UP', 'DOWN', 'LEFT', 'RIGHT')
 
 ELEMENTS = [
-    ("Batterie", 4.01, "V"),
-    ("Pression", 1013, "hPa"),
-    ("Humidité", 48.6, "%"),
+    ('Batterie', 4.01, 'V'),
+    ('Pression', 1013, 'hPa'),
+    ('Humidité', 48.6, '%'),
 ]
 
 
@@ -71,9 +71,9 @@ def attendre_bouton():
 def dessiner_menu(selection):
     libelles = [libelle for libelle, _, _ in ELEMENTS]
     ecran.clear()
-    ecran.title("MENU")
+    ecran.title('MENU')
     ecran.menu(libelles, selected=selection)
-    ecran.subtitle("D:OK", "G:Retour")
+    ecran.subtitle('D:OK', 'G:Retour')
     ecran.show()
 
 
@@ -82,7 +82,7 @@ def dessiner_detail(selection):
     ecran.clear()
     ecran.title(nom)
     ecran.value(valeur, unit=unite)
-    ecran.subtitle("G:Retour")
+    ecran.subtitle('G:Retour')
     ecran.show()
 
 
@@ -96,20 +96,20 @@ def principal():
         bouton = attendre_bouton()
 
         if not dans_le_detail:
-            if bouton == "UP":
+            if bouton == 'UP':
                 selection = (selection - 1) % len(ELEMENTS)
                 dessiner_menu(selection)
 
-            elif bouton == "DOWN":
+            elif bouton == 'DOWN':
                 selection = (selection + 1) % len(ELEMENTS)
                 dessiner_menu(selection)
 
-            elif bouton == "RIGHT":
+            elif bouton == 'RIGHT':
                 dessiner_detail(selection)
                 dans_le_detail = True
 
         else:
-            if bouton == "LEFT":
+            if bouton == 'LEFT':
                 dessiner_menu(selection)
                 dans_le_detail = False
 

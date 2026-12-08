@@ -26,7 +26,7 @@ from steami import Steami
 
 config = Steami.config()
 if config is None:
-    print("Pas de zone de configuration : mettre à jour le DAPLink")
+    print('Pas de zone de configuration : mettre à jour le DAPLink')
 else:
     reglages_au_demarrage = not config.is_empty()  # lus par la carte au démarrage
     try:
@@ -38,13 +38,13 @@ else:
             if not config.is_empty():
                 break
     except ValueError:
-        print("La zone ne contient pas de JSON valide : rien changé")
+        print('La zone ne contient pas de JSON valide : rien changé')
     else:
         if reglages_au_demarrage and config.is_empty():
             print("La zone paraît vide alors qu'elle avait des réglages : rien écrit")
         else:
-            print("Avant :", config.board_revision, config.board_name)
+            print('Avant :', config.board_revision, config.board_name)
             config.board_revision = 111  # V1a de série
-            config.board_name = "STeaMi-07"
+            config.board_name = 'STeaMi-07'
             config.save()  # réécrit toute la zone
-            print("Enregistré")
+            print('Enregistré')

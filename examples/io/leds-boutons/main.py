@@ -28,9 +28,9 @@ PAUSE_MS = 10  # entre deux lectures des boutons
 
 # Un bouton, sa LED et le texte écrit à chaque appui.
 LIAISONS = (
-    ("A", Led.RED, "A_BUTTON pressed"),
-    ("B", Led.GREEN, "B_BUTTON pressed"),
-    ("MENU", Led.BLUE, "MENU_BUTTON pressed"),
+    ('A', Led.RED, 'A_BUTTON pressed'),
+    ('B', Led.GREEN, 'B_BUTTON pressed'),
+    ('MENU', Led.BLUE, 'MENU_BUTTON pressed'),
 )
 
 boutons = Buttons()

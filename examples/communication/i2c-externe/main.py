@@ -21,6 +21,6 @@ Lancer depuis le dossier du programme : `mpremote mount . run main.py`.
 
 from machine import I2C
 
-i2c = I2C("I2CEXT")  # ou I2C(3)
+i2c = I2C('I2CEXT')  # ou I2C(3)
 addresses = i2c.scan()
-print("Modules :", [hex(address) for address in addresses])
+print('Modules :', [hex(address) for address in addresses])

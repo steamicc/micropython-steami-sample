@@ -45,16 +45,16 @@ ecran.begin()  # réserve l'image en mémoire, au début du programme
 
 boutons = Buttons()
 if not boutons.begin():
-    print("D-PAD absent :", boutons.error())  # un SystemExit n'afficherait rien
+    print('D-PAD absent :', boutons.error())  # un SystemExit n'afficherait rien
     raise SystemExit
 
 jauge = BQ27441(Steami.i2c())
 
 # --- Constantes ---
 
-NOMS = ("UP", "DOWN", "LEFT", "RIGHT")
+NOMS = ('UP', 'DOWN', 'LEFT', 'RIGHT')
 
-ACTIONS = ["manger", "jouer"]
+ACTIONS = ['manger', 'jouer']
 BESOINS = ["Je m'ennuie", "J'ai faim"]
 
 DUREE_REPOS_MS = 1000
@@ -181,35 +181,35 @@ SPRITE_DEAD = [
 # --- Sons ---
 
 SONS = {
-    "depart": [
+    'depart': [
         (523, 120),
         (659, 120),
         (784, 120),
         (1047, 400),
     ],
-    "faim": [
+    'faim': [
         (400, 150),
         (350, 150),
         (300, 300),
     ],
-    "ennui": [
+    'ennui': [
         (500, 120),
         (650, 120),
         (800, 200),
     ],
-    "reussite": [
+    'reussite': [
         (600, 100),
         (800, 100),
         (1000, 200),
     ],
-    "evolution": [
+    'evolution': [
         (600, 120),
         (750, 120),
         (900, 120),
         (1100, 150),
         (1300, 300),
     ],
-    "echec": [
+    'echec': [
         (500, 150),
         (400, 150),
         (300, 400),
@@ -272,7 +272,7 @@ def creer_ecran(selection, besoin, sprite, charge):
 
     for indice, libelle in enumerate(ACTIONS):
         y_ligne = Y_MENU + indice * ECART_MENU
-        prefixe = ">" if indice == selection else " "
+        prefixe = '>' if indice == selection else ' '
         texte_centre(prefixe + libelle, y_ligne)
 
     ecran.show()
@@ -281,7 +281,7 @@ def creer_ecran(selection, besoin, sprite, charge):
 def creer_ecran_fin():
     """Affiche l'écran de fin de partie."""
     ecran.clear()
-    texte_centre("Fin de partie", Y_BESOIN)
+    texte_centre('Fin de partie', Y_BESOIN)
     dessiner_personnage(ecran.u(Y_SPRITE), 3, SPRITE_DEAD)
     ecran.show()
 
@@ -289,8 +289,8 @@ def creer_ecran_fin():
 def verifier_action(selection, besoin):
     """Vérifie que l'action choisie répond au besoin du moment."""
     nom = ACTIONS[selection]
-    return (besoin == "Je m'ennuie" and nom == "jouer") or (
-        besoin == "J'ai faim" and nom == "manger"
+    return (besoin == "Je m'ennuie" and nom == 'jouer') or (
+        besoin == "J'ai faim" and nom == 'manger'
     )
 
 
@@ -308,7 +308,7 @@ def jouer_son(nom):
 
 def principal():
     """Lance le Tamagotchi."""
-    jouer_son("depart")
+    jouer_son('depart')
     en_vie = True
     stade_precedent = echelle_stade(jauge.state_of_charge())
 
@@ -321,21 +321,21 @@ def principal():
             # vide, il redescend si elle se charge)
             stade = echelle_stade(charge)
             if stade != stade_precedent:
-                jouer_son("evolution")
+                jouer_son('evolution')
                 stade_precedent = stade
 
             # Phase de repos
-            creer_ecran(selection, " ", SPRITE_BASE, charge)
+            creer_ecran(selection, ' ', SPRITE_BASE, charge)
             sleep_ms(DUREE_REPOS_MS)
 
             # Phase du besoin
             besoin = choice(BESOINS)
             if besoin == "Je m'ennuie":
                 sprite = SPRITE_SAD
-                jouer_son("ennui")
+                jouer_son('ennui')
             else:
                 sprite = SPRITE_HUNGRY
-                jouer_son("faim")
+                jouer_son('faim')
 
             creer_ecran(selection, besoin, sprite, charge)
 
@@ -349,13 +349,13 @@ def principal():
                     break
 
                 bouton = attendre_bouton()
-                if bouton == "UP":
+                if bouton == 'UP':
                     selection = (selection - 1) % len(ACTIONS)
                     creer_ecran(selection, besoin, sprite, charge)
-                elif bouton == "DOWN":
+                elif bouton == 'DOWN':
                     selection = (selection + 1) % len(ACTIONS)
                     creer_ecran(selection, besoin, sprite, charge)
-                elif bouton == "LEFT":
+                elif bouton == 'LEFT':
                     gagne = verifier_action(selection, besoin)
                     break
                 sleep_ms(20)
@@ -363,15 +363,15 @@ def principal():
             # Phase du résultat
             if gagne:
                 creer_ecran(selection, besoin, SPRITE_HAPPY, charge)
-                jouer_son("reussite")
+                jouer_son('reussite')
             else:
                 creer_ecran(selection, besoin, SPRITE_ANGRY, charge)
-                jouer_son("echec")
+                jouer_son('echec')
             sleep_ms(DUREE_RESULTAT_MS)
 
             if charge < 10:
                 en_vie = False
-                jouer_son("evolution")
+                jouer_son('evolution')
                 creer_ecran_fin()
     finally:
         no_tone()

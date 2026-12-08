@@ -20,12 +20,12 @@ from steami import Buttons
 boutons = Buttons()
 boutons.begin()
 
-print("Appuyer sur un bouton (MENU pour finir)")
+print('Appuyer sur un bouton (MENU pour finir)')
 while True:
     nom = boutons.wait_for_press(10000)
     if nom is None:
-        print("Aucun appui depuis 10 s : fin")
+        print('Aucun appui depuis 10 s : fin')
         break
-    print("Bouton", nom)
-    if nom == "MENU":
+    print('Bouton', nom)
+    if nom == 'MENU':
         break

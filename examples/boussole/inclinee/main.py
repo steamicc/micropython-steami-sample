@@ -23,23 +23,23 @@ boutons = Buttons()
 
 
 def degres(cap):
-    return "nan" if math.isnan(cap) else "{} °".format(round(cap) % 360)
+    return 'nan' if math.isnan(cap) else '{} °'.format(round(cap) % 360)
 
 
 if boussole.begin():
-    print("Boussole prête. MENU pour calibrer (12 s).")
+    print('Boussole prête. MENU pour calibrer (12 s).')
 else:
-    print("Pas de boussole :", boussole.error())
+    print('Pas de boussole :', boussole.error())
 boutons.begin()
 
 while True:
-    if boutons.was_pressed("MENU"):
-        print("Calibration : tourner lentement la carte dans tous les sens...")
+    if boutons.was_pressed('MENU'):
+        print('Calibration : tourner lentement la carte dans tous les sens...')
         if boussole.calibrate(12):
-            print("Calibration terminée. Pencher la carte sans la tourner.")
+            print('Calibration terminée. Pencher la carte sans la tourner.')
         else:
             print("Un axe n'a pas assez tourné : MENU pour recommencer.")
     a_plat = boussole.heading()
     compense = boussole.heading_tilt_compensated()
-    print("à plat :", degres(a_plat), "  compensé :", degres(compense))
+    print('à plat :', degres(a_plat), '  compensé :', degres(compense))
     sleep_ms(500)

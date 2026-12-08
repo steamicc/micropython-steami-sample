@@ -16,7 +16,7 @@ from time import sleep
 
 from machine import Pin
 
-bouton_a = Pin("A_BUTTON", Pin.IN, Pin.PULL_UP)
+bouton_a = Pin('A_BUTTON', Pin.IN, Pin.PULL_UP)
 fronts = 0
 
 
@@ -26,9 +26,9 @@ def appui(pin):
 
 
 bouton_a.irq(appui, Pin.IRQ_FALLING)
-print("Appuyer sur A pendant 10 secondes")
+print('Appuyer sur A pendant 10 secondes')
 try:
     sleep(10)
 finally:
     bouton_a.irq(None)  # retire l'interruption
-print("Fronts descendants :", fronts)
+print('Fronts descendants :', fronts)

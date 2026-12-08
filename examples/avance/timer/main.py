@@ -16,7 +16,7 @@ from time import sleep
 
 from machine import Pin, Timer
 
-led = Pin("LED_GREEN", Pin.OUT)
+led = Pin('LED_GREEN', Pin.OUT)
 appels = 0
 
 
@@ -32,4 +32,4 @@ try:
 finally:
     timer.deinit()
     led.off()
-print("Appels du callback :", appels)
+print('Appels du callback :', appels)

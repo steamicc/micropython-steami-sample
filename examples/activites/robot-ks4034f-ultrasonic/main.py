@@ -30,18 +30,18 @@ def main():
         return
 
     print("Démonstration évitement d'obstacles")
-    print(f"Distance de sécurité: {SAFE_DISTANCE} cm")
-    print("Appuyez sur Ctrl+C pour arrêter\n")
+    print(f'Distance de sécurité: {SAFE_DISTANCE} cm')
+    print('Appuyez sur Ctrl+C pour arrêter\n')
 
     try:
         while True:
             # Mesurer la distance
             distance = robot.read_ultrasonic()
-            print(f"Distance: {distance} cm", end="")
+            print(f'Distance: {distance} cm', end='')
 
             if distance < SAFE_DISTANCE and distance > 0:
                 # Obstacle proche - alerter et éviter
-                print(" - OBSTACLE!")
+                print(' - OBSTACLE!')
 
                 # Allumer les LEDs en rouge (alerte)
                 robot.set_led(LedCount.LEFT, LedState.ON)
@@ -52,12 +52,12 @@ def main():
                 sleep(0.3)
 
                 # Reculer
-                print("  -> Reculer...")
+                print('  -> Reculer...')
                 robot.move_backward(40)
                 sleep(0.5)
 
                 # Tourner à droite pour éviter
-                print("  -> Tourner...")
+                print('  -> Tourner...')
                 robot.turn_right(50)
                 sleep(0.7)
 
@@ -67,7 +67,7 @@ def main():
 
             else:
                 # Voie libre - avancer
-                print(" - OK")
+                print(' - OK')
                 robot.move_forward(35)
 
             sleep(0.2)
@@ -80,8 +80,8 @@ def main():
         robot.set_led(LedCount.LEFT, LedState.OFF)
         robot.set_led(LedCount.RIGHT, LedState.OFF)
         robot.cleanup()
-        print("Robot arrêté proprement")
+        print('Robot arrêté proprement')
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     main()

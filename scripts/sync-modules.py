@@ -21,17 +21,17 @@ import shutil
 import sys
 from pathlib import Path
 
-SKIPPED_DIRS = frozenset({"scripts", "node_modules", "__pycache__", "build", "dist", "modules"})
+SKIPPED_DIRS = frozenset({'scripts', 'node_modules', '__pycache__', 'build', 'dist', 'modules'})
 
 
 def is_skipped(path: Path, root: Path) -> bool:
     parts = path.relative_to(root).parts[:-1]
-    return any(part in SKIPPED_DIRS or part.startswith(".") for part in parts)
+    return any(part in SKIPPED_DIRS or part.startswith('.') for part in parts)
 
 
 def references(root: Path) -> list[Path]:
-    folder = root / "modules"
-    return sorted(folder.glob("*.py")) if folder.is_dir() else []
+    folder = root / 'modules'
+    return sorted(folder.glob('*.py')) if folder.is_dir() else []
 
 
 def differing_copies(root: Path) -> list[tuple[Path, Path]]:
@@ -47,10 +47,10 @@ def differing_copies(root: Path) -> list[tuple[Path, Path]]:
 
 def main(argv: list[str]) -> int:
     args = argv[1:]
-    check = "--check" in args
-    args = [a for a in args if a != "--check"]
+    check = '--check' in args
+    args = [a for a in args if a != '--check']
     if len(args) > 1:
-        print("Usage: sync-modules.py [--check] [ROOT]", file=sys.stderr)
+        print('Usage: sync-modules.py [--check] [ROOT]', file=sys.stderr)
         return 2
     root = (Path(args[0]) if args else Path(__file__).resolve().parent.parent).resolve()
 
@@ -58,20 +58,20 @@ def main(argv: list[str]) -> int:
     for reference, copy in differing:
         name = copy.relative_to(root)
         if check:
-            print(f"{name}: differs from {reference.relative_to(root)}")
+            print(f'{name}: differs from {reference.relative_to(root)}')
         else:
             shutil.copyfile(reference, copy)
-            print(f"{name}: updated from {reference.relative_to(root)}")
+            print(f'{name}: updated from {reference.relative_to(root)}')
     if differing and check:
         print(
-            f"{len(differing)} copy(ies) differ from modules/: edit the reference in "
-            "modules/ and run `python scripts/sync-modules.py`.",
+            f'{len(differing)} copy(ies) differ from modules/: edit the reference in '
+            'modules/ and run `python scripts/sync-modules.py`.',
             file=sys.stderr,
         )
         return 1
-    print("All the copies of the common modules are identical.")
+    print('All the copies of the common modules are identical.')
     return 0
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     sys.exit(main(sys.argv))

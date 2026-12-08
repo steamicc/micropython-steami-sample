@@ -64,7 +64,7 @@ ecran.begin()
 
 import aioble  # noqa: E402  (après ecran.begin() : le tampon de l'écran est alloué d'un bloc)
 
-CAPTEUR_CIBLE = ""  # "" : le plus proche ; sinon une adresse MAC ou un nom BLE
+CAPTEUR_CIBLE = ''  # "" : le plus proche ; sinon une adresse MAC ou un nom BLE
 OUBLI_S = 60  # s : un capteur muet depuis plus longtemps n'est plus choisi (trames par à-coups)
 PERIODE_CSV_S = 5  # s
 MAX_CAPTEURS = 20  # borne la mémoire quand beaucoup de capteurs sont à portée
@@ -86,15 +86,15 @@ def maintenant():
 
 def noter(adresse, nom, rssi, m):
     if adresse not in capteurs and len(capteurs) >= MAX_CAPTEURS:
-        plus_vieux = min(capteurs, key=lambda a: capteurs[a]["vu"])
+        plus_vieux = min(capteurs, key=lambda a: capteurs[a]['vu'])
         del capteurs[plus_vieux]
     nouveau = adresse not in capteurs
-    c = capteurs.setdefault(adresse, {"nom": "", "rssi": rssi, "vu": 0, "m": None})
+    c = capteurs.setdefault(adresse, {'nom': '', 'rssi': rssi, 'vu': 0, 'm': None})
     if nom:
-        c["nom"] = nom
-    c["rssi"], c["vu"], c["m"] = rssi, maintenant(), m
+        c['nom'] = nom
+    c['rssi'], c['vu'], c['m'] = rssi, maintenant(), m
     if nouveau:
-        print("# capteur", adresse, nom or "?", m["format"])
+        print('# capteur', adresse, nom or '?', m['format'])
 
 
 def choisir():
@@ -102,20 +102,20 @@ def choisir():
     vivants = [
         a
         for a in capteurs
-        if maintenant() - capteurs[a]["vu"] <= OUBLI_S
-        and capteurs[a]["m"].get("temperature") is not None
+        if maintenant() - capteurs[a]['vu'] <= OUBLI_S
+        and capteurs[a]['m'].get('temperature') is not None
     ]
     if CAPTEUR_CIBLE:
         cible = CAPTEUR_CIBLE.upper()
         for a in vivants:
-            if a == cible or capteurs[a]["nom"].upper() == cible:
+            if a == cible or capteurs[a]['nom'].upper() == cible:
                 return a
         return None
     if not vivants:
         return None
-    meilleur = max(vivants, key=lambda a: capteurs[a]["rssi"])
+    meilleur = max(vivants, key=lambda a: capteurs[a]['rssi'])
     # Deux capteurs côte à côte ont presque le même RSSI : garder celui qui est suivi
-    if suivi not in vivants or capteurs[meilleur]["rssi"] >= capteurs[suivi]["rssi"] + HYSTERESIS:
+    if suivi not in vivants or capteurs[meilleur]['rssi'] >= capteurs[suivi]['rssi'] + HYSTERESIS:
         suivi = meilleur
     return suivi
 
@@ -128,11 +128,11 @@ async def tache_scan():
                 m = decode(r.adv_data) or decode(r.resp_data)
                 if m is None:
                     continue
-                adresse = m.get("mac") or r.device.addr_hex().upper()
-                if m["format"] == "mibeacon":
+                adresse = m.get('mac') or r.device.addr_hex().upper()
+                if m['format'] == 'mibeacon':
                     if adresse not in capteurs:
                         print("# micrologiciel Xiaomi d'origine (chiffré, illisible) :", adresse)
-                        capteurs[adresse] = {"nom": "", "rssi": r.rssi, "vu": maintenant(), "m": m}
+                        capteurs[adresse] = {'nom': '', 'rssi': r.rssi, 'vu': maintenant(), 'm': m}
                     continue
                 noter(adresse, r.name(), r.rssi, m)
         await asyncio.sleep_ms(100)
@@ -145,59 +145,59 @@ def ligne(texte, y, couleur=WHITE):
 
 
 def releve(t, h):
-    st = "--.-C" if t is None or math.isnan(t) else f"{t:.1f}C"
-    sh = "--%" if h is None or math.isnan(h) else f"{h:.1f}%"
-    return st + " " + sh
+    st = '--.-C' if t is None or math.isnan(t) else f'{t:.1f}C'
+    sh = '--%' if h is None or math.isnan(h) else f'{h:.1f}%'
+    return st + ' ' + sh
 
 
 def nombre(v):
-    return "" if v is None or math.isnan(v) else f"{v:.2f}"
+    return '' if v is None or math.isnan(v) else f'{v:.2f}'
 
 
 def ecart(a, b, fmt):
     if a is None or b is None or math.isnan(a) or math.isnan(b):
-        return "--"
+        return '--'
     return fmt.format(a - b)
 
 
 async def tache_affichage():
     dernier_csv = -PERIODE_CSV_S
-    print("t_s;adresse;rssi;format;T_ref;HR_ref;T_carte;HR_carte;HR_ref_a_T_carte")
+    print('t_s;adresse;rssi;format;T_ref;HR_ref;T_carte;HR_carte;HR_ref_a_T_carte')
     while True:
         t_carte, h_carte = temperature.read(), humidite.read()
         a = choisir()
         ecran.clear()
-        ecran.title("Référence BLE")
-        ligne("Carte", 38, GRAY)
+        ecran.title('Référence BLE')
+        ligne('Carte', 38, GRAY)
         ligne(releve(t_carte, h_carte), 47)
         if a is None:
-            ligne("Xiaomi ?", 60, GRAY)
-            ligne("recherche...", 70, DARK)
+            ligne('Xiaomi ?', 60, GRAY)
+            ligne('recherche...', 70, DARK)
         else:
             c = capteurs[a]
-            m = c["m"]
-            t_ref, h_ref = m.get("temperature"), m.get("humidity")
+            m = c['m']
+            t_ref, h_ref = m.get('temperature'), m.get('humidity')
             # La carte chauffe : son humidité se compare à celle de l'air de référence
             # ramené à la température de la carte (Tc)
             h_ramenee = humidity_at(t_ref, h_ref, t_carte)
-            ligne(c["nom"] or a[-8:], 58, GRAY)
+            ligne(c['nom'] or a[-8:], 58, GRAY)
             ligne(releve(t_ref, h_ref), 67)
-            ligne("HR à Tc " + ("--%" if h_ramenee is None else f"{h_ramenee:.1f}%"), 76, GRAY)
-            ligne("Ecart", 87, GRAY)
+            ligne('HR à Tc ' + ('--%' if h_ramenee is None else f'{h_ramenee:.1f}%'), 76, GRAY)
+            ligne('Ecart', 87, GRAY)
             ligne(
-                ecart(t_carte, t_ref, "{:+.1f}C") + " " + ecart(h_carte, h_ramenee, "{:+.1f}%"),
+                ecart(t_carte, t_ref, '{:+.1f}C') + ' ' + ecart(h_carte, h_ramenee, '{:+.1f}%'),
                 96,
             )
-            ligne("{}dB {}s".format(c["rssi"], maintenant() - c["vu"]), 107, DARK)
+            ligne('{}dB {}s'.format(c['rssi'], maintenant() - c['vu']), 107, DARK)
             if maintenant() - dernier_csv >= PERIODE_CSV_S:
                 dernier_csv = maintenant()
                 print(
-                    ";".join(
+                    ';'.join(
                         (
                             str(maintenant()),
                             a,
-                            str(c["rssi"]),
-                            m["format"],
+                            str(c['rssi']),
+                            m['format'],
                             nombre(t_ref),
                             nombre(h_ref),
                             nombre(t_carte),

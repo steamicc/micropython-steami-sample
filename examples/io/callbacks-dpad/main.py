@@ -26,7 +26,7 @@ from steami import Buttons, Steami
 
 boutons = Buttons()
 if not boutons.begin():
-    print("D-PAD absent :", boutons.error())  # un SystemExit n'afficherait rien
+    print('D-PAD absent :', boutons.error())  # un SystemExit n'afficherait rien
     raise SystemExit
 
 appuis_callback = 0
@@ -41,12 +41,12 @@ def haut_appuye():
 
 Steami.mcp23009e().interrupt_on_falling(MCP23009_BTN_UP, haut_appuye)
 
-print("Appuyer sur UP pendant 15 secondes")
+print('Appuyer sur UP pendant 15 secondes')
 appuis_buttons = 0
 debut = ticks_ms()
 while ticks_diff(ticks_ms(), debut) < 15000:
-    if boutons.was_pressed("UP"):
+    if boutons.was_pressed('UP'):
         appuis_buttons += 1
-        print("UP : callback {}, Buttons {}".format(appuis_callback, appuis_buttons))
+        print('UP : callback {}, Buttons {}'.format(appuis_callback, appuis_buttons))
     sleep_ms(5)
 Steami.mcp23009e().disable_interrupt(MCP23009_BTN_UP)

@@ -28,10 +28,10 @@ boutons.begin()
 
 while True:
     # une tape brève sur MENU faite pendant le dessin est retrouvée à la lecture suivante
-    if boutons.was_pressed("MENU"):
-        print("Calibration : tourner la carte dans tous les sens pendant 12 s")
+    if boutons.was_pressed('MENU'):
+        print('Calibration : tourner la carte dans tous les sens pendant 12 s')
         boussole.calibrate(12)
-        print("Calibration terminée")
+        print('Calibration terminée')
 
     cap = boussole.heading()  # nan quand le magnétomètre ne répond pas
     screen.clear()

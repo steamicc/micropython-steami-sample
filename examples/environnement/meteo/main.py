@@ -24,13 +24,13 @@ pression = Pressure()
 
 for fonction in (temperature, humidite, pression):
     if fonction.begin():
-        print("Composant :", fonction.chip())
+        print('Composant :', fonction.chip())
     else:
-        print("Pas de mesure :", fonction.error())
+        print('Pas de mesure :', fonction.error())
 
 while True:
     print(
-        "{:.1f} °C  {:.0f} %  {:.1f} hPa  {:.0f} m".format(
+        '{:.1f} °C  {:.0f} %  {:.1f} hPa  {:.0f} m'.format(
             temperature.read(), humidite.read(), pression.read(), pression.altitude()
         )
     )

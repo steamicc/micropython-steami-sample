@@ -75,9 +75,9 @@ if not micro.begin():
     print("Microphone absent : vérifier qu'il s'agit d'une carte STeaMi.")
     raise SystemExit
 
-print("Parler près de la carte.")
+print('Parler près de la carte.')
 
-trame = array("h", [0] * TAILLE_TRAME)
+trame = array('h', [0] * TAILLE_TRAME)
 vue = memoryview(trame)
 remplis = 0
 
@@ -122,7 +122,7 @@ try:
                     parle = True
                     debut_parole_ms = maintenant
                     led.on(Led.GREEN)
-                    print("Voix")
+                    print('Voix')
         else:
             serie_voix = 0
 
@@ -130,14 +130,14 @@ try:
             parle = False
             led.off(Led.GREEN)
             print(
-                "Silence (parole de {} ms)".format(ticks_diff(derniere_voix_ms, debut_parole_ms))
+                'Silence (parole de {} ms)'.format(ticks_diff(derniere_voix_ms, debut_parole_ms))
             )
 
         trames_depuis_bilan += 1
         if trames_depuis_bilan >= TRAMES_BILAN:
             trames_depuis_bilan = 0
             print(
-                "  niveau {:.1f} dBFS  fond {:.1f} dBFS  passages par zéro {:.2f}".format(
+                '  niveau {:.1f} dBFS  fond {:.1f} dBFS  passages par zéro {:.2f}'.format(
                     dbfs, fond, taux
                 )
             )

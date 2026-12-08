@@ -30,7 +30,7 @@ while True:
     if len(mesures) > 30:
         mesures.pop(0)  # garde les 30 dernières mesures
     screen.clear()
-    screen.title("Pression")
+    screen.title('Pression')
     screen.graph(mesures, min_val=950, max_val=1050)  # dernière valeur, bornes, axes et courbe
     screen.subtitle(pression.chip())  # nom du capteur
     screen.show()

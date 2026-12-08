@@ -24,13 +24,13 @@ pression = Pressure()
 distance = Distance()
 
 if temperature.begin():
-    print("Capteur de température :", temperature.chip())  # BME280 sur une V1c
+    print('Capteur de température :', temperature.chip())  # BME280 sur une V1c
 pression.begin()
 distance.begin()
 
 while True:
     print(
-        "Température : {:.2f} °C  Pression : {:.2f} hPa  Altitude : {:.1f} m  Distance : {} mm".format(
+        'Température : {:.2f} °C  Pression : {:.2f} hPa  Altitude : {:.1f} m  Distance : {} mm'.format(
             temperature.read(), pression.read(), pression.altitude(), distance.read()
         )
     )

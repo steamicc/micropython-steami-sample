@@ -23,7 +23,7 @@ if lumiere.begin():
     couleur.begin()
     while True:
         rouge, vert, bleu = couleur.read()
-        print("lumière", lumiere.read(), " rouge", rouge, " vert", vert, " bleu", bleu)
+        print('lumière', lumiere.read(), ' rouge', rouge, ' vert', vert, ' bleu', bleu)
         sleep_ms(500)
 else:
-    print("Pas de capteur de lumière :", lumiere.error())
+    print('Pas de capteur de lumière :', lumiere.error())

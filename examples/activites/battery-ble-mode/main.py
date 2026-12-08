@@ -42,10 +42,10 @@ ecran = Screen()
 ecran.begin()  # en premier : l'image prend beaucoup de mémoire
 batterie = Battery()
 if not batterie.begin():
-    print("No battery gauge:", batterie.error())
+    print('No battery gauge:', batterie.error())
     ecran.clear()
-    ecran.title("BATTERY")
-    ecran.subtitle("No battery gauge", batterie.error())
+    ecran.title('BATTERY')
+    ecran.subtitle('No battery gauge', batterie.error())
     ecran.show()
     while True:
         sleep(1)
@@ -77,7 +77,7 @@ async def mesurer_moyenne(avant=None, apres=None):
 async def annoncer(nom, intervalle_us):
     """Annonce non connectable sous ce nom, avec une valeur aléatoire (0 à 255)."""
     trame = aioble.advertising_payload(
-        name=nom, manufacturer_data=struct.pack("h", random.getrandbits(8))
+        name=nom, manufacturer_data=struct.pack('h', random.getrandbits(8))
     )
     try:
         await aioble.advertise(
@@ -109,30 +109,30 @@ async def main():
     ble.active(True)  # radio allumée dès le témoin, comme les annonces qui suivent
     while True:
         # Test 1 : témoin
-        print(">> TEMOIN (repos)")
+        print('>> TEMOIN (repos)')
         temoin = await mesurer_moyenne()
-        print(f"[TEMOIN] Consommation : {temoin:.2f} mA")
+        print(f'[TEMOIN] Consommation : {temoin:.2f} mA')
 
         # Test 2 : annonce rapide
         def annonce_rapide():
-            print(">> Advertising rapide (100ms interval)")
-            demarrer_annonce("STM32WB55_FAST", 100_000)
+            print('>> Advertising rapide (100ms interval)')
+            demarrer_annonce('STM32WB55_FAST', 100_000)
 
         rapide = await mesurer_moyenne(annonce_rapide, arreter_annonce)
-        afficher_ecart("[ADV RAPIDE] Consommation : ", rapide, temoin)
+        afficher_ecart('[ADV RAPIDE] Consommation : ', rapide, temoin)
 
         # Test 3 : annonce lente
         def annonce_lente():
-            print(">> Advertising lent (1s interval)")
-            demarrer_annonce("STM32WB55_SLOW", 1_000_000)
+            print('>> Advertising lent (1s interval)')
+            demarrer_annonce('STM32WB55_SLOW', 1_000_000)
 
         lente = await mesurer_moyenne(annonce_lente, arreter_annonce)
-        afficher_ecart("[ADV LENT] Consommation : ", lente, temoin)
+        afficher_ecart('[ADV LENT] Consommation : ', lente, temoin)
 
         ecran.clear()
         show_lines(
             ecran,
-            [f"T: {temoin:.1f} mA", f"ADV R: {rapide:.1f} mA", f"ADV L: {lente:.1f} mA"],
+            [f'T: {temoin:.1f} mA', f'ADV R: {rapide:.1f} mA', f'ADV L: {lente:.1f} mA'],
         )
         ecran.show()
 

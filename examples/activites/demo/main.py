@@ -41,7 +41,7 @@ from led import menu_led
 from screen import menu_ecran
 from sensors import menu_capteurs
 
-MENU = ["LED", "BUTTON", "BUZZER", "SENSORS", "GESTURE", "SCREEN", "BLE"]
+MENU = ['LED', 'BUTTON', 'BUZZER', 'SENSORS', 'GESTURE', 'SCREEN', 'BLE']
 SOUS_MENUS = (
     menu_led,
     menu_boutons,
@@ -57,18 +57,18 @@ async def menu_principal():
     index = 0
 
     while True:
-        afficher_menu("MENU", MENU, index)
-        print(f"> {MENU[index]}")
+        afficher_menu('MENU', MENU, index)
+        print(f'> {MENU[index]}')
 
         bouton = await attendre_bouton()
 
-        if bouton == "A":
+        if bouton == 'A':
             index -= 1
-        elif bouton == "B":
+        elif bouton == 'B':
             index += 1
-        elif bouton == "MENU":
+        elif bouton == 'MENU':
             await SOUS_MENUS[index]()
-            print("--- MAIN ---")
+            print('--- MAIN ---')
 
         index = boucler(index, len(MENU))
 

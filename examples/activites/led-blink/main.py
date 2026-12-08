@@ -45,21 +45,21 @@ def ecrire(texte, y_debut):
     largeur = ecran.width
     if ecran.k > 1:
         largeur -= ecran.u(10)  # marge pour rester dans le cercle de l'écran rond
-    ligne = ""
+    ligne = ''
     y = y_debut
-    for mot in texte.split(" "):
+    for mot in texte.split(' '):
         if ligne and (len(ligne) + 1 + len(mot)) * CARACTERE > largeur:
             ecran.text(ligne, ((ecran.width - len(ligne) * CARACTERE) // 2, y))
             y += INTERLIGNE
             ligne = mot
         else:
-            ligne = ligne + " " + mot if ligne else mot
+            ligne = ligne + ' ' + mot if ligne else mot
     ecran.text(ligne, ((ecran.width - len(ligne) * CARACTERE) // 2, y))
 
 
 def afficher(*lignes):
     ecran.clear()
-    ecrire("LED Allumée(s)", HAUT)
+    ecrire('LED Allumée(s)', HAUT)
     for i, ligne in enumerate(lignes):
         ecrire(ligne, HAUT + (2 + i) * INTERLIGNE)
     ecran.show()
@@ -76,9 +76,9 @@ def clignoter(couleurs, noms):
     sleep(DUREE_S)
 
 
-ROUGE = (Led.RED, "- LED Rouge")
-VERTE = (Led.GREEN, "- LED Vert")
-BLEUE = (Led.BLUE, "- LED Bleu")
+ROUGE = (Led.RED, '- LED Rouge')
+VERTE = (Led.GREEN, '- LED Vert')
+BLEUE = (Led.BLUE, '- LED Bleu')
 
 try:
     while True:
@@ -86,6 +86,6 @@ try:
             clignoter((led[0],), (led[1],))
         for a, b in ((ROUGE, VERTE), (ROUGE, BLEUE), (VERTE, BLEUE)):
             clignoter((a[0], b[0]), (a[1], b[1]))
-        clignoter((Led.RED, Led.GREEN, Led.BLUE), ("Toutes les LEDs",))
+        clignoter((Led.RED, Led.GREEN, Led.BLUE), ('Toutes les LEDs',))
 finally:
     leds.off()

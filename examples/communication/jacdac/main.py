@@ -19,6 +19,6 @@ from machine import UART
 
 uart = UART(1, 9600, timeout=100)  # USART1, connecteur Jacdac
 uart.read()  # vide ce qui a été reçu avant
-uart.write(b"STeaMi")
+uart.write(b'STeaMi')
 sleep_ms(20)
-print("Relu :", uart.read())  # b'STeaMi' : TX et RX partagent la ligne
+print('Relu :', uart.read())  # b'STeaMi' : TX et RX partagent la ligne

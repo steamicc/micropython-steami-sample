@@ -41,9 +41,9 @@ import bluetooth  # noqa: E402
 ble = bluetooth.BLE()
 ble.active(True)
 
-suffixe = "".join(f"{b:02X}" for b in ble.config("mac")[1][-2:])
-NOM_APPAREIL = f"STeaMi-{suffixe}"
-print("Device name:", NOM_APPAREIL)
+suffixe = ''.join(f'{b:02X}' for b in ble.config('mac')[1][-2:])
+NOM_APPAREIL = f'STeaMi-{suffixe}'
+print('Device name:', NOM_APPAREIL)
 
 # === Capteur ===
 capteur_temperature = Temperature()
@@ -76,7 +76,7 @@ def construire_trame(nom, temp_brute):
     trame += bytes((len(nom_octets) + 1, 0x09)) + nom_octets
 
     # Données fabricant, petit-boutistes : identifiant (uint16) puis température (int16)
-    donnees = struct.pack("<Hh", ID_FABRICANT, temp_brute)
+    donnees = struct.pack('<Hh', ID_FABRICANT, temp_brute)
     trame += bytes((len(donnees) + 1, 0xFF)) + donnees
 
     return trame
@@ -114,9 +114,9 @@ async def tache_affichage():
     """Met l'écran à jour."""
     while True:
         ecran.clear()
-        ecran.title("BLE BEACON")
-        ecran.value(f"{temperature:.1f}", unit="C")
-        ecran.subtitle(NOM_APPAREIL, "Advertising")
+        ecran.title('BLE BEACON')
+        ecran.value(f'{temperature:.1f}', unit='C')
+        ecran.subtitle(NOM_APPAREIL, 'Advertising')
         ecran.show()
         await asyncio.sleep_ms(500)
 

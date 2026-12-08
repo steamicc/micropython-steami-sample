@@ -31,10 +31,10 @@ ecran = Screen()
 ecran.begin()  # en premier : l'image prend beaucoup de mémoire
 batterie = Battery()
 if not batterie.begin():
-    print("No battery gauge:", batterie.error())
+    print('No battery gauge:', batterie.error())
     ecran.clear()
-    ecran.title("BATTERY")
-    ecran.subtitle("No battery gauge", batterie.error())
+    ecran.title('BATTERY')
+    ecran.subtitle('No battery gauge', batterie.error())
     ecran.show()
     while True:
         sleep(1)
@@ -65,24 +65,24 @@ while True:
     if capteur is not None:
         capteur.stop_ranging()
     arret = mesurer_moyenne(False)
-    print("================================")
-    print(f"Consommation capteur OFF: {arret:.2f} mA")
+    print('================================')
+    print(f'Consommation capteur OFF: {arret:.2f} mA')
 
     # Capteur en mesure
     marche = mesurer_moyenne(True)
-    print(f"Distance: {dist} mm, consommation capteur ON: {marche:.2f} mA")
+    print(f'Distance: {dist} mm, consommation capteur ON: {marche:.2f} mA')
 
     ecran.clear()
     show_lines(
         ecran,
         [
-            "Consommation",
-            "capteur VL53L1X",
-            f"OFF: {arret:.1f} mA",
-            f"ON : {marche:.1f} mA",
-            f"Diff: {marche - arret:.1f} mA",
-            "Distance:",
-            f"{dist} mm",
+            'Consommation',
+            'capteur VL53L1X',
+            f'OFF: {arret:.1f} mA',
+            f'ON : {marche:.1f} mA',
+            f'Diff: {marche - arret:.1f} mA',
+            'Distance:',
+            f'{dist} mm',
         ],
     )
     ecran.show()

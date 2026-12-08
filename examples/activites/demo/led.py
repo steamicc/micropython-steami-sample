@@ -3,26 +3,26 @@
 from pins import afficher_menu, attendre_bouton, boucler, leds
 from steami import Led
 
-ELEMENTS = ["RED", "BLUE", "GREEN", "EXIT"]
+ELEMENTS = ['RED', 'BLUE', 'GREEN', 'EXIT']
 COULEURS = (Led.RED, Led.BLUE, Led.GREEN)
 
 
 async def menu_led():
-    print("--- LED ---")
+    print('--- LED ---')
 
     index = 0
 
     while True:
-        afficher_menu("LED", ELEMENTS, index)
-        print(f"> {ELEMENTS[index]}")
+        afficher_menu('LED', ELEMENTS, index)
+        print(f'> {ELEMENTS[index]}')
 
         bouton = await attendre_bouton()
-        if bouton == "A":
+        if bouton == 'A':
             index -= 1
-        elif bouton == "B":
+        elif bouton == 'B':
             index += 1
-        elif bouton == "MENU":
-            if ELEMENTS[index] == "EXIT":
+        elif bouton == 'MENU':
+            if ELEMENTS[index] == 'EXIT':
                 break
             leds.toggle(COULEURS[index])
 

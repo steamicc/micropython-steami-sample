@@ -43,7 +43,7 @@ from time import ticks_diff, ticks_ms
 from steami import Buttons, Screen, no_tone, tone
 from steami_screen import BLUE, RED, YELLOW
 
-NOM_BALISE = "Beacon_M1"
+NOM_BALISE = 'Beacon_M1'
 
 # begin() en premier : l'image de l'écran demande un gros bloc de RAM.
 ecran = Screen()
@@ -55,7 +55,7 @@ import aioble  # noqa: E402
 boutons = Buttons()
 boutons.begin()
 
-DPAD = ("UP", "DOWN", "LEFT", "RIGHT")
+DPAD = ('UP', 'DOWN', 'LEFT', 'RIGHT')
 
 
 def lire_bouton():
@@ -102,10 +102,10 @@ ZONE_HOT = 75
 ZONE_HYSTERESIS = 8
 
 ZONES = [
-    ("COLD", BLUE, "sad"),
-    ("WARM", YELLOW, "sleeping"),
-    ("HOT", RED, "happy"),
-    ("BURNING!", RED, "love"),
+    ('COLD', BLUE, 'sad'),
+    ('WARM', YELLOW, 'sleeping'),
+    ('HOT', RED, 'happy'),
+    ('BURNING!', RED, 'love'),
 ]
 
 # Bips par zone : (fréquence Hz, durée d'un bip ms, nombre de bips, écart entre bips ms).
@@ -217,14 +217,14 @@ async def dormir_interruptible(ms):
 # === CHOIX DU MODE ===========================================================
 # =============================================================================
 
-MODES = ["TREASURE", "SEEKER"]
+MODES = ['TREASURE', 'SEEKER']
 
 
 def dessiner_choix(choix, reste):
     ecran.clear()
-    ecran.title("SELECT MODE")
+    ecran.title('SELECT MODE')
     ecran.menu(MODES, selected=choix)
-    ecran.subtitle("U/D:select", "RIGHT:OK", f"{reste}s")
+    ecran.subtitle('U/D:select', 'RIGHT:OK', f'{reste}s')
     ecran.show()
 
 
@@ -249,13 +249,13 @@ async def choisir_mode():
         for _ in range(20):  # 20 x 50 ms = 1 s par seconde du compte à rebours
             bouton = lire_bouton()
             if bouton != precedent:
-                if bouton == "UP":
+                if bouton == 'UP':
                     choix = 0
                     dessiner_choix(choix, reste)
-                elif bouton == "DOWN":
+                elif bouton == 'DOWN':
                     choix = 1
                     dessiner_choix(choix, reste)
-                elif bouton == "RIGHT":
+                elif bouton == 'RIGHT':
                     dessiner_choix(choix, 0)
                     await asyncio.sleep_ms(300)
                     return choix == 0
@@ -277,7 +277,7 @@ async def tache_sortie():
     while lire_bouton() is not None:
         await asyncio.sleep_ms(20)
     while True:
-        if lire_bouton() == "LEFT":
+        if lire_bouton() == 'LEFT':
             while lire_bouton() is not None:
                 await asyncio.sleep_ms(20)
             sortie_demandee = True
@@ -293,7 +293,7 @@ async def tache_sortie():
 async def tache_ble_tresor():
     """Annonce la balise du trésor jusqu'à la sortie."""
     trame = construire_trame(NOM_BALISE)
-    print(f"Treasure mode: advertising as {NOM_BALISE}")
+    print(f'Treasure mode: advertising as {NOM_BALISE}')
     while not sortie_demandee:
         try:
             await aioble.advertise(
@@ -310,18 +310,18 @@ async def tache_affichage_tresor():
     """Montre le mode trésor à l'écran jusqu'à la sortie."""
     while not sortie_demandee:
         ecran.clear()
-        ecran.title("TREASURE")
-        ecran.face("love", compact=True)
-        ecran.subtitle("Find me!", NOM_BALISE, "LEFT: menu")
+        ecran.title('TREASURE')
+        ecran.face('love', compact=True)
+        ecran.subtitle('Find me!', NOM_BALISE, 'LEFT: menu')
         ecran.show()
         await dormir_interruptible(2000)
 
 
 async def lancer_tresor():
     ecran.clear()
-    ecran.title("TREASURE")
-    ecran.face("love", compact=True)
-    ecran.subtitle("Starting...")
+    ecran.title('TREASURE')
+    ecran.face('love', compact=True)
+    ecran.subtitle('Starting...')
     ecran.show()
     await asyncio.sleep_ms(800)
     await asyncio.gather(tache_ble_tresor(), tache_affichage_tresor(), tache_sortie())
@@ -358,8 +358,8 @@ async def tache_ble_chercheur():
                 balise_vue = True
                 if zone_courante != zone_avant:
                     print(
-                        f"ema={rssi_courant:.1f} dBm  prox={proximite}%"
-                        f"  -> {ZONES[zone_courante][0]}"
+                        f'ema={rssi_courant:.1f} dBm  prox={proximite}%'
+                        f'  -> {ZONES[zone_courante][0]}'
                     )
 
         if sortie_demandee:
@@ -370,7 +370,7 @@ async def tache_ble_chercheur():
             premiere_mesure = True
             rssi_courant = float(RSSI_MIN)
             zone_courante = 0
-            print("Signal lost")
+            print('Signal lost')
 
 
 async def tache_affichage_chercheur():
@@ -383,11 +383,11 @@ async def tache_affichage_chercheur():
             ecran.gauge(proximite, min_val=0, max_val=100, color=couleur)
             ecran.title(nom)
             ecran.face(visage, compact=True)
-            ecran.subtitle(f"{int(rssi_courant)} dBm", f"{proximite}%")
+            ecran.subtitle(f'{int(rssi_courant)} dBm', f'{proximite}%')
         else:
-            ecran.title("SEARCHING...")
-            ecran.face("surprised", compact=True)
-            ecran.subtitle("Looking for", NOM_BALISE)
+            ecran.title('SEARCHING...')
+            ecran.face('surprised', compact=True)
+            ecran.subtitle('Looking for', NOM_BALISE)
         ecran.show()
         await asyncio.sleep_ms(PERIODE_ECRAN_MS)
 
@@ -399,9 +399,9 @@ async def lancer_chercheur():
     zone_courante = 0
 
     ecran.clear()
-    ecran.title("SEEKER")
-    ecran.face("surprised", compact=True)
-    ecran.subtitle("Starting...", "LEFT: menu")
+    ecran.title('SEEKER')
+    ecran.face('surprised', compact=True)
+    ecran.subtitle('Starting...', 'LEFT: menu')
     ecran.show()
     await asyncio.sleep_ms(800)
     await asyncio.gather(

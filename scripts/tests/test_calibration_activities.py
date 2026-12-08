@@ -18,7 +18,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
-ACTIVITES = ROOT / "examples" / "activites"
+ACTIVITES = ROOT / 'examples' / 'activites'
 
 
 class Stop(Exception):
@@ -36,7 +36,7 @@ class Clock:
             raise Stop
 
     def module(self):
-        time = types.ModuleType("time")
+        time = types.ModuleType('time')
         time.ticks_ms = lambda: self.now
         time.ticks_diff = lambda a, b: a - b
         time.sleep_ms = self.advance
@@ -120,7 +120,7 @@ class Board:
 
     def _steami(self):
         board = self
-        steami = types.ModuleType("steami")
+        steami = types.ModuleType('steami')
 
         class Release:
             UNKNOWN, V1A, V1B, V1C = range(4)
@@ -132,7 +132,7 @@ class Board:
             def acceleration_g(self):
                 value = board.acceleration(board.clock.now)
                 if value is None:
-                    raise OSError("no answer")
+                    raise OSError('no answer')
                 return value
 
             def temperature(self):
@@ -146,16 +146,16 @@ class Board:
                 return not board.stored
 
             def get_accelerometer_calibration(self):
-                return board.stored.get("ca")
+                return board.stored.get('ca')
 
             def get_magnetometer_calibration(self):
-                return board.stored.get("cm")
+                return board.stored.get('cm')
 
             def get_temperature_calibration(self, name):
-                return board.stored.get("tc", {}).get(name)
+                return board.stored.get('tc', {}).get(name)
 
             def get_microphone_calibration(self):
-                return board.stored.get("mi")
+                return board.stored.get('mi')
 
         class Steami:
             @staticmethod
@@ -212,9 +212,9 @@ class Board:
 
     def _daplink_modules(self):
         board = self
-        const = types.ModuleType("daplink_bridge.const")
+        const = types.ModuleType('daplink_bridge.const')
         const.DAPLINK_BRIDGE_WHO_AM_I_VAL = 0x4C
-        bridge = types.ModuleType("daplink_bridge")
+        bridge = types.ModuleType('daplink_bridge')
 
         class DaplinkBridge:
             def __init__(self, i2c):
@@ -227,7 +227,7 @@ class Board:
                 return True
 
         bridge.DaplinkBridge = DaplinkBridge
-        config = types.ModuleType("steami_config")
+        config = types.ModuleType('steami_config')
 
         class SteamiConfigSaveError(OSError):
             zone_may_be_empty = False
@@ -243,7 +243,7 @@ class Board:
                 return False
 
             def set_temperature_calibration(self, name, gain=1.0, offset=0.0):
-                self.pending[name] = {"gain": gain, "offset": offset}
+                self.pending[name] = {'gain': gain, 'offset': offset}
 
             def clear_temperature_calibration(self, name):
                 self.pending.pop(name, None)
@@ -256,20 +256,20 @@ class Board:
 
         config.SteamiConfig = SteamiConfig
         config.SteamiConfigSaveError = SteamiConfigSaveError
-        return {"daplink_bridge": bridge, "daplink_bridge.const": const, "steami_config": config}
+        return {'daplink_bridge': bridge, 'daplink_bridge.const': const, 'steami_config': config}
 
     def run(self, activity, monkeypatch):
         folder = ACTIVITES / activity
-        modules = {"time": self.clock.module(), "steami": self._steami()}
+        modules = {'time': self.clock.module(), 'steami': self._steami()}
         modules.update(self._daplink_modules())
         for name, module in modules.items():
             monkeypatch.setitem(sys.modules, name, module)
-        for name in ("calibration", "show_lines"):
+        for name in ('calibration', 'show_lines'):
             monkeypatch.delitem(sys.modules, name, raising=False)
         monkeypatch.syspath_prepend(str(folder))
-        code = compile((folder / "main.py").read_text(encoding="utf-8"), "main.py", "exec")
+        code = compile((folder / 'main.py').read_text(encoding='utf-8'), 'main.py', 'exec')
         try:
-            exec(code, {"__name__": "__main__"})
+            exec(code, {'__name__': '__main__'})
         except (Stop, SystemExit):
             pass
         return self.screen.frames
@@ -287,33 +287,33 @@ def test_compass_refusal_stays_on_screen_after_a_first_calibration(monkeypatch):
         return (10 + 30 * math.cos(angle), 5 + 30 * math.sin(angle), -40.0)
 
     board.field = field
-    board.buttons.presses = [(1_000, "A"), (25_000, "A")]
-    frames = board.run("calibration-boussole", monkeypatch)
-    assert any(len(f) > 1 and f[1].startswith("Corrige") for f in frames), "first calibration"
-    assert "davantage" in frames[-1]
+    board.buttons.presses = [(1_000, 'A'), (25_000, 'A')]
+    frames = board.run('calibration-boussole', monkeypatch)
+    assert any(len(f) > 1 and f[1].startswith('Corrige') for f in frames), 'first calibration'
+    assert 'davantage' in frames[-1]
 
 
 def test_teacher_tool_measures_when_menu_is_pressed_not_at_startup(monkeypatch):
     board = Board(end_ms=20 * 60_000)
     # The board warms up from 20 °C to 30 °C during 10 minutes, then stays at 30 °C.
     board.temperature = lambda t: 20.0 + 10.0 * min(t, 600_000) / 600_000
-    board.buttons.presses = [(12 * 60_000, "MENU")]
+    board.buttons.presses = [(12 * 60_000, 'MENU')]
     thermometer = 30.5
 
     def human(lines):
-        if lines and lines[0] == "Thermometre":
+        if lines and lines[0] == 'Thermometre':
             shown = float(lines[1].split()[0])
             if abs(shown - thermometer) < 0.05:
-                return "MENU"
-            return "B" if shown < thermometer else "A"
-        if "A : enregistrer" in lines:
-            return "A"
+                return 'MENU'
+            return 'B' if shown < thermometer else 'A'
+        if 'A : enregistrer' in lines:
+            return 'A'
         raise Stop
 
     board.buttons.human = human
-    board.run("calibration-temperature-reference", monkeypatch)
-    assert board.saved["bme280"]["gain"] == 1.0
-    assert board.saved["bme280"]["offset"] == pytest.approx(0.5, abs=0.01)
+    board.run('calibration-temperature-reference', monkeypatch)
+    assert board.saved['bme280']['gain'] == 1.0
+    assert board.saved['bme280']['offset'] == pytest.approx(0.5, abs=0.01)
 
 
 def lines_that_overflow(frames):
@@ -323,74 +323,74 @@ def lines_that_overflow(frames):
 
 def test_accelerometer_b_without_a_asks_for_a_before_measuring(monkeypatch):
     board = Board(end_ms=10_000)
-    board.buttons.presses = [(1_000, "B")]
-    frames = board.run("calibration-accelerometre", monkeypatch)
-    assert ["Mesurer", "d'abord", "avec A"] in frames
-    assert not any("Ecran en bas" in frame for frame in frames)
+    board.buttons.presses = [(1_000, 'B')]
+    frames = board.run('calibration-accelerometre', monkeypatch)
+    assert ['Mesurer', "d'abord", 'avec A'] in frames
+    assert not any('Ecran en bas' in frame for frame in frames)
 
 
 def test_accelerometer_b_with_a_failed_measure_says_impossible(monkeypatch):
     board = Board(end_ms=20_000)
     # The accelerometer stops answering once the board is turned over.
     board.acceleration = lambda t: (0.0, 0.0, -1.0) if t < 5_000 else None
-    board.buttons.presses = [(1_000, "A"), (6_000, "B")]
-    frames = board.run("calibration-accelerometre", monkeypatch)
-    assert ["Mesure", "impossible"] in frames
-    assert not any("trop proches" in frame for frame in frames)
+    board.buttons.presses = [(1_000, 'A'), (6_000, 'B')]
+    frames = board.run('calibration-accelerometre', monkeypatch)
+    assert ['Mesure', 'impossible'] in frames
+    assert not any('trop proches' in frame for frame in frames)
 
 
 @pytest.mark.parametrize(
-    ("activity", "stored"),
+    ('activity', 'stored'),
     [
-        ("calibration-accelerometre", {"ca": {"ox": 0.01, "oy": 0.0, "oz": 0.02}}),
-        ("calibration-boussole", {"cm": {"hx": 1.0, "hy": 2.0, "hz": 3.0}}),
-        ("calibration-temperature", {"tc": {"bme280": {"gain": 1.0, "offset": -4.7}}}),
-        ("calibration-microphone", {"mi": {"offset": 2.0}}),
+        ('calibration-accelerometre', {'ca': {'ox': 0.01, 'oy': 0.0, 'oz': 0.02}}),
+        ('calibration-boussole', {'cm': {'hx': 1.0, 'hy': 2.0, 'hz': 3.0}}),
+        ('calibration-temperature', {'tc': {'bme280': {'gain': 1.0, 'offset': -4.7}}}),
+        ('calibration-microphone', {'mi': {'offset': 2.0}}),
     ],
 )
 def test_a_stored_calibration_is_shown_on_screen_at_startup(monkeypatch, activity, stored):
     board = Board(end_ms=5_000)
     board.stored = stored
     frames = board.run(activity, monkeypatch)
-    assert any("Calibration" in frame for frame in frames)
+    assert any('Calibration' in frame for frame in frames)
     assert lines_that_overflow(frames) == []
 
 
 def test_no_stored_calibration_shows_no_calibration_screen(monkeypatch):
     board = Board(end_ms=5_000)
-    frames = board.run("calibration-accelerometre", monkeypatch)
-    assert not any("Calibration" in frame for frame in frames)
+    frames = board.run('calibration-accelerometre', monkeypatch)
+    assert not any('Calibration' in frame for frame in frames)
 
 
 def test_v1b_temperature_reports_the_legacy_hts221_key(monkeypatch, capsys):
     board = Board(end_ms=5_000)
     board.v1c = False
-    board.stored = {"tc": {"hts221": {"gain": 1.0, "offset": -3.0}}}
-    frames = board.run("calibration-temperature", monkeypatch)
-    assert any("Calibration" in frame for frame in frames)
-    assert "Aucune calibration" not in capsys.readouterr().out
+    board.stored = {'tc': {'hts221': {'gain': 1.0, 'offset': -3.0}}}
+    frames = board.run('calibration-temperature', monkeypatch)
+    assert any('Calibration' in frame for frame in frames)
+    assert 'Aucune calibration' not in capsys.readouterr().out
 
 
 def test_teacher_tool_refuses_an_offset_above_15_c(monkeypatch):
     board = Board(end_ms=20 * 60_000)
     board.temperature = lambda t: 30.0
-    board.buttons.presses = [(60_000, "MENU")]
+    board.buttons.presses = [(60_000, 'MENU')]
     thermometer = 50.0
 
     def human(lines):
-        if lines and lines[0] == "Thermometre":
+        if lines and lines[0] == 'Thermometre':
             shown = float(lines[1].split()[0])
             if abs(shown - thermometer) < 0.05:
-                return "MENU"
-            return "B" if shown < thermometer else "A"
-        if "A : enregistrer" in lines:
-            return "A"
+                return 'MENU'
+            return 'B' if shown < thermometer else 'A'
+        if 'A : enregistrer' in lines:
+            return 'A'
         raise Stop
 
     board.buttons.human = human
-    frames = board.run("calibration-temperature-reference", monkeypatch)
+    frames = board.run('calibration-temperature-reference', monkeypatch)
     assert board.saved == {}
-    assert not any("A : enregistrer" in frame for frame in frames)
+    assert not any('A : enregistrer' in frame for frame in frames)
     assert lines_that_overflow(frames) == []
 
 
@@ -406,19 +406,19 @@ def test_compass_heading_never_shows_360(monkeypatch):
         return (10 + 30 * math.sin(a), 5 + 30 * math.cos(a), -40.0)
 
     board.field = field
-    board.buttons.presses = [(1_000, "A")]
-    frames = board.run("calibration-boussole", monkeypatch)
-    headings = [line for frame in frames for line in frame if line.startswith("Corrige ")]
+    board.buttons.presses = [(1_000, 'A')]
+    frames = board.run('calibration-boussole', monkeypatch)
+    headings = [line for frame in frames for line in frame if line.startswith('Corrige ')]
     assert headings
-    assert all(not line.endswith(" 360") for line in headings)
+    assert all(not line.endswith(' 360') for line in headings)
 
 
 def test_microphone_console_shows_a_whole_reference(monkeypatch, capsys):
     board = Board(end_ms=20_000)
-    board.buttons.presses = [(1_000, "MENU")]
-    board.buttons.human = lambda lines: "MENU" if lines and lines[0] == "Sonometre" else "A"
-    board.run("calibration-microphone", monkeypatch)
-    assert "référence 70 dB" in capsys.readouterr().out
+    board.buttons.presses = [(1_000, 'MENU')]
+    board.buttons.human = lambda lines: 'MENU' if lines and lines[0] == 'Sonometre' else 'A'
+    board.run('calibration-microphone', monkeypatch)
+    assert 'référence 70 dB' in capsys.readouterr().out
 
 
 def test_v1b_temperature_reports_hts221_when_the_wsen_hids_entry_is_neutral(monkeypatch, capsys):
@@ -426,18 +426,18 @@ def test_v1b_temperature_reports_hts221_when_the_wsen_hids_entry_is_neutral(monk
     board = Board(end_ms=5_000)
     board.v1c = False
     board.stored = {
-        "tc": {
-            "wsen_hids": {"gain": 1.0, "offset": 0.0},
-            "hts221": {"gain": 1.0, "offset": -3.0},
+        'tc': {
+            'wsen_hids': {'gain': 1.0, 'offset': 0.0},
+            'hts221': {'gain': 1.0, 'offset': -3.0},
         }
     }
-    board.run("calibration-temperature", monkeypatch)
+    board.run('calibration-temperature', monkeypatch)
     out = capsys.readouterr().out
-    assert "hts221" in out
-    assert "-3.00" in out
+    assert 'hts221' in out
+    assert '-3.00' in out
 
 
-MINUS_ZERO = re.compile(r"-0\.0+(?![0-9])")
+MINUS_ZERO = re.compile(r'-0\.0+(?![0-9])')
 
 
 def minus_zeros(frames):
@@ -446,7 +446,7 @@ def minus_zeros(frames):
 
 
 @pytest.mark.parametrize(
-    "acceleration",
+    'acceleration',
     [
         # A measures a small negative gap on every axis.
         lambda t: (-0.0002, -0.0004, -1.0003),
@@ -457,54 +457,54 @@ def minus_zeros(frames):
 def test_accelerometer_never_shows_a_negative_zero(monkeypatch, acceleration):
     board = Board(end_ms=15_000)
     board.acceleration = acceleration
-    board.buttons.presses = [(1_000, "A")]
-    frames = board.run("calibration-accelerometre", monkeypatch)
-    assert any(frame and frame[0] == "Corrige (g)" for frame in frames)
+    board.buttons.presses = [(1_000, 'A')]
+    frames = board.run('calibration-accelerometre', monkeypatch)
+    assert any(frame and frame[0] == 'Corrige (g)' for frame in frames)
     assert minus_zeros(frames) == []
 
 
 def test_temperature_gap_never_shows_a_negative_zero(monkeypatch):
     board = Board(end_ms=30_000)
     board.temperature = lambda t: 24.9996
-    board.buttons.presses = [(11_000, "MENU")]
-    board.buttons.human = lambda lines: "MENU"
-    frames = board.run("calibration-temperature", monkeypatch)
-    assert any(frame and frame[0] == "Ecart (C)" for frame in frames)
+    board.buttons.presses = [(11_000, 'MENU')]
+    board.buttons.human = lambda lines: 'MENU'
+    frames = board.run('calibration-temperature', monkeypatch)
+    assert any(frame and frame[0] == 'Ecart (C)' for frame in frames)
     assert minus_zeros(frames) == []
 
 
 def test_microphone_gap_never_shows_a_negative_zero(monkeypatch):
     board = Board(end_ms=20_000)
     board.sound = lambda t: 69.98
-    board.buttons.presses = [(1_000, "MENU")]
-    board.buttons.human = lambda lines: "MENU" if lines and lines[0] == "Sonometre" else "A"
-    frames = board.run("calibration-microphone", monkeypatch)
-    assert any(frame and frame[0] == "Ecart (dB)" for frame in frames)
+    board.buttons.presses = [(1_000, 'MENU')]
+    board.buttons.human = lambda lines: 'MENU' if lines and lines[0] == 'Sonometre' else 'A'
+    frames = board.run('calibration-microphone', monkeypatch)
+    assert any(frame and frame[0] == 'Ecart (dB)' for frame in frames)
     assert minus_zeros(frames) == []
 
 
 def test_teacher_tool_offset_never_shows_a_negative_zero(monkeypatch):
     board = Board(end_ms=60_000)
     board.temperature = lambda t: 25.0004
-    board.buttons.presses = [(11_000, "MENU")]
+    board.buttons.presses = [(11_000, 'MENU')]
 
     def human(lines):
-        if lines and lines[0] == "Thermometre":
-            return "MENU"
+        if lines and lines[0] == 'Thermometre':
+            return 'MENU'
         raise Stop
 
     board.buttons.human = human
-    frames = board.run("calibration-temperature-reference", monkeypatch)
-    assert any(frame and frame[0] == "Decalage" for frame in frames)
+    frames = board.run('calibration-temperature-reference', monkeypatch)
+    assert any(frame and frame[0] == 'Decalage' for frame in frames)
     assert minus_zeros(frames) == []
 
 
 def test_teacher_tool_menu_too_early_says_so_on_screen(monkeypatch):
     board = Board(end_ms=8_000)
-    board.buttons.presses = [(3_000, "MENU")]
-    frames = board.run("calibration-temperature-reference", monkeypatch)
-    waits = [frame for frame in frames if frame and frame[0] == "Patienter"]
-    assert waits, "no on-screen answer to an early MENU"
+    board.buttons.presses = [(3_000, 'MENU')]
+    frames = board.run('calibration-temperature-reference', monkeypatch)
+    waits = [frame for frame in frames if frame and frame[0] == 'Patienter']
+    assert waits, 'no on-screen answer to an early MENU'
     assert lines_that_overflow(waits) == []
 
 
@@ -512,9 +512,9 @@ def test_temperature_near_zero_never_shows_a_negative_zero(monkeypatch):
     # Outside in winter: the board reads just below 0 °C.
     board = Board(end_ms=30_000)
     board.temperature = lambda t: -0.04
-    board.buttons.presses = [(11_000, "MENU")]
-    board.buttons.human = lambda lines: "MENU"
-    frames = board.run("calibration-temperature", monkeypatch)
-    assert any(frame and frame[0] == "Carte (C)" for frame in frames)
-    assert any(frame and frame[1:2] == ["Corrige (C)"] for frame in frames)
+    board.buttons.presses = [(11_000, 'MENU')]
+    board.buttons.human = lambda lines: 'MENU'
+    frames = board.run('calibration-temperature', monkeypatch)
+    assert any(frame and frame[0] == 'Carte (C)' for frame in frames)
+    assert any(frame and frame[1:2] == ['Corrige (C)'] for frame in frames)
     assert minus_zeros(frames) == []

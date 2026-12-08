@@ -17,8 +17,8 @@ from steami import Steami
 Steami.begin()  # reconnaît la release, au besoin par la zone de configuration
 config = Steami.config()
 if config is None:
-    print("Pas de zone de configuration : mettre à jour le DAPLink")
+    print('Pas de zone de configuration : mettre à jour le DAPLink')
 else:
-    print("Nom de la carte :", config.board_name)
-    print("Code de révision :", config.board_revision)
-    print("Release :", Steami.release_name(), "- trouvée par :", Steami.origin())
+    print('Nom de la carte :', config.board_name)
+    print('Code de révision :', config.board_revision)
+    print('Release :', Steami.release_name(), '- trouvée par :', Steami.origin())

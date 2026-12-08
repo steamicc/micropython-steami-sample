@@ -46,8 +46,8 @@ import bluetooth  # noqa: E402
 ble = bluetooth.BLE()
 ble.active(True)
 
-NOM_CARTE = "STeaMi-R2"
-print("Device name:", NOM_CARTE)
+NOM_CARTE = 'STeaMi-R2'
+print('Device name:', NOM_CARTE)
 
 DUREE_SCAN_MS = 500
 DUREE_ANNONCE_MS = 500
@@ -86,35 +86,35 @@ def centrer_x(gabarit):
 async def tache_ble():
     global presence
     while True:
-        print("BLE Task: Scanning...")
+        print('BLE Task: Scanning...')
         async with aioble.scan(
             DUREE_SCAN_MS, interval_us=30000, window_us=30000, active=True
         ) as scanner:
             async for resultat in scanner:
                 nom = resultat.name()
-                if nom and nom.startswith("STeaMi") and nom != NOM_CARTE:
+                if nom and nom.startswith('STeaMi') and nom != NOM_CARTE:
                     donnee = donnee_constructeur(resultat.adv_data)
                     if donnee and len(donnee) == 2:
-                        (distance,) = struct.unpack("h", donnee)
+                        (distance,) = struct.unpack('h', donnee)
                         cartes[nom] = (distance, ticks_ms())
-                        print(f"Received from {nom}: {distance} mm")
-                    if donnee and len(donnee) == 1 and nom.startswith("STeaMi-R"):
-                        (presence,) = struct.unpack("b", donnee)
+                        print(f'Received from {nom}: {distance} mm')
+                    if donnee and len(donnee) == 1 and nom.startswith('STeaMi-R'):
+                        (presence,) = struct.unpack('b', donnee)
                         cartes[nom] = (presence, ticks_ms())
-                        print(f"Received presence from {nom}: {presence}")
+                        print(f'Received presence from {nom}: {presence}')
 
         await asyncio.sleep_ms(DUREE_SCAN_MS + 50)
 
         if presence is not None:
-            print(f"{NOM_CARTE} advertising presence: {presence}")
+            print(f'{NOM_CARTE} advertising presence: {presence}')
             if presence == 0:
-                code = struct.pack("b", 0)
+                code = struct.pack('b', 0)
                 leds.on(Led.RED)
             elif presence == 1:
-                code = struct.pack("b", 1)
+                code = struct.pack('b', 1)
                 leds.on(Led.GREEN)
             else:
-                code = struct.pack("b", 2)
+                code = struct.pack('b', 2)
                 leds.on(Led.BLUE)
             trame = trame_annonce(NOM_CARTE, code)
             try:
@@ -124,9 +124,9 @@ async def tache_ble():
                     connectable=False,
                     timeout_ms=DUREE_ANNONCE_MS,
                 )
-                print("Advertisement done.")
+                print('Advertisement done.')
             except asyncio.TimeoutError:
-                print("Advertisement timeout.")
+                print('Advertisement timeout.')
             finally:
                 leds.off()
                 presence = None
@@ -141,12 +141,12 @@ async def tache_affichage():
         try:
             courant = batterie.current()
         except Exception as e:
-            print("Erreur lecture énergie :", e)
+            print('Erreur lecture énergie :', e)
             courant = 0.0
 
         ecran.clear()
-        ecran.text(NOM_CARTE, "N")
-        ecran.text(f"E:{courant:.2f} mA", (centrer_x("E:000.00 mA"), ecran.u(34)))
+        ecran.text(NOM_CARTE, 'N')
+        ecran.text(f'E:{courant:.2f} mA', (centrer_x('E:000.00 mA'), ecran.u(34)))
 
         # Cartes entendues récemment
         recentes = sorted(cartes.items(), key=lambda c: c[1][1], reverse=True)[:4]
@@ -155,7 +155,7 @@ async def tache_affichage():
         y = ecran.u(48)
         pas = ecran.text_height() + ecran.u(2)
         for nom, (valeur, _) in recentes:
-            ecran.text(f"{nom[-4:]}: {valeur}", (centrer_x("XXXX: XXX"), y))
+            ecran.text(f'{nom[-4:]}: {valeur}', (centrer_x('XXXX: XXX'), y))
             y += pas
 
         ecran.show()

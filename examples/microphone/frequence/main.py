@@ -24,12 +24,12 @@ from steami import Microphone
 
 micro = Microphone()
 if not micro.begin():
-    print("Pas de microphone :", micro.error())
+    print('Pas de microphone :', micro.error())
 
 while True:
     hz = micro.frequency()  # nan sous 50 dB SPL
     if math.isnan(hz):
-        print("son trop faible")
+        print('son trop faible')
     else:
-        print("{:.0f} Hz".format(hz))
+        print('{:.0f} Hz'.format(hz))
     sleep_ms(200)

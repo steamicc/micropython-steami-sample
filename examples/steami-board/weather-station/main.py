@@ -60,7 +60,7 @@ Steami.print_info()
 
 # Le bleu est le gris 6 sur l'OLED, comme le fond de la jauge : le remonter au gris 10 sur l'OLED.
 COULEUR_JAUGE = BLUE if Steami.is_v1c() else (170, 170, 170)
-PAGES = ("Température", "Humidité", "Pression", "Boussole")
+PAGES = ('Température', 'Humidité', 'Pression', 'Boussole')
 TAILLE_HISTORIQUE = 40
 historique = []  # les 40 dernières pressions
 page = 0
@@ -68,23 +68,23 @@ page = 0
 
 def une_decimale(valeur):
     """La valeur avec une décimale, ou « -- » quand elle vaut nan."""
-    return "{:.1f}".format(valeur) if not math.isnan(valeur) else "--"
+    return '{:.1f}'.format(valeur) if not math.isnan(valeur) else '--'
 
 
 def dessiner(page):
     ecran.clear()
     if page == 0:
         ecran.title(PAGES[page])
-        ecran.value(une_decimale(temperature.read()), unit="C")
+        ecran.value(une_decimale(temperature.read()), unit='C')
     elif page == 1:
         h = humidite.read()
         ecran.gauge(h, min_val=0, max_val=100, color=COULEUR_JAUGE)
         ecran.title(PAGES[page])
-        ecran.value(une_decimale(h), unit="%")
+        ecran.value(une_decimale(h), unit='%')
     elif page == 2:
         ecran.title(PAGES[page])
         ecran.graph(historique, min_val=950, max_val=1050, color=RED)
-        ecran.subtitle("hPa")
+        ecran.subtitle('hPa')
     else:
         ecran.compass(boussole.heading())  # la rose remplit l'écran : pas d'autre texte
     ecran.show()
@@ -92,9 +92,9 @@ def dessiner(page):
 
 try:
     while True:
-        if boutons.was_pressed("RIGHT") or boutons.was_pressed("A"):
+        if boutons.was_pressed('RIGHT') or boutons.was_pressed('A'):
             page = (page + 1) % 4
-        if boutons.was_pressed("LEFT") or boutons.was_pressed("B"):
+        if boutons.was_pressed('LEFT') or boutons.was_pressed('B'):
             page = (page + 3) % 4
         if a_des_gestes and gestes.read() == Gesture.RIGHT:
             page = (page + 1) % 4

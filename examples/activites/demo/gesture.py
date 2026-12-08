@@ -15,27 +15,27 @@ geste = Gesture()
 
 def afficher_geste(texte):
     ecran.clear()
-    ecran.title("GESTURE", WHITE)
+    ecran.title('GESTURE', WHITE)
     afficher_ligne(texte, 50)
-    afficher_ligne("MENU: back", 90)
+    afficher_ligne('MENU: back', 90)
     ecran.show()
 
 
 async def menu_gestes():
-    print("--- GESTURE ---")
+    print('--- GESTURE ---')
 
     # L'APDS-9960 n'est que sur V1a et V1b : sur une V1c, begin() renvoie False.
     if not geste.begin():
-        print("No gesture sensor:", geste.error())
-        afficher_geste("No sensor")
-        while not boutons.was_pressed("MENU"):
+        print('No gesture sensor:', geste.error())
+        afficher_geste('No sensor')
+        while not boutons.was_pressed('MENU'):
             sleep_ms(10)
         return
 
-    afficher_geste("Move a hand")
-    while not boutons.was_pressed("MENU"):
+    afficher_geste('Move a hand')
+    while not boutons.was_pressed('MENU'):
         direction = geste.read(200)
         if direction != Gesture.NONE:
             nom = Gesture.name(direction)
-            print("Gesture:", nom)
+            print('Gesture:', nom)
             afficher_geste(nom)

@@ -40,10 +40,10 @@ ecran = Screen()
 ecran.begin()  # en premier : l'image prend beaucoup de mémoire
 batterie = Battery()
 if not batterie.begin():
-    print("No battery gauge:", batterie.error())
+    print('No battery gauge:', batterie.error())
     ecran.clear()
-    ecran.title("BATTERY")
-    ecran.subtitle("No battery gauge", batterie.error())
+    ecran.title('BATTERY')
+    ecran.subtitle('No battery gauge', batterie.error())
     ecran.show()
     while True:
         sleep(1)
@@ -57,9 +57,9 @@ N_MESURES = 10  # nombre de mesures pour la moyenne
 
 ble = bluetooth.BLE()
 ble.active(True)
-suffixe = "".join(f"{b:02X}" for b in ble.config("mac")[1][-2:])
-nom_carte = f"STeaMi-{suffixe}"
-print("Device name:", nom_carte)
+suffixe = ''.join(f'{b:02X}' for b in ble.config('mac')[1][-2:])
+nom_carte = f'STeaMi-{suffixe}'
+print('Device name:', nom_carte)
 
 valeur_annonce = 0
 
@@ -107,16 +107,16 @@ async def tache_scan():
     ) as scanner:
         async for resultat in scanner:
             nom = resultat.name()
-            if nom and nom.startswith("STeaMi") and nom != nom_carte:
+            if nom and nom.startswith('STeaMi') and nom != nom_carte:
                 donnee = donnee_constructeur(resultat.adv_data)
                 if donnee and len(donnee) == 2:
-                    (valeur,) = struct.unpack("h", donnee)
-                    print(f"Received from {nom}: {valeur}")
+                    (valeur,) = struct.unpack('h', donnee)
+                    print(f'Received from {nom}: {valeur}')
 
 
 async def tache_annonce():
     """Annonce non connectable, avec une valeur aléatoire de 0 à 100."""
-    trame = trame_annonce(nom_carte, struct.pack("h", valeur_annonce))
+    trame = trame_annonce(nom_carte, struct.pack('h', valeur_annonce))
     try:
         await aioble.advertise(
             interval_us=150_000, adv_data=trame, connectable=False, timeout_ms=DUREE_ANNONCE_MS
@@ -131,46 +131,46 @@ def afficher_ecart(nom, courant, temoin):
 
 async def main():
     while True:
-        print("BLE Task: Starting scan...")
+        print('BLE Task: Starting scan...')
 
         # Témoin
         ecran.clear()
-        show_lines(ecran, ["Mesure en", "cours ..."])
+        show_lines(ecran, ['Mesure en', 'cours ...'])
         ecran.show()
         temoin = await mesurer_moyenne()
-        print(f"[Conso TEMOIN] {temoin:.2f} mA")
+        print(f'[Conso TEMOIN] {temoin:.2f} mA')
 
         # Réception : le scan tourne pendant la mesure
         tache = None
 
         def debut_scan():
             nonlocal tache
-            print(">> SCAN start")
+            print('>> SCAN start')
             tache = asyncio.create_task(tache_scan())
 
         def fin_scan():
-            print(">> SCAN stop")
+            print('>> SCAN stop')
             tache.cancel()
 
         scan = await mesurer_moyenne(debut_scan, fin_scan)
-        afficher_ecart("[Conso SCAN] ", scan, temoin)
+        afficher_ecart('[Conso SCAN] ', scan, temoin)
         await asyncio.sleep(1)
 
         # Émission : l'annonce tourne pendant la mesure
         def debut_annonce():
             nonlocal tache
             global valeur_annonce
-            print(">> ADV start")
+            print('>> ADV start')
             valeur_annonce = random.getrandbits(8) % 101  # 0 à 100
             tache = asyncio.create_task(tache_annonce())
 
         def fin_annonce():
-            print(">> ADV stop")
+            print('>> ADV stop')
             tache.cancel()
-            print(f"Advertisement done. Sent random value: {valeur_annonce}")
+            print(f'Advertisement done. Sent random value: {valeur_annonce}')
 
         annonce = await mesurer_moyenne(debut_annonce, fin_annonce)
-        afficher_ecart("[Conso ADV] ", annonce, temoin)
+        afficher_ecart('[Conso ADV] ', annonce, temoin)
         await asyncio.sleep(2)
 
         ecran.clear()
@@ -178,9 +178,9 @@ async def main():
             ecran,
             [
                 nom_carte,
-                f"T : {temoin:.2f} mA",
-                f"S : {scan:.2f} mA",
-                f"A : {annonce:.2f} mA",
+                f'T : {temoin:.2f} mA',
+                f'S : {scan:.2f} mA',
+                f'A : {annonce:.2f} mA',
             ],
         )
         ecran.show()

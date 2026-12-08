@@ -16,14 +16,14 @@ Lancer depuis le dossier du programme : `mpremote mount . run main.py`.
 
 from machine import SPI, Pin
 
-cs = Pin("P16", Pin.OUT, value=1)  # CS, active à l'état bas
+cs = Pin('P16', Pin.OUT, value=1)  # CS, active à l'état bas
 spi = SPI(2, baudrate=1_000_000, polarity=0, phase=0)  # ou SPI("SPIEXT")
 
-sent = b"STeaMi"
+sent = b'STeaMi'
 received = bytearray(len(sent))
 cs.off()
 spi.write_readinto(sent, received)  # envoie et reçoit en même temps
 cs.on()
 
-print("Envoyé :", sent)
-print("Reçu   :", bytes(received))  # le même texte si P14 est relié à P15
+print('Envoyé :', sent)
+print('Reçu   :', bytes(received))  # le même texte si P14 est relié à P15

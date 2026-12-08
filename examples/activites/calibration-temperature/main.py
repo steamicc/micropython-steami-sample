@@ -54,35 +54,35 @@ def afficher(lignes):
 
 # Le capteur de référence de la carte, lu par son pilote partagé (sans la calibration).
 if Steami.is_v1c():
-    nom, capteur = "bme280", Steami.bme280()
+    nom, capteur = 'bme280', Steami.bme280()
 else:
-    nom, capteur = "wsen_hids", Steami.wsen_hids()
+    nom, capteur = 'wsen_hids', Steami.wsen_hids()
 if capteur is None:
-    print("Pas de capteur de température : le", nom, "ne répond pas.")
-    afficher(["Pas de capteur", "de temperature"])
+    print('Pas de capteur de température : le', nom, 'ne répond pas.')
+    afficher(['Pas de capteur', 'de temperature'])
     while True:
         sleep_ms(1000)
 
 config = Steami.config()
 cle = nom
 enregistree = config.get_temperature_calibration(nom) if config is not None else None
-neutre = enregistree is None or (enregistree["gain"] == 1 and enregistree["offset"] == 0)
-if neutre and config is not None and nom == "wsen_hids":
+neutre = enregistree is None or (enregistree['gain'] == 1 and enregistree['offset'] == 0)
+if neutre and config is not None and nom == 'wsen_hids':
     # Ancienne clé, que la carte applique encore au WSEN-HIDS quand l'entrée wsen_hids
     # manque ou est neutre (gain 1, décalage 0).
-    ancienne = config.get_temperature_calibration("hts221")
+    ancienne = config.get_temperature_calibration('hts221')
     if ancienne is not None:
-        cle, enregistree = "hts221", ancienne
+        cle, enregistree = 'hts221', ancienne
 if enregistree is None:
-    print("Aucune calibration de température n'est enregistrée pour le", nom, "sur la carte.")
+    print("Aucune calibration de température n'est enregistrée pour le", nom, 'sur la carte.')
 else:
     print(
-        "Calibration enregistrée ({}) : gain={:.4f} décalage={:.2f} °C.".format(
-            cle, enregistree["gain"], enregistree["offset"]
+        'Calibration enregistrée ({}) : gain={:.4f} décalage={:.2f} °C.'.format(
+            cle, enregistree['gain'], enregistree['offset']
         )
     )
     print("Ce programme ne l'applique pas : il mesure le capteur seul.")
-    afficher(["Calibration", "enregistree", "non appliquee"])
+    afficher(['Calibration', 'enregistree', 'non appliquee'])
     sleep_ms(2000)
 print("La carte chauffe : son capteur mesure la carte, plus chaude que l'air.")
 
@@ -91,7 +91,7 @@ def lire():
     try:
         return capteur.temperature()
     except OSError:
-        return float("nan")
+        return float('nan')
 
 
 mesures = []
@@ -111,49 +111,49 @@ while True:
         mesures = mesures[-NB_MESURES:]
         moyenne = mean(mesures)
         if moyenne != moyenne:  # nan
-            afficher(["Mesure", "impossible"])
+            afficher(['Mesure', 'impossible'])
         elif not points:
-            print("Mesure : {:.2f} °C".format(moyenne))
-            afficher(["Carte (C)", number(moyenne, 1), "MENU : reference"])
+            print('Mesure : {:.2f} °C'.format(moyenne))
+            afficher(['Carte (C)', number(moyenne, 1), 'MENU : reference'])
         else:
-            print("Mesure : {:.2f} °C, corrigée : {:.2f} °C".format(moyenne, corriger(moyenne)))
+            print('Mesure : {:.2f} °C, corrigée : {:.2f} °C'.format(moyenne, corriger(moyenne)))
             afficher(
                 [
-                    "Carte " + number(moyenne, 1),
-                    "Corrige (C)",
+                    'Carte ' + number(moyenne, 1),
+                    'Corrige (C)',
                     number(corriger(moyenne), 1),
-                    "MENU : point",
+                    'MENU : point',
                 ]
             )
 
-    if boutons.was_pressed("MENU"):
+    if boutons.was_pressed('MENU'):
         moyenne = mean(mesures)
         if moyenne != moyenne:
             continue
         if len(points) == 2:
             points = []
-        reference = ask_value(ecran, boutons, "Thermometre", round(moyenne, 1), PAS_C, "C", 1)
+        reference = ask_value(ecran, boutons, 'Thermometre', round(moyenne, 1), PAS_C, 'C', 1)
         points.append((moyenne, reference))
         if len(points) == 1:
             ecart = moyenne - reference
             gain, decalage = 1.0, -ecart
             print(
-                "Mesure {:.2f} °C, référence {:.1f} °C : écart = {:.2f} °C.".format(
+                'Mesure {:.2f} °C, référence {:.1f} °C : écart = {:.2f} °C.'.format(
                     moyenne, reference, ecart
                 )
             )
-            afficher(["Ecart (C)", number(ecart, 2)])
+            afficher(['Ecart (C)', number(ecart, 2)])
         else:
             (m1, r1), (m2, r2) = points
             resultat = two_point(m1, r1, m2, r2, ECART_MIN_C)
             if resultat is None:
                 points = points[:1]
                 print("Points trop proches : au moins 5 °C d'écart entre les deux mesures.")
-                afficher(["Points trop", "proches", "5 C au moins"])
+                afficher(['Points trop', 'proches', '5 C au moins'])
             else:
                 gain, decalage = resultat
-                print("Deux points : gain={:.4f} décalage={:.2f} °C.".format(gain, decalage))
-                afficher(["Gain {:.4f}".format(gain), "Dec. " + number(decalage, 2)])
+                print('Deux points : gain={:.4f} décalage={:.2f} °C.'.format(gain, decalage))
+                afficher(['Gain {:.4f}'.format(gain), 'Dec. ' + number(decalage, 2)])
         sleep_ms(3000)
 
     sleep_ms(50)

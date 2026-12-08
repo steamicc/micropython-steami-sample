@@ -19,7 +19,7 @@ from time import sleep_ms
 
 from machine import PWM, Pin
 
-led = PWM(Pin("P10"), freq=1000, duty_u16=0)
+led = PWM(Pin('P10'), freq=1000, duty_u16=0)
 
 try:
     for _ in range(3):

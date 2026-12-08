@@ -40,7 +40,7 @@ ecran = Screen()
 ecran.begin()  # réserve l'image en mémoire, au début du programme
 
 # === Accéléromètre ===
-i2c = I2C("I2CINT")
+i2c = I2C('I2CINT')
 imu = ISM330DL(i2c)
 
 # === Boutons ===
@@ -228,20 +228,20 @@ def dessiner_jeu():
     py = GRILLE_Y
 
     # Score
-    dessiner_texte("PTS", px, py, COUL_TEXTE)
+    dessiner_texte('PTS', px, py, COUL_TEXTE)
     s = str(score)
     dessiner_texte(s[:5], px, py + ecran.u(10), COUL_VALEUR)
 
     # Niveau
-    dessiner_texte("NIV", px, py + ecran.u(25), COUL_TEXTE)
+    dessiner_texte('NIV', px, py + ecran.u(25), COUL_TEXTE)
     dessiner_texte(str(niveau), px, py + ecran.u(35), COUL_VALEUR)
 
     # Lignes
-    dessiner_texte("LIG", px, py + ecran.u(50), COUL_TEXTE)
+    dessiner_texte('LIG', px, py + ecran.u(50), COUL_TEXTE)
     dessiner_texte(str(lignes_faites), px, py + ecran.u(60), COUL_VALEUR)
 
     # Pièce suivante
-    dessiner_texte("SUI", px, py + ecran.u(75), COUL_TEXTE)
+    dessiner_texte('SUI', px, py + ecran.u(75), COUL_TEXTE)
     for r, c in cases(0, 0, 0, type_suivante):
         nx = px + c * (CASE - 1)
         ny = py + ecran.u(85) + r * (CASE - 1)
@@ -252,21 +252,21 @@ def dessiner_jeu():
 
 def dessiner_fin():
     ecran.clear()
-    dessiner_texte_centre("FIN DE", 45, WHITE)
-    dessiner_texte_centre("PARTIE", 57, WHITE)
-    dessiner_texte_centre("PTS:" + str(score), 75, LIGHT)
-    dessiner_texte_centre("B=rejouer", 95, DARK)
+    dessiner_texte_centre('FIN DE', 45, WHITE)
+    dessiner_texte_centre('PARTIE', 57, WHITE)
+    dessiner_texte_centre('PTS:' + str(score), 75, LIGHT)
+    dessiner_texte_centre('B=rejouer', 95, DARK)
     ecran.show()
 
 
 def dessiner_accueil():
     ecran.clear()
-    dessiner_texte_centre("BLOCS TOMBANTS", 22, WHITE)
-    dessiner_texte_centre("Pencher=bouger", 45, LIGHT)
-    dessiner_texte_centre("Secouer=tourner", 57, LIGHT)
-    dessiner_texte_centre("B=tourner", 69, LIGHT)
-    dessiner_texte_centre("A=lacher", 81, LIGHT)
-    dessiner_texte_centre("A pour jouer", 102, DARK)
+    dessiner_texte_centre('BLOCS TOMBANTS', 22, WHITE)
+    dessiner_texte_centre('Pencher=bouger', 45, LIGHT)
+    dessiner_texte_centre('Secouer=tourner', 57, LIGHT)
+    dessiner_texte_centre('B=tourner', 69, LIGHT)
+    dessiner_texte_centre('A=lacher', 81, LIGHT)
+    dessiner_texte_centre('A pour jouer', 102, DARK)
     ecran.show()
 
 
@@ -288,7 +288,7 @@ def nouvelle_partie():
 
 # === Écran d'accueil ===
 dessiner_accueil()
-while not boutons.is_pressed("A"):
+while not boutons.is_pressed('A'):
     sleep_ms(50)
 sleep_ms(200)
 
@@ -301,7 +301,7 @@ while True:
 
     if partie_finie:
         dessiner_fin()
-        while not boutons.is_pressed("B"):
+        while not boutons.is_pressed('B'):
             sleep_ms(50)
         sleep_ms(200)
         nouvelle_partie()
@@ -330,7 +330,7 @@ while True:
             dernier_deplacement = maintenant
 
     # Bouton A -> chute immédiate
-    if boutons.is_pressed("A"):
+    if boutons.is_pressed('A'):
         while position_valide(ligne_piece + 1, colonne_piece, rotation_piece):
             ligne_piece += 1
         poser_piece()
@@ -339,7 +339,7 @@ while True:
         sleep_ms(150)
 
     # Bouton B -> rotation
-    if boutons.is_pressed("B") and ticks_diff(maintenant, derniere_rotation) > PAUSE_ROTATION:
+    if boutons.is_pressed('B') and ticks_diff(maintenant, derniere_rotation) > PAUSE_ROTATION:
         nouvelle_rotation = (rotation_piece + 1) % len(PIECES[type_piece])
         if position_valide(ligne_piece, colonne_piece, nouvelle_rotation):
             rotation_piece = nouvelle_rotation

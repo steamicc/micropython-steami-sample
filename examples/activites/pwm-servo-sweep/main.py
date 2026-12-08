@@ -39,7 +39,7 @@ from time import sleep
 
 from servo import Servo, angle_to_us, PERIOD_US
 
-SERVO_BROCHE = "P0"  # broche du signal du servo, à changer selon le câblage
+SERVO_BROCHE = 'P0'  # broche du signal du servo, à changer selon le câblage
 PAS_DEGRES = 10
 PAUSE_S = 0.3  # entre deux angles
 
@@ -49,51 +49,51 @@ def aller_a(servo, angle):
     impulsion_us = angle_to_us(angle)
     servo.write_us(impulsion_us)
     duty = impulsion_us * 100 / PERIOD_US
-    print(f"  Angle: {angle:4d}° (duty: {duty:.1f}%)")
+    print(f'  Angle: {angle:4d}° (duty: {duty:.1f}%)')
 
 
 def main():
-    print("=" * 60)
-    print("Test de Servo Moteur - Balayage (Sweep)")
-    print("=" * 60)
-    print("\nConfiguration:")
-    print(f"  Pin: {SERVO_BROCHE}")
+    print('=' * 60)
+    print('Test de Servo Moteur - Balayage (Sweep)')
+    print('=' * 60)
+    print('\nConfiguration:')
+    print(f'  Pin: {SERVO_BROCHE}')
 
     servo = Servo(SERVO_BROCHE)
     try:
         # La première impulsion est celle de -90°, le départ du balayage.
         aller_a(servo, -90)
-        print(f"✓ Servo sur {SERVO_BROCHE} à 50Hz")
+        print(f'✓ Servo sur {SERVO_BROCHE} à 50Hz')
 
-        print("\nTest de balayage du servo:")
-        print("Le servo va bouger de -90° à +90° puis retour")
-        print("Observez le mouvement du servo\n")
+        print('\nTest de balayage du servo:')
+        print('Le servo va bouger de -90° à +90° puis retour')
+        print('Observez le mouvement du servo\n')
 
-        print("Balayage vers la droite (-90° -> +90°)...")
+        print('Balayage vers la droite (-90° -> +90°)...')
         for angle in range(-90, 91, PAS_DEGRES):
             aller_a(servo, angle)
             sleep(PAUSE_S)
 
         sleep(0.5)
 
-        print("\nBalayage vers la gauche (+90° -> -90°)...")
+        print('\nBalayage vers la gauche (+90° -> -90°)...')
         for angle in range(90, -91, -PAS_DEGRES):
             aller_a(servo, angle)
             sleep(PAUSE_S)
 
-        print("\nRetour au centre (0°)...")
+        print('\nRetour au centre (0°)...')
         servo.angle(0)
         sleep(0.5)
 
-        print("\n✓ Test réussi!")
-        print(f"  La pin {SERVO_BROCHE} fonctionne avec le servo logiciel (Timer 2)")
+        print('\n✓ Test réussi!')
+        print(f'  La pin {SERVO_BROCHE} fonctionne avec le servo logiciel (Timer 2)')
     finally:
         servo.detach()  # plus d'impulsions : le servo se relâche
 
-    print("\n" + "=" * 60)
-    print("Test terminé")
-    print("=" * 60)
+    print('\n' + '=' * 60)
+    print('Test terminé')
+    print('=' * 60)
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     main()

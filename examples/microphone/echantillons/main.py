@@ -21,10 +21,10 @@ from array import array
 from steami import Microphone
 
 micro = Microphone()
-tampon = array("h", bytes(2 * 1600))  # 1600 échantillons à zéro : 100 ms de son
+tampon = array('h', bytes(2 * 1600))  # 1600 échantillons à zéro : 100 ms de son
 
 n = micro.readinto(tampon)  # bloque 100 ms
 if n == 0:
-    print("Pas de microphone :", micro.error())
+    print('Pas de microphone :', micro.error())
 else:
-    print(n, "échantillons, de", min(tampon), "à", max(tampon))
+    print(n, 'échantillons, de', min(tampon), 'à', max(tampon))

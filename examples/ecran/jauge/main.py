@@ -28,7 +28,7 @@ while True:
     h = humidite.read()  # nan quand la mesure manque
     screen.clear()
     screen.gauge(h, min_val=0, max_val=100, color=BLUE)  # d'abord la jauge : le texte passe dessus
-    screen.title("Humidité")
-    screen.value(round(h, 1), unit="%")  # une décimale, comme Arduino ; nan s'écrit --
+    screen.title('Humidité')
+    screen.value(round(h, 1), unit='%')  # une décimale, comme Arduino ; nan s'écrit --
     screen.show()
     sleep_ms(500)

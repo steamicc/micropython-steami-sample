@@ -23,7 +23,7 @@ from steami import Microphone
 
 micro = Microphone()
 if not micro.begin():
-    print("Pas de microphone :", micro.error())
+    print('Pas de microphone :', micro.error())
 micro.set_window(20)
 
 claquements = 0
@@ -33,6 +33,6 @@ while True:
         maintenant = micro.is_loud(70)  # régler le seuil selon le bruit de la pièce
         if maintenant and not fort:
             claquements += 1
-            print("Claquement", claquements)
+            print('Claquement', claquements)
         fort = maintenant
     sleep_ms(5)

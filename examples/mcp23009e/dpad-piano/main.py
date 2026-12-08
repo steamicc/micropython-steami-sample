@@ -28,26 +28,26 @@ from steami import Buttons, no_tone, tone
 
 boutons = Buttons()
 if not boutons.begin():
-    print("D-PAD absent :", boutons.error())  # un SystemExit n'afficherait rien
+    print('D-PAD absent :', boutons.error())  # un SystemExit n'afficherait rien
     raise SystemExit
 
 # Les flèches, dans l'ordre où le premier bouton tenu donne la note.
-NOMS = ("UP", "RIGHT", "DOWN", "LEFT")
+NOMS = ('UP', 'RIGHT', 'DOWN', 'LEFT')
 
 # Octave basse (Hz)
 NOTES_GRAVES = {
-    "UP": 262,  # do4
-    "RIGHT": 294,  # ré4
-    "DOWN": 330,  # mi4
-    "LEFT": 349,  # fa4
+    'UP': 262,  # do4
+    'RIGHT': 294,  # ré4
+    'DOWN': 330,  # mi4
+    'LEFT': 349,  # fa4
 }
 
 # Octave haute (Hz)
 NOTES_AIGUES = {
-    "UP": 523,  # do5
-    "RIGHT": 587,  # ré5
-    "DOWN": 659,  # mi5
-    "LEFT": 698,  # fa5
+    'UP': 523,  # do5
+    'RIGHT': 587,  # ré5
+    'DOWN': 659,  # mi5
+    'LEFT': 698,  # fa5
 }
 
 
@@ -64,27 +64,27 @@ def choisir_frequence(appuyes):
     nom = appuyes[0]
 
     if len(appuyes) >= 2:
-        return NOTES_AIGUES[nom], nom, "haute"
+        return NOTES_AIGUES[nom], nom, 'haute'
 
-    return NOTES_GRAVES[nom], nom, "basse"
+    return NOTES_GRAVES[nom], nom, 'basse'
 
 
 def attendre_relachement_menu():
-    while boutons.is_pressed("MENU"):
+    while boutons.is_pressed('MENU'):
         sleep_ms(20)
 
 
 def piano():
-    print("=================================")
-    print("Piano du D-PAD")
-    print("=================================")
+    print('=================================')
+    print('Piano du D-PAD')
+    print('=================================')
     print()
-    print("UP    -> do")
-    print("RIGHT -> ré")
-    print("DOWN  -> mi")
-    print("LEFT  -> fa")
-    print("Deux flèches ou plus -> octave supérieure")
-    print("MENU  -> quitter")
+    print('UP    -> do')
+    print('RIGHT -> ré')
+    print('DOWN  -> mi')
+    print('LEFT  -> fa')
+    print('Deux flèches ou plus -> octave supérieure')
+    print('MENU  -> quitter')
     print()
 
     derniere_note = None
@@ -93,8 +93,8 @@ def piano():
 
     try:
         while True:
-            if boutons.is_pressed("MENU"):
-                print("Bouton MENU appuyé, arrêt du piano.")
+            if boutons.is_pressed('MENU'):
+                print('Bouton MENU appuyé, arrêt du piano.')
                 attendre_relachement_menu()
                 break
 
@@ -112,12 +112,12 @@ def piano():
 
             if nom != derniere_note or octave != derniere_octave:
                 print(
-                    "Note :",
+                    'Note :',
                     nom,
-                    "-",
+                    '-',
                     frequence,
-                    "Hz",
-                    "(octave " + octave + ")",
+                    'Hz',
+                    '(octave ' + octave + ')',
                 )
                 tone(frequence)
                 derniere_note = nom
@@ -127,7 +127,7 @@ def piano():
             sleep_ms(20)
 
     except KeyboardInterrupt:
-        print("\nPiano arrêté.")
+        print('\nPiano arrêté.')
     finally:
         no_tone()
 

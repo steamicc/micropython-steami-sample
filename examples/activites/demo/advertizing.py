@@ -29,9 +29,9 @@ import aioble
 ble = bluetooth.BLE()
 ble.active(True)
 
-suffixe = "".join(f"{b:02X}" for b in ble.config("mac")[1][-2:])
-nom_carte = f"STeaMi-{suffixe}"
-print("Device name:", nom_carte)
+suffixe = ''.join(f'{b:02X}' for b in ble.config('mac')[1][-2:])
+nom_carte = f'STeaMi-{suffixe}'
+print('Device name:', nom_carte)
 
 # === Paramètres du BLE ===
 DUREE_SCAN_MS = 200  # durée de la recherche
@@ -82,31 +82,31 @@ async def tache_capteur():
             distance_locale = distance.read()
             await asyncio.sleep(1)
     except asyncio.CancelledError:
-        print("Sensor task cancelled.")
+        print('Sensor task cancelled.')
         return
 
 
 async def tache_ble():
     try:
         while True:
-            print("BLE Task: Starting scan...")
+            print('BLE Task: Starting scan...')
             async with aioble.scan(
                 DUREE_SCAN_MS, interval_us=30000, window_us=30000, active=True
             ) as scanner:
-                print("BLE Task: Scanning...")
+                print('BLE Task: Scanning...')
                 async for resultat in scanner:
                     nom = resultat.name()
-                    if nom and nom.startswith("STeaMi") and nom != nom_carte:
+                    if nom and nom.startswith('STeaMi') and nom != nom_carte:
                         donnee = donnee_constructeur(resultat.adv_data)
                         if donnee and len(donnee) == 2:
-                            (mm,) = struct.unpack("<h", donnee)
+                            (mm,) = struct.unpack('<h', donnee)
                             cartes[nom] = (mm, ticks_ms())
-                            print(f"Received from {nom}: {mm} mm")
+                            print(f'Received from {nom}: {mm} mm')
 
             await asyncio.sleep_ms(DUREE_SCAN_MS + 50)
 
-            print("BLE Task: Advertising...")
-            trame = trame_annonce(nom_carte, struct.pack("<h", distance_locale))
+            print('BLE Task: Advertising...')
+            trame = trame_annonce(nom_carte, struct.pack('<h', distance_locale))
             try:
                 await aioble.advertise(
                     interval_us=150_000,
@@ -114,12 +114,12 @@ async def tache_ble():
                     connectable=False,
                     timeout_ms=DUREE_ANNONCE_MS,
                 )
-                print("Advertisement done.")
+                print('Advertisement done.')
             except asyncio.TimeoutError:
-                print("Advertisement timeout.")
+                print('Advertisement timeout.')
             await asyncio.sleep_ms(200)
     except asyncio.CancelledError:
-        print("BLE task cancelled.")
+        print('BLE task cancelled.')
         return
 
 
@@ -128,25 +128,25 @@ async def tache_affichage():
         while True:
             ecran.clear()
             ecran.title(nom_carte, WHITE)
-            texte_en(f"Me: {distance_locale}", centrer_x("Me: XXX"), ecran.u(32))
+            texte_en(f'Me: {distance_locale}', centrer_x('Me: XXX'), ecran.u(32))
             recentes = sorted(cartes.items(), key=lambda c: c[1][1], reverse=True)[:4]
             # Une ligne toutes les hauteurs de cellule + 2k px (10 sur 128 px, 20 sur 240 px)
             pas = ecran.text_height() + 2 * ecran.k
             y = ecran.u(50)
             for nom, (mm, _) in recentes:
-                texte_en(f"{nom[-4:]}: {mm}", centrer_x("XXXX: XXX"), y)
+                texte_en(f'{nom[-4:]}: {mm}', centrer_x('XXXX: XXX'), y)
                 y += pas
             ecran.show()
             await asyncio.sleep(0.2)
     except asyncio.CancelledError:
-        print("Display task cancelled.")
+        print('Display task cancelled.')
         return
 
 
 async def tache_bouton(taches):
     while True:
-        if boutons.was_pressed("MENU"):
-            print("Menu button pressed. Cancelling tasks...")
+        if boutons.was_pressed('MENU'):
+            print('Menu button pressed. Cancelling tasks...')
             for t in taches:
                 t.cancel()
             break
@@ -162,4 +162,4 @@ async def lancer_ble_adv():
     try:
         await asyncio.gather(capteur, radio, affichage, bouton)
     except asyncio.CancelledError:
-        print("Main BLE adv task cancelled.")
+        print('Main BLE adv task cancelled.')

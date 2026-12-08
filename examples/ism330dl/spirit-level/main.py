@@ -35,7 +35,7 @@ from steami_screen import BLACK, WHITE
 ecran = Screen()
 ecran.begin()  # réserve l'image en mémoire, au début du programme
 
-i2c = I2C("I2CINT")
+i2c = I2C('I2CINT')
 imu = ISM330DL(i2c)
 
 # Dimensions et physique (8, 50 et 20 sont des longueurs en pixels d'un écran de 128 px)
@@ -75,10 +75,10 @@ PAUSE_MS = 20
 # Moyenne de plusieurs mesures pour compenser le biais de la carte au repos.
 # La carte doit être posée à plat pendant cette phase.
 
-print("=======================")
-print("    Niveau à bulle     ")
-print("=======================")
-print("Calibration... garder la carte à plat et immobile.")
+print('=======================')
+print('    Niveau à bulle     ')
+print('=======================')
+print('Calibration... garder la carte à plat et immobile.')
 
 zero_ax, zero_ay = 0.0, 0.0
 for _ in range(NB_MESURES_ZERO):
@@ -88,10 +88,10 @@ for _ in range(NB_MESURES_ZERO):
     sleep_ms(PAUSE_ZERO_MS)
 zero_ax /= NB_MESURES_ZERO
 zero_ay /= NB_MESURES_ZERO
-print("Décalage : ax={:.3f} g, ay={:.3f} g".format(zero_ax, zero_ay))
+print('Décalage : ax={:.3f} g, ay={:.3f} g'.format(zero_ax, zero_ay))
 
-print("Incliner la carte pour déplacer la bulle.")
-print("Ctrl-C pour arrêter.")
+print('Incliner la carte pour déplacer la bulle.')
+print('Ctrl-C pour arrêter.')
 
 try:
     while True:
@@ -147,7 +147,7 @@ try:
         sleep_ms(PAUSE_MS)
 
 except KeyboardInterrupt:
-    print("\nNiveau à bulle arrêté.")
+    print('\nNiveau à bulle arrêté.')
 finally:
     # Nettoyage : écran vide et accéléromètre en veille, pour économiser la batterie
     ecran.clear()

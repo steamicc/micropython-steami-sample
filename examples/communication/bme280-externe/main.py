@@ -23,9 +23,9 @@ from time import sleep
 from bme280 import BME280
 from machine import I2C
 
-sensor = BME280(I2C("I2CEXT"), address=0x77)  # 0x76 si le module le permet
+sensor = BME280(I2C('I2CEXT'), address=0x77)  # 0x76 si le module le permet
 
 while True:
     temperature, pressure, humidity = sensor.read_one_shot()
-    print("{:.1f} °C  {:.1f} hPa  {:.0f} %".format(temperature, pressure, humidity))
+    print('{:.1f} °C  {:.1f} hPa  {:.0f} %'.format(temperature, pressure, humidity))
     sleep(1)

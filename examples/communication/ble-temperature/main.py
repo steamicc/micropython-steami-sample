@@ -39,8 +39,8 @@ async def measure():
         t = temperature.read()
         if t == t:  # nan (différent de lui-même) si le capteur ne répond pas
             # Entier signé de 16 bits, en centièmes de degré
-            characteristic.write(struct.pack("<h", int(t * 100)), send_update=True)
-            print("Température :", round(t, 2), "°C")
+            characteristic.write(struct.pack('<h', int(t * 100)), send_update=True)
+            print('Température :', round(t, 2), '°C')
         await asyncio.sleep_ms(1000)
 
 
@@ -48,11 +48,11 @@ async def advertise():
     while True:
         # Annonce toutes les 250 ms, jusqu'à la connexion d'un appareil
         async with await aioble.advertise(
-            250_000, name="STeaMi-temp", services=[ENV_SENSE_UUID]
+            250_000, name='STeaMi-temp', services=[ENV_SENSE_UUID]
         ) as connection:
-            print("Connexion de", connection.device)
+            print('Connexion de', connection.device)
             await connection.disconnected(timeout_ms=None)
-            print("Déconnexion")
+            print('Déconnexion')
 
 
 async def main():

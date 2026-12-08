@@ -12,7 +12,7 @@ SCRIPTS = Path(__file__).resolve().parents[1]
 
 def load_script(filename: str) -> ModuleType:
     spec = importlib.util.spec_from_file_location(
-        filename.replace("-", "_")[:-3], SCRIPTS / filename
+        filename.replace('-', '_')[:-3], SCRIPTS / filename
     )
     assert spec and spec.loader
     module = importlib.util.module_from_spec(spec)

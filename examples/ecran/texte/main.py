@@ -26,7 +26,7 @@ def dessiner():
     h2 = screen.text_height(2)  # la hauteur d'une ligne à l'échelle 2
 
     # Trois lignes centrées : deux à l'échelle 1, une à l'échelle 2
-    lignes = [("Lundi", 1), ("Été", 1), ("23°C", 2)]
+    lignes = [('Lundi', 1), ('Été', 1), ('23°C', 2)]
     y = cy - (2 * h1 + h2) // 2
 
     screen.clear()
@@ -34,10 +34,10 @@ def dessiner():
         largeur = screen.text_width(ligne, echelle)  # 8 pixels par caractère et par échelle
         screen.text(ligne, at=(cx - largeur // 2, y), scale=echelle)
         y += screen.text_height(echelle)
-    screen.text("Nord", at="N", color=YELLOW)  # positions cardinales
-    screen.text("Sud", at="S", color=GRAY)
+    screen.text('Nord', at='N', color=YELLOW)  # positions cardinales
+    screen.text('Sud', at='S', color=GRAY)
     screen.show()
-    print("Caractères par ligne :", screen.max_chars)
+    print('Caractères par ligne :', screen.max_chars)
 
 
 if screen.begin():

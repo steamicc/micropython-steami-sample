@@ -39,14 +39,14 @@ import bluetooth  # noqa: E402
 # UUID
 UUID_SERVICE = bluetooth.UUID(0x181A)
 UUID_DISTANCE = bluetooth.UUID(0x2A6E)
-UUID_NOM = bluetooth.UUID("12345678-1234-5678-1234-56789abcdef0")
+UUID_NOM = bluetooth.UUID('12345678-1234-5678-1234-56789abcdef0')
 
 # Identité du central, d'après son adresse
 ble = bluetooth.BLE()
 ble.active(True)
-suffixe = "".join(f"{b:02X}" for b in ble.config("mac")[1][-2:])
-nom_carte = f"Client-{suffixe}"
-print("Central device name:", nom_carte)
+suffixe = ''.join(f'{b:02X}' for b in ble.config('mac')[1][-2:])
+nom_carte = f'Client-{suffixe}'
+print('Central device name:', nom_carte)
 
 appareils = []  # résultats du dernier scan complet : le menu
 choix = 0
@@ -56,10 +56,10 @@ connexion_active = None
 
 def afficher_menu(noms, index):
     if not noms:
-        ecran.text("No device", "CENTER")
+        ecran.text('No device', 'CENTER')
     else:
         # Sans le préfixe commun : sur 240 px, "> STeaMi-XXXX" serait coupé
-        noms = [n[len("STeaMi-") :] if n.startswith("STeaMi-") else n for n in noms]
+        noms = [n[len('STeaMi-') :] if n.startswith('STeaMi-') else n for n in noms]
         ecran.menu(noms, index)
 
 
@@ -67,7 +67,7 @@ async def tache_affichage():
     while True:
         if scan_actif:
             ecran.clear()
-            ecran.text(nom_carte, "N")
+            ecran.text(nom_carte, 'N')
             afficher_menu([a.name() for a in appareils], choix)
             ecran.show()
         await asyncio.sleep(0.1)
@@ -76,9 +76,9 @@ async def tache_affichage():
 async def tache_boutons():
     global choix, scan_actif, connexion_active
     while True:
-        a = boutons.was_pressed("A")
-        b = boutons.was_pressed("B")
-        menu = boutons.was_pressed("MENU")
+        a = boutons.was_pressed('A')
+        b = boutons.was_pressed('B')
+        menu = boutons.was_pressed('MENU')
         if a and appareils:
             choix = (choix + 1) % len(appareils)
         if b and appareils:
@@ -86,15 +86,15 @@ async def tache_boutons():
         if menu:
             if scan_actif:
                 if not appareils:
-                    print("No devices found.")
+                    print('No devices found.')
                 else:
                     scan_actif = False
                     cible = appareils[choix]
-                    print(f"Connecting to {cible.name()} @ {cible.device.addr_hex()}")
+                    print(f'Connecting to {cible.name()} @ {cible.device.addr_hex()}')
                     asyncio.create_task(connecter(cible.device, cible.name()))
             else:
                 if connexion_active:
-                    print("Disconnecting...")
+                    print('Disconnecting...')
                     await connexion_active.disconnect()
                     connexion_active = None
                 scan_actif = True
@@ -108,7 +108,7 @@ async def connecter(appareil, nom):
         connexion = await appareil.connect(timeout_ms=5000)
         connexion_active = connexion
     except asyncio.TimeoutError:
-        print("Connection timeout")
+        print('Connection timeout')
         scan_actif = True
         return
 
@@ -118,27 +118,27 @@ async def connecter(appareil, nom):
             car_distance = await service.characteristic(UUID_DISTANCE)
             car_nom = await service.characteristic(UUID_NOM)
             await car_nom.write(nom_carte.encode())
-            print("Nom envoyé :", nom_carte)
+            print('Nom envoyé :', nom_carte)
         except Exception as e:
-            print("Service discovery failed:", e)
+            print('Service discovery failed:', e)
             scan_actif = True
             return
 
         while connexion.is_connected() and not scan_actif:
             try:
                 brut = await car_distance.read()
-                (mm,) = struct.unpack("<h", brut)
-                print("Distance:", mm)
+                (mm,) = struct.unpack('<h', brut)
+                print('Distance:', mm)
                 ecran.clear()
-                ecran.text(nom, "N")
-                ecran.text(f"{mm} mm", "CENTER")
+                ecran.text(nom, 'N')
+                ecran.text(f'{mm} mm', 'CENTER')
                 ecran.show()
             except Exception as e:
-                print("Read error:", e)
+                print('Read error:', e)
                 break
             await asyncio.sleep(1)
 
-        print("Disconnected")
+        print('Disconnected')
         connexion_active = None
         scan_actif = True
 
@@ -148,16 +148,16 @@ async def tache_scan():
     global appareils, choix
     while True:
         if scan_actif:
-            print("--- Scanning ---")
+            print('--- Scanning ---')
             trouves = []
             async with aioble.scan(
                 1000, interval_us=30000, window_us=30000, active=True
             ) as scanner:
                 async for resultat in scanner:
                     nom = resultat.name()
-                    if nom and nom.startswith("STeaMi"):
+                    if nom and nom.startswith('STeaMi'):
                         if resultat.device not in [t.device for t in trouves]:
-                            print(f"Found: {nom}")
+                            print(f'Found: {nom}')
                             trouves.append(resultat)
             # Le choix est recadré quand la liste rétrécit
             appareils = trouves

@@ -20,18 +20,18 @@ from time import sleep_ms
 
 from machine import Pin
 
-rouge = Pin("LED_RED", Pin.OUT)
-vert = Pin("LED_GREEN", Pin.OUT)
-bleu = Pin("LED_BLUE", Pin.OUT)
+rouge = Pin('LED_RED', Pin.OUT)
+vert = Pin('LED_GREEN', Pin.OUT)
+bleu = Pin('LED_BLUE', Pin.OUT)
 
 COULEURS = (
-    ("rouge", 1, 0, 0),
-    ("vert", 0, 1, 0),
-    ("bleu", 0, 0, 1),
-    ("jaune", 1, 1, 0),
-    ("cyan", 0, 1, 1),
-    ("magenta", 1, 0, 1),
-    ("blanc", 1, 1, 1),
+    ('rouge', 1, 0, 0),
+    ('vert', 0, 1, 0),
+    ('bleu', 0, 0, 1),
+    ('jaune', 1, 1, 0),
+    ('cyan', 0, 1, 1),
+    ('magenta', 1, 0, 1),
+    ('blanc', 1, 1, 1),
 )
 
 try:

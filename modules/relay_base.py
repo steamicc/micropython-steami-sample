@@ -18,7 +18,7 @@ ADV_MS = 300  # ...puis réannoncer chaque nouveau message 300 ms
 
 
 async def ble_task(device_name):
-    print(f"Relay {device_name} active")
+    print(f'Relay {device_name} active')
     last_seq = {}
 
     while True:
@@ -41,7 +41,7 @@ async def ble_task(device_name):
 
         # === Les réannoncer, avec un relais de plus ===
         for src, dst, seq, hop, value in to_forward:
-            print(f"{device_name} relays {value} mm from {src} to {dst} (hop {hop + 1})")
+            print(f'{device_name} relays {value} mm from {src} to {dst} (hop {hop + 1})')
             try:
                 await aioble.advertise(
                     interval_us=100_000,
@@ -56,9 +56,9 @@ async def ble_task(device_name):
 async def display_task(screen, name):
     while True:
         screen.clear()
-        screen.text(name, "N")
+        screen.text(name, 'N')
         # 15 caractères : sur la ligne du milieu, là où le cercle est le plus large
-        label = "Relay mesh node"
+        label = 'Relay mesh node'
         y = (screen.height - screen.text_height()) // 2
         screen.text(label, ((screen.width - len(label) * 8) // 2, y))
         screen.show()

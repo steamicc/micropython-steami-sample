@@ -144,13 +144,13 @@ class KS4034F:
 
     def __init__(
         self,
-        i2c_bus="I2CEXT",
-        servo_pin="P0",
-        trig_pin="P15",
-        echo_pin="P16",
-        line_left_pin="P3",
-        line_center_pin="P4",
-        line_right_pin="P10",
+        i2c_bus='I2CEXT',
+        servo_pin='P0',
+        trig_pin='P15',
+        echo_pin='P16',
+        line_left_pin='P3',
+        line_center_pin='P4',
+        line_right_pin='P10',
     ):
         """
         Initialise le robot KS4034F

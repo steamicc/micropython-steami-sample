@@ -26,8 +26,8 @@ humidite.begin()
 while True:
     h = humidite.read()  # nan si la mesure manque
     screen.clear()
-    screen.title("Humidité")  # en haut
-    screen.value(round(h, 1), unit="%")  # une décimale, comme Arduino ; nan s'écrit --
+    screen.title('Humidité')  # en haut
+    screen.value(round(h, 1), unit='%')  # une décimale, comme Arduino ; nan s'écrit --
     screen.bar(h)  # barre remplie de 0 à 100, vide pour nan
     screen.subtitle(humidite.chip())  # nom du capteur, en bas
     screen.show()

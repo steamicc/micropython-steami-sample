@@ -77,14 +77,14 @@ CASES_CERCLE = sum(
 
 def attendre_menu():
     """Attend un appui sur MENU (un appui fait avant ne compte pas)."""
-    while boutons.wait_for_press() != "MENU":
+    while boutons.wait_for_press() != 'MENU':
         pass
 
 
 def ecran_menu():
     ecran.clear()
-    ecran.text("SNAKE CIRCLE", "CENTER", WHITE)
-    ecran.subtitle("Menu to start", "A/B to move", color=LIGHT)
+    ecran.text('SNAKE CIRCLE', 'CENTER', WHITE)
+    ecran.subtitle('Menu to start', 'A/B to move', color=LIGHT)
     ecran.show()
     attendre_menu()
 
@@ -108,9 +108,9 @@ def partie():
         ecran.clear()
 
         # Lecture des boutons : un appui, un quart de tour
-        if boutons.was_pressed("A"):
+        if boutons.was_pressed('A'):
             direction = (direction + 1) % 4
-        elif boutons.was_pressed("B"):
+        elif boutons.was_pressed('B'):
             direction = (direction + 3) % 4
 
         # Déplacement du serpent
@@ -137,7 +137,7 @@ def partie():
 
         # Score (en bas, dans le cercle : tracé en premier et en gris foncé, le serpent et
         # la pomme passent par-dessus)
-        ecran.text(str(score), "S", DARK)
+        ecran.text(str(score), 'S', DARK)
 
         for x, y in serpent:
             dessiner_case(x, y, WHITE)
@@ -149,10 +149,10 @@ def partie():
 
 def ecran_fin(score):
     ecran.clear()
-    ecran.text("GAME OVER", "N", WHITE)
-    ecran.text("Score: {}".format(score), "CENTER", WHITE)
+    ecran.text('GAME OVER', 'N', WHITE)
+    ecran.text('Score: {}'.format(score), 'CENTER', WHITE)
     # 15 caractères ne tiennent pas sur une ligne de l'écran rond de 240 px
-    ecran.subtitle("Menu to", "restart", color=LIGHT)
+    ecran.subtitle('Menu to', 'restart', color=LIGHT)
     ecran.show()
     attendre_menu()
 

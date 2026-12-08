@@ -28,12 +28,12 @@ try:
     detecte = True
 except OSError:
     detecte = False
-    print("DAPLink non détecté")
+    print('DAPLink non détecté')
 
 while detecte:
     try:
         nom, ext = fichier.get_filename()
-        print("Fichier du disque USB : {}.{}".format(nom, ext))
+        print('Fichier du disque USB : {}.{}'.format(nom, ext))
     except OSError:
         pass  # une lecture a échoué : rien n'est écrit, la suivante réessaie
     sleep(1)

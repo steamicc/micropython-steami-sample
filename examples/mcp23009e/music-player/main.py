@@ -107,10 +107,10 @@ POKEMON = (
 # Bouton du D-PAD -> mélodie, testés dans cet ordre (celui des broches de l'expandeur : RIGHT,
 # DOWN, LEFT, UP) : si plusieurs boutons sont tenus, le premier l'emporte.
 MELODIES = (
-    ("RIGHT", POKEMON),
-    ("DOWN", MARIO),
-    ("LEFT", ZELDA),
-    ("UP", TETRIS),
+    ('RIGHT', POKEMON),
+    ('DOWN', MARIO),
+    ('LEFT', ZELDA),
+    ('UP', TETRIS),
 )
 
 boutons = Buttons()
@@ -130,7 +130,7 @@ def lecteur_de_musique():
         print("L'expandeur MCP23009E (I2C 0x20) n'a pas répondu.")
         return
 
-    print("Lecteur de mélodies — UP : Tetris, DOWN : Mario, LEFT : Zelda, RIGHT : Pokémon.")
+    print('Lecteur de mélodies — UP : Tetris, DOWN : Mario, LEFT : Zelda, RIGHT : Pokémon.')
 
     try:
         while True:
@@ -140,7 +140,7 @@ def lecteur_de_musique():
                     break
             sleep_ms(100)
     except KeyboardInterrupt:
-        print("\nLecteur arrêté.")
+        print('\nLecteur arrêté.')
     finally:
         no_tone()
 

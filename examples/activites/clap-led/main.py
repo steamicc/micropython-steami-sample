@@ -67,10 +67,10 @@ leds.off(Led.BLUE)
 
 micro = Microphone()
 if not micro.begin():
-    print("No microphone:", micro.error())
+    print('No microphone:', micro.error())
     ecran.clear()
-    ecran.title("CLAP SWITCH")
-    ecran.subtitle("No microphone", micro.error())
+    ecran.title('CLAP SWITCH')
+    ecran.subtitle('No microphone', micro.error())
     ecran.show()
     while True:
         sleep_ms(1000)
@@ -80,19 +80,19 @@ micro.set_window(FENETRE_MS)
 
 def dessiner(allumee, claquements):
     ecran.clear()
-    ecran.title("CLAP SWITCH")
+    ecran.title('CLAP SWITCH')
     if allumee:
-        ecran.value("ON", color=BLUE)
+        ecran.value('ON', color=BLUE)
     else:
-        ecran.value("OFF", color=GRAY)
-    ecran.subtitle("Claps: {}".format(claquements), "Clap your hands")
+        ecran.value('OFF', color=GRAY)
+    ecran.subtitle('Claps: {}'.format(claquements), 'Clap your hands')
     ecran.show()
 
 
 allumee = False
 claquements = 0
 dessiner(allumee, claquements)
-print("Clap your hands near the board.")
+print('Clap your hands near the board.')
 
 while True:
     if micro.level_ready() and micro.is_loud(CLAP_DB):
@@ -103,7 +103,7 @@ while True:
             leds.on(Led.BLUE)
         else:
             leds.off(Led.BLUE)
-        print("Clap #{}: LED {}".format(claquements, "on" if allumee else "off"))
+        print('Clap #{}: LED {}'.format(claquements, 'on' if allumee else 'off'))
         dessiner(allumee, claquements)
         # Attendre la fin de la pause, puis oublier les fenêtres de l'écho.
         while ticks_diff(ticks_ms(), instant) < HOLD_OFF_MS:

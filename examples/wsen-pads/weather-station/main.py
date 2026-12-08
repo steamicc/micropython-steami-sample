@@ -40,7 +40,7 @@ fichier = DaplinkFlash(pont)
 capteur.set_continuous(odr=ODR_10_HZ)
 
 # Nom du fichier
-fichier.set_filename("WSTATION", "CSV")
+fichier.set_filename('WSTATION', 'CSV')
 
 # Le fichier n'est jamais effacé ici : une nouvelle exécution ajoute ses lignes à la suite. Pour
 # repartir de zéro, appeler une fois fichier.clear_flash(), puis read_sector(0) pour attendre la
@@ -51,13 +51,13 @@ try:
 except OSError:
     fichier_vide = True
 if fichier_vide:
-    fichier.write_line("temperature;pression")
+    fichier.write_line('temperature;pression')
 
 while True:
     pression = capteur.pressure_hpa()
     temperature = capteur.temperature()
 
-    print("P :", pression, "hPa  T :", temperature, "°C")
-    fichier.write_line("{:.1f};{:.1f}".format(temperature, pression))
+    print('P :', pression, 'hPa  T :', temperature, '°C')
+    fichier.write_line('{:.1f};{:.1f}'.format(temperature, pression))
 
     sleep(5)
