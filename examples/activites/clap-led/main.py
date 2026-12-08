@@ -108,5 +108,5 @@ while True:
         # Attendre la fin de la pause, puis oublier les fenêtres de l'écho.
         while ticks_diff(ticks_ms(), instant) < HOLD_OFF_MS:
             sleep_ms(10)
-        micro.read()
+        niveau = micro.read()
     sleep_ms(1)
