@@ -74,11 +74,17 @@ async def mesurer_moyenne(avant=None, apres=None):
     return sum(valeurs) / len(valeurs)
 
 
+def trame_annonce(nom, donnee):
+    """Trame d'annonce : le nom complet (0x09), puis la donnée constructeur (0xFF)."""
+    nom_octets = nom.encode()
+    trame = bytearray(bytes((len(nom_octets) + 1, 0x09)) + nom_octets)
+    trame += bytes((len(donnee) + 1, 0xFF)) + donnee
+    return trame
+
+
 async def annoncer(nom, intervalle_us):
     """Annonce non connectable sous ce nom, avec une valeur aléatoire (0 à 255)."""
-    trame = aioble.advertising_payload(
-        name=nom, manufacturer_data=struct.pack('h', random.getrandbits(8))
-    )
+    trame = trame_annonce(nom, struct.pack('h', random.getrandbits(8)))
     try:
         await aioble.advertise(
             interval_us=intervalle_us,
