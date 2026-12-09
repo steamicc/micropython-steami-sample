@@ -77,6 +77,10 @@ if not micro.begin():
 
 micro.set_window(FENETRE_MS)
 
+# Écran rond de 128 px (V1a, V1b) : des textes plus courts, pour tenir dans le cercle.
+PETIT_ECRAN = ecran.width < 240
+CONSIGNE = 'Applaudir' if PETIT_ECRAN else 'Taper des mains'
+
 
 def dessiner(allumee, claquements):
     ecran.clear()
@@ -85,7 +89,7 @@ def dessiner(allumee, claquements):
         ecran.value('ON', color=BLUE)
     else:
         ecran.value('OFF', color=GRAY)
-    ecran.subtitle('Nombre : {}'.format(claquements), 'Taper des mains')
+    ecran.subtitle('Nombre : {}'.format(claquements), CONSIGNE)
     ecran.show()
 
 

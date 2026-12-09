@@ -50,6 +50,9 @@ while True:
     ecran.clear()
     ecran.title('BALISE BLE')
     ecran.value(round(temperature, 1), unit='C')
-    ecran.subtitle(nom_appareil, 'Annonce en cours')
+    if ecran.width < 240:
+        ecran.subtitle(nom_appareil, 'En annonce')
+    else:
+        ecran.subtitle(nom_appareil, 'Annonce en cours')
     ecran.show()
     sleep_ms(1000)

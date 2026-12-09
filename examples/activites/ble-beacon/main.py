@@ -33,6 +33,8 @@ from steami import Screen, Temperature
 # begin() en premier : l'image de l'écran demande un gros bloc de RAM.
 ecran = Screen()
 ecran.begin()
+# Écran rond de 128 px (V1a, V1b) : des textes plus courts, pour tenir dans le cercle.
+PETIT_ECRAN = ecran.width < 240
 
 import aioble  # noqa: E402
 import bluetooth  # noqa: E402
@@ -116,7 +118,7 @@ async def tache_affichage():
         ecran.clear()
         ecran.title('BALISE BLE')
         ecran.value(f'{temperature:.1f}', unit='C')
-        ecran.subtitle(NOM_APPAREIL, 'Annonce en cours')
+        ecran.subtitle(NOM_APPAREIL, 'En annonce' if PETIT_ECRAN else 'Annonce en cours')
         ecran.show()
         await asyncio.sleep_ms(500)
 
