@@ -32,10 +32,10 @@ ecran = Screen()
 ecran.begin()  # en premier : l'image prend beaucoup de mémoire
 batterie = Battery()
 if not batterie.begin():
-    print('No battery gauge:', batterie.error())
+    print('Pas de jauge :', batterie.error())
     ecran.clear()
-    ecran.title('BATTERY')
-    ecran.subtitle('No battery gauge', batterie.error())
+    ecran.title('BATTERIE')
+    ecran.subtitle('Pas de jauge', batterie.error())
     ecran.show()
     while True:
         sleep(1)
@@ -82,9 +82,9 @@ while True:
         [
             'Moyennes:',
             f'pour {N_MESURES} mesures',
-            f'Off : {vide:.1f} mA',
+            f'Vide : {vide:.1f} mA',
             f'Texte : {texte:.1f} mA',
-            f'Full : {plein:.1f} mA',
+            f'Plein : {plein:.1f} mA',
         ],
         gap=6,
     )

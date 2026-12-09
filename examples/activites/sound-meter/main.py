@@ -59,10 +59,10 @@ ecran.begin()
 
 micro = Microphone()
 if not micro.begin():
-    print('No microphone:', micro.error())
+    print('Pas de microphone :', micro.error())
     ecran.clear()
-    ecran.title('SOUND METER')
-    ecran.subtitle('No microphone', micro.error())
+    ecran.title('SONOMÈTRE')
+    ecran.subtitle('Pas de micro', micro.error())
     ecran.show()
     while True:
         sleep_ms(1000)
@@ -83,7 +83,7 @@ def dessiner(db, le_plus_fort):
     ecran.clear()
     # La jauge d'abord : les textes sont dessinés par-dessus l'arc.
     ecran.gauge(db, JAUGE_MIN, JAUGE_MAX, color=couleur(db))
-    ecran.title('SOUND')
+    ecran.title('SON')
     if db == db:  # faux pour nan
         ecran.value('{:.0f}'.format(db), unit='dB SPL')
     else:

@@ -52,7 +52,7 @@ ble = bluetooth.BLE()
 ble.active(True)
 
 NOM_CARTE = 'STeaMi-R1'
-print('Device name:', NOM_CARTE)
+print('Nom de la carte :', NOM_CARTE)
 
 DUREE_SCAN_MS = 500
 DUREE_ANNONCE_MS = 500
@@ -93,7 +93,7 @@ def centrer_x(gabarit):
 async def tache_ble():
     global distance_relayee
     while True:
-        print('BLE Task: Scanning...')
+        print('Tâche BLE : scan en cours...')
         async with aioble.scan(
             DUREE_SCAN_MS, interval_us=30000, window_us=30000, active=True
         ) as scanner:
@@ -104,13 +104,13 @@ async def tache_ble():
                     if donnee and len(donnee) == 2:
                         (distance,) = struct.unpack('h', donnee)
                         cartes[nom] = (distance, ticks_ms())
-                        print(f'Received from {nom}: {distance} mm')
+                        print(f'Reçu de {nom} : {distance} mm')
                         if nom.startswith('STeaMi-S'):
                             distance_relayee = distance
 
         await asyncio.sleep_ms(DUREE_SCAN_MS + 50)
         if distance_relayee is not None:
-            print(f'{NOM_CARTE} advertising distance: {distance_relayee} mm')
+            print(f'{NOM_CARTE} annonce la distance : {distance_relayee} mm')
             if 0 <= distance_relayee < SEUIL_PROCHE_MM:  # -1 (rien à portée) tombe dans « loin »
                 code = struct.pack('b', 0)
                 leds.on(Led.RED)
@@ -128,9 +128,9 @@ async def tache_ble():
                     connectable=False,
                     timeout_ms=DUREE_ANNONCE_MS,
                 )
-                print('Advertisement done.')
+                print('Annonce terminée.')
             except asyncio.TimeoutError:
-                print('Advertisement timeout.')
+                print('Annonce expirée.')
             finally:
                 leds.off()
                 distance_relayee = None

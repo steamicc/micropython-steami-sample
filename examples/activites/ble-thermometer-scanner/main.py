@@ -82,7 +82,7 @@ def garder(adresse, m):
         mesures[adresse].pop(0)
 
     print(
-        '-> {}: {} C, {} %, battery {} %'.format(
+        '-> {} : {} C, {} %, pile {} %'.format(
             noms_capteurs.get(adresse, adresse), m['temperature'], m['humidity'], m['battery']
         )
     )
@@ -90,7 +90,7 @@ def garder(adresse, m):
 
 async def tache_scan():
     """Écoute les annonces et garde les mesures des capteurs lisibles."""
-    print('---Starting Scan---')
+    print('---Début du scan---')
     while True:
         async with aioble.scan(
             DUREE_SCAN_MS, interval_us=INTERVALLE_SCAN_US, window_us=FENETRE_SCAN_US, active=True
@@ -126,7 +126,7 @@ async def tache_affichage():
         ecran.clear()
 
         if not mesures:
-            ecran.text('Scanning ...', 'CENTER')
+            ecran.text('Recherche...', 'CENTER')
             ecran.show()
             await asyncio.sleep(2)
             continue

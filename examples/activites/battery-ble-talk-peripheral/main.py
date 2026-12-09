@@ -7,7 +7,7 @@ les 250 ms un service Environmental Sensing (0x181A) avec deux caractéristiques
   0x2A6E : la distance du capteur VL53L1X en mm, int16 petit-boutiste, mise à jour
            chaque seconde (lecture et notification) ;
   12345678-1234-5678-1234-56789abcdef0 : le central y écrit son nom.
-L'écran montre le nom de la carte, le client connecté (ou « No device ») et la
+L'écran montre le nom de la carte, le client connecté (ou « Aucun appareil ») et la
 distance. La console série donne le courant moyen de la batterie pendant l'annonce
 (0,25 s) et pendant l'attente du nom du client (1 s), une mesure toutes les 0,25 s.
 
@@ -40,10 +40,10 @@ ecran = Screen()
 ecran.begin()  # en premier : l'image prend beaucoup de mémoire
 batterie = Battery()
 if not batterie.begin():
-    print('No battery gauge:', batterie.error())
+    print('Pas de jauge :', batterie.error())
     ecran.clear()
-    ecran.title('BATTERY')
-    ecran.subtitle('No battery gauge', batterie.error())
+    ecran.title('BATTERIE')
+    ecran.subtitle('Pas de jauge', batterie.error())
     ecran.show()
     while True:
         sleep(1)
@@ -67,7 +67,7 @@ ble = bluetooth.BLE()
 ble.active(True)
 suffixe = ''.join(f'{b:02X}' for b in ble.config('mac')[1][-2:])
 nom_carte = f'STeaMi-{suffixe}'
-print('Device name:', nom_carte)
+print('Nom de la carte :', nom_carte)
 
 dist = 0  # dernière distance lue, en mm
 clients = []  # 0 ou 1 nom : un seul central à la fois
@@ -105,14 +105,14 @@ async def tache_peripherique():
     """Annonce, attend un central et le nom qu'il écrit."""
     global index_client
     while True:
-        asyncio.create_task(mesurer_moyenne(0.25, 'Advertise'))
+        asyncio.create_task(mesurer_moyenne(0.25, 'Annonce'))
         async with await aioble.advertise(
             INTERVALLE_ANNONCE_US,
             name=nom_carte,
             services=[UUID_SERVICE],
             appearance=APPARENCE_THERMOMETRE,
         ) as connexion:
-            print('Connection from', connexion.device)
+            print('Connexion de', connexion.device)
 
             nom_client = None
             try:
@@ -120,9 +120,9 @@ async def tache_peripherique():
                 _, donnee = await car_nom.written(timeout_ms=ATTENTE_NOM_MS)
                 nom_client = donnee.decode()
                 clients.append(nom_client)
-                print('Client name received:', nom_client)
+                print('Nom du client reçu :', nom_client)
             except asyncio.TimeoutError:
-                print('No client name received.')
+                print('Aucun nom de client reçu.')
 
             await connexion.disconnected(timeout_ms=None)
             if nom_client in clients:
@@ -137,7 +137,7 @@ async def tache_affichage():
         if clients:
             ecran.menu(clients, index_client)
         else:
-            ecran.text('No device', 'CENTER')
+            ecran.text('Aucun appareil', 'CENTER')
         ecran.text(f'{dist}mm', 'S')
         ecran.show()
         await asyncio.sleep(0.1)

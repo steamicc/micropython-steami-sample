@@ -40,10 +40,10 @@ ecran = Screen()
 ecran.begin()  # en premier : l'image prend beaucoup de mémoire
 batterie = Battery()
 if not batterie.begin():
-    print('No battery gauge:', batterie.error())
+    print('Pas de jauge :', batterie.error())
     ecran.clear()
-    ecran.title('BATTERY')
-    ecran.subtitle('No battery gauge', batterie.error())
+    ecran.title('BATTERIE')
+    ecran.subtitle('Pas de jauge', batterie.error())
     ecran.show()
     while True:
         sleep(1)
@@ -59,7 +59,7 @@ ble = bluetooth.BLE()
 ble.active(True)
 suffixe = ''.join(f'{b:02X}' for b in ble.config('mac')[1][-2:])
 nom_carte = f'STeaMi-{suffixe}'
-print('Device name:', nom_carte)
+print('Nom de la carte :', nom_carte)
 
 valeur_annonce = 0
 
@@ -111,7 +111,7 @@ async def tache_scan():
                 donnee = donnee_constructeur(resultat.adv_data)
                 if donnee and len(donnee) == 2:
                     (valeur,) = struct.unpack('h', donnee)
-                    print(f'Received from {nom}: {valeur}')
+                    print(f'Reçu de {nom} : {valeur}')
 
 
 async def tache_annonce():
@@ -131,7 +131,7 @@ def afficher_ecart(nom, courant, temoin):
 
 async def main():
     while True:
-        print('BLE Task: Starting scan...')
+        print('Tâche BLE : début du scan...')
 
         # Témoin
         ecran.clear()
@@ -145,11 +145,11 @@ async def main():
 
         def debut_scan():
             nonlocal tache
-            print('>> SCAN start')
+            print('>> SCAN : début')
             tache = asyncio.create_task(tache_scan())
 
         def fin_scan():
-            print('>> SCAN stop')
+            print('>> SCAN : fin')
             tache.cancel()
 
         scan = await mesurer_moyenne(debut_scan, fin_scan)
@@ -160,14 +160,14 @@ async def main():
         def debut_annonce():
             nonlocal tache
             global valeur_annonce
-            print('>> ADV start')
+            print('>> ADV : début')
             valeur_annonce = random.getrandbits(8) % 101  # 0 à 100
             tache = asyncio.create_task(tache_annonce())
 
         def fin_annonce():
-            print('>> ADV stop')
+            print('>> ADV : fin')
             tache.cancel()
-            print(f'Advertisement done. Sent random value: {valeur_annonce}')
+            print(f'Annonce terminée. Valeur aléatoire envoyée : {valeur_annonce}')
 
         annonce = await mesurer_moyenne(debut_annonce, fin_annonce)
         afficher_ecart('[Conso ADV] ', annonce, temoin)

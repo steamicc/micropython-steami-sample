@@ -27,15 +27,15 @@ Principe :
 
 Sortie sur la console série (`mpremote`) : le niveau de fond, une ligne par son et un bilan
 (niveaux en dB SPL, estimations sans étalonnage) :
-  Background level: <niveau> dB SPL
-  Played 2000 Hz, heard <fréquence> Hz (<niveau> dB SPL): PASS
-  Result: 3/3 tones recognised - SELF-TEST PASSED
-L'écran montre le son joué, puis PASS ou FAIL avec le nombre de sons reconnus. Un son raté
+  Niveau de fond : <niveau> dB SPL
+  Joué 2000 Hz, entendu <fréquence> Hz (<niveau> dB SPL) : OK
+  Bilan : 3/3 sons reconnus - AUTO-TEST RÉUSSI
+L'écran montre le son joué, puis OK ou ÉCHEC avec le nombre de sons reconnus. Un son raté
 dit pourquoi :
-  FAIL (too quiet)     toutes les mesures sous 50 dB SPL : le buzzer n'a pas sonné, ou le
-                       microphone n'entend rien
-  FAIL (harmonic xN)   le microphone a entendu un multiple de la fréquence jouée
-  FAIL                 une autre fréquence : un bruit fort dans la pièce, ou une panne
+  ÉCHEC (trop faible)    toutes les mesures sous 50 dB SPL : le buzzer n'a pas sonné, ou
+                         le microphone n'entend rien
+  ÉCHEC (harmonique xN)  le microphone a entendu un multiple de la fréquence jouée
+  ÉCHEC                  une autre fréquence : un bruit fort dans la pièce, ou une panne
 
 Mémoire : la liste des trois mesures est la seule allocation d'une boucle de mesure (à
 part les textes affichés) ; le test ne tourne qu'une fois.
@@ -89,7 +89,7 @@ micro = Microphone()
 
 def afficher(lignes, texte=None, couleur=WHITE, unite=None):
     ecran.clear()
-    ecran.title('BUZZER TEST')
+    ecran.title('TEST BUZZER')
     if texte is not None:
         ecran.value(texte, unit=unite, color=couleur)
     ecran.subtitle(*lignes)
@@ -116,7 +116,7 @@ def harmonique_entendue(jouee, entendue):
 
 def tester_son(jouee):
     """Joue un son, le mesure, écrit le résultat et rend True quand il réussit."""
-    afficher(('Playing',), str(jouee), unite='Hz')
+    afficher(('Son joué',), str(jouee), unite='Hz')
     tone(jouee)
     sleep_ms(STABILISATION_MS)
     mesures = [micro.frequency() for _ in range(NB_MESURES)]
@@ -126,34 +126,36 @@ def tester_son(jouee):
     entendue = mediane(mesures)  # nan quand toutes les mesures étaient trop faibles
     ok = abs(entendue - jouee) <= TOLERANCE * jouee  # faux pour nan
     if ok:
-        verdict = 'PASS'
+        verdict = 'OK'
     elif entendue != entendue:
-        verdict = 'FAIL (too quiet)'
+        verdict = 'ÉCHEC (trop faible)'
     else:
         n = harmonique_entendue(jouee, entendue)
-        verdict = 'FAIL (harmonic x{})'.format(n) if n else 'FAIL'
-    print('Played {} Hz, heard {:.1f} Hz ({:.0f} dB SPL): {}'.format(jouee, entendue, db, verdict))
+        verdict = 'ÉCHEC (harmonique x{})'.format(n) if n else 'ÉCHEC'
+    print(
+        'Joué {} Hz, entendu {:.1f} Hz ({:.0f} dB SPL) : {}'.format(jouee, entendue, db, verdict)
+    )
     sleep_ms(SILENCE_MS)
     return ok
 
 
 if not micro.begin():
-    print('No microphone:', micro.error())
-    afficher(('No microphone', micro.error()))
+    print('Pas de microphone :', micro.error())
+    afficher(('Pas de micro', micro.error()))
 else:
     micro.set_window(FENETRE_MS)
     sleep_ms(200)
-    print('Background level: {:.1f} dB SPL'.format(micro.read()))
+    print('Niveau de fond : {:.1f} dB SPL'.format(micro.read()))
 
     reussis = 0
     for jouee in SONS_HZ:
         if tester_son(jouee):
             reussis += 1
 
-    resultat = 'PASSED' if reussis == len(SONS_HZ) else 'FAILED'
-    print('Result: {}/{} tones recognised - SELF-TEST {}'.format(reussis, len(SONS_HZ), resultat))
-    lignes = ('{}/{} tones'.format(reussis, len(SONS_HZ)), 'RESET: again')
+    resultat = 'RÉUSSI' if reussis == len(SONS_HZ) else 'ÉCHOUÉ'
+    print('Bilan : {}/{} sons reconnus - AUTO-TEST {}'.format(reussis, len(SONS_HZ), resultat))
+    lignes = ('{}/{} sons'.format(reussis, len(SONS_HZ)), 'RESET : refaire')
     if reussis == len(SONS_HZ):
-        afficher(lignes, 'PASS', GREEN)
+        afficher(lignes, 'OK', GREEN)
     else:
-        afficher(lignes, 'FAIL', RED)
+        afficher(lignes, 'ÉCHEC', RED)

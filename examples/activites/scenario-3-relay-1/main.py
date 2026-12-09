@@ -35,10 +35,10 @@ Ce relais, STeaMi-R1 : il écoute 800 ms toutes les cartes du maillage, puis ré
 dernier numéro de séquence de chaque émetteur pour ignorer les messages déjà vus, et jette
 un message déjà passé par 3 relais. Par exemple, le message de P1 est reçu par le relais à
 portée, qui le retransmet ; les deux autres le retransmettent à leur tour s'ils ne l'ont
-pas déjà vu. L'écran montre son nom et « Relay mesh node » ; la console série
+pas déjà vu. L'écran montre son nom et « Relais maillé » ; la console série
 (`mpremote`) suit les messages relayés :
-  Relay STeaMi-R1 active
-  STeaMi-R1 relays 250 mm from STeaMi-P1 to STeaMi-P2 (hop 1)
+  Relais STeaMi-R1 actif
+  STeaMi-R1 relaie 250 mm de STeaMi-P1 à STeaMi-P2 (saut 1)
 
 Matériel : radio BLE et écran de la carte.
 

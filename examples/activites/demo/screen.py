@@ -1,4 +1,4 @@
-"""Sous-menu SCREEN : quatre démos graphiques, TEXT (les caractères ASCII en couleurs), GRAY
+"""Sous-menu ÉCRAN : quatre démos graphiques, TEXTE (les caractères ASCII en couleurs), GRIS
 (bandes de gris), ANIM (cube 3D qui tourne) et STEAMI (un visage qui cligne de l'œil) ; MENU
 quitte une démo.
 
@@ -13,7 +13,7 @@ from time import sleep_ms, ticks_diff, ticks_ms
 from pins import afficher_menu, attendre_bouton, boucler, boutons, ecran
 from steami_screen import BLACK, BLUE, DARK, GRAY, GREEN, LIGHT, RED, WHITE, YELLOW
 
-ECRANS = ['TEXT', 'GRAY', 'ANIM', 'STEAMI', 'EXIT']
+ECRANS = ['TEXTE', 'GRIS', 'ANIM', 'STEAMI', 'QUITTER']
 
 
 def menu_appuye():
@@ -178,10 +178,10 @@ def montrer_ecran(index):
 
 
 async def menu_ecran():
-    print('--- SCREEN ---')
+    print('--- ÉCRAN ---')
     index = 0
     while True:
-        afficher_menu('SCREEN', ECRANS, index)
+        afficher_menu('ÉCRAN', ECRANS, index)
         bouton = await attendre_bouton()
         if bouton == 'A':
             print('A')
@@ -190,7 +190,7 @@ async def menu_ecran():
             print('B')
             index += 1
         elif bouton == 'MENU':
-            if ECRANS[index] == 'EXIT':
+            if ECRANS[index] == 'QUITTER':
                 break
             montrer_ecran(index)
 

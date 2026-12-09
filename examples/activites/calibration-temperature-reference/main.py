@@ -134,7 +134,7 @@ def save_config(config):
 release = Steami.begin()
 if release == Release.UNKNOWN:
     arreter(
-        'Unknown board release: call Steami.begin("V1c") (or "V1b", "V1a").',
+        'Révision de carte inconnue : appeler Steami.begin("V1c") (ou "V1b", "V1a").',
         ['Revision', 'inconnue'],
     )
 
@@ -143,7 +143,7 @@ if release == Release.V1C:
 else:
     nom, capteur = 'wsen_hids', Steami.wsen_hids()
 if capteur is None:
-    arreter('The reference sensor {} does not answer.'.format(nom), ['Pas de capteur'])
+    arreter('Le capteur de référence {} ne répond pas.'.format(nom), ['Pas de capteur'])
 
 bridge = DaplinkBridge(Steami.i2c())
 config = SteamiConfig(bridge)
@@ -219,7 +219,7 @@ if not save_config(config):
 try:
     config.load_strict()
 except (OSError, ValueError):
-    arreter('The config zone could not be read back.', ['Relecture', 'impossible'])
+    arreter('La zone de configuration ne se relit pas.', ['Relecture', 'impossible'])
 relue = config.get_temperature_calibration(nom)
 if relue is None:
     arreter('La correction relue est absente.', ['Relecture', 'impossible'])

@@ -42,10 +42,10 @@ ecran = Screen()
 ecran.begin()  # en premier : l'image prend beaucoup de mémoire
 batterie = Battery()
 if not batterie.begin():
-    print('No battery gauge:', batterie.error())
+    print('Pas de jauge :', batterie.error())
     ecran.clear()
-    ecran.title('BATTERY')
-    ecran.subtitle('No battery gauge', batterie.error())
+    ecran.title('BATTERIE')
+    ecran.subtitle('Pas de jauge', batterie.error())
     ecran.show()
     while True:
         sleep(1)
@@ -115,7 +115,7 @@ async def main():
 
         # Test 2 : annonce rapide
         def annonce_rapide():
-            print('>> Advertising rapide (100ms interval)')
+            print('>> Annonce rapide (intervalle 100 ms)')
             demarrer_annonce('STM32WB55_FAST', 100_000)
 
         rapide = await mesurer_moyenne(annonce_rapide, arreter_annonce)
@@ -123,7 +123,7 @@ async def main():
 
         # Test 3 : annonce lente
         def annonce_lente():
-            print('>> Advertising lent (1s interval)')
+            print('>> Annonce lente (intervalle 1 s)')
             demarrer_annonce('STM32WB55_SLOW', 1_000_000)
 
         lente = await mesurer_moyenne(annonce_lente, arreter_annonce)

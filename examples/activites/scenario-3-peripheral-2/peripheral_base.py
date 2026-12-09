@@ -27,7 +27,7 @@ def next_peripheral(name):
 
 async def ble_task(device_name, distance, leds, color):
     dst = next_peripheral(device_name)
-    print(f'Peripheral {device_name} active, sends to {dst}')
+    print(f'Périphérique {device_name} actif, envoie à {dst}')
     # Départ aléatoire : après un redémarrage, les relais ignoreraient un départ à 0
     # tant qu'il n'a pas rattrapé le dernier numéro qu'ils ont vu.
     seq = random.getrandbits(8)
@@ -46,7 +46,7 @@ async def ble_task(device_name, distance, leds, color):
             )
         except asyncio.TimeoutError:
             pass  # Fin normale d'une annonce non connectable
-        print(f'{device_name} sent {mm} mm to {dst} (seq {seq})')
+        print(f'{device_name} a envoyé {mm} mm à {dst} (séq. {seq})')
 
         # === Recevoir les messages adressés à ce périphérique ===
         async with aioble.scan(
@@ -66,14 +66,14 @@ async def ble_task(device_name, distance, leds, color):
                     leds.on(color)
                 else:
                     leds.off(color)
-                print(f'{device_name} received {value} mm from {src} via {name} ({hop} hops)')
+                print(f'{device_name} a reçu {value} mm de {src} via {name} ({hop} sauts)')
 
 
 async def display_task(screen, name):
     while True:
         screen.clear()
         # Deux lignes centrées sur l'écran, séparées d'une hauteur de texte plus une marge
-        label = 'Peripheral node'
+        label = 'Périphérique'
         step = screen.text_height() + screen.u(2)
         y = (screen.height - step - screen.text_height()) // 2
         screen.text(label, ((screen.width - len(label) * 8) // 2, y))

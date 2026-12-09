@@ -59,7 +59,7 @@ def ecran_menu():
     """Écran d'accueil : attend un appui sur MENU (un appui fait avant ne compte pas)."""
     ecran.clear()
     ecran.text('Dino Steam', at='CENTER')
-    ecran.subtitle('Menu to start', 'A/B to jump')
+    ecran.subtitle('MENU : jouer', 'A/B : sauter')
     ecran.show()
     while boutons.wait_for_press() != 'MENU':
         pass
@@ -178,9 +178,9 @@ def partie():
 def ecran_fin(points):
     """Écran de fin : attend un appui sur MENU pour relancer."""
     ecran.clear()
-    ecran.text('GAME OVER!', at='N')
-    ecran.text('Score: ' + str(points), at='CENTER')
-    ecran.subtitle('Menu to', 'restart')
+    ecran.text('PERDU !', at='N')
+    ecran.text('Score : ' + str(points), at='CENTER')
+    ecran.subtitle('MENU pour', 'rejouer')
     ecran.show()
     while boutons.wait_for_press() != 'MENU':
         pass

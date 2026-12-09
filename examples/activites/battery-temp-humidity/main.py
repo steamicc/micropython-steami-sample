@@ -2,13 +2,13 @@
 
 Mesure le courant moyen de la batterie (5 mesures, une toutes les 0,5 s) capteur au
 repos (OFF), puis en lisant la température (TEMP), l'humidité (HUM) et les deux
-(BOTH), après 2 s de stabilisation. Affiche les moyennes et les dernières valeurs,
+(T+H), après 2 s de stabilisation. Affiche les moyennes et les dernières valeurs,
 puis recommence. Un tour dure environ 25 s.
 
 Matériel : jauge de batterie BQ27441, capteur de température et d'humidité (WSEN-HIDS
 sur V1a et V1b, BME280 sur V1c, choisi par la couche `steami`) et écran de la carte.
 
-Pendant les séries TEMP, HUM et BOTH, le capteur est lu en boucle, sans pause, de la
+Pendant les séries TEMP, HUM et T+H, le capteur est lu en boucle, sans pause, de la
 stabilisation à la dernière mesure. Température et humidité viennent de la même puce.
 
 Mesures valables sur batterie, USB débranché : avec l'USB, la jauge voit la charge
@@ -32,10 +32,10 @@ ecran = Screen()
 ecran.begin()  # en premier : l'image prend beaucoup de mémoire
 batterie = Battery()
 if not batterie.begin():
-    print('No battery gauge:', batterie.error())
+    print('Pas de jauge :', batterie.error())
     ecran.clear()
-    ecran.title('BATTERY')
-    ecran.subtitle('No battery gauge', batterie.error())
+    ecran.title('BATTERIE')
+    ecran.subtitle('Pas de jauge', batterie.error())
     ecran.show()
     while True:
         sleep(1)
@@ -93,7 +93,7 @@ while True:
 
     # 4. Température et humidité
     conso_both = mesurer_moyenne(True, True)
-    print(f'Temp: {temp:.1f}C, Hum: {hum:.1f}%, consommation BOTH: {conso_both:.2f} mA')
+    print(f'Temp: {temp:.1f}C, Hum: {hum:.1f}%, consommation T+H : {conso_both:.2f} mA')
 
     ecran.clear()
     show_lines(
@@ -103,7 +103,7 @@ while True:
             f'OFF : {repos:.1f} mA',
             f'TEMP: {conso_temp:.1f} mA',
             f'HUM : {conso_hum:.1f} mA',
-            f'BOTH: {conso_both:.1f} mA',
+            f'T+H : {conso_both:.1f} mA',
             f'T:{temp:.1f}C',
             f'H:{hum:.1f}%',
         ],

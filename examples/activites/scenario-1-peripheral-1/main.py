@@ -41,7 +41,7 @@ ble = bluetooth.BLE()
 ble.active(True)
 
 NOM_CARTE = 'STeaMi-S'
-print('Device name:', NOM_CARTE)
+print('Nom de la carte :', NOM_CARTE)
 
 DUREE_ANNONCE_MS = 1000  # durée d'une annonce
 
@@ -64,15 +64,15 @@ def centrer_x(gabarit):
 
 async def tache_ble():
     while True:
-        print('BLE Task: Advertising...')
+        print('Tâche BLE : annonce en cours...')
         trame = trame_annonce(NOM_CARTE, struct.pack('h', distance_locale))
         try:
             await aioble.advertise(
                 interval_us=150_000, adv_data=trame, connectable=False, timeout_ms=DUREE_ANNONCE_MS
             )
-            print('Advertisement done.')
+            print('Annonce terminée.')
         except asyncio.TimeoutError:
-            print('Advertisement timeout (non-connectable).')
+            print('Annonce expirée (non connectable).')
         await asyncio.sleep_ms(200)
 
 
@@ -97,7 +97,7 @@ async def tache_affichage():
     while True:
         ecran.clear()
         ecran.text(NOM_CARTE, (centrer_x(NOM_CARTE), y))
-        ecran.text(f'Me: {distance_locale}', (centrer_x('Me: XXX'), y + pas))
+        ecran.text(f'Moi : {distance_locale}', (centrer_x('Moi : XXX'), y + pas))
         ecran.text(f'I: {courant:.1f} mA', (centrer_x('I: XX.X mA'), y + 2 * pas))
         ecran.show()
         await asyncio.sleep(0.5)

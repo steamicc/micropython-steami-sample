@@ -9,11 +9,11 @@ encrypted) is only reported.
 import math
 import struct
 
-UUID_ENV = 0x181A  # pvvx and atc1441
+UUID_ENV = 0x181A  # pvvx et atc1441
 UUID_BTHOME = 0xFCD2
 UUID_MIBEACON = 0xFE95
 
-# BTHome v2: data size of each object, by object id
+# BTHome v2 : taille des données de chaque objet, par identifiant d'objet
 _BTHOME_SIZES = {
     0x00: 1,
     0x01: 1,
@@ -60,7 +60,7 @@ _BTHOME_SIZES = {
     0x51: 2,
     0x52: 2,
 }
-for _i in range(0x15, 0x2E):  # binary sensors
+for _i in range(0x15, 0x2E):  # capteurs binaires
     _BTHOME_SIZES.setdefault(_i, 1)
 
 
@@ -108,7 +108,7 @@ def _atc1441(d):
 
 
 def _bthome(d):
-    if not d or d[0] & 0x01:  # empty or encrypted
+    if not d or d[0] & 0x01:  # vide ou chiffré
         return None
     m = {
         'format': 'bthome',
@@ -123,7 +123,7 @@ def _bthome(d):
         oid = d[i]
         size = _BTHOME_SIZES.get(oid)
         if size is None or i + 1 + size > len(d):
-            break  # unknown or truncated object: keep what came before
+            break  # objet inconnu ou tronqué : garder ce qui précède
         v = d[i + 1 : i + 1 + size]
         if oid == 0x01:
             m['battery'] = v[0]

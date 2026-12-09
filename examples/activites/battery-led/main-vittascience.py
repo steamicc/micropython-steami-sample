@@ -77,10 +77,10 @@ def afficher_ecart(nom, courant, temoin):
 
 
 if not steami_battery.begin():
-    print('No battery gauge: ' + str(steami_battery.error()))
+    print('Pas de jauge : ' + str(steami_battery.error()))
     steami_screen.clear()
-    steami_screen.title('BATTERY')
-    steami_screen.subtitle('No battery gauge', steami_battery.error())
+    steami_screen.title('BATTERIE')
+    steami_screen.subtitle('Pas de jauge', steami_battery.error())
     steami_screen.show()
     while True:
         utime.sleep(1)
@@ -105,7 +105,7 @@ while True:
         'R+V : ' + str(round(rv, 1)) + ' mA',
         'R+B : ' + str(round(rb, 1)) + ' mA',
         'V+B : ' + str(round(vb, 1)) + ' mA',
-        'All : ' + str(round(toutes, 1)) + ' mA',
+        'RVB : ' + str(round(toutes, 1)) + ' mA',
     )
     steami_screen.show()
     print('========== Resultats ==========')

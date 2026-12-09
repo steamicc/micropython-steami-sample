@@ -59,8 +59,8 @@ boutons = Buttons()
 def ecran_menu():
     """Écran d'accueil : attend un appui sur MENU (un appui fait avant ne compte pas)."""
     ecran.clear()
-    ecran.text('SNAKE CIRCLE', at='CENTER')
-    ecran.subtitle('Menu to start', 'A/B to move')
+    ecran.text('SERPENT ROND', at='CENTER')
+    ecran.subtitle('MENU : jouer', 'A/B : tourner')
     ecran.show()
     while boutons.wait_for_press() != 'MENU':
         pass
@@ -170,9 +170,9 @@ def partie():
 def ecran_fin(score):
     """Écran de fin : attend un appui sur MENU pour relancer."""
     ecran.clear()
-    ecran.text('GAME OVER', at='N')
-    ecran.text('Score: ' + str(score), at='CENTER')
-    ecran.subtitle('Menu to', 'restart')
+    ecran.text('PERDU !', at='N')
+    ecran.text('Score : ' + str(score), at='CENTER')
+    ecran.subtitle('MENU pour', 'rejouer')
     ecran.show()
     while boutons.wait_for_press() != 'MENU':
         pass

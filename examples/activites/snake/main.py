@@ -83,8 +83,8 @@ def attendre_menu():
 
 def ecran_menu():
     ecran.clear()
-    ecran.text('SNAKE CIRCLE', 'CENTER', WHITE)
-    ecran.subtitle('Menu to start', 'A/B to move', color=LIGHT)
+    ecran.text('SERPENT ROND', 'CENTER', WHITE)
+    ecran.subtitle('MENU : jouer', 'A/B : tourner', color=LIGHT)
     ecran.show()
     attendre_menu()
 
@@ -123,7 +123,7 @@ def partie():
         if not dans_cercle(tete[0], tete[1]) or (
             tete in serpent and (mange or tete != serpent[-1])
         ):
-            return score  # game over
+            return score  # partie perdue
 
         # Ajout de la nouvelle tête ; sans pomme, la queue s'en va
         serpent.insert(0, tete)
@@ -149,10 +149,10 @@ def partie():
 
 def ecran_fin(score):
     ecran.clear()
-    ecran.text('GAME OVER', 'N', WHITE)
-    ecran.text('Score: {}'.format(score), 'CENTER', WHITE)
+    ecran.text('PERDU !', 'N', WHITE)
+    ecran.text('Score : {}'.format(score), 'CENTER', WHITE)
     # 15 caractères ne tiennent pas sur une ligne de l'écran rond de 240 px
-    ecran.subtitle('Menu to', 'restart', color=LIGHT)
+    ecran.subtitle('MENU pour', 'rejouer', color=LIGHT)
     ecran.show()
     attendre_menu()
 

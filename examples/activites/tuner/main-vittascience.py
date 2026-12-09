@@ -58,7 +58,7 @@ def note_de(hz):
 def dessiner(hz, nom, ecart):
     """La note (nom, écart) ou « -- » quand nom est vide."""
     steami_screen.clear()
-    steami_screen.title('TUNER')
+    steami_screen.title('ACCORDEUR')
     if nom != '':
         if ecart >= 0:
             signe = '+'
@@ -69,19 +69,19 @@ def dessiner(hz, nom, ecart):
         print(str(round(hz, 1)) + ' Hz  ' + nom + ' ' + signe + str(ecart) + ' cents')
     else:
         steami_screen.value('--')
-        steami_screen.subtitle('Play a note')
+        steami_screen.subtitle('Jouer une note')
     steami_screen.show()
 
 
 if not steami_microphone.begin():
-    print('No microphone: ' + str(steami_microphone.error()))
+    print('Pas de microphone : ' + str(steami_microphone.error()))
     steami_screen.clear()
-    steami_screen.title('TUNER')
-    steami_screen.subtitle('No microphone', steami_microphone.error())
+    steami_screen.title('ACCORDEUR')
+    steami_screen.subtitle('Pas de micro', steami_microphone.error())
     steami_screen.show()
     while True:
         utime.sleep_ms(1000)
-print('Make a sound: whistle, sing or play a note.')
+print('Faire un son : siffler, chanter ou jouer une note.')
 precedente = ''
 while True:
     hz = steami_microphone.frequency()

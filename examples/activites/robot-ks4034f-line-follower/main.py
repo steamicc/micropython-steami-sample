@@ -53,7 +53,7 @@ def main():
             right = robot.read_line_sensor(LineTrackingSensor.RIGHT)
 
             # Afficher l'état des capteurs (0 = noir, 1 = blanc)
-            print(f'L:{left} C:{center} R:{right}', end=' -> ')
+            print(f'G:{left} C:{center} D:{right}', end=' -> ')
 
             # Logique de suivi de ligne
             # 0 = ligne noire détectée, 1 = blanc

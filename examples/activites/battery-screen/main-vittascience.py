@@ -40,10 +40,10 @@ def mesurer_moyenne():
 
 
 if not steami_battery.begin():
-    print('No battery gauge: ' + str(steami_battery.error()))
+    print('Pas de jauge : ' + str(steami_battery.error()))
     steami_screen.clear()
-    steami_screen.title('BATTERY')
-    steami_screen.subtitle('No battery gauge', steami_battery.error())
+    steami_screen.title('BATTERIE')
+    steami_screen.subtitle('Pas de jauge', steami_battery.error())
     steami_screen.show()
     while True:
         utime.sleep(1)
@@ -68,9 +68,9 @@ while True:
     steami_screen.subtitle(
         'Moyennes:',
         'pour 10 mesures',
-        'Off : ' + str(round(vide, 1)) + ' mA',
+        'Vide : ' + str(round(vide, 1)) + ' mA',
         'Texte : ' + str(round(texte, 1)) + ' mA',
-        'Full : ' + str(round(plein, 1)) + ' mA',
+        'Plein : ' + str(round(plein, 1)) + ' mA',
     )
     steami_screen.show()
     print('========================================')
