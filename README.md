@@ -197,6 +197,7 @@ the circle of the V1c.
 
 - `ble-voisins` — list the Bluetooth devices around, from the strongest signal to the weakest
 - `ble-temperature` — a Bluetooth thermometer (Environmental Sensing service)
+- `ble-telephone` — send the temperature to a phone every second over a Bluetooth serial link (Nordic UART Service, module `stm32_ble_uart.py`)
 - `i2c-interne` — the board release and the addresses on the internal I2C bus
 - `i2c-externe` — the addresses of the modules on the external I2C bus (STEMMA QT / Qwiic)
 - `bme280-externe` — read an external BME280 module on the external I2C bus
