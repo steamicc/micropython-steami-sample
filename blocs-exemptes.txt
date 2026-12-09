@@ -31,8 +31,6 @@ activites/scenario-3-relay-3  # asyncio : aucun bloc asynchrone
 avance/trois-taches  # asyncio : aucun bloc asynchrone
 
 # Bluetooth Low Energy (asyncio, aioble)
-activites/battery-ble-mode  # BLE : aucun bloc Bluetooth
-activites/battery-ble-scan-adv  # BLE : aucun bloc Bluetooth
 activites/battery-ble-talk-central  # BLE : aucun bloc Bluetooth
 activites/battery-ble-talk-peripheral  # BLE : aucun bloc Bluetooth
 activites/ble-hot-cold  # BLE : aucun bloc Bluetooth
