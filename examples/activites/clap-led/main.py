@@ -61,9 +61,6 @@ HOLD_OFF_MS = 300  # ignore l'écho d'un claquement
 # (environ 6600 octets) morcelleraient.
 ecran = Screen()
 ecran.begin()
-# Écran rond de 128 px (V1a, V1b) : des textes plus courts, pour tenir dans le cercle.
-PETIT_ECRAN = ecran.width < 240
-CONSIGNE = 'Applaudir' if PETIT_ECRAN else 'Taper des mains'
 
 leds = Led()
 leds.off(Led.BLUE)
@@ -79,6 +76,10 @@ if not micro.begin():
         sleep_ms(1000)
 
 micro.set_window(FENETRE_MS)
+
+# Écran rond de 128 px (V1a, V1b) : des textes plus courts, pour tenir dans le cercle.
+PETIT_ECRAN = ecran.width < 240
+CONSIGNE = 'Applaudir' if PETIT_ECRAN else 'Taper des mains'
 
 
 def dessiner(allumee, claquements):
