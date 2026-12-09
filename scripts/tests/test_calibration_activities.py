@@ -289,7 +289,7 @@ def test_compass_refusal_stays_on_screen_after_a_first_calibration(monkeypatch):
     board.field = field
     board.buttons.presses = [(1_000, 'A'), (25_000, 'A')]
     frames = board.run('calibration-boussole', monkeypatch)
-    assert any(len(f) > 1 and f[1].startswith('Corrige') for f in frames), 'first calibration'
+    assert any(len(f) > 1 and f[1].startswith('Corrigé') for f in frames), 'first calibration'
     assert 'davantage' in frames[-1]
 
 
@@ -301,7 +301,7 @@ def test_teacher_tool_measures_when_menu_is_pressed_not_at_startup(monkeypatch):
     thermometer = 30.5
 
     def human(lines):
-        if lines and lines[0] == 'Thermometre':
+        if lines and lines[0] == 'Thermomètre':
             shown = float(lines[1].split()[0])
             if abs(shown - thermometer) < 0.05:
                 return 'MENU'
@@ -326,7 +326,7 @@ def test_accelerometer_b_without_a_asks_for_a_before_measuring(monkeypatch):
     board.buttons.presses = [(1_000, 'B')]
     frames = board.run('calibration-accelerometre', monkeypatch)
     assert ['Mesurer', "d'abord", 'avec A'] in frames
-    assert not any('Ecran en bas' in frame for frame in frames)
+    assert not any('Écran en bas' in frame for frame in frames)
 
 
 def test_accelerometer_b_with_a_failed_measure_says_impossible(monkeypatch):
@@ -378,7 +378,7 @@ def test_teacher_tool_refuses_an_offset_above_15_c(monkeypatch):
     thermometer = 50.0
 
     def human(lines):
-        if lines and lines[0] == 'Thermometre':
+        if lines and lines[0] == 'Thermomètre':
             shown = float(lines[1].split()[0])
             if abs(shown - thermometer) < 0.05:
                 return 'MENU'
@@ -408,7 +408,7 @@ def test_compass_heading_never_shows_360(monkeypatch):
     board.field = field
     board.buttons.presses = [(1_000, 'A')]
     frames = board.run('calibration-boussole', monkeypatch)
-    headings = [line for frame in frames for line in frame if line.startswith('Corrige ')]
+    headings = [line for frame in frames for line in frame if line.startswith('Corrigé ')]
     assert headings
     assert all(not line.endswith(' 360') for line in headings)
 
@@ -416,7 +416,7 @@ def test_compass_heading_never_shows_360(monkeypatch):
 def test_microphone_console_shows_a_whole_reference(monkeypatch, capsys):
     board = Board(end_ms=20_000)
     board.buttons.presses = [(1_000, 'MENU')]
-    board.buttons.human = lambda lines: 'MENU' if lines and lines[0] == 'Sonometre' else 'A'
+    board.buttons.human = lambda lines: 'MENU' if lines and lines[0] == 'Sonomètre' else 'A'
     board.run('calibration-microphone', monkeypatch)
     assert 'référence 70 dB' in capsys.readouterr().out
 
@@ -459,7 +459,7 @@ def test_accelerometer_never_shows_a_negative_zero(monkeypatch, acceleration):
     board.acceleration = acceleration
     board.buttons.presses = [(1_000, 'A')]
     frames = board.run('calibration-accelerometre', monkeypatch)
-    assert any(frame and frame[0] == 'Corrige (g)' for frame in frames)
+    assert any(frame and frame[0] == 'Corrigé (g)' for frame in frames)
     assert minus_zeros(frames) == []
 
 
@@ -469,7 +469,7 @@ def test_temperature_gap_never_shows_a_negative_zero(monkeypatch):
     board.buttons.presses = [(11_000, 'MENU')]
     board.buttons.human = lambda lines: 'MENU'
     frames = board.run('calibration-temperature', monkeypatch)
-    assert any(frame and frame[0] == 'Ecart (C)' for frame in frames)
+    assert any(frame and frame[0] == 'Écart (C)' for frame in frames)
     assert minus_zeros(frames) == []
 
 
@@ -477,9 +477,9 @@ def test_microphone_gap_never_shows_a_negative_zero(monkeypatch):
     board = Board(end_ms=20_000)
     board.sound = lambda t: 69.98
     board.buttons.presses = [(1_000, 'MENU')]
-    board.buttons.human = lambda lines: 'MENU' if lines and lines[0] == 'Sonometre' else 'A'
+    board.buttons.human = lambda lines: 'MENU' if lines and lines[0] == 'Sonomètre' else 'A'
     frames = board.run('calibration-microphone', monkeypatch)
-    assert any(frame and frame[0] == 'Ecart (dB)' for frame in frames)
+    assert any(frame and frame[0] == 'Écart (dB)' for frame in frames)
     assert minus_zeros(frames) == []
 
 
@@ -489,13 +489,13 @@ def test_teacher_tool_offset_never_shows_a_negative_zero(monkeypatch):
     board.buttons.presses = [(11_000, 'MENU')]
 
     def human(lines):
-        if lines and lines[0] == 'Thermometre':
+        if lines and lines[0] == 'Thermomètre':
             return 'MENU'
         raise Stop
 
     board.buttons.human = human
     frames = board.run('calibration-temperature-reference', monkeypatch)
-    assert any(frame and frame[0] == 'Decalage' for frame in frames)
+    assert any(frame and frame[0] == 'Décalage' for frame in frames)
     assert minus_zeros(frames) == []
 
 
@@ -516,5 +516,5 @@ def test_temperature_near_zero_never_shows_a_negative_zero(monkeypatch):
     board.buttons.human = lambda lines: 'MENU'
     frames = board.run('calibration-temperature', monkeypatch)
     assert any(frame and frame[0] == 'Carte (C)' for frame in frames)
-    assert any(frame and frame[1:2] == ['Corrige (C)'] for frame in frames)
+    assert any(frame and frame[1:2] == ['Corrigé (C)'] for frame in frames)
     assert minus_zeros(frames) == []

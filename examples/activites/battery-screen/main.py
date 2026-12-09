@@ -55,26 +55,26 @@ def mesurer_moyenne():
 while True:
     ecran.clear()
     ecran.show()
-    print("=== Mesure de consommation d'energie ===")
+    print("=== Mesure de consommation d'énergie ===")
 
     # 1. Écran vide : allumé, aucun pixel dessiné
     ecran.clear()
     ecran.show()
     vide = mesurer_moyenne()
-    print(f'1. Moyenne consommation ecran vide : {vide:.2f} mA')
+    print(f'1. Moyenne consommation écran vide : {vide:.2f} mA')
 
     # 2. Écran avec un texte
     ecran.clear()
     ecran.text('Consommation:', 'CENTER')
     ecran.show()
     texte = mesurer_moyenne()
-    print(f'2. Moyenne consommation ecran avec texte : {texte:.2f} mA')
+    print(f'2. Moyenne consommation écran avec texte : {texte:.2f} mA')
 
     # 3. Écran plein : tous les pixels en blanc
     ecran.clear(WHITE)
     ecran.show()
     plein = mesurer_moyenne()
-    print(f'3. Moyenne consommation plein ecran : {plein:.2f} mA')
+    print(f'3. Moyenne consommation plein écran : {plein:.2f} mA')
 
     ecran.clear()
     show_lines(

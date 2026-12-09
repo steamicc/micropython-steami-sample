@@ -72,7 +72,7 @@ def afficher_ecart(nom, courant, temoin):
         + str(round(courant, 2))
         + ' mA soit '
         + str(round(courant - temoin, 2))
-        + " mA d'ecart avec temoin"
+        + " mA d'écart avec témoin"
     )
 
 
@@ -108,8 +108,8 @@ while True:
         'RVB : ' + str(round(toutes, 1)) + ' mA',
     )
     steami_screen.show()
-    print('========== Resultats ==========')
-    print('Temoin : ' + str(round(temoin, 2)) + ' mA')
+    print('========== Résultats ==========')
+    print('Témoin : ' + str(round(temoin, 2)) + ' mA')
     afficher_ecart('Rouge: ', rouge, temoin)
     afficher_ecart('Vert : ', verte, temoin)
     afficher_ecart('Bleu : ', bleue, temoin)

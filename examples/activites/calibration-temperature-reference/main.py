@@ -135,7 +135,7 @@ release = Steami.begin()
 if release == Release.UNKNOWN:
     arreter(
         'Révision de carte inconnue : appeler Steami.begin("V1c") (ou "V1b", "V1a").',
-        ['Revision', 'inconnue'],
+        ['Révision', 'inconnue'],
     )
 
 if release == Release.V1C:
@@ -175,7 +175,7 @@ while True:
         if mesure != mesure:  # nan
             afficher(['Mesure', 'impossible'])
         else:
-            afficher(['Carte (C)', number(mesure, 1), 'MENU : reference'])
+            afficher(['Carte (C)', number(mesure, 1), 'MENU : référence'])
     if boutons.was_pressed('MENU'):
         mesure = mean(mesures)
         if len(mesures) == NB_MESURES and mesure == mesure:
@@ -187,25 +187,25 @@ while True:
     sleep_ms(50)
 print('Capteur {} : {:.2f} °C (moyenne sur {} s)'.format(nom, mesure, NB_MESURES))
 
-reference = ask_value(ecran, boutons, 'Thermometre', round(mesure, 1), PAS_C, 'C', 1)
+reference = ask_value(ecran, boutons, 'Thermomètre', round(mesure, 1), PAS_C, 'C', 1)
 decalage = reference - mesure
 if abs(decalage) > DECALAGE_MAX_C:
     arreter(
         "Décalage de {:+.2f} °C, au-delà de {:.0f} °C : rien n'a été écrit. "
         'Vérifier le thermomètre et la valeur saisie.'.format(decalage, DECALAGE_MAX_C),
-        ['Decalage', 'trop grand', 'rien ecrit'],
+        ['Décalage', 'trop grand', 'rien écrit'],
     )
 print(
     'Référence {:.1f} °C : décalage à enregistrer = {:+.2f} °C (gain 1).'.format(
         reference, decalage
     )
 )
-afficher(['Decalage', number(decalage, 2, True) + ' C', 'A : enregistrer', 'B : annuler'])
+afficher(['Décalage', number(decalage, 2, True) + ' C', 'A : enregistrer', 'B : annuler'])
 
 while True:
     touche = boutons.wait_for_press()
     if touche == 'B':
-        arreter("Annulé : rien n'a été écrit.", ['Annule'])
+        arreter("Annulé : rien n'a été écrit.", ['Annulé'])
     if touche == 'A':
         break
 
@@ -214,7 +214,7 @@ if nom == 'wsen_hids':
     # steami lit l'ancienne clé "hts" quand "hid" est neutre : la retirer, comme l'outil.
     config.clear_temperature_calibration('hts221')
 if not save_config(config):
-    arreter("Échec de l'enregistrement.", ['Echec'])
+    arreter("Échec de l'enregistrement.", ['Échec'])
 
 try:
     config.load_strict()
@@ -228,4 +228,4 @@ print(
         nom, relue['gain'], relue['offset']
     )
 )
-afficher(['Enregistre', number(relue['offset'], 2, True) + ' C'])
+afficher(['Enregistré', number(relue['offset'], 2, True) + ' C'])

@@ -59,7 +59,7 @@ def afficher(lignes):
 magneto = Steami.lis2mdl()  # le pilote partagé, sans la calibration enregistrée
 if magneto is None:
     print('Pas de magnétomètre : le LIS2MDL ne répond pas.')
-    afficher(['Pas de', 'magnetometre'])
+    afficher(['Pas de', 'magnétomètre'])
     while True:
         sleep_ms(1000)
 
@@ -70,7 +70,7 @@ if enregistree is None:
 else:
     print('Une calibration de la boussole est enregistrée sur la carte.')
     print("Ce programme ne l'applique pas : il mesure le capteur seul.")
-    afficher(['Calibration', 'enregistree', 'non appliquee'])
+    afficher(['Calibration', 'enregistrée', 'non appliquée'])
     sleep_ms(2000)
 
 
@@ -151,9 +151,9 @@ while True:
             afficher(
                 [
                     'Brut {:d}'.format(round(cap(champ[0], champ[1])) % 360),
-                    'Corrige {:d}'.format(round(cap(x, y)) % 360),
+                    'Corrigé {:d}'.format(round(cap(x, y)) % 360),
                     '{:.1f} uT'.format(intensite),
-                    '{:.0f} a {:.0f}'.format(intensite_min, intensite_max),
+                    '{:.0f} à {:.0f}'.format(intensite_min, intensite_max),
                 ]
             )
     sleep_ms(200)

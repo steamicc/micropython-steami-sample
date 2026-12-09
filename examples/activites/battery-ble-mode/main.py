@@ -101,7 +101,7 @@ def arreter_annonce():
 
 
 def afficher_ecart(nom, courant, temoin):
-    print(f"{nom}{courant:.2f} mA soit {courant - temoin:.2f} mA d'ecart du temoin")
+    print(f"{nom}{courant:.2f} mA soit {courant - temoin:.2f} mA d'écart du témoin")
 
 
 async def main():
@@ -109,9 +109,9 @@ async def main():
     ble.active(True)  # radio allumée dès le témoin, comme les annonces qui suivent
     while True:
         # Test 1 : témoin
-        print('>> TEMOIN (repos)')
+        print('>> TÉMOIN (repos)')
         temoin = await mesurer_moyenne()
-        print(f'[TEMOIN] Consommation : {temoin:.2f} mA')
+        print(f'[TÉMOIN] Consommation : {temoin:.2f} mA')
 
         # Test 2 : annonce rapide
         def annonce_rapide():

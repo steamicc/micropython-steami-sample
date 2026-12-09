@@ -53,7 +53,7 @@ def afficher(lignes):
 imu = Steami.ism330dl()  # le pilote partagé, sans la calibration enregistrée
 if imu is None:
     print("Pas d'accéléromètre : l'ISM330DL ne répond pas.")
-    afficher(['Pas', "d'accelerometre"])
+    afficher(['Pas', "d'accéléromètre"])
     while True:
         sleep_ms(1000)
 
@@ -68,7 +68,7 @@ else:
         )
     )
     print("Ce programme ne l'applique pas : il mesure le capteur seul.")
-    afficher(['Calibration', 'enregistree', 'non appliquee'])
+    afficher(['Calibration', 'enregistrée', 'non appliquée'])
     sleep_ms(2000)
 
 
@@ -96,7 +96,7 @@ def valide(valeurs):
 
 ecart = None
 z_haut = None
-afficher(['A plat', 'ecran en haut', 'A : mesurer'])
+afficher(['À plat', 'écran en haut', 'A : mesurer'])
 print('Poser la carte à plat, écran vers le haut, puis appuyer sur A.')
 
 while True:
@@ -115,7 +115,7 @@ while True:
         print('Écart (g)    : x={:.3f} y={:.3f} z={:.3f}'.format(*ecart))
         afficher(
             [
-                'Ecart (g)',
+                'Écart (g)',
                 'x ' + number(ecart[0], 3),
                 'y ' + number(ecart[1], 3),
                 'z ' + number(ecart[2], 3),
@@ -129,7 +129,7 @@ while True:
             afficher(['Mesurer', "d'abord", 'avec A'])
             sleep_ms(3000)
             continue
-        afficher(['Ecran en bas', 'Mesure...', 'ne pas bouger'])
+        afficher(['Écran en bas', 'Mesure...', 'ne pas bouger'])
         sleep_ms(2000)  # le temps de retourner la carte
         moyenne = mesurer()
         z_bas = moyenne[2]
@@ -145,7 +145,7 @@ while True:
             else:
                 gain, decalage = resultat
                 print('Axe z : gain={:.4f} décalage={:.4f} g.'.format(gain, decalage))
-                afficher(['Axe z', 'gain {:.4f}'.format(gain), 'dec. ' + number(decalage, 4)])
+                afficher(['Axe z', 'gain {:.4f}'.format(gain), 'déc. ' + number(decalage, 4)])
         sleep_ms(4000)
 
     if ecart is not None:
@@ -154,7 +154,7 @@ while True:
         if valide(corrigee):
             afficher(
                 [
-                    'Corrige (g)',
+                    'Corrigé (g)',
                     'x ' + number(corrigee[0], 3),
                     'y ' + number(corrigee[1], 3),
                     'z ' + number(corrigee[2], 3),

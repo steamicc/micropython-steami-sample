@@ -69,7 +69,7 @@ def mesurer_leds(rouge, verte, bleue):
 
 
 def afficher_ecart(nom, courant, temoin):
-    print(f"{nom}{courant:.2f} mA soit {courant - temoin:.2f} mA d'ecart avec temoin")
+    print(f"{nom}{courant:.2f} mA soit {courant - temoin:.2f} mA d'écart avec témoin")
 
 
 try:
@@ -103,8 +103,8 @@ try:
         )
         ecran.show()
 
-        print('========== Resultats ==========')
-        print(f'Temoin : {temoin:.2f} mA')
+        print('========== Résultats ==========')
+        print(f'Témoin : {temoin:.2f} mA')
         afficher_ecart('Rouge: ', rouge, temoin)
         afficher_ecart('Vert : ', verte, temoin)
         afficher_ecart('Bleu : ', bleue, temoin)

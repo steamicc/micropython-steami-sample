@@ -73,7 +73,7 @@ else:
     decalage_enregistre = enregistree['offset']
     print('Calibration enregistrée sur la carte : {:+.1f} dB.'.format(decalage_enregistre))
     print('Ce programme la retire : il mesure le microphone seul.')
-    afficher(['Calibration', 'enregistree', 'non appliquee'])
+    afficher(['Calibration', 'enregistrée', 'non appliquée'])
     sleep_ms(2000)
 
 
@@ -106,14 +106,14 @@ while True:
             sleep_ms(2000)
             continue
         print('Mesure moyenne : {:.1f} dB SPL'.format(moyenne))
-        reference = ask_value(ecran, boutons, 'Sonometre', round(moyenne), PAS_DB, 'dB', 0)
+        reference = ask_value(ecran, boutons, 'Sonomètre', round(moyenne), PAS_DB, 'dB', 0)
         ecart = moyenne - reference
         print(
             'Mesure {:.1f} dB, référence {} dB : écart = {} dB.'.format(
                 moyenne, reference, number(ecart, 1, True)
             )
         )
-        afficher(['Ecart (dB)', number(ecart, 1, True)])
+        afficher(['Écart (dB)', number(ecart, 1, True)])
         sleep_ms(3000)
 
     if micro.level_ready():
@@ -125,7 +125,7 @@ while True:
                 afficher(
                     [
                         'Mesure {:.1f}'.format(niveau),
-                        'Corrige (dB)',
+                        'Corrigé (dB)',
                         '{:.1f}'.format(niveau - ecart),
                         'MENU : refaire',
                     ]

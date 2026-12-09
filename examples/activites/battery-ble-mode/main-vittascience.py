@@ -65,7 +65,7 @@ def afficher_ecart(nom, courant, temoin):
         + str(round(courant, 2))
         + ' mA soit '
         + str(round(courant - temoin, 2))
-        + " mA d'ecart du temoin"
+        + " mA d'écart du témoin"
     )
 
 
@@ -80,9 +80,9 @@ if not batterie.begin():
 # Radio allumée dès le témoin, sans écoute ni annonce
 radio.listen(False)
 while True:
-    print('>> TEMOIN (repos)')
+    print('>> TÉMOIN (repos)')
     temoin = mesurer_moyenne()
-    print('[TEMOIN] Consommation : ' + str(round(temoin, 2)) + ' mA')
+    print('[TÉMOIN] Consommation : ' + str(round(temoin, 2)) + ' mA')
     print('>> Annonce rapide (intervalle 100 ms)')
     annoncer('STM32WB55_FAST', 100)
     rapide = mesurer_moyenne()

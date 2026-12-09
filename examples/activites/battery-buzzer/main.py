@@ -95,7 +95,7 @@ try:
         for d in DUREES:
             courant = mesurer_moyenne(f, d)
             print(
-                f'Fréq : {f} Hz | Duree: {d} ms | Conso: {courant:.2f} mA'
+                f'Fréq : {f} Hz | Durée: {d} ms | Conso: {courant:.2f} mA'
                 f' | Diff: {courant - temoin:.2f} mA'
             )
 
@@ -104,7 +104,7 @@ try:
                 ecran,
                 [
                     f'Fréq : {f}Hz',
-                    f'Duree: {d}ms',
+                    f'Durée: {d}ms',
                     f'Conso: {courant:.1f}mA',
                     f'Diff : {courant - temoin:.1f}mA',
                 ],
