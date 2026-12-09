@@ -30,17 +30,17 @@ activites/scenario-3-relay-2  # asyncio : aucun bloc asynchrone
 activites/scenario-3-relay-3  # asyncio : aucun bloc asynchrone
 avance/trois-taches  # asyncio : aucun bloc asynchrone
 
-# Bluetooth Low Energy (asyncio, aioble)
-activites/battery-ble-talk-central  # BLE : aucun bloc Bluetooth
-activites/battery-ble-talk-peripheral  # BLE : aucun bloc Bluetooth
-activites/ble-hot-cold  # BLE : aucun bloc Bluetooth
-activites/ble-room-mapper  # BLE : aucun bloc Bluetooth
-activites/ble-steami-talk-central  # BLE : aucun bloc Bluetooth
-activites/ble-steami-talk-peripheral  # BLE : aucun bloc Bluetooth
-activites/ble-thermometer-scanner  # BLE : aucun bloc Bluetooth
-activites/ble-trilateration  # BLE : aucun bloc Bluetooth
-ble/reference-xiaomi  # BLE : aucun bloc Bluetooth
-communication/ble-temperature  # BLE : aucun bloc Bluetooth
+# Bluetooth Low Energy: what the Radio blocks (advertising, no connection) cannot do
+activites/battery-ble-talk-central  # BLE : connexion GATT, les blocs Radio annoncent sans connexion
+activites/battery-ble-talk-peripheral  # BLE : connexion GATT, les blocs Radio annoncent sans connexion
+activites/ble-hot-cold  # BLE : menu, lissage et bips trop longs pour une variante en blocs
+activites/ble-room-mapper  # BLE : menu et carte de trois balises trop longs pour une variante en blocs
+activites/ble-steami-talk-central  # BLE : connexion GATT, les blocs Radio annoncent sans connexion
+activites/ble-steami-talk-peripheral  # BLE : connexion GATT, les blocs Radio annoncent sans connexion
+activites/ble-thermometer-scanner  # BLE : décodage de trames Xiaomi (donnée de service), sans bloc
+activites/ble-trilateration  # BLE : calcul de position trop long pour une variante en blocs
+ble/reference-xiaomi  # BLE : décodage de trames Xiaomi (donnée de service), sans bloc
+communication/ble-temperature  # BLE : serveur GATT Environmental Sensing, sans bloc
 
 # Bytes and buffers
 microphone/echantillons  # octets/struct
