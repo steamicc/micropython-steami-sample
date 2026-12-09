@@ -13,7 +13,7 @@ from pins import afficher_menu, attendre_bouton, boucler, ecran
 from steami import tone
 from steami_screen import WHITE
 
-SONS = ['HAPPY', 'SAD', 'EPIC', 'PIRATES', 'UNDERSEA', 'EXIT']
+SONS = ['JOYEUX', 'TRISTE', 'ÉPIQUE', 'PIRATES', 'OCÉAN', 'QUITTER']
 
 # (fréquence en Hz, durée en ms) ; une fréquence de 0 est un silence
 MELODIE_HAPPY = (
@@ -184,7 +184,7 @@ def jouer_melodie(melodie):
 
 async def menu_buzzer():
     print('--- BUZZER ---')
-    print('A/B : naviguate | Menu : select')
+    print('A/B : naviguer | MENU : choisir')
 
     index = 0
     afficher_menu('BUZZER', SONS, index)
@@ -197,7 +197,7 @@ async def menu_buzzer():
         elif bouton == 'B':
             index += 1
         elif bouton == 'MENU':
-            if SONS[index] == 'EXIT':
+            if SONS[index] == 'QUITTER':
                 break
             jouer_melodie(MELODIES[index])
 

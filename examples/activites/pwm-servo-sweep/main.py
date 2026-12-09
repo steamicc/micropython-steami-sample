@@ -21,10 +21,10 @@ Il marche sur n'importe quelle broche, comme la bibliothèque Servo d'Arduino, e
 l'impulsion à la microseconde.
 
 Sortie attendue : le rapport cyclique va de 5,0 % à 10,0 %, puis revient.
-  Angle:  -90° (duty: 5.0%)
-  Angle:  -80° (duty: 5.3%)
+  Angle :  -90° (rapport cyclique : 5.0 %)
+  Angle :  -80° (rapport cyclique : 5.3 %)
   ...
-  Angle:   90° (duty: 10.0%)
+  Angle :   90° (rapport cyclique : 10.0 %)
 
 Dépannage : si le servo ne bouge pas ou tremble, vérifier l'alimentation 5 V (un servo tire
 des pointes de courant), la masse commune et le câblage du signal.
@@ -49,7 +49,7 @@ def aller_a(servo, angle):
     impulsion_us = angle_to_us(angle)
     servo.write_us(impulsion_us)
     duty = impulsion_us * 100 / PERIOD_US
-    print(f'  Angle: {angle:4d}° (duty: {duty:.1f}%)')
+    print(f'  Angle : {angle:4d}° (rapport cyclique : {duty:.1f} %)')
 
 
 def main():
@@ -57,7 +57,7 @@ def main():
     print('Test de Servo Moteur - Balayage (Sweep)')
     print('=' * 60)
     print('\nConfiguration:')
-    print(f'  Pin: {SERVO_BROCHE}')
+    print(f'  Broche : {SERVO_BROCHE}')
 
     servo = Servo(SERVO_BROCHE)
     try:

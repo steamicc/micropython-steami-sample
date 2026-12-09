@@ -36,10 +36,10 @@ ecran = Screen()
 ecran.begin()  # en premier : l'image prend beaucoup de mémoire
 batterie = Battery()
 if not batterie.begin():
-    print('No battery gauge:', batterie.error())
+    print('Pas de jauge :', batterie.error())
     ecran.clear()
-    ecran.title('BATTERY')
-    ecran.subtitle('No battery gauge', batterie.error())
+    ecran.title('BATTERIE')
+    ecran.subtitle('Pas de jauge', batterie.error())
     ecran.show()
     while True:
         sleep(1)
@@ -59,7 +59,7 @@ ble = bluetooth.BLE()
 ble.active(True)
 suffixe = ''.join(f'{b:02X}' for b in ble.config('mac')[1][-2:])
 nom_carte = f'Client-{suffixe}'
-print('Central device name:', nom_carte)
+print('Nom du central :', nom_carte)
 
 appareils = []  # résultats du dernier scan complet : le menu
 choix = 0
@@ -96,7 +96,7 @@ def lancer_serie(nom, duree_s):
 
 def afficher_menu(noms, index):
     if not noms:
-        ecran.text('No device', 'CENTER')
+        ecran.text('Aucun appareil', 'CENTER')
     else:
         ecran.menu(noms, index)
 
@@ -124,15 +124,15 @@ async def tache_boutons():
         if menu:
             if scan_actif:
                 if not appareils:
-                    print('No devices found.')
+                    print('Aucun appareil trouvé.')
                 else:
                     scan_actif = False
                     cible = appareils[choix]
-                    print(f'Connecting to {cible.name()} @ {cible.device.addr_hex()}')
+                    print(f'Connexion à {cible.name()} @ {cible.device.addr_hex()}')
                     asyncio.create_task(connecter(cible.device, cible.name()))
             else:
                 if connexion_active:
-                    print('Disconnecting...')
+                    print('Déconnexion...')
                     await connexion_active.disconnect()
                     connexion_active = None
                 scan_actif = True
@@ -147,7 +147,7 @@ async def connecter(appareil, nom):
         connexion = await appareil.connect(timeout_ms=5000)
         connexion_active = connexion
     except asyncio.TimeoutError:
-        print('Connection timeout')
+        print('Délai de connexion écoulé')
         scan_actif = True
         return
 
@@ -159,7 +159,7 @@ async def connecter(appareil, nom):
             await car_nom.write(nom_carte.encode())
             print('Nom envoye :', nom_carte)
         except Exception:
-            print('Service discovery failed')
+            print('Échec de la découverte du service')
             scan_actif = True
             return
 
@@ -174,11 +174,11 @@ async def connecter(appareil, nom):
                 ecran.text(f'{mm} mm', 'CENTER')
                 ecran.show()
             except Exception:
-                print('Read error')
+                print('Erreur de lecture')
                 break
             await asyncio.sleep(1)
 
-        print('Disconnected')
+        print('Déconnecté')
         connexion_active = None
         scan_actif = True
 
@@ -188,7 +188,7 @@ async def tache_scan():
     global appareils, choix
     while True:
         if scan_actif:
-            print('--- Scanning ---')
+            print('--- Scan en cours ---')
             lancer_serie('Scan', 1)
             trouves = []
             async with aioble.scan(
@@ -198,7 +198,7 @@ async def tache_scan():
                     nom = resultat.name()
                     if nom and nom.startswith('STeaMi'):
                         if resultat.device not in [t.device for t in trouves]:
-                            print(f'Found: {nom}')
+                            print(f'Trouvé : {nom}')
                             trouves.append(resultat)
             # Le choix est recadré quand la liste rétrécit
             appareils = trouves

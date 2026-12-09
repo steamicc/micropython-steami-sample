@@ -4,7 +4,7 @@
 (RSSI) de chacune, la convertit en distance, calcule sa position 2D par trilatération et
 la dessine comme un point sur un plan de la salle. Toutes les cartes font tourner le même
 programme. UP/DOWN parcourt le menu, RIGHT valide.
-  - BEACON : choisir Beacon_M1, M2 ou M3, puis poser la carte à la position donnée par
+  - BALISE : choisir Beacon_M1, M2 ou M3, puis poser la carte à la position donnée par
     POSITION_BALISES ; LEFT revient au menu.
   - MOBILE : se déplacer ; l'écran montre les balises (carrés), la position estimée
     (point) et les distances en bas ; LEFT revient au menu.
@@ -185,7 +185,7 @@ def choisir(titre, elements):
         ecran.clear()
         ecran.title(titre)
         ecran.menu(elements, selected=choix)
-        ecran.subtitle('UP/DOWN: nav', 'RIGHT: OK')
+        ecran.subtitle('HAUT/BAS : choix', 'DROITE : OK')
         ecran.show()
 
         sleep_ms(150)
@@ -307,7 +307,7 @@ def monde_vers_ecran(x, y):
 async def tache_ble_balise(nom_balise):
     """Annonce Beacon_Mx jusqu'à l'arrêt."""
     trame = construire_trame(nom_balise)
-    print(f'Beacon mode: advertising as {nom_balise}')
+    print(f'Mode balise : annonce sous le nom {nom_balise}')
     while not arret:
         try:
             await aioble.advertise(
@@ -324,8 +324,8 @@ async def tache_affichage_balise(nom_balise):
     """Montre l'état de la balise à l'écran jusqu'à l'arrêt."""
     while not arret:
         ecran.clear()
-        ecran.title('BEACON')
-        ecran.subtitle(nom_balise, 'Broadcasting', 'LEFT: menu')
+        ecran.title('BALISE')
+        ecran.subtitle(nom_balise, 'En émission', 'GAUCHE : menu')
         ecran.show()
         await asyncio.sleep_ms(1000)
 
@@ -430,7 +430,7 @@ async def tache_affichage_mobile():
             ]
             ecran.subtitle(*morceaux)
         else:
-            ecran.subtitle('Scanning...', 'LEFT: menu')
+            ecran.subtitle('Recherche...', 'GAUCHE : menu')
 
         ecran.show()
         await asyncio.sleep_ms(200)
@@ -452,34 +452,34 @@ while True:
     arret = False
     historique_rssi = {nom: [] for nom in NOMS_BALISES}
 
-    if choisir('SELECT MODE', ['MOBILE', 'BEACON']) == 1:
-        nom_balise = NOMS_BALISES[choisir('PICK BEACON', NOMS_BALISES)]
+    if choisir('CHOIX MODE', ['MOBILE', 'BALISE']) == 1:
+        nom_balise = NOMS_BALISES[choisir('CHOIX BALISE', NOMS_BALISES)]
 
         ecran.clear()
-        ecran.title('BEACON')
-        ecran.subtitle(nom_balise, 'Starting...')
+        ecran.title('BALISE')
+        ecran.subtitle(nom_balise, 'Démarrage...')
         ecran.show()
         sleep_ms(500)
 
         asyncio.run(lancer_balise(nom_balise))
 
         ecran.clear()
-        ecran.title('STOPPED')
-        ecran.subtitle('Back to menu')
+        ecran.title('ARRÊTÉ')
+        ecran.subtitle('Retour au menu')
         ecran.show()
         sleep_ms(1000)
 
     else:
         ecran.clear()
-        ecran.title('TRILATERATION')
-        ecran.subtitle('Scanning...', 'LEFT: menu')
+        ecran.title('TRILATÉRATION')
+        ecran.subtitle('Recherche...', 'GAUCHE : menu')
         ecran.show()
         sleep_ms(500)
 
         asyncio.run(lancer_mobile())
 
         ecran.clear()
-        ecran.title('STOPPED')
-        ecran.subtitle('Back to menu')
+        ecran.title('ARRÊTÉ')
+        ecran.subtitle('Retour au menu')
         ecran.show()
         sleep_ms(1000)

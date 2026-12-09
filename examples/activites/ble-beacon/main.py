@@ -43,7 +43,7 @@ ble.active(True)
 
 suffixe = ''.join(f'{b:02X}' for b in ble.config('mac')[1][-2:])
 NOM_APPAREIL = f'STeaMi-{suffixe}'
-print('Device name:', NOM_APPAREIL)
+print('Nom de la carte :', NOM_APPAREIL)
 
 # === Capteur ===
 capteur_temperature = Temperature()
@@ -114,9 +114,9 @@ async def tache_affichage():
     """Met l'écran à jour."""
     while True:
         ecran.clear()
-        ecran.title('BLE BEACON')
+        ecran.title('BALISE BLE')
         ecran.value(f'{temperature:.1f}', unit='C')
-        ecran.subtitle(NOM_APPAREIL, 'Advertising')
+        ecran.subtitle(NOM_APPAREIL, 'Annonce en cours')
         ecran.show()
         await asyncio.sleep_ms(500)
 

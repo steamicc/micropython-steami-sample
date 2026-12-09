@@ -2,7 +2,7 @@
 
 Même mesure que `main.py` : le courant moyen de la batterie (5 mesures, une toutes les 0,5 s)
 capteur au repos (OFF), puis en lisant la température (TEMP), l'humidité (HUM) et les deux
-(BOTH), après 2 s de stabilisation, le capteur étant lu en boucle sans pause. Les moyennes
+(T+H), après 2 s de stabilisation, le capteur étant lu en boucle sans pause. Les moyennes
 et les dernières valeurs lues partent sur la console série et s'affichent à l'écran, puis la
 série recommence. Mesures valables sur batterie, USB débranché. Sans jauge de batterie, le
 programme le dit sur la console et à l'écran, puis attend.
@@ -58,10 +58,10 @@ def mesurer_moyenne(lire_temp, lire_hum):
 
 
 if not steami_battery.begin():
-    print('No battery gauge: ' + str(steami_battery.error()))
+    print('Pas de jauge : ' + str(steami_battery.error()))
     steami_screen.clear()
-    steami_screen.title('BATTERY')
-    steami_screen.subtitle('No battery gauge', steami_battery.error())
+    steami_screen.title('BATTERIE')
+    steami_screen.subtitle('Pas de jauge', steami_battery.error())
     steami_screen.show()
     while True:
         utime.sleep(1)
@@ -92,7 +92,7 @@ while True:
         + str(round(temp, 1))
         + 'C, Hum: '
         + str(round(hum, 1))
-        + '%, consommation BOTH: '
+        + '%, consommation T+H : '
         + str(round(conso_both, 2))
         + ' mA'
     )
@@ -102,7 +102,7 @@ while True:
         'OFF : ' + str(round(repos, 1)) + ' mA',
         'TEMP: ' + str(round(conso_temp, 1)) + ' mA',
         'HUM : ' + str(round(conso_hum, 1)) + ' mA',
-        'BOTH: ' + str(round(conso_both, 1)) + ' mA',
+        'T+H : ' + str(round(conso_both, 1)) + ' mA',
         'T:' + str(round(temp, 1)) + 'C',
         'H:' + str(round(hum, 1)) + '%',
     )

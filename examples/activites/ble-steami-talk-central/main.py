@@ -13,8 +13,8 @@ MENU se déconnecte et relance la recherche.
 Matériel : radio BLE, boutons A, B et MENU et écran de la carte.
 
 Si la connexion échoue, le programme reprend la recherche ; la console série
-(`mpremote`) détaille chaque étape (« Connecting to », « Connection timeout »,
-« Service discovery failed », « Disconnected »).
+(`mpremote`) détaille chaque étape (« Connexion à », « Délai de connexion écoulé »,
+« Échec de la découverte du service », « Déconnecté »).
 
 Si la radio ne répond pas (« BLE timeout »), mettre à jour la pile sans fil de la carte
 (https://steamicc.github.io/steami-tools/webusb-wireless-stack/index.html) : après la
@@ -46,7 +46,7 @@ ble = bluetooth.BLE()
 ble.active(True)
 suffixe = ''.join(f'{b:02X}' for b in ble.config('mac')[1][-2:])
 nom_carte = f'Client-{suffixe}'
-print('Central device name:', nom_carte)
+print('Nom du central :', nom_carte)
 
 appareils = []  # résultats du dernier scan complet : le menu
 choix = 0
@@ -56,7 +56,7 @@ connexion_active = None
 
 def afficher_menu(noms, index):
     if not noms:
-        ecran.text('No device', 'CENTER')
+        ecran.text('Aucun appareil', 'CENTER')
     else:
         # Sans le préfixe commun : sur 240 px, "> STeaMi-XXXX" serait coupé
         noms = [n[len('STeaMi-') :] if n.startswith('STeaMi-') else n for n in noms]
@@ -86,15 +86,15 @@ async def tache_boutons():
         if menu:
             if scan_actif:
                 if not appareils:
-                    print('No devices found.')
+                    print('Aucun appareil trouvé.')
                 else:
                     scan_actif = False
                     cible = appareils[choix]
-                    print(f'Connecting to {cible.name()} @ {cible.device.addr_hex()}')
+                    print(f'Connexion à {cible.name()} @ {cible.device.addr_hex()}')
                     asyncio.create_task(connecter(cible.device, cible.name()))
             else:
                 if connexion_active:
-                    print('Disconnecting...')
+                    print('Déconnexion...')
                     await connexion_active.disconnect()
                     connexion_active = None
                 scan_actif = True
@@ -108,7 +108,7 @@ async def connecter(appareil, nom):
         connexion = await appareil.connect(timeout_ms=5000)
         connexion_active = connexion
     except asyncio.TimeoutError:
-        print('Connection timeout')
+        print('Délai de connexion écoulé')
         scan_actif = True
         return
 
@@ -120,7 +120,7 @@ async def connecter(appareil, nom):
             await car_nom.write(nom_carte.encode())
             print('Nom envoyé :', nom_carte)
         except Exception as e:
-            print('Service discovery failed:', e)
+            print('Échec de la découverte du service :', e)
             scan_actif = True
             return
 
@@ -134,11 +134,11 @@ async def connecter(appareil, nom):
                 ecran.text(f'{mm} mm', 'CENTER')
                 ecran.show()
             except Exception as e:
-                print('Read error:', e)
+                print('Erreur de lecture :', e)
                 break
             await asyncio.sleep(1)
 
-        print('Disconnected')
+        print('Déconnecté')
         connexion_active = None
         scan_actif = True
 
@@ -148,7 +148,7 @@ async def tache_scan():
     global appareils, choix
     while True:
         if scan_actif:
-            print('--- Scanning ---')
+            print('--- Scan en cours ---')
             trouves = []
             async with aioble.scan(
                 1000, interval_us=30000, window_us=30000, active=True
@@ -157,7 +157,7 @@ async def tache_scan():
                     nom = resultat.name()
                     if nom and nom.startswith('STeaMi'):
                         if resultat.device not in [t.device for t in trouves]:
-                            print(f'Found: {nom}')
+                            print(f'Trouvé : {nom}')
                             trouves.append(resultat)
             # Le choix est recadré quand la liste rétrécit
             appareils = trouves

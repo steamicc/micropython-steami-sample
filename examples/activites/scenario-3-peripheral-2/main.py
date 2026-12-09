@@ -34,11 +34,11 @@ Ce périphérique, STeaMi-P2 : il lit la distance, l'annonce 500 ms à destinati
 avec un nouveau numéro de séquence, puis écoute les relais 1 s pour recevoir les messages
 qui lui sont destinés. Il allume sa LED rouge quand la distance reçue de STeaMi-P1 est sous
 300 mm, et l'éteint sinon, y compris pour -1 (rien à portée, donc loin). L'écran montre
-« Peripheral node » et son nom ; la console série (`mpremote`) suit les envois et les
+« Périphérique » et son nom ; la console série (`mpremote`) suit les envois et les
 réceptions. Exemple :
-  Peripheral STeaMi-P2 active, sends to STeaMi-P3
-  STeaMi-P2 sent 812 mm to STeaMi-P3 (seq 43)
-  STeaMi-P2 received 250 mm from STeaMi-P1 via STeaMi-R1 (1 hops)
+  Périphérique STeaMi-P2 actif, envoie à STeaMi-P3
+  STeaMi-P2 a envoyé 812 mm à STeaMi-P3 (séq. 43)
+  STeaMi-P2 a reçu 250 mm de STeaMi-P1 via STeaMi-R1 (1 sauts)
 
 Matériel : capteur de distance VL53L1X, LED, radio BLE et écran de la carte.
 

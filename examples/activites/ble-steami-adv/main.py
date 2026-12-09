@@ -38,7 +38,7 @@ ble = bluetooth.BLE()
 ble.active(True)
 suffixe = ''.join(f'{b:02X}' for b in ble.config('mac')[1][-2:])
 nom_carte = f'STeaMi-{suffixe}'
-print('Device name:', nom_carte)
+print('Nom de la carte :', nom_carte)
 
 # Durées du cycle radio
 DUREE_ECOUTE_MS = 200
@@ -77,11 +77,11 @@ def centrer_x(gabarit):
 
 async def tache_ble():
     while True:
-        print('BLE Task: Starting scan...')
+        print('Tâche BLE : début du scan...')
         async with aioble.scan(
             DUREE_ECOUTE_MS, interval_us=30000, window_us=30000, active=True
         ) as scanner:
-            print('BLE Task: Scanning...')
+            print('Tâche BLE : scan en cours...')
             async for resultat in scanner:
                 nom = resultat.name()
                 if nom and nom.startswith('STeaMi') and nom != nom_carte:
@@ -89,11 +89,11 @@ async def tache_ble():
                     if donnee and len(donnee) == 2:
                         (mm,) = struct.unpack('<h', donnee)
                         cartes[nom] = (mm, ticks_ms())
-                        print(f'Received from {nom}: {mm} mm')
+                        print(f'Reçu de {nom} : {mm} mm')
 
         await asyncio.sleep_ms(DUREE_ECOUTE_MS + 50)
 
-        print('BLE Task: Advertising...')
+        print('Tâche BLE : annonce en cours...')
         trame = trame_annonce(nom_carte, struct.pack('<h', int(distance_locale)))
         try:
             await aioble.advertise(
@@ -103,7 +103,7 @@ async def tache_ble():
                 timeout_ms=DUREE_ANNONCE_MS,
             )
         except asyncio.TimeoutError:
-            print('Advertisement timeout (non-connectable).')
+            print('Annonce expirée (non connectable).')
 
         await asyncio.sleep_ms(200)
 
@@ -121,7 +121,7 @@ async def tache_affichage():
 
         # Nom de la carte et distance locale
         ecran.text(nom_carte, 'N')
-        ecran.text(f'Me: {distance_locale}', (centrer_x('Me: XXX'), ecran.u(34)))
+        ecran.text(f'Moi : {distance_locale}', (centrer_x('Moi : XXX'), ecran.u(34)))
 
         # Les cartes entendues le plus récemment
         recentes = sorted(cartes.items(), key=lambda c: c[1][1], reverse=True)[:4]

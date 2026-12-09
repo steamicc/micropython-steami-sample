@@ -12,7 +12,7 @@ Boutons :
 Les joueurs jouent à tour de rôle, la Croix commence.
 
 Mêmes règles que `main.py` : MENU sur une colonne pleine ne pose rien et laisse la main au
-même joueur ; un plateau plein sans vainqueur finit la partie sur « Draw! » ; un appui compte
+même joueur ; un plateau plein sans vainqueur finit la partie sur « Égalité ! » ; un appui compte
 une fois, même si le bouton reste enfoncé.
 
 Il diffère de `main.py`, car les blocs ne lisent ni n'écrivent un élément de liste à un
@@ -64,7 +64,7 @@ def ecran_menu():
     """Écran d'accueil : attend un appui sur MENU (un appui fait avant ne compte pas)."""
     ecran.clear()
     ecran.text('Puissance 4', at='CENTER')
-    ecran.subtitle('MENU to start')
+    ecran.subtitle('MENU : jouer')
     ecran.show()
     while boutons.wait_for_press() != 'MENU':
         pass
@@ -261,12 +261,12 @@ def ecran_fin(gagnant):
     """Écran de fin : attend un appui sur MENU pour relancer."""
     ecran.clear()
     if gagnant == CROIX:
-        ecran.text('Cross Wins!', at='CENTER')
+        ecran.text('Croix gagne !', at='CENTER')
     elif gagnant == ROND:
-        ecran.text('Circle Wins!', at='CENTER')
+        ecran.text('Rond gagne !', at='CENTER')
     else:
-        ecran.text('Draw!', at='CENTER')
-    ecran.subtitle('MENU to', 'restart')
+        ecran.text('Égalité !', at='CENTER')
+    ecran.subtitle('MENU pour', 'rejouer')
     ecran.show()
     while boutons.wait_for_press() != 'MENU':
         pass

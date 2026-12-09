@@ -43,7 +43,7 @@ ble = bluetooth.BLE()
 ble.active(True)
 
 NOM_CARTE = 'STeaMi-A'
-print('Device name:', NOM_CARTE)
+print('Nom de la carte :', NOM_CARTE)
 
 DUREE_SCAN_MS = 500
 
@@ -73,11 +73,11 @@ def centrer_x(gabarit):
 async def tache_ble():
     global presence
     while True:
-        print('BLE Task: Starting scan...')
+        print('Tâche BLE : début du scan...')
         async with aioble.scan(
             DUREE_SCAN_MS, interval_us=30000, window_us=30000, active=True
         ) as scanner:
-            print('BLE Task: Scanning...')
+            print('Tâche BLE : scan en cours...')
             async for resultat in scanner:
                 nom = resultat.name()
                 if nom and nom.startswith('STeaMi') and nom != NOM_CARTE:
@@ -85,20 +85,20 @@ async def tache_ble():
                     if donnee and len(donnee) == 2:
                         (distance,) = struct.unpack('h', donnee)
                         cartes[nom] = (distance, ticks_ms())
-                        print(f'Received from {nom}: {distance} mm')
+                        print(f'Reçu de {nom} : {distance} mm')
                     if donnee and len(donnee) == 1 and nom.startswith('STeaMi-R'):
                         presence = donnee
-                        print(f'Received presence from {nom}: {presence}')
+                        print(f'Présence reçue de {nom} : {presence}')
 
         await asyncio.sleep_ms(DUREE_SCAN_MS + 50)
 
         if presence is not None:
             if presence == b'\x01':
                 leds.on(Led.GREEN)
-                print('Presence detected!')
+                print('Présence détectée !')
             else:
                 leds.on(Led.RED)
-                print('No presence detected.')
+                print('Aucune présence détectée.')
             await asyncio.sleep_ms(200)
             leds.off()
             presence = None

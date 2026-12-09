@@ -1,15 +1,15 @@
 """Chasse au trésor « chaud / froid » en BLE.
 
-Deux cartes font tourner le même programme. HAUT/BAS (UP/DOWN) choisit TREASURE (le
-trésor, une balise) ou SEEKER (le chercheur), RIGHT valide (SEEKER est choisi
+Deux cartes font tourner le même programme. HAUT/BAS (UP/DOWN) choisit TRÉSOR (le
+trésor, une balise) ou CHERCHEUR (le chercheur), RIGHT valide (CHERCHEUR est choisi
 automatiquement au bout de 10 s) ; LEFT revient au choix à tout moment.
 
 Le chercheur écoute la balise « Beacon_M1 » du trésor, traduit son RSSI en zone de
 proximité, l'affiche (jauge, visage) et bipe de plus en plus vite :
-  COLD    (  0 à 25 ) visage triste    1 bip lent toutes les 3 s    (440 Hz)
-  WARM    ( 25 à 50 ) visage endormi   1 bip toutes les 1,2 s       (660 Hz)
-  HOT     ( 50 à 75 ) visage content   2 bips toutes les 500 ms     (880 Hz)
-  BURNING ( 75 à 100] visage amoureux  3 bips rapides toutes les 150 ms (1200 Hz)
+  FROID   (  0 à 25 ) visage triste    1 bip lent toutes les 3 s    (440 Hz)
+  TIÈDE   ( 25 à 50 ) visage endormi   1 bip toutes les 1,2 s       (660 Hz)
+  CHAUD   ( 50 à 75 ) visage content   2 bips toutes les 500 ms     (880 Hz)
+  BRÛLANT ( 75 à 100] visage amoureux  3 bips rapides toutes les 150 ms (1200 Hz)
 Tant que le trésor n'est pas trouvé, le chercheur montre un visage surpris et bipe
 brièvement chaque seconde.
 
@@ -102,19 +102,19 @@ ZONE_HOT = 75
 ZONE_HYSTERESIS = 8
 
 ZONES = [
-    ('COLD', BLUE, 'sad'),
-    ('WARM', YELLOW, 'sleeping'),
-    ('HOT', RED, 'happy'),
-    ('BURNING!', RED, 'love'),
+    ('FROID', BLUE, 'sad'),
+    ('TIÈDE', YELLOW, 'sleeping'),
+    ('CHAUD', RED, 'happy'),
+    ('BRÛLANT !', RED, 'love'),
 ]
 
 # Bips par zone : (fréquence Hz, durée d'un bip ms, nombre de bips, écart entre bips ms).
 # Les rythmes différents rendent les zones reconnaissables les yeux fermés.
 BIPS = [
-    (440, 80, 1, 0),  # COLD : un bip grave et lent
-    (660, 100, 1, 0),  # WARM : un bip moyen
-    (880, 70, 2, 80),  # HOT : da-dum  da-dum
-    (1200, 55, 3, 50),  # BURNING : rafale de trois bips rapides
+    (440, 80, 1, 0),  # FROID : un bip grave et lent
+    (660, 100, 1, 0),  # TIÈDE : un bip moyen
+    (880, 70, 2, 80),  # CHAUD : da-dum  da-dum
+    (1200, 55, 3, 50),  # BRÛLANT : rafale de trois bips rapides
 ]
 
 # Attente APRÈS chaque groupe de bips avant le suivant (ms).
@@ -126,7 +126,7 @@ INTERVALLES_ZONE = (3000, 1200, 500, 150)
 rssi_courant = float(RSSI_MIN)  # RSSI lissé par l'EMA
 derniere_balise = 0
 balise_vue = False
-zone_courante = 0  # 0 = COLD, 1 = WARM, 2 = HOT, 3 = BURNING
+zone_courante = 0  # 0 = FROID, 1 = TIÈDE, 2 = CHAUD, 3 = BRÛLANT
 sortie_demandee = False
 
 
@@ -217,26 +217,26 @@ async def dormir_interruptible(ms):
 # === CHOIX DU MODE ===========================================================
 # =============================================================================
 
-MODES = ['TREASURE', 'SEEKER']
+MODES = ['TRÉSOR', 'CHERCHEUR']
 
 
 def dessiner_choix(choix, reste):
     ecran.clear()
-    ecran.title('SELECT MODE')
+    ecran.title('CHOIX MODE')
     ecran.menu(MODES, selected=choix)
-    ecran.subtitle('U/D:select', 'RIGHT:OK', f'{reste}s')
+    ecran.subtitle('H/B:choix', 'D:OK', f'{reste}s')
     ecran.show()
 
 
 async def choisir_mode():
     """Choix du mode au D-PAD, validé automatiquement au bout de 10 s.
 
-    Vrai pour TREASURE.
+    Vrai pour TRÉSOR.
     """
     global sortie_demandee
     sortie_demandee = False
 
-    choix = 1  # SEEKER par défaut
+    choix = 1  # CHERCHEUR par défaut
     precedent = None
     reste = CHOIX_MODE_S
 
@@ -293,7 +293,7 @@ async def tache_sortie():
 async def tache_ble_tresor():
     """Annonce la balise du trésor jusqu'à la sortie."""
     trame = construire_trame(NOM_BALISE)
-    print(f'Treasure mode: advertising as {NOM_BALISE}')
+    print(f'Mode trésor : annonce sous le nom {NOM_BALISE}')
     while not sortie_demandee:
         try:
             await aioble.advertise(
@@ -310,18 +310,18 @@ async def tache_affichage_tresor():
     """Montre le mode trésor à l'écran jusqu'à la sortie."""
     while not sortie_demandee:
         ecran.clear()
-        ecran.title('TREASURE')
+        ecran.title('TRÉSOR')
         ecran.face('love', compact=True)
-        ecran.subtitle('Find me!', NOM_BALISE, 'LEFT: menu')
+        ecran.subtitle('À trouver !', NOM_BALISE, 'GAUCHE : menu')
         ecran.show()
         await dormir_interruptible(2000)
 
 
 async def lancer_tresor():
     ecran.clear()
-    ecran.title('TREASURE')
+    ecran.title('TRÉSOR')
     ecran.face('love', compact=True)
-    ecran.subtitle('Starting...')
+    ecran.subtitle('Démarrage...')
     ecran.show()
     await asyncio.sleep_ms(800)
     await asyncio.gather(tache_ble_tresor(), tache_affichage_tresor(), tache_sortie())
@@ -370,7 +370,7 @@ async def tache_ble_chercheur():
             premiere_mesure = True
             rssi_courant = float(RSSI_MIN)
             zone_courante = 0
-            print('Signal lost')
+            print('Signal perdu')
 
 
 async def tache_affichage_chercheur():
@@ -385,9 +385,9 @@ async def tache_affichage_chercheur():
             ecran.face(visage, compact=True)
             ecran.subtitle(f'{int(rssi_courant)} dBm', f'{proximite}%')
         else:
-            ecran.title('SEARCHING...')
+            ecran.title('RECHERCHE...')
             ecran.face('surprised', compact=True)
-            ecran.subtitle('Looking for', NOM_BALISE)
+            ecran.subtitle('Écoute de', NOM_BALISE)
         ecran.show()
         await asyncio.sleep_ms(PERIODE_ECRAN_MS)
 
@@ -399,9 +399,9 @@ async def lancer_chercheur():
     zone_courante = 0
 
     ecran.clear()
-    ecran.title('SEEKER')
+    ecran.title('CHERCHEUR')
     ecran.face('surprised', compact=True)
-    ecran.subtitle('Starting...', 'LEFT: menu')
+    ecran.subtitle('Démarrage...', 'GAUCHE : menu')
     ecran.show()
     await asyncio.sleep_ms(800)
     await asyncio.gather(

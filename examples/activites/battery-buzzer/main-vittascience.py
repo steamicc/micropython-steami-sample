@@ -68,10 +68,10 @@ def mesurer_moyenne(f, d):
 
 
 if not steami_battery.begin():
-    print('No battery gauge: ' + str(steami_battery.error()))
+    print('Pas de jauge : ' + str(steami_battery.error()))
     steami_screen.clear()
-    steami_screen.title('BATTERY')
-    steami_screen.subtitle('No battery gauge', steami_battery.error())
+    steami_screen.title('BATTERIE')
+    steami_screen.subtitle('Pas de jauge', steami_battery.error())
     steami_screen.show()
     while True:
         utime.sleep(1)
@@ -89,7 +89,7 @@ for f in [200, 500, 1000, 2000, 4000]:
     for d in [200, 500, 1000]:
         courant = mesurer_moyenne(f, d)
         print(
-            'Freq: '
+            'Fréq : '
             + str(f)
             + ' Hz | Duree: '
             + str(d)
@@ -101,7 +101,7 @@ for f in [200, 500, 1000, 2000, 4000]:
         )
         steami_screen.clear()
         steami_screen.subtitle(
-            'Freq : ' + str(f) + 'Hz',
+            'Fréq : ' + str(f) + 'Hz',
             'Duree: ' + str(d) + 'ms',
             'Conso: ' + str(round(courant, 1)) + 'mA',
             'Diff : ' + str(round(courant - temoin, 1)) + 'mA',

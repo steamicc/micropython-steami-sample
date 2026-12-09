@@ -3,7 +3,7 @@
 from pins import afficher_menu, attendre_bouton, boucler, leds
 from steami import Led
 
-ELEMENTS = ['RED', 'BLUE', 'GREEN', 'EXIT']
+ELEMENTS = ['ROUGE', 'BLEU', 'VERT', 'QUITTER']
 COULEURS = (Led.RED, Led.BLUE, Led.GREEN)
 
 
@@ -22,7 +22,7 @@ async def menu_led():
         elif bouton == 'B':
             index += 1
         elif bouton == 'MENU':
-            if ELEMENTS[index] == 'EXIT':
+            if ELEMENTS[index] == 'QUITTER':
                 break
             leds.toggle(COULEURS[index])
 

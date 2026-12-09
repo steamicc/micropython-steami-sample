@@ -91,10 +91,10 @@ ecran.begin()
 
 micro = Microphone()
 if not micro.begin():
-    print('No microphone:', micro.error())
+    print('Pas de microphone :', micro.error())
     ecran.clear()
-    ecran.title('TUNER')
-    ecran.subtitle('No microphone', micro.error())
+    ecran.title('ACCORDEUR')
+    ecran.subtitle('Pas de micro', micro.error())
     ecran.show()
     while True:
         sleep_ms(1000)
@@ -113,7 +113,7 @@ def note_de(hz):
 def dessiner(hz, nom, cents):
     """La note (nom, cents) ou « -- » quand nom est None."""
     ecran.clear()
-    ecran.title('TUNER')
+    ecran.title('ACCORDEUR')
     if nom is not None:
         couleur = GREEN if abs(cents) <= JUSTE_CENTS else YELLOW
         ecran.value(nom, color=couleur)
@@ -121,11 +121,11 @@ def dessiner(hz, nom, cents):
         print('{:.1f} Hz  {} {:+d} cents'.format(hz, nom, cents))
     else:
         ecran.value('--', color=GRAY)
-        ecran.subtitle('Play a note')
+        ecran.subtitle('Jouer une note')
     ecran.show()
 
 
-print('Make a sound: whistle, sing or play a note.')
+print('Faire un son : siffler, chanter ou jouer une note.')
 precedente = None  # la note de la mesure d'avant, None si elle n'en donnait pas
 while True:
     hz = micro.frequency(MIN_DB)

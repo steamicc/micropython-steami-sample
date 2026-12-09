@@ -18,7 +18,7 @@ Une case fait 12 pixels sur 128 px (V1a, V1b) et 22 sur l'écran rond de 240 px 
 traits font `ecran.k` pixels (1 ou 2).
 
 Comme le croquis Arduino de même nom : MENU sur une colonne pleine ne pose rien et laisse
-la main au même joueur ; un plateau plein sans vainqueur finit la partie sur « Draw! » ;
+la main au même joueur ; un plateau plein sans vainqueur finit la partie sur « Égalité ! » ;
 un appui compte une fois, même si le bouton reste enfoncé.
 
 Lancer : `mpremote mount . run main.py`, puis appuyer sur MENU.
@@ -190,13 +190,13 @@ def partie():
 def ecran_fin(gagnant):
     ecran.clear()
     if gagnant == CROIX:
-        ecran.text('Cross Wins!', 'CENTER', WHITE)
+        ecran.text('Croix gagne !', 'CENTER', WHITE)
     elif gagnant == ROND:
-        ecran.text('Circle Wins!', 'CENTER', WHITE)
+        ecran.text('Rond gagne !', 'CENTER', WHITE)
     else:
-        ecran.text('Draw!', 'CENTER', WHITE)
+        ecran.text('Égalité !', 'CENTER', WHITE)
     # 15 caractères ne tiennent pas sur une ligne de l'écran rond de 240 px
-    ecran.subtitle('MENU to', 'restart', color=LIGHT)
+    ecran.subtitle('MENU pour', 'rejouer', color=LIGHT)
     ecran.show()
     attendre_menu()
 
@@ -204,7 +204,7 @@ def ecran_fin(gagnant):
 def ecran_menu():
     ecran.clear()
     ecran.text('Puissance 4', 'CENTER', WHITE)
-    ecran.subtitle('MENU to start', color=LIGHT)
+    ecran.subtitle('MENU : jouer', color=LIGHT)
     ecran.show()
     attendre_menu()
 

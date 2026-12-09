@@ -34,10 +34,10 @@ ecran = Screen()
 ecran.begin()  # en premier : l'image prend beaucoup de mémoire
 batterie = Battery()
 if not batterie.begin():
-    print('No battery gauge:', batterie.error())
+    print('Pas de jauge :', batterie.error())
     ecran.clear()
-    ecran.title('BATTERY')
-    ecran.subtitle('No battery gauge', batterie.error())
+    ecran.title('BATTERIE')
+    ecran.subtitle('Pas de jauge', batterie.error())
     ecran.show()
     while True:
         sleep(1)
@@ -95,7 +95,7 @@ try:
         for d in DUREES:
             courant = mesurer_moyenne(f, d)
             print(
-                f'Freq: {f} Hz | Duree: {d} ms | Conso: {courant:.2f} mA'
+                f'Fréq : {f} Hz | Duree: {d} ms | Conso: {courant:.2f} mA'
                 f' | Diff: {courant - temoin:.2f} mA'
             )
 
@@ -103,7 +103,7 @@ try:
             show_lines(
                 ecran,
                 [
-                    f'Freq : {f}Hz',
+                    f'Fréq : {f}Hz',
                     f'Duree: {d}ms',
                     f'Conso: {courant:.1f}mA',
                     f'Diff : {courant - temoin:.1f}mA',

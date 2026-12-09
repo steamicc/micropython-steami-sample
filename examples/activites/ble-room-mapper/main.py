@@ -2,7 +2,7 @@
 
 Une carte scanner et 2 ou 3 cartes balises, toutes avec le même programme. UP/DOWN
 parcourt le menu, RIGHT valide.
-  - BEACON : choisir Beacon_M1, M2 ou M3, puis la carte l'annonce ; LEFT revient au menu.
+  - BALISE : choisir Beacon_M1, M2 ou M3, puis la carte l'annonce ; LEFT revient au menu.
     Placer les balises en triangle autour de la salle.
   - SCANNER : la carte affiche le RSSI de chaque balise (--- si elle n'est plus entendue
     depuis 3 s). On se déplace dans la salle, RIGHT enregistre un point, LEFT arrête. Les
@@ -20,7 +20,7 @@ Matériel : 3 ou 4 cartes STeaMi (2 ou 3 balises et 1 scanner), radio BLE, D-PAD
 mémoire flash du DAPLink sur la carte scanner.
 
 Entrer dans le mode SCANNER efface le fichier précédent. Quand la flash contient déjà un
-fichier, le programme demande avant de l'effacer (KEEP FILE ou ERASE IT) : copier
+fichier, le programme demande avant de l'effacer (CONSERVER ou EFFACER) : copier
 RSSI_MAP.CSV depuis la clé USB de la carte avant de commencer un nouveau relevé.
 
 Les balises annoncent le nom seul, en annonce non connectable : la même trame qu'en
@@ -126,7 +126,7 @@ def choisir(titre, elements):
         ecran.clear()
         ecran.title(titre)
         ecran.menu(elements, selected=choix)
-        ecran.subtitle('UP/DOWN: nav', 'RIGHT: OK')
+        ecran.subtitle('HAUT/BAS : choix', 'DROITE : OK')
         ecran.show()
 
         sleep_ms(150)
@@ -149,7 +149,7 @@ def choisir(titre, elements):
 async def tache_ble_balise(nom_balise):
     """Annonce Beacon_Mx jusqu'à l'arrêt."""
     trame = construire_trame(nom_balise)
-    print(f'Beacon mode: advertising as {nom_balise}')
+    print(f'Mode balise : annonce sous le nom {nom_balise}')
     while not arret:
         try:
             await aioble.advertise(
@@ -166,8 +166,8 @@ async def tache_affichage_balise(nom_balise):
     """Montre l'état de la balise à l'écran jusqu'à l'arrêt."""
     while not arret:
         ecran.clear()
-        ecran.title('BEACON')
-        ecran.subtitle(nom_balise, 'Broadcasting', 'LEFT: menu')
+        ecran.title('BALISE')
+        ecran.subtitle(nom_balise, 'En émission', 'GAUCHE : menu')
         ecran.show()
         await asyncio.sleep_ms(1000)
 
@@ -227,7 +227,7 @@ async def tache_affichage_scanner():
 
                 ecran.clear()
                 ecran.title(f'Point {numero_point} OK')
-                ecran.subtitle(f'{len(mesures)} beacons', 'RIGHT: next', 'LEFT: stop')
+                ecran.subtitle(f'{len(mesures)} balises', 'DROITE : suite', 'GAUCHE : arrêt')
                 ecran.show()
                 await asyncio.sleep_ms(800)
 
@@ -238,7 +238,7 @@ async def tache_affichage_scanner():
 
         else:
             ecran.clear()
-            ecran.title('ROOM MAPPER')
+            ecran.title('RELEVÉ RSSI')
 
             mesures = rssi_recents()
             y = ecran.u(40)
@@ -250,7 +250,7 @@ async def tache_affichage_scanner():
                 ecran.text(libelle, (x, y), LIGHT)
                 y += hauteur_ligne
 
-            ecran.subtitle(f'#{numero_point}', 'R:rec L:stop')
+            ecran.subtitle(f'#{numero_point}', 'D:noter G:fin')
             ecran.show()
 
         await asyncio.sleep_ms(200)
@@ -283,13 +283,13 @@ while True:
     arret = False
 
     # Menu du mode
-    if choisir('SELECT MODE', ['SCANNER', 'BEACON']) == 1:
+    if choisir('CHOIX MODE', ['SCANNER', 'BALISE']) == 1:
         # Mode balise : choix de l'identifiant
-        nom_balise = NOMS_BALISES[choisir('PICK BEACON', NOMS_BALISES)]
+        nom_balise = NOMS_BALISES[choisir('CHOIX BALISE', NOMS_BALISES)]
 
         ecran.clear()
-        ecran.title('BEACON')
-        ecran.subtitle(nom_balise, 'Starting...')
+        ecran.title('BALISE')
+        ecran.subtitle(nom_balise, 'Démarrage...')
         ecran.show()
         sleep_ms(500)
 
@@ -297,22 +297,22 @@ while True:
 
         # Retour au menu après LEFT
         ecran.clear()
-        ecran.title('STOPPED')
-        ecran.subtitle('Back to menu')
+        ecran.title('ARRÊTÉ')
+        ecran.subtitle('Retour au menu')
         ecran.show()
         sleep_ms(1000)
 
     else:
         # Mode scanner : l'entrée efface le relevé précédent, après confirmation
-        if flash_non_vide() and choisir('FLASH NOT EMPTY', ['KEEP FILE', 'ERASE IT']) == 0:
+        if flash_non_vide() and choisir('FLASH NON VIDE', ['CONSERVER', 'EFFACER']) == 0:
             continue
         fichier.set_name('RSSI_MAP', 'CSV')
         fichier.clear()
         fichier.write_line('point_id,beacon_name,rssi')
 
         ecran.clear()
-        ecran.title('ROOM MAPPER')
-        ecran.subtitle('RIGHT: record', 'LEFT: stop')
+        ecran.title('RELEVÉ RSSI')
+        ecran.subtitle('DROITE : noter', 'GAUCHE : arrêt')
         ecran.show()
         sleep_ms(500)
 
@@ -320,8 +320,8 @@ while True:
 
         # Résumé, puis retour au menu
         ecran.clear()
-        ecran.title('SAVED!')
-        ecran.subtitle(f'{numero_point} points', 'RSSI_MAP.CSV', 'RIGHT: menu')
+        ecran.title('ENREGISTRÉ !')
+        ecran.subtitle(f'{numero_point} points', 'RSSI_MAP.CSV', 'DROITE : menu')
         ecran.show()
 
         while not boutons.is_pressed('RIGHT'):

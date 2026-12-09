@@ -121,7 +121,7 @@ def appui(nom):
 def ecran_menu():
     ecran.clear()
     ecran.text('Dino Steam', 'CENTER', WHITE)
-    ecran.subtitle('Menu to start', 'A/B to jump', color=DARK)
+    ecran.subtitle('MENU : jouer', 'A/B : sauter', color=DARK)
     ecran.show()
     attendre_menu()
 
@@ -190,10 +190,10 @@ def partie():
 
 def ecran_fin(points):
     ecran.clear()
-    ecran.text('GAME OVER!', 'N', WHITE)
-    ecran.text('Score: {}'.format(points), 'CENTER', WHITE)
+    ecran.text('PERDU !', 'N', WHITE)
+    ecran.text('Score : {}'.format(points), 'CENTER', WHITE)
     # 15 caractères ne tiennent pas sur une ligne de l'écran rond de 240 px
-    ecran.subtitle('Menu to', 'restart', color=DARK)
+    ecran.subtitle('MENU pour', 'rejouer', color=DARK)
     ecran.show()
     attendre_menu()
 
