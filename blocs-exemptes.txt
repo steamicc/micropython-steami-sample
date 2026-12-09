@@ -41,13 +41,6 @@ activites/ble-steami-talk-central  # BLE : aucun bloc Bluetooth
 activites/ble-steami-talk-peripheral  # BLE : aucun bloc Bluetooth
 activites/ble-thermometer-scanner  # BLE : aucun bloc Bluetooth
 activites/ble-trilateration  # BLE : aucun bloc Bluetooth
-activites/scenario-1-peripheral-1  # BLE : aucun bloc Bluetooth
-activites/scenario-1-peripheral-2  # BLE : aucun bloc Bluetooth
-activites/scenario-1-relay  # BLE : aucun bloc Bluetooth
-activites/scenario-2-peripheral-1  # BLE : aucun bloc Bluetooth
-activites/scenario-2-peripheral-2  # BLE : aucun bloc Bluetooth
-activites/scenario-2-relay-1  # BLE : aucun bloc Bluetooth
-activites/scenario-2-relay-2  # BLE : aucun bloc Bluetooth
 ble/reference-xiaomi  # BLE : aucun bloc Bluetooth
 communication/ble-temperature  # BLE : aucun bloc Bluetooth
 
