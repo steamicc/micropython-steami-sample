@@ -66,6 +66,8 @@ from steami_screen import DARK, GRAY, LIGHT, WHITE
 # begin() en premier : l'image de l'écran demande un gros bloc de RAM.
 ecran = Screen()
 ecran.begin()
+# Écran rond de 128 px (V1a, V1b) : des textes plus courts, pour tenir dans le cercle.
+PETIT_ECRAN = ecran.width < 240
 
 import aioble  # noqa: E402
 
@@ -185,7 +187,10 @@ def choisir(titre, elements):
         ecran.clear()
         ecran.title(titre)
         ecran.menu(elements, selected=choix)
-        ecran.subtitle('HAUT/BAS : choix', 'DROITE : OK')
+        if PETIT_ECRAN:
+            ecran.subtitle('H/B : choix', 'D : OK')
+        else:
+            ecran.subtitle('HAUT/BAS : choix', 'DROITE : OK')
         ecran.show()
 
         sleep_ms(150)
