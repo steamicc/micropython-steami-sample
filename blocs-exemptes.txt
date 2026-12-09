@@ -40,7 +40,6 @@ activites/ble-steami-talk-peripheral  # BLE : connexion GATT, les blocs Radio an
 activites/ble-thermometer-scanner  # BLE : décodage de trames Xiaomi (donnée de service), sans bloc
 activites/ble-trilateration  # BLE : calcul de position trop long pour une variante en blocs
 ble/reference-xiaomi  # BLE : décodage de trames Xiaomi (donnée de service), sans bloc
-communication/ble-temperature  # BLE : serveur GATT Environmental Sensing, sans bloc
 
 # Bytes and buffers
 microphone/echantillons  # octets/struct
@@ -62,7 +61,6 @@ stockage/fichier-disque-usb  # accès bas niveau au composant
 # Configuration zone of the board
 activites/calibration-temperature-reference  # accès bas niveau à la zone de configuration
 stockage/echec-enregistrement  # accès bas niveau à la zone de configuration
-stockage/lire-configuration  # accès bas niveau à la zone de configuration
 stockage/modifier-configuration-v1a  # accès bas niveau à la zone de configuration
 stockage/modifier-configuration-v1b  # accès bas niveau à la zone de configuration
 stockage/modifier-configuration-v1c  # accès bas niveau à la zone de configuration
