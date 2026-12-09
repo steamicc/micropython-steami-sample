@@ -33,7 +33,7 @@ while True:
             utime.sleep_ms(500)
         ecart = somme / 10 - reference
     steami_screen.clear()
-    steami_screen.title('Temperature')
+    steami_screen.title('Température')
     steami_screen.value(round(mesure - ecart, 1), unit='C')
     steami_screen.show()
     utime.sleep(1)

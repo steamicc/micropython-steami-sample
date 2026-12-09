@@ -157,7 +157,7 @@ async def connecter(appareil, nom):
             car_distance = await service.characteristic(UUID_DISTANCE)
             car_nom = await service.characteristic(UUID_NOM)
             await car_nom.write(nom_carte.encode())
-            print('Nom envoye :', nom_carte)
+            print('Nom envoyé :', nom_carte)
         except Exception:
             print('Échec de la découverte du service')
             scan_actif = True
@@ -165,7 +165,7 @@ async def connecter(appareil, nom):
 
         while connexion.is_connected() and not scan_actif:
             try:
-                lancer_serie('Connecte', 1)
+                lancer_serie('Connecté', 1)
                 brut = await car_distance.read()
                 (mm,) = struct.unpack('<h', brut)
                 print('Distance:', mm)

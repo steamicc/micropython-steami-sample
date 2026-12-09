@@ -59,7 +59,7 @@ else:
     nom, capteur = 'wsen_hids', Steami.wsen_hids()
 if capteur is None:
     print('Pas de capteur de température : le', nom, 'ne répond pas.')
-    afficher(['Pas de capteur', 'de temperature'])
+    afficher(['Pas de capteur', 'de température'])
     while True:
         sleep_ms(1000)
 
@@ -82,7 +82,7 @@ else:
         )
     )
     print("Ce programme ne l'applique pas : il mesure le capteur seul.")
-    afficher(['Calibration', 'enregistree', 'non appliquee'])
+    afficher(['Calibration', 'enregistrée', 'non appliquée'])
     sleep_ms(2000)
 print("La carte chauffe : son capteur mesure la carte, plus chaude que l'air.")
 
@@ -114,13 +114,13 @@ while True:
             afficher(['Mesure', 'impossible'])
         elif not points:
             print('Mesure : {:.2f} °C'.format(moyenne))
-            afficher(['Carte (C)', number(moyenne, 1), 'MENU : reference'])
+            afficher(['Carte (C)', number(moyenne, 1), 'MENU : référence'])
         else:
             print('Mesure : {:.2f} °C, corrigée : {:.2f} °C'.format(moyenne, corriger(moyenne)))
             afficher(
                 [
                     'Carte ' + number(moyenne, 1),
-                    'Corrige (C)',
+                    'Corrigé (C)',
                     number(corriger(moyenne), 1),
                     'MENU : point',
                 ]
@@ -132,7 +132,7 @@ while True:
             continue
         if len(points) == 2:
             points = []
-        reference = ask_value(ecran, boutons, 'Thermometre', round(moyenne, 1), PAS_C, 'C', 1)
+        reference = ask_value(ecran, boutons, 'Thermomètre', round(moyenne, 1), PAS_C, 'C', 1)
         points.append((moyenne, reference))
         if len(points) == 1:
             ecart = moyenne - reference
@@ -142,7 +142,7 @@ while True:
                     moyenne, reference, ecart
                 )
             )
-            afficher(['Ecart (C)', number(ecart, 2)])
+            afficher(['Écart (C)', number(ecart, 2)])
         else:
             (m1, r1), (m2, r2) = points
             resultat = two_point(m1, r1, m2, r2, ECART_MIN_C)

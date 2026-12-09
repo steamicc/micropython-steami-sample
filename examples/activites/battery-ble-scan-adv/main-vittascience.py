@@ -65,7 +65,7 @@ def afficher_ecart(nom, courant, temoin):
         + str(round(courant, 2))
         + ' mA soit '
         + str(round(courant - temoin, 2))
-        + " mA d'ecart du temoin"
+        + " mA d'écart du témoin"
     )
 
 
@@ -86,7 +86,7 @@ while True:
     ecran.subtitle('Mesure en', 'cours ...')
     ecran.show()
     temoin = mesurer_moyenne(False)
-    print('[Conso TEMOIN] ' + str(round(temoin, 2)) + ' mA')
+    print('[Conso TÉMOIN] ' + str(round(temoin, 2)) + ' mA')
     print('>> SCAN : début')
     radio.listen()
     scan = mesurer_moyenne(True)

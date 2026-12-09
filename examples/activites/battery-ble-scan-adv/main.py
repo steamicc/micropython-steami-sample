@@ -126,7 +126,7 @@ async def tache_annonce():
 
 
 def afficher_ecart(nom, courant, temoin):
-    print(f"{nom}{courant:.2f} mA soit {courant - temoin:.2f} mA d'ecart du temoin")
+    print(f"{nom}{courant:.2f} mA soit {courant - temoin:.2f} mA d'écart du témoin")
 
 
 async def main():
@@ -138,7 +138,7 @@ async def main():
         show_lines(ecran, ['Mesure en', 'cours ...'])
         ecran.show()
         temoin = await mesurer_moyenne()
-        print(f'[Conso TEMOIN] {temoin:.2f} mA')
+        print(f'[Conso TÉMOIN] {temoin:.2f} mA')
 
         # Réception : le scan tourne pendant la mesure
         tache = None

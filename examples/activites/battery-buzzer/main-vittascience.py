@@ -91,7 +91,7 @@ for f in [200, 500, 1000, 2000, 4000]:
         print(
             'Fréq : '
             + str(f)
-            + ' Hz | Duree: '
+            + ' Hz | Durée: '
             + str(d)
             + ' ms | Conso: '
             + str(round(courant, 2))
@@ -102,7 +102,7 @@ for f in [200, 500, 1000, 2000, 4000]:
         steami_screen.clear()
         steami_screen.subtitle(
             'Fréq : ' + str(f) + 'Hz',
-            'Duree: ' + str(d) + 'ms',
+            'Durée: ' + str(d) + 'ms',
             'Conso: ' + str(round(courant, 1)) + 'mA',
             'Diff : ' + str(round(courant - temoin, 1)) + 'mA',
         )
