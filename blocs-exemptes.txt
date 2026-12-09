@@ -35,11 +35,8 @@ activites/battery-ble-mode  # BLE : aucun bloc Bluetooth
 activites/battery-ble-scan-adv  # BLE : aucun bloc Bluetooth
 activites/battery-ble-talk-central  # BLE : aucun bloc Bluetooth
 activites/battery-ble-talk-peripheral  # BLE : aucun bloc Bluetooth
-activites/ble-beacon  # BLE : aucun bloc Bluetooth
 activites/ble-hot-cold  # BLE : aucun bloc Bluetooth
 activites/ble-room-mapper  # BLE : aucun bloc Bluetooth
-activites/ble-rssi-proximity  # BLE : aucun bloc Bluetooth
-activites/ble-steami-adv  # BLE : aucun bloc Bluetooth
 activites/ble-steami-talk-central  # BLE : aucun bloc Bluetooth
 activites/ble-steami-talk-peripheral  # BLE : aucun bloc Bluetooth
 activites/ble-thermometer-scanner  # BLE : aucun bloc Bluetooth
@@ -53,7 +50,6 @@ activites/scenario-2-relay-1  # BLE : aucun bloc Bluetooth
 activites/scenario-2-relay-2  # BLE : aucun bloc Bluetooth
 ble/reference-xiaomi  # BLE : aucun bloc Bluetooth
 communication/ble-temperature  # BLE : aucun bloc Bluetooth
-communication/ble-voisins  # BLE : aucun bloc Bluetooth
 
 # Bytes and buffers
 microphone/echantillons  # octets/struct
