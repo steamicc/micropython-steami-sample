@@ -68,7 +68,6 @@ stockage/modifier-configuration-v1b  # accès bas niveau à la zone de configura
 stockage/modifier-configuration-v1c  # accès bas niveau à la zone de configuration
 
 # Robot KS4034F and servo
-activites/pwm-servo-sweep  # pilote du robot : aucun bloc robot
 activites/robot-ks4034f-complete  # pilote du robot : aucun bloc robot
 activites/robot-ks4034f-control-motors  # pilote du robot : aucun bloc robot
 activites/robot-ks4034f-line-follower  # pilote du robot : aucun bloc robot
