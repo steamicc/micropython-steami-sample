@@ -24,16 +24,17 @@ def dessiner():
     cx, cy = screen.center
     h1 = screen.text_height()  # 8 sur une V1a ou une V1b, 16 sur une V1c
     h2 = screen.text_height(2)  # la hauteur d'une ligne à l'échelle 2
+    ecart = 2  # pixels entre deux lignes : la police 8x8 des V1a et V1b n'en laisse aucun
 
     # Trois lignes centrées : deux à l'échelle 1, une à l'échelle 2
     lignes = [('Lundi', 1), ('Été', 1), ('23°C', 2)]
-    y = cy - (2 * h1 + h2) // 2
+    y = cy - (2 * h1 + h2 + 2 * ecart) // 2
 
     screen.clear()
     for ligne, echelle in lignes:
         largeur = screen.text_width(ligne, echelle)  # 8 pixels par caractère et par échelle
         screen.text(ligne, at=(cx - largeur // 2, y), scale=echelle)
-        y += screen.text_height(echelle)
+        y += screen.text_height(echelle) + ecart
     screen.text('Nord', at='N', color=YELLOW)  # positions cardinales
     screen.text('Sud', at='S', color=GRAY)
     screen.show()

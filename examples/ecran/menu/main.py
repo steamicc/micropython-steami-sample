@@ -1,7 +1,7 @@
 """Écran : le menu.
 
 Affiche le titre « Menu » et une liste de quatre éléments (Température, Humidité, Pression,
-Boussole). Les boutons UP et DOWN du D-PAD déplacent la sélection ; elle fait le tour de la
+Boussole ; « Temp. » sur l'écran de 128 px, où une ligne tient 10 caractères). Les boutons UP et DOWN du D-PAD déplacent la sélection ; elle fait le tour de la
 liste (au-dessus du premier, elle revient au dernier). Boucle sans fin (Ctrl-C pour arrêter).
 
 Matériel : écran et D-PAD de la carte, aucun montage.
@@ -23,7 +23,9 @@ screen.begin()
 boutons = Buttons()
 boutons.begin()
 
-elements = ['Température', 'Humidité', 'Pression', 'Boussole']
+# Une ligne de menu tient le repère et 10 caractères sur l'écran de 128 px : libellé court
+PETIT_ECRAN = screen.width < 240
+elements = ['Temp.' if PETIT_ECRAN else 'Température', 'Humidité', 'Pression', 'Boussole']
 choix = 0
 
 while True:
