@@ -61,6 +61,7 @@ class Rig:
         self.sent = []  # (text of the call, length of the body in bytes)
         self.scrolled = []
         self.texts = []  # texts written at the center of the screen
+        self.events = []  # 'face:<expression>' and 'show', in the order of the calls
         self.groups = []
         self.servo = []  # duty_u16 values written to the servo on P10
         self.pressed = {'A': 0, 'B': 0}
@@ -171,7 +172,7 @@ def fake_steami(rig):
             pass
 
         def face(self, expression, compact=False, color=None):
-            pass
+            rig.events.append(f'face:{expression}')
 
         def text(self, text, at='CENTER', color=None, scale=1):
             rig.texts.append(text)
@@ -201,7 +202,7 @@ def fake_steami(rig):
             pass
 
         def show(self):
-            pass
+            rig.events.append('show')
 
     class Buttons:
         def begin(self):
@@ -605,3 +606,132 @@ def test_the_hash_of_the_booklet():
 
     assert simple_hash('password') == HASH_PASSWORD
     assert simple_hash('NIMPORTE QUOI') == HASH_WRONG
+
+
+INJECTION = "1+1\nsteami_screen.face('skull')\nsteami_screen.show()"
+CH10_CLIENTS = ('ch10-client', 'ch11-malveillante-depart')
+CH10_SERVERS = ('ch10-serveur', 'ch12-serveur-depart')
+
+
+def skull_drawn(rig):
+    """True when the screen was given face('skull') and then show()."""
+    return 'face:skull' in rig.events and 'show' in rig.events[rig.events.index('face:skull') :]
+
+
+@pytest.mark.parametrize('program', PROGRAMS)
+@pytest.mark.parametrize('folder', CH10_CLIENTS)
+def test_ch10_client_asks_the_calculation_and_scrolls_the_result(folder, program):
+    incoming = [named('RESULTAT', 27), named('autre', 'x'), text('texte')]
+    rig = run(KIT / folder / program, incoming)
+    assert set(sent_values(rig)) == {('CALCUL', '3*(2+7)')}
+    # Asked at the start, before any button: the first call of the program sends.
+    assert rig.sent[0][0] == ('CALCUL', '3*(2+7)')
+    assert len(rig.sent) >= 2  # and again at each press of A
+    assert set(rig.scrolled) == {'27'}
+
+
+@pytest.mark.parametrize('program', PROGRAMS)
+@pytest.mark.parametrize('folder', CH10_SERVERS)
+def test_ch10_server_executes_the_expression_and_replies(folder, program):
+    incoming = [
+        named('CALCUL', '3*(2+7)'),
+        named('CALCUL', '5/2'),
+        named('CALCUL', '2+'),
+        named('CALCUL', 'inconnu'),
+        named('CALCUL', '1/0'),
+        named('autre', '1+1'),
+    ]
+    rig = run(KIT / folder / program, incoming)
+    assert set(sent_values(rig)) == {('RESULTAT', 27), ('RESULTAT', 2.5), ('RESULTAT', 'erreur')}
+    assert not rig.scrolled
+
+
+@pytest.mark.parametrize('program', PROGRAMS)
+def test_ch10_server_does_not_answer_without_a_request(program):
+    rig = run(KIT / 'ch10-serveur' / program, [named('autre', '1+1'), text('3*(2+7)')])
+    assert not rig.sent
+
+
+def malicious_calculation(program):
+    """The value of the CALCUL that the malicious board of chapter 11 sends."""
+    rig = run(KIT / 'ch11-malveillante' / program, [])
+    values = sent_values(rig)
+    assert {name for name, _value in values} == {'CALCUL'}
+    assert len({value for _name, value in values}) == 1
+    return values[0][1]
+
+
+@pytest.mark.parametrize('program', PROGRAMS)
+def test_ch11_malicious_board_sends_the_injected_text(program):
+    assert malicious_calculation(program) == INJECTION
+    rig = run(KIT / 'ch11-malveillante' / program, [named('RESULTAT', 2)])
+    assert rig.sent[0][0] == ('CALCUL', INJECTION)  # at the start
+    assert len(rig.sent) >= 2  # and at each press of A
+    assert set(rig.scrolled) == {'2'}
+    assert not skull_drawn(rig)  # the skull appears on the server, not on this board
+
+
+@pytest.mark.parametrize('program', PROGRAMS)
+@pytest.mark.parametrize('folder', CH10_SERVERS)
+def test_ch11_injection_draws_the_skull_on_the_ch10_server(folder, program):
+    injection = malicious_calculation(program)
+    rig = run(KIT / folder / program, [named('CALCUL', injection)])
+    assert skull_drawn(rig)
+    assert set(sent_values(rig)) == {('RESULTAT', 2)}
+
+
+@pytest.mark.parametrize('program', PROGRAMS)
+def test_ch10_server_draws_no_skull_for_a_plain_calculation(program):
+    rig = run(KIT / 'ch10-serveur' / program, [named('CALCUL', '3*(2+7)')])
+    assert not skull_drawn(rig)
+
+
+@pytest.mark.parametrize('program', PROGRAMS)
+def test_ch12_server_rejects_the_injection_and_accepts_a_calculation(program):
+    injection = malicious_calculation(program)
+    rig = run(KIT / 'ch12-serveur' / program, [named('CALCUL', injection)])
+    assert not skull_drawn(rig)
+    assert set(sent_values(rig)) == {('RESULTAT', 'erreur')}
+    rig = run(KIT / 'ch12-serveur' / program, [named('CALCUL', '3*(2+7)'), named('CALCUL', '5/2')])
+    assert not skull_drawn(rig)
+    assert set(sent_values(rig)) == {('RESULTAT', 27), ('RESULTAT', 2.5)}
+
+
+@pytest.mark.parametrize('program', PROGRAMS)
+@pytest.mark.parametrize(
+    'calcul',
+    ["steami_screen.face('skull')", '1+1\nsteami_screen.show()', '1 + 1', '1+a', 'abc'],
+)
+def test_ch12_server_refuses_any_character_outside_the_filter(calcul, program):
+    rig = run(KIT / 'ch12-serveur' / program, [named('CALCUL', calcul)])
+    assert not skull_drawn(rig)
+    assert set(sent_values(rig)) == {('RESULTAT', 'erreur')}
+
+
+@pytest.mark.parametrize('program', PROGRAMS)
+def test_ch12_server_ignores_other_requests_and_survives_a_bad_calculation(program):
+    incoming = [named('autre', '3*(2+7)'), named('CALCUL', '2+'), named('CALCUL', '(1+2)*3')]
+    rig = run(KIT / 'ch12-serveur' / program, incoming)
+    assert set(sent_values(rig)) == {('RESULTAT', 'erreur'), ('RESULTAT', 9)}
+
+
+@pytest.mark.parametrize('program', PROGRAMS)
+def test_ch12_starter_still_runs_the_injection(program):
+    rig = run(KIT / 'ch12-serveur-depart' / program, [named('CALCUL', INJECTION)])
+    assert skull_drawn(rig)
+
+
+@pytest.mark.parametrize('program', PROGRAMS)
+@pytest.mark.parametrize(
+    'folder, chapter10, replaced',
+    [
+        ('ch11-malveillante-depart', 'ch10-client', ("title('Malveillante')", "title('Client')")),
+        ('ch12-serveur-depart', 'ch10-serveur', None),
+    ],
+)
+def test_ch11_and_ch12_starters_are_the_chapter_10_programs(folder, chapter10, replaced, program):
+    body = lambda path: path.read_text(encoding='utf-8').split('"""', 2)[2]  # noqa: E731
+    starter = body(KIT / folder / program)
+    if replaced:
+        starter = starter.replace(*replaced)
+    assert starter == body(KIT / chapter10 / program)
