@@ -5,8 +5,9 @@ D'après la fiche Animer avec un servomoteur du wiki du LAB (I-Novmicro #2), ada
 Même programme que `main.py`, écrit comme les blocs le régénèrent : le servo sur P10 (bloc servo,
 50 Hz, impulsions de 0,6 ms à -90° à 2,5 ms à +90°) va de -90° à +90° avec une pause d'une
 seconde à chaque bout, sans fin, et écrit chaque angle sur la console. À l'arrêt (Ctrl-C), il
-revient au centre (0°) et y reste : les blocs n'ont pas de bloc pour couper le signal, alors que
-`main.py` relâche ensuite le servo.
+revient au centre (0°) et y reste : contrairement à `main.py`, il ne relâche pas le servo, car
+le bloc servo n'a pas de pendant pour couper le signal (`servo_p10.duty_u16(0)` reste un appel
+générique pour py2vitta).
 
 Matériel : un servomoteur (par exemple SG90) dont :
   fil de signal      sur P10
@@ -35,3 +36,5 @@ try:
         utime.sleep_ms(1000)
 finally:
     servo_p10.duty_u16(int((1550 + min(max(0, -90), 90) * 950 / 90) * 65535 / 20000))
+    print(str(0))
+    utime.sleep_ms(500)
