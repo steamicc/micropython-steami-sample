@@ -49,22 +49,22 @@ def steami_radio_take(want):
         steami_radio_seen.append(want)
     return None if want < 2 else (None, None)
 
-def caesar_cipher(text, shift, mode):
-  result = ""
-  for c in text:
-    if c.isalpha():
-      decalage = shift % 26
-      if mode == "DECODE":
-          decalage = -decalage
-      base = ord('A') if c.isupper() else ord('a')
-      result += chr((ord(c) - base + decalage) % 26 + base)
-    else:
-      result += c
-  return result
-
 steami_radio_pending = []
 steami_radio_asked = []
 steami_radio_seen = []
+
+def caesar_cipher(text, shift, mode):
+    result = ''
+    for c in text:
+        if c.isalpha():
+            decalage = shift % 26
+            if mode == 'DECODE':
+                decalage = -decalage
+            base = ord('A') if c.isupper() else ord('a')
+            result = result + chr((ord(c) - base + decalage) % 26 + base)
+        else:
+            result = result + c
+    return result
 
 steami_radio_asked.append(2)
 

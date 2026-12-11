@@ -76,10 +76,3 @@ activites/robot-ks4034f-ultrasonic  # pilote du robot : aucun bloc robot
 # Functions with no block at the heart of the program
 activites/battery-distance  # show_lines, stop_ranging et courant négatif : aucun bloc
 io/callbacks-dpad  # rappels d'interruption du MCP23009E : aucun bloc
-kit-cyber/ch06-client  # le bloc de César (text_caesar_cipher) n'a pas de conversion Python vers blocs dans l'éditeur épinglé : il revient en blocs génériques
-kit-cyber/ch06-serveur  # le bloc de César (text_caesar_cipher) n'a pas de conversion Python vers blocs dans l'éditeur épinglé : il revient en blocs génériques
-kit-cyber/ch07-coffre-fort  # servo (machine.PWM) et « [Radio] si reçu » : py2vitta remonte la fonction steami_radio_take avant la ligne du servo, alors que les blocs écrivent le servo avant : l'aller-retour ne peut pas être égal dans l'éditeur épinglé
-kit-cyber/ch09-coffre-fort  # servo (machine.PWM) et « [Radio] si reçu » : py2vitta remonte la fonction steami_radio_take avant la ligne du servo, alors que les blocs écrivent le servo avant : l'aller-retour ne peut pas être égal dans l'éditeur épinglé
-kit-cyber/ch09-coffre-fort-depart  # servo (machine.PWM) et « [Radio] si reçu » : py2vitta remonte la fonction steami_radio_take avant la ligne du servo, alors que les blocs écrivent le servo avant : l'aller-retour ne peut pas être égal dans l'éditeur épinglé
-kit-cyber/ch09-emettrice  # pas de bloc « ord » dans l'éditeur épinglé : ord(c) revient en bloc d'expression générique (call_expression_editable_return, comme dans le livret)
-kit-cyber/ch12-serveur  # fonction utilisateur (est_valide) et « [Radio] si reçu » : py2vitta remonte toutes les définitions (steami_radio_take et est_valide) avant les listes steami_radio_pending/asked/seen, alors que les blocs écrivent la fonction utilisateur après ces listes : l'aller-retour ne peut pas être égal dans l'éditeur épinglé

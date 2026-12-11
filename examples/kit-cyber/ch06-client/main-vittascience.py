@@ -30,17 +30,17 @@ steami_radio = Radio()
 steami_buttons = Buttons()
 
 def caesar_cipher(text, shift, mode):
-  result = ""
-  for c in text:
-    if c.isalpha():
-      decalage = shift % 26
-      if mode == "DECODE":
-          decalage = -decalage
-      base = ord('A') if c.isupper() else ord('a')
-      result += chr((ord(c) - base + decalage) % 26 + base)
-    else:
-      result += c
-  return result
+    result = ''
+    for c in text:
+        if c.isalpha():
+            decalage = shift % 26
+            if mode == 'DECODE':
+                decalage = -decalage
+            base = ord('A') if c.isupper() else ord('a')
+            result = result + chr((ord(c) - base + decalage) % 26 + base)
+        else:
+            result = result + c
+    return result
 
 def steami_radio_take(want):
     if not steami_radio_pending:
@@ -88,5 +88,5 @@ while True:
     name, value = steami_radio_take(2)
     if name != None:
         if caesar_cipher(name, 3, 'DECODE') == 'reponse_solde':
-            steami_screen.scroll(str(caesar_cipher(value, 3, 'DECODE')))
+            steami_screen.scroll(caesar_cipher(value, 3, 'DECODE'))
     utime.sleep_ms(50)
