@@ -13,6 +13,8 @@ The folders are found on disk, so a pull request that adds a chapter only adds a
 
 from __future__ import annotations
 
+import random
+import re
 import runpy
 import sys
 import textwrap
@@ -54,8 +56,11 @@ class Stop(BaseException):
 class Rig:
     """The calls of one run: what was sent, shown and scrolled, and the count of turns."""
 
-    def __init__(self, incoming=INCOMING):
+    def __init__(self, incoming=INCOMING, repeat=True):
+        # `incoming` holds messages, or functions of the Rig that return a message once it can
+        # be built (None until then, for a reply that depends on what the program sent).
         self.incoming = list(incoming)
+        self.repeat = repeat  # False: each message is heard once, in order
         self.calls = 0
         self.receives = 0
         self.sent = []  # (text of the call, length of the body in bytes)
@@ -123,8 +128,12 @@ def fake_steami(rig):
             # (counted on receive(), not on all the calls: a loop of two calls would never hit).
             rig.receives += 1
             if rig.receives % 5 == 0 and rig.incoming:
-                message = rig.incoming.pop(0)
-                rig.incoming.append(message)
+                entry = rig.incoming.pop(0)
+                message = entry(rig) if callable(entry) else entry
+                if message is None:
+                    rig.incoming.insert(0, entry)
+                elif rig.repeat:
+                    rig.incoming.append(entry)
                 return message
             return None
 
@@ -145,7 +154,7 @@ def fake_steami(rig):
             return 8 * scale * len(text)
 
         def title(self, text, color=None):
-            pass
+            rig.events.append(f'title:{text}')
 
         def subtitle(self, *lines, color=None):
             pass
@@ -217,7 +226,20 @@ def fake_steami(rig):
         def is_pressed(self, name):
             return self.was_pressed(name)
 
+    def key_from_text(text):
+        """The key reader of steami (keys.py): '(n, e)', '[n, e]', 'n, e' or 'n e'; nothing is run."""
+        source = text.strip() if isinstance(text, str) else None
+        if source is None:
+            raise ValueError("a key is a text such as '(n, e)'")
+        if source[:1] + source[-1:] in ('()', '[]'):
+            source = source[1:-1]
+        parts = source.replace(',', ' ').split()
+        if len(parts) != 2 or not all(part.isdigit() and part.isascii() for part in parts):
+            raise ValueError(f"a key is two integers, such as '(n, e)': {text!r}")
+        return int(parts[0]), int(parts[1])
+
     module = types.ModuleType('steami')
+    module.key_from_text = key_from_text
     module.Radio = Radio
     module.Screen = Screen
     module.Buttons = Buttons
@@ -259,9 +281,15 @@ def fake_time(rig, name):
     return module
 
 
-def run(path, incoming=INCOMING):
-    """Run the program at `path` until the end of the script; the Rig of the run."""
-    rig = Rig(incoming)
+def run(path, incoming=INCOMING, repeat=True, seed=None):
+    """Run the program at `path` until the end of the script; the Rig of the run.
+
+    `repeat=False` plays each message once. `seed` seeds `random` first: a program draws its
+    keys at the start, so the same seed gives it the same keys again.
+    """
+    rig = Rig(incoming, repeat)
+    if seed is not None:
+        random.seed(seed)
     fakes = {
         'steami': fake_steami(rig),
         'machine': fake_machine(rig),
@@ -735,3 +763,551 @@ def test_ch11_and_ch12_starters_are_the_chapter_10_programs(folder, chapter10, r
     if replaced:
         starter = starter.replace(*replaced)
     assert starter == body(KIT / chapter10 / program)
+
+
+# ---------------------------------------------------------------------------------------------
+# Chapters 13 to 15: RSA keys, encrypted messages, certificates.
+
+
+def parse_key(text):
+    """A public or private key written as '(n, e)' or 'n e'."""
+    numbers = [int(part) for part in text.strip('()[] ').replace(',', ' ').split()]
+    assert len(numbers) == 2, text
+    return tuple(numbers)
+
+
+def private_key(public):
+    """The private key (n, d) of a public key (n, e): n is small enough to factor here."""
+    n, e = public
+    p = next(i for i in range(2, n) if n % i == 0)
+    q = n // p
+    assert 128 <= p <= 255 and 128 <= q <= 255 and p != q, (n, p, q)  # two 8-bit primes
+    return n, pow(e, -1, (p - 1) * (q - 1))
+
+
+def rsa(text, key):
+    """The RSA blocks: one number per character, separated by spaces."""
+    n, exponent = key
+    return ' '.join(str(pow(ord(c), exponent, n)) for c in text)
+
+
+def unrsa(text, key):
+    n, exponent = key
+    return ''.join(chr(pow(int(number), exponent, n)) for number in text.split())
+
+
+def sent_named(rig, name):
+    return [value for sent_name, value in sent_values(rig) if sent_name == name]
+
+
+def ciphered(rig):
+    """The (name, value) of every message that is not one of the plain requests."""
+    plain = {'CLE', 'CCERTIFICAT', 'SCERTIFICAT', 'CVALIDER', 'SVALIDER'}
+    return [(name, value) for name, value in sent_values(rig) if name not in plain]
+
+
+def only_numbers(*texts):
+    return all(re.fullmatch(r'[0-9]+( [0-9]+)*', str(t)) for t in texts)
+
+
+def source_without_docstring(folder, program):
+    return (KIT / folder / program).read_text(encoding='utf-8').split('"""', 2)[2]
+
+
+@pytest.mark.parametrize('program', PROGRAMS)
+@pytest.mark.parametrize('folder', sorted(p.name for p in KIT.glob('ch1[345]-*')))
+def test_ch13_to_15_never_run_received_text(folder, program):
+    assert not re.search(r'\bexec\(', source_without_docstring(folder, program))
+
+
+@pytest.mark.parametrize('program', PROGRAMS)
+def test_ch13_key_exchange_client_sends_its_key_and_shows_the_server_key(program):
+    rig = run(KIT / 'ch13-client-cles' / program, [named('CLE', '(50429, 65537)')], False, seed=1)
+    assert rig.sent[0][0][0] == 'CLE'
+    own = parse_key(rig.sent[0][0][1])
+    private_key(own)  # two 8-bit primes
+    assert len(sent_values(rig)) == 1  # the client only asks once
+    assert rig.scrolled == ['cle serveur recue : (50429, 65537)']
+
+
+@pytest.mark.parametrize('program', PROGRAMS)
+def test_ch13_key_exchange_server_answers_a_key_with_its_own(program):
+    rig = run(KIT / 'ch13-serveur-cles' / program, [named('CLE', '(3233, 17)')], False, seed=2)
+    assert len(rig.sent) == 1  # nothing at the start, one answer
+    own = parse_key(sent_named(rig, 'CLE')[0])
+    private_key(own)
+    assert rig.scrolled == ['cle client recue : (3233, 17)']
+    silent = run(KIT / 'ch13-serveur-cles' / program, [text('CLE'), named('autre', 'x')], False)
+    assert not silent.sent
+
+
+@pytest.mark.parametrize('program', PROGRAMS)
+def test_ch13_key_exchange_between_the_two_real_programs(program):
+    server = run(KIT / 'ch13-serveur-cles' / program, [named('CLE', '(3233, 17)')], False, seed=5)
+    server_key = sent_named(server, 'CLE')[0]
+    client = run(KIT / 'ch13-client-cles' / program, [named('CLE', server_key)], False, seed=6)
+    client_key = sent_named(client, 'CLE')[0]
+    answer = run(KIT / 'ch13-serveur-cles' / program, [named('CLE', client_key)], False, seed=5)
+    assert sent_named(answer, 'CLE') == [server_key]  # same seed, same keys
+    assert answer.scrolled == [f'cle client recue : {parse_key(client_key)}']
+    assert client.scrolled == [f'cle serveur recue : {parse_key(server_key)}']
+
+
+def with_password(tmp_path, folder, program, password):
+    source = (KIT / folder / program).read_text(encoding='utf-8')
+    assert "'saucisse'" in source
+    path = tmp_path / folder / program
+    path.parent.mkdir(exist_ok=True)
+    path.write_text(source.replace("'saucisse'", repr(password)), encoding='utf-8')
+    return path
+
+
+@pytest.mark.parametrize('program', PROGRAMS)
+def test_ch13_message_encrypted_by_the_client_is_decrypted_by_the_server(
+    program, tmp_path, capsys
+):
+    password = '~' * 10  # the longest password of the cards, and the highest character codes
+    server_key = parse_key(
+        sent_named(
+            run(KIT / 'ch13-serveur' / program, [named('CLE', '(3233, 17)')], False, seed=11),
+            'CLE',
+        )[0]
+    )
+    client = run(
+        with_password(tmp_path, 'ch13-client', program, password),
+        [named('CLE', str(server_key))],
+        False,
+        seed=12,
+    )
+    client_key_text = sent_named(client, 'CLE')[0]
+    client_key = parse_key(client_key_text)
+    requests = ciphered(client)
+    assert requests, 'the client sent no encrypted request'
+    server_private = private_key(server_key)
+    decrypted = [
+        (unrsa(name, server_private), unrsa(value, server_private)) for name, value in requests
+    ]
+    assert ('MDP_SET', password) in decrypted
+    assert ('MDP_GET', 'a') in decrypted
+    # What passes on the air is only numbers, with no trace of the request or of the password.
+    for name, value in requests:
+        assert only_numbers(name, value)
+        assert 'MDP' not in name + value and password not in name + value
+    # The real server, with the same keys, decrypts them and answers with the key of the client.
+    set_message = requests[decrypted.index(('MDP_SET', password))]
+    get_message = requests[decrypted.index(('MDP_GET', 'a'))]
+    incoming = [named('CLE', client_key_text), named(*set_message), named(*get_message)]
+    server = run(KIT / 'ch13-serveur' / program, incoming, False, seed=11)
+    answers = ciphered(server)
+    assert [
+        (unrsa(n, private_key(client_key)), unrsa(v, private_key(client_key))) for n, v in answers
+    ] == [
+        ('MDP_SET', 'a'),
+        ('MDP_GET', password),
+    ]
+    assert all(only_numbers(n, v) for n, v in answers)
+    # The console of the server shows the numbers, then the clear text.
+    printed = capsys.readouterr().out.splitlines()
+    assert f'chiffre : {set_message[0]}' in printed and 'clair : MDP_SET' in printed
+    assert 'clair : MDP_GET' in printed
+    # Every message of the exchange fits in 128 bytes.
+    assert not oversized(client) and not oversized(server)
+    # The answers, given back to the client (same seed, same keys), are understood.
+    again = run(
+        with_password(tmp_path, 'ch13-client', program, password),
+        [named('CLE', str(server_key))] + [named(*a) for a in answers],
+        False,
+        seed=12,
+    )
+    assert again.scrolled == ['MDP SAUVEGARDE', password]
+
+
+@pytest.mark.parametrize('program', PROGRAMS)
+def test_ch13_server_returns_nothing_before_a_password_is_set(program):
+    server_key = parse_key(
+        sent_named(
+            run(KIT / 'ch13-serveur' / program, [named('CLE', '(3233, 17)')], False, seed=11),
+            'CLE',
+        )[0]
+    )
+    client_key = (50429, 65537)
+    server = run(
+        KIT / 'ch13-serveur' / program,
+        [named('CLE', str(client_key)), named(rsa('MDP_GET', server_key), rsa('a', server_key))],
+        False,
+        seed=11,
+    )
+    assert ciphered(server) == []
+
+
+@pytest.mark.parametrize('program', PROGRAMS)
+def test_ch13_buttons_do_nothing_until_the_server_key_arrived(program):
+    rig = run(KIT / 'ch13-client' / program, [], False, seed=3)
+    assert len(rig.sent) == 1 and sent_values(rig)[0][0] == 'CLE'
+
+
+@pytest.mark.parametrize('program', PROGRAMS)
+def test_ch13_server_ignores_what_it_cannot_decrypt(program):
+    garbage = [named('abc', 'def'), named('1 2 3', 'x'), named('9999999 1', '2 3'), text('CLE')]
+    rig = run(KIT / 'ch13-serveur' / program, garbage, False, seed=11)
+    assert not rig.sent
+
+
+@pytest.mark.parametrize('program', PROGRAMS)
+def test_ch13_starters_only_exchange_the_keys(program):
+    client = run(KIT / 'ch13-client-depart' / program, [named('CLE', '(3233, 17)')], False, seed=1)
+    assert [name for name, _ in sent_values(client)] == ['CLE']  # the buttons do nothing yet
+    assert not client.scrolled
+    server = run(
+        KIT / 'ch13-serveur-depart' / program,
+        [named('CLE', '(3233, 17)'), named(rsa('MDP_SET', (3233, 17)), rsa('x', (3233, 17)))],
+        False,
+        seed=1,
+    )
+    assert [name for name, _ in sent_values(server)] == ['CLE']  # the request is not understood
+
+
+def starter_body(folder, program, replaced=()):
+    body = source_without_docstring(folder, program)
+    for old, new in replaced:
+        body = body.replace(old, new)
+    return body
+
+
+@pytest.mark.parametrize('program', PROGRAMS)
+def test_ch14_and_ch15_starters_are_the_previous_chapter_programs(program):
+    pairs = [
+        ('ch14-client-depart', 'ch13-client', ()),
+        ('ch14-serveur-depart', 'ch13-serveur', ()),
+        (
+            'ch14-malveillante-depart',
+            'ch14-serveur',
+            (("title('Serveur')", "title('Malveillante')"),),
+        ),
+        ('ch15-serveur-depart', 'ch14-serveur', ()),
+    ]
+    for starter, previous, replaced in pairs:
+        expected = starter_body(previous, program, replaced)
+        if starter == 'ch14-malveillante-depart':
+            # The starter has neither the 10 sends nor the scroll of the password.
+            expected = starter_body('ch14-serveur', program, replaced)
+        assert starter_body(starter, program) == expected, starter
+    # The client of chapter 15 starts from chapter 14's, plus the key of the CA written in the code.
+    client = [
+        line
+        for line in starter_body('ch15-client-depart', program).splitlines()
+        if not line.lower().startswith('cle_ca =')
+    ]
+    assert '\n'.join(client) == starter_body('ch14-client', program).rstrip('\n')
+    assert any(
+        line.lower().startswith('cle_ca = ')
+        for line in starter_body('ch15-client-depart', program).splitlines()
+    )
+
+
+def certificate_of(program, folder, seed):
+    """The SCERTIFICAT answers of a ch. 14 server or malicious board to a request."""
+    rig = run(KIT / folder / program, [named('CCERTIFICAT', '(3233, 17)')], False, seed=seed)
+    return rig, sent_named(rig, 'SCERTIFICAT')
+
+
+def the_certificate(program, folder, seed):
+    """The one certificate that this board (with this seed) sends, whatever the request."""
+    return sorted(set(certificate_of(program, folder, seed)[1]))[0]
+
+
+@pytest.mark.parametrize('program', PROGRAMS)
+def test_ch14_server_and_malicious_board_send_a_flat_text_certificate(program):
+    for folder, seed in (('ch14-serveur', 21), ('ch14-malveillante', 22)):
+        rig, certificates = certificate_of(program, folder, seed)
+        assert certificates and set(certificates) == {certificates[0]}
+        assert re.fullmatch(r'SRV;[0-9]+ [0-9]+', certificates[0]), certificates[0]
+        private_key(parse_key(certificates[0].split(';')[1]))  # a real 8-bit RSA key
+    # Mallory sends it 10 times at the start, before any request, then answers the request.
+    rig = run(KIT / 'ch14-malveillante' / program, [], False, seed=22)
+    assert [name for name, _ in sent_values(rig)] == ['SCERTIFICAT'] * 10
+    assert len({value for _, value in sent_values(rig)}) == 1
+    # The honest server sends nothing at the start.
+    assert not run(KIT / 'ch14-serveur' / program, [], False, seed=21).sent
+
+
+def client_run(program, certificates, seed=23, folder='ch14-client', repeat=False):
+    """The client hears the certificates in order; the rig keeps what it sends and scrolls."""
+    return run(
+        KIT / folder / program, [named('SCERTIFICAT', c) for c in certificates], repeat, seed=seed
+    )
+
+
+@pytest.mark.parametrize('program', PROGRAMS)
+def test_ch14_client_keeps_the_first_certificate_so_mallory_started_first_wins(program, tmp_path):
+    bob = the_certificate(program, 'ch14-serveur', 21)
+    mallory = the_certificate(program, 'ch14-malveillante', 22)
+    assert bob != mallory
+    bob_key, mallory_key = (parse_key(c.split(';')[1]) for c in (bob, mallory))
+    for first, second, key in ((mallory, bob, mallory_key), (bob, mallory, bob_key)):
+        client = client_run(program, [first, second])
+        # The first certificate received is the one kept: the requests use its key.
+        requests = ciphered(client)
+        assert requests
+        clear = [(unrsa(n, private_key(key)), unrsa(v, private_key(key))) for n, v in requests]
+        assert ('CMDP_SET', 'saucisse') in clear and ('CMDP_GET', 'a') in clear
+        # Every request, to the last one, uses the key of the first certificate.
+        assert {name for name, _ in clear} == {'CMDP_SET', 'CMDP_GET'}
+        assert all(only_numbers(n, v) for n, v in requests)
+        assert not oversized(client)
+    # Mallory, with the same keys, reads the password of the client and shows it on her screen;
+    # the honest server cannot understand it and stays silent.
+    client = client_run(program, [mallory, bob])
+    client_key_text = sent_named(client, 'CCERTIFICAT')[0]
+    request = next(
+        m for m in ciphered(client) if unrsa(m[0], private_key(mallory_key)) == 'CMDP_SET'
+    )
+    heard = [named('CCERTIFICAT', client_key_text), named(*request)]
+    spy = run(KIT / 'ch14-malveillante' / program, heard, False, seed=22)
+    assert spy.scrolled == ['saucisse']
+    assert len(ciphered(spy)) == 1  # and she answers SMDP_SET to the client like a server
+    answer = ciphered(spy)[0]
+    assert unrsa(answer[0], private_key(parse_key(client_key_text))) == 'SMDP_SET'
+    server = run(KIT / 'ch14-serveur' / program, heard, False, seed=21)
+    assert ciphered(server) == [] and not server.scrolled
+    # The client takes her SMDP_SET for the one of its server.
+    reply = run(
+        KIT / 'ch14-client' / program,
+        [named('SCERTIFICAT', mallory), named(*answer)],
+        False,
+        seed=23,
+    )
+    assert reply.scrolled == ['MDP SAUVEGARDE']
+
+
+@pytest.mark.parametrize('program', PROGRAMS)
+def test_ch14_client_with_the_honest_server_gets_its_answers(program):
+    bob = the_certificate(program, 'ch14-serveur', 21)
+    client = client_run(program, [bob])
+    client_key_text = sent_named(client, 'CCERTIFICAT')[0]
+    private_server = private_key(parse_key(bob.split(';')[1]))
+    set_message = next(m for m in ciphered(client) if unrsa(m[0], private_server) == 'CMDP_SET')
+    get_message = next(m for m in ciphered(client) if unrsa(m[0], private_server) == 'CMDP_GET')
+    heard = [named('CCERTIFICAT', client_key_text), named(*set_message), named(*get_message)]
+    server = run(KIT / 'ch14-serveur' / program, heard, False, seed=21)
+    key = private_key(parse_key(client_key_text))
+    assert [(unrsa(n, key), unrsa(v, key)) for n, v in ciphered(server)] == [
+        ('SMDP_SET', 'a'),
+        ('SMDP_GET', 'saucisse'),
+    ]
+    back = run(
+        KIT / 'ch14-client' / program,
+        [named('SCERTIFICAT', bob)] + [named(*a) for a in ciphered(server)],
+        False,
+        seed=23,
+    )
+    assert back.scrolled == ['MDP SAUVEGARDE', 'saucisse']
+
+
+@pytest.mark.parametrize('program', PROGRAMS)
+def test_ch14_client_buttons_do_nothing_without_a_certificate(program):
+    rig = run(KIT / 'ch14-client' / program, [], False, seed=23)
+    assert [name for name, _ in sent_values(rig)] == ['CCERTIFICAT']
+
+
+CA_PUBLIC = (50429, 65537)
+CA_PRIVATE = (50429, 46793)
+
+
+@pytest.mark.parametrize('program', PROGRAMS)
+def test_ch15_ca_key_is_a_valid_pair_of_8_bit_primes(program):
+    assert private_key(CA_PUBLIC) == CA_PRIVATE
+    for folder in ('ch15-ca', 'ch15-client'):
+        source = (KIT / folder / program).read_text(encoding='utf-8')
+        assert '50429' in source and '65537' in source
+
+
+@pytest.mark.parametrize('program', PROGRAMS)
+def test_ch15_ca_signs_the_identity_for_the_right_password_only(program):
+    request = 'SRV;3233 17;saucisse'
+    rig = run(KIT / 'ch15-ca' / program, [named('CVALIDER', request)], False)
+    [answer] = sent_named(rig, 'SVALIDER')
+    identity, key, signature = answer.split(';')
+    assert (identity, key) == ('SRV', '3233 17')
+    assert unrsa(signature, CA_PUBLIC) == 'SRV'  # the client checks it with the public key
+    assert signature == rsa('SRV', CA_PRIVATE)
+    assert only_numbers(signature) and len(rig.sent) == 1
+    for wrong in ('SRV;3233 17;autre', 'SRV;3233 17;'):
+        rig = run(KIT / 'ch15-ca' / program, [named('CVALIDER', wrong)], False)
+        assert sent_named(rig, 'SVALIDER') == ['validation echouee']
+    ignored = run(KIT / 'ch15-ca' / program, [named('autre', request), text(request)], False)
+    assert not ignored.sent
+
+
+def honest_server_chain(program, seed=31):
+    """The server asks the CA, the CA signs, the server hears the answer: its certificates."""
+    probe = run(KIT / 'ch15-serveur' / program, [], False, seed=seed)
+    name, request = sent_values(probe)[0]
+    assert name == 'CVALIDER'
+    assert re.fullmatch(r'SRV;[0-9]+ [0-9]+;saucisse', request), request
+    ca = run(KIT / 'ch15-ca' / program, [named('CVALIDER', request)], False)
+    [signed] = sent_named(ca, 'SVALIDER')
+    unsigned = request.rsplit(';', 1)[0]
+    return request, unsigned, signed
+
+
+@pytest.mark.parametrize('program', PROGRAMS)
+def test_ch15_server_asks_the_ca_then_serves_only_the_signed_certificate(program):
+    request, unsigned, signed = honest_server_chain(program)
+    assert len(request) <= MAX_BODY - len('CVALIDER') - 1
+    # Before the answer of the CA, the server serves its certificate without a signature.
+    early = run(
+        KIT / 'ch15-serveur' / program, [named('CCERTIFICAT', '(3233, 17)')], False, seed=31
+    )
+    assert sent_named(early, 'SCERTIFICAT') == [unsigned]
+    late = run(
+        KIT / 'ch15-serveur' / program,
+        [named('SVALIDER', signed), named('CCERTIFICAT', '(3233, 17)')],
+        False,
+        seed=31,
+    )
+    assert sent_named(late, 'SCERTIFICAT') == [signed]
+    # A refusal of the CA changes nothing.
+    refused = run(
+        KIT / 'ch15-serveur' / program,
+        [named('SVALIDER', 'validation echouee'), named('CCERTIFICAT', '(3233, 17)')],
+        False,
+        seed=31,
+    )
+    assert sent_named(refused, 'SCERTIFICAT') == [unsigned]
+
+
+@pytest.mark.parametrize('program', PROGRAMS)
+def test_ch15_client_accepts_the_certificate_validated_by_the_ca(program):
+    _request, _unsigned, signed = honest_server_chain(program)
+    client = client_run(program, [signed], folder='ch15-client')
+    assert client.scrolled == ['certificat serveur valide']
+    server_private = private_key(parse_key(signed.split(';')[1]))
+    clear = [(unrsa(n, server_private), unrsa(v, server_private)) for n, v in ciphered(client)]
+    assert ('CMDP_SET', 'saucisse') in clear and ('CMDP_GET', 'a') in clear
+    # The real server, with the same keys, answers it.
+    client_key_text = sent_named(client, 'CCERTIFICAT')[0]
+    request = next(m for m in ciphered(client) if unrsa(m[0], server_private) == 'CMDP_SET')
+    server = run(
+        KIT / 'ch15-serveur' / program,
+        [named('SVALIDER', signed), named('CCERTIFICAT', client_key_text), named(*request)],
+        False,
+        seed=31,
+    )
+    [answer] = ciphered(server)
+    client_private = private_key(parse_key(client_key_text))
+    assert (unrsa(answer[0], client_private), unrsa(answer[1], client_private)) == (
+        'SMDP_SET',
+        'a',
+    )
+    assert not oversized(client) and not oversized(server)
+    back = run(
+        KIT / 'ch15-client' / program,
+        [named('SCERTIFICAT', signed), named(*answer)],
+        False,
+        seed=23,
+    )
+    assert back.scrolled == ['certificat serveur valide', 'MDP SAUVEGARDE']
+
+
+@pytest.mark.parametrize('program', PROGRAMS)
+def test_ch15_client_refuses_the_certificate_of_the_malicious_board(program):
+    mallory = the_certificate(program, 'ch14-malveillante', 22)
+    assert mallory.count(';') == 1  # no signature: she cannot produce one
+    client = client_run(program, [mallory] * 3, folder='ch15-client')
+    assert not client.scrolled  # a refusal never scrolls: it would make the card miss Bob's reply
+    assert 'title:Refuse' in client.events
+    # Refused: no key kept, so the buttons send nothing.
+    assert [name for name, _ in sent_values(client)] == ['CCERTIFICAT']
+    # The CA turned Mallory cannot sign with the CA key, which she does not have: whatever she
+    # puts in the signature field is refused, without stopping the card.
+    own_key = parse_key(mallory.split(';')[1])
+    forged = [
+        f'{mallory};{rsa("SRV", private_key(own_key))}',  # signed with her own key
+        f'{mallory};{rsa("SRV", (50429, 65537))}',  # signed with the public key of the CA
+        f'{mallory};{rsa("XYZ", CA_PRIVATE)}',  # a real signature of another identity
+        f'{mallory};abc',
+        f'{mallory};',
+        f'{mallory};1 2 3',
+        'SRV',
+        '',
+    ]
+    for certificate in forged:
+        refused = client_run(program, [certificate], folder='ch15-client')
+        assert not refused.scrolled and 'title:Refuse' in refused.events, certificate
+        assert [name for name, _ in sent_values(refused)] == ['CCERTIFICAT'], certificate
+
+
+@pytest.mark.parametrize('program', PROGRAMS)
+def test_ch15_client_refuses_mallory_then_keeps_the_signed_certificate_of_the_server(program):
+    _request, _unsigned, signed = honest_server_chain(program)
+    mallory = the_certificate(program, 'ch14-malveillante', 22)
+    server_private = private_key(parse_key(signed.split(';')[1]))
+    for order, scrolls in (
+        ([mallory, signed], ['certificat serveur valide']),
+        ([signed, mallory], ['certificat serveur valide']),
+    ):
+        client = client_run(program, order, folder='ch15-client')
+        assert client.scrolled == scrolls
+        assert ('title:Refuse' in client.events) == (order[0] == mallory)
+        clear = [unrsa(n, server_private) for n, _ in ciphered(client)]
+        assert set(clear) == {
+            'CMDP_SET',
+            'CMDP_GET',
+        }  # always the key of the server, never Mallory's
+
+
+@pytest.mark.parametrize('program', PROGRAMS)
+def test_ch15_starters_still_trust_the_first_certificate(program):
+    mallory = the_certificate(program, 'ch14-malveillante', 22)
+    client = client_run(program, [mallory], folder='ch15-client-depart')
+    mallory_private = private_key(parse_key(mallory.split(';')[1]))
+    assert 'CMDP_SET' in [unrsa(n, mallory_private) for n, _ in ciphered(client)]
+    assert not client.scrolled
+
+
+@pytest.mark.parametrize('program', PROGRAMS)
+def test_ch15_client_still_accepts_bob_after_more_than_8_refused_messages(program):
+    # Mallory keeps sending while the card handles each refusal: a refusal is quick (no scroll),
+    # so the 8-message queue of the radio does not push Bob's only reply out.
+    _request, _unsigned, signed = honest_server_chain(program)
+    mallory = the_certificate(program, 'ch14-malveillante', 22)
+    client = client_run(program, [mallory] * 12 + [signed], folder='ch15-client')
+    assert client.scrolled == ['certificat serveur valide']
+    assert client.events.count('title:Refuse') == 12
+    server_private = private_key(parse_key(signed.split(';')[1]))
+    assert {unrsa(n, server_private) for n, _ in ciphered(client)} == {'CMDP_SET', 'CMDP_GET'}
+
+
+@pytest.mark.parametrize('program', PROGRAMS)
+def test_ch14_and_ch15_clients_survive_a_malformed_certificate(program):
+    _request, _unsigned, signed = honest_server_chain(program)
+    key_part = signed.split(';')[1]
+    bad = ['SRV', 'junk;x', 'SRV;x y', f'SRV;x y;{rsa("SRV", CA_PRIVATE)}', '']
+    for folder in ('ch14-client', 'ch15-client'):
+        for certificate in bad:
+            # the good one follows: the card is still running and keeps the first valid one
+            good = signed if folder == 'ch15-client' else f'SRV;{key_part}'
+            client = client_run(program, [certificate, good], folder=folder)
+            server_private = private_key(parse_key(key_part))
+            assert {unrsa(n, server_private) for n, _ in ciphered(client)} == {
+                'CMDP_SET',
+                'CMDP_GET',
+            }, (
+                folder,
+                certificate,
+            )
+
+
+@pytest.mark.parametrize('program', PROGRAMS)
+def test_ch15_ca_answers_validation_echouee_to_any_malformed_request(program):
+    for request in (
+        'SRV',
+        'SRV;3233 17',
+        ';;',
+        'SRV;3233 17;saucisse;x',
+        'SRV;3233 17;saucisse;',
+        '',
+    ):
+        rig = run(KIT / 'ch15-ca' / program, [named('CVALIDER', request)], False)
+        assert sent_named(rig, 'SVALIDER') == ['validation echouee'], request
