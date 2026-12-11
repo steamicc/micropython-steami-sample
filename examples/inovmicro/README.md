@@ -1,0 +1,30 @@
+# Fiches I-Novmicro #2
+
+Programmes MicroPython des fiches du projet I-Novmicro #2 (action EXAO) du wiki du LAB, adaptées
+de [Let's STEAM](https://github.com/steamicc) (CC BY-SA 4.0). Les fiches d'origine ont été écrites
+pour une ancienne révision de la carte et pilotaient les broches directement : les programmes sont
+ici réécrits avec la couche portable `steami`, pour tourner à l'identique sur les révisions V1a,
+V1b et V1c. Le scénario, les durées et les constantes de chaque fiche sont gardés.
+
+Chaque programme existe sous deux formes, dans un dossier par fiche :
+
+- `main-vittascience.py` : la forme exacte que génèrent les blocs Vittascience de STeaMi. Elle sert de
+  référence pour les blocs, et la CI vérifie qu'elle revient en blocs à l'identique
+  (`scripts/check-vittascience.py`) ;
+- `main.py` : le même programme en MicroPython idiomatique, à lire et à modifier.
+
+Les deux ont le même comportement. Les croquis jumeaux en Arduino sont dans
+[arduino-steami-sample](https://github.com/steamicc/arduino-steami-sample).
+
+## Les fiches et leurs dossiers
+
+| Fiche | Titre | Dossier | Montage | État |
+| --- | --- | --- | --- | --- |
+| i01 | Faire clignoter une LED | `i01-led` | aucun | présent |
+| i02 | Construire un premier circuit sur breadboard | `i02-premier-circuit-breadboard` | breadboard | présent |
+| i03 | Utiliser des boutons-poussoirs | `i03-boutons` | aucun | présent |
+| i05 | Contrôler avec un potentiomètre | `i05-potentiometre` | potentiomètre | présent |
+| i06 | Envoyer des messages en code Morse | `i06-code-morse` | aucun | présent |
+| i13 | Animer avec un servomoteur | `i13-servomoteur` | servomoteur | présent |
+
+Les fiches suivantes seront ajoutées aux lots suivants.
