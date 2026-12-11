@@ -19,8 +19,8 @@ sont dans
 ## Les parties, les chapitres et les rôles
 
 Un dossier `chNN-role` porte la correction du livret. Quand le livret donne un programme de
-départ non vide, le dossier `chNN-role-depart` le porte aussi. Les dossiers s'ajoutent chapitre
-par chapitre : les dossiers marqués « prévu » ne sont pas encore là.
+départ non vide, le dossier `chNN-role-depart` le porte aussi. Tous les chapitres à programme
+sont là.
 
 | Partie | Chapitre | Rôles (dossiers) | État |
 | --- | --- | --- | --- |
@@ -34,9 +34,9 @@ par chapitre : les dossiers marqués « prévu » ne sont pas encore là.
 | IV. Injection de code | 10. Calculatrice à distance | `ch10-client`, `ch10-serveur` | présent |
 | | 11. Injection de code | `ch11-malveillante`, `ch11-malveillante-depart` | présent |
 | | 12. Filtrage des entrées | `ch12-serveur`, `ch12-serveur-depart` | présent |
-| V. Certificats et tiers de confiance | 13. Messages chiffrés | `ch13-client`, `ch13-serveur` | prévu |
-| | 14. Faux certificat | `ch14-client`, `ch14-serveur`, `ch14-malveillante` | prévu |
-| | 15. Autorité de certification | `ch15-ca`, `ch15-serveur`, `ch15-client` | prévu |
+| V. Certificats et tiers de confiance | 13. Messages chiffrés | `ch13-client-cles`, `ch13-serveur-cles` (étape 1, échange de clés), `ch13-client`, `ch13-client-depart`, `ch13-serveur`, `ch13-serveur-depart` (étape 2, messages chiffrés) | présent |
+| | 14. Faux certificat | `ch14-client`, `ch14-client-depart`, `ch14-serveur`, `ch14-serveur-depart`, `ch14-malveillante`, `ch14-malveillante-depart` | présent |
+| | 15. Autorité de certification (la carte malveillante est celle du chapitre 14) | `ch15-ca`, `ch15-serveur`, `ch15-serveur-depart`, `ch15-client`, `ch15-client-depart` | présent |
 | VI. Culture et métiers | sans programme | | |
 
 Les chapitres 1 et 2 (présentation de la carte et de l'interface) n'ont pas de programme.
@@ -68,6 +68,16 @@ Les cartes coffre-fort (chapitres 7 à 9) pilotent un servomoteur : fil rouge su
 noir sur `GND`, fil jaune sur `P10`. Les angles sont ceux du bloc de servo, de -90° à 90° : -90°
 pour le verrou fermé et 0° pour le verrou ouvert (le livret donne 0° et 90° pour la micro:bit).
 Une attaque par dictionnaire (chapitre 8) dure environ 35 s, car chaque envoi prend environ 0,6 s.
+
+Les chapitres 13 à 15 échangent des clés RSA à 8 bits. Une clé reçue se relit avec le bloc
+« convertir le texte en clé », jamais avec `exec`. Au chapitre 13, l'étape 1 (`-cles`) échange les
+clés et l'étape 2 envoie des messages chiffrés. Les certificats des chapitres 14 et 15 sont des
+textes plats : `SRV;n e` au chapitre 14, `SRV;n e;signature` au chapitre 15 (la demande à la CA
+est `SRV;n e;mot de passe`). Le chapitre 15 se joue à 3 cartes : la CA signe le serveur, puis elle
+est reprogrammée avec `ch14-malveillante` pour essayer de se faire passer pour lui.
+Au chapitre 14, la carte malveillante l'emporte à coup sûr seulement si le client démarre pendant
+qu'elle envoie ses 10 certificats (16 à 30 s, l'icône d'envoi reste visible) : après, ses réponses
+et celles du vrai serveur arrivent dans un ordre qui dépend du hasard.
 
 ## Crédits et licence
 
