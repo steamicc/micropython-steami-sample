@@ -25,7 +25,7 @@ par chapitre : les dossiers marqués « prévu » ne sont pas encore là.
 | Partie | Chapitre | Rôles (dossiers) | État |
 | --- | --- | --- | --- |
 | I. Découverte du matériel | 3. Premier programme | `ch03-premier-programme` | présent |
-| II. Écoute des communications | 4. Messages en clair | `ch04-client`, `ch04-serveur`, `ch04-serveur-depart` | présent |
+| II. Écoute des communications | 4. Messages en clair | `ch04-client`, `ch04-serveur` | présent |
 | | 5. Données en clair (client et serveur : ceux du chapitre 4) | `ch05-malveillante` | présent |
 | | 6. Chiffrement de César | `ch06-client`, `ch06-client-depart`, `ch06-serveur`, `ch06-serveur-depart` | présent |
 | III. Cassage de mots de passe | 7. Mots de passe par radio | `ch07-coffre-fort`, `ch07-emettrice` | prévu |

@@ -39,6 +39,10 @@ INCOMING = [
     (0, None, 'x' * 128, 'AAAA'),
     (3, 'demande_solde', 'abcdef', 'AAAA'),
     (3, 'reponse_solde', 'mille trois cents quarante quatre', 'BBBB'),
+    (3, 'demande_solde', 'mnopqr', 'AAAA'),
+    (3, 'ghpdqgh_vrogh', 'pqrstu', 'AAAA'),  # demande_solde / mnopqr, Caesar shift 3
+    (3, 'ghpdqgh_vrogh', 'defghi', 'AAAA'),
+    (3, 'ghpdqgh_vrogh', 'inconnu', 'AAAA'),
 ]
 
 
@@ -332,17 +336,22 @@ def sent_values(rig):
     return [what for what, _size in rig.sent if isinstance(what, tuple)]
 
 
-CH4_SERVER_IN = [named('demande_solde', 'abcdef'), named('demande_solde', 'inconnu')]
+CH4_SERVER_IN = [
+    named('demande_solde', 'abcdef'),
+    named('demande_solde', 'mnopqr'),
+    named('demande_solde', 'inconnu'),
+]
 
 
 @pytest.mark.parametrize('program', PROGRAMS)
-@pytest.mark.parametrize('folder', ['ch04-serveur', 'ch04-serveur-depart'])
+@pytest.mark.parametrize('folder', ['ch04-serveur'])
 def test_ch04_server_answers_the_balance_or_minus_999(folder, program):
     rig = run(KIT / folder / program, CH4_SERVER_IN)
     values = sent_values(rig)
     assert ('reponse_solde', 'cent vingt cinq') in values
+    assert ('reponse_solde', 'mille trois cents quarante quatre') in values
     assert ('reponse_solde', -999) in values
-    assert set(values) <= {('reponse_solde', 'cent vingt cinq'), ('reponse_solde', -999)}
+    assert len(set(values)) == 3
 
 
 @pytest.mark.parametrize('program', PROGRAMS)
@@ -371,6 +380,7 @@ def test_ch05_eavesdropper_prints_everything_and_scrolls_identifier_and_balance(
 @pytest.mark.parametrize('folder', ['ch06-serveur'])
 def test_ch06_server_deciphers_the_request_and_enciphers_the_answer(folder, program):
     incoming = [
+        named(caesar('demande_solde', 3), caesar('abcdef', 3)),
         named(caesar('demande_solde', 3), caesar('mnopqr', 3)),
         named(caesar('demande_solde', 3), caesar('inconnu', 3)),
         named('demande_solde', 'abcdef'),  # in clear: not understood, no answer
@@ -378,8 +388,9 @@ def test_ch06_server_deciphers_the_request_and_enciphers_the_answer(folder, prog
     rig = run(KIT / folder / program, incoming)
     values = sent_values(rig)
     assert (caesar('reponse_solde', 3), caesar('mille trois cents quarante quatre', 3)) in values
+    assert (caesar('reponse_solde', 3), caesar('cent vingt cinq', 3)) in values
     assert (caesar('reponse_solde', 3), caesar('erreur', 3)) in values
-    assert len(set(values)) == 2
+    assert len(set(values)) == 3
 
 
 @pytest.mark.parametrize('program', PROGRAMS)
