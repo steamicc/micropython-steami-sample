@@ -21,10 +21,10 @@ Les deux ont le même comportement. Les croquis jumeaux en Arduino sont dans
 | Fiche | Titre | Dossier | Montage | État |
 | --- | --- | --- | --- | --- |
 | i01 | Faire clignoter une LED | `i01-led` | aucun | présent |
-| i02 | Construire un premier circuit sur breadboard | `i02-premier-circuit-breadboard` | breadboard | à venir |
+| i02 | Construire un premier circuit sur breadboard | `i02-premier-circuit-breadboard` | breadboard | présent |
 | i03 | Utiliser des boutons-poussoirs | `i03-boutons` | aucun | présent |
-| i05 | Contrôler avec un potentiomètre | `i05-potentiometre` | potentiomètre | à venir |
+| i05 | Contrôler avec un potentiomètre | `i05-potentiometre` | potentiomètre | présent |
 | i06 | Envoyer des messages en code Morse | `i06-code-morse` | aucun | présent |
-| i13 | Animer avec un servomoteur | `i13-servomoteur` | servomoteur | à venir |
+| i13 | Animer avec un servomoteur | `i13-servomoteur` | servomoteur | présent |
 
 Les fiches suivantes seront ajoutées aux lots suivants.
