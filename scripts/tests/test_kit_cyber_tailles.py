@@ -37,6 +37,8 @@ INCOMING = [
     (1, 'demande_solde', '1025', 'BBBB'),
     (3, 'message', 'texte', 'CCCC'),
     (0, None, 'x' * 128, 'AAAA'),
+    (3, 'demande_solde', 'abcdef', 'AAAA'),
+    (3, 'reponse_solde', 'mille trois cents quarante quatre', 'BBBB'),
 ]
 
 
@@ -51,6 +53,7 @@ class Rig:
     def __init__(self, incoming=INCOMING):
         self.incoming = list(incoming)
         self.calls = 0
+        self.receives = 0
         self.sent = []  # (text of the call, length of the body in bytes)
         self.scrolled = []
         self.groups = []
@@ -109,8 +112,10 @@ def fake_steami(rig):
 
         def receive(self):
             rig.tick()
-            # One message every 10th call, so that a program that sends has turns without any.
-            if rig.calls % 10 == 0 and rig.incoming:
+            # One message every 5th receive(), so that a program that sends has turns without any
+            # (counted on receive(), not on all the calls: a loop of two calls would never hit).
+            rig.receives += 1
+            if rig.receives % 5 == 0 and rig.incoming:
                 message = rig.incoming.pop(0)
                 rig.incoming.append(message)
                 return message
@@ -305,6 +310,97 @@ def test_ch03_sends_bonjour_and_scrolls_what_it_receives(program):
     # Only the strings (kind 0) scroll, the values do not.
     assert rig.scrolled
     assert set(rig.scrolled) == {'Bonjour !', 'x' * 128}
+
+
+def caesar(text, shift):
+    """The caesar block of the editor: the letters move by `shift`, the rest stays."""
+    out = ''
+    for c in text:
+        if c.isalpha():
+            base = ord('A') if c.isupper() else ord('a')
+            c = chr((ord(c) - base + shift) % 26 + base)
+        out += c
+    return out
+
+
+def named(name, value, sender='AAAA'):
+    """A message of the radio with a name, as Radio.receive() gives it."""
+    return (3, name, value, sender)
+
+
+def sent_values(rig):
+    return [what for what, _size in rig.sent if isinstance(what, tuple)]
+
+
+CH4_SERVER_IN = [named('demande_solde', 'abcdef'), named('demande_solde', 'inconnu')]
+
+
+@pytest.mark.parametrize('program', PROGRAMS)
+@pytest.mark.parametrize('folder', ['ch04-serveur', 'ch04-serveur-depart'])
+def test_ch04_server_answers_the_balance_or_minus_999(folder, program):
+    rig = run(KIT / folder / program, CH4_SERVER_IN)
+    values = sent_values(rig)
+    assert ('reponse_solde', 'cent vingt cinq') in values
+    assert ('reponse_solde', -999) in values
+    assert set(values) <= {('reponse_solde', 'cent vingt cinq'), ('reponse_solde', -999)}
+
+
+@pytest.mark.parametrize('program', PROGRAMS)
+def test_ch04_client_asks_with_its_identifier_and_scrolls_the_answer(program):
+    rig = run(
+        KIT / 'ch04-client' / program,
+        [named('reponse_solde', 'quarante six'), named('autre', 'x')],
+    )
+    assert ('demande_solde', 'abcdef') in sent_values(rig)
+    assert set(rig.scrolled) == {'quarante six'}
+
+
+@pytest.mark.parametrize('program', PROGRAMS)
+def test_ch05_eavesdropper_prints_everything_and_scrolls_identifier_and_balance(program, capsys):
+    incoming = [named('demande_solde', 'ghijkl'), named('reponse_solde', 'quarante six', 'BBBB')]
+    rig = run(KIT / 'ch05-malveillante' / program, incoming)
+    assert not rig.sent
+    assert set(rig.scrolled) == {'ghijkl : quarante six'}
+    lines = capsys.readouterr().out.splitlines()
+    assert 'demande_solde : ghijkl' in lines
+    assert 'reponse_solde : quarante six' in lines
+    assert 'ghijkl : quarante six' in lines
+
+
+@pytest.mark.parametrize('program', PROGRAMS)
+@pytest.mark.parametrize('folder', ['ch06-serveur'])
+def test_ch06_server_deciphers_the_request_and_enciphers_the_answer(folder, program):
+    incoming = [
+        named(caesar('demande_solde', 3), caesar('mnopqr', 3)),
+        named(caesar('demande_solde', 3), caesar('inconnu', 3)),
+        named('demande_solde', 'abcdef'),  # in clear: not understood, no answer
+    ]
+    rig = run(KIT / folder / program, incoming)
+    values = sent_values(rig)
+    assert (caesar('reponse_solde', 3), caesar('mille trois cents quarante quatre', 3)) in values
+    assert (caesar('reponse_solde', 3), caesar('erreur', 3)) in values
+    assert len(set(values)) == 2
+
+
+@pytest.mark.parametrize('program', PROGRAMS)
+def test_ch06_client_enciphers_the_request_and_deciphers_the_answer(program):
+    incoming = [
+        named(caesar('reponse_solde', 3), caesar('cent vingt cinq', 3)),
+        named('reponse_solde', 'en clair'),
+    ]
+    rig = run(KIT / 'ch06-client' / program, incoming)
+    assert (caesar('demande_solde', 3), caesar('abcdef', 3)) in sent_values(rig)
+    assert set(sent_values(rig)) == {(caesar('demande_solde', 3), caesar('abcdef', 3))}
+    assert 'cent vingt cinq' in rig.scrolled
+    assert 'en clair' not in rig.scrolled
+
+
+@pytest.mark.parametrize('program', PROGRAMS)
+@pytest.mark.parametrize('folder', ['ch06-client-depart', 'ch06-serveur-depart'])
+def test_ch06_starters_are_the_chapter_4_programs(folder, program):
+    chapter4 = folder.replace('ch06', 'ch04').replace('-depart', '')
+    body = lambda path: path.read_text(encoding='utf-8').split('"""', 2)[2]  # noqa: E731
+    assert body(KIT / folder / program) == body(KIT / chapter4 / program)
 
 
 def program(tmp_path, source):

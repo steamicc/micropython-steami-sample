@@ -76,3 +76,5 @@ activites/robot-ks4034f-ultrasonic  # pilote du robot : aucun bloc robot
 # Functions with no block at the heart of the program
 activites/battery-distance  # show_lines, stop_ranging et courant négatif : aucun bloc
 io/callbacks-dpad  # rappels d'interruption du MCP23009E : aucun bloc
+kit-cyber/ch06-client  # le bloc de César (text_caesar_cipher) n'a pas de conversion Python vers blocs dans l'éditeur épinglé : il revient en blocs génériques
+kit-cyber/ch06-serveur  # le bloc de César (text_caesar_cipher) n'a pas de conversion Python vers blocs dans l'éditeur épinglé : il revient en blocs génériques
