@@ -60,7 +60,9 @@ class Rig:
         self.receives = 0
         self.sent = []  # (text of the call, length of the body in bytes)
         self.scrolled = []
+        self.texts = []  # texts written at the center of the screen
         self.groups = []
+        self.servo = []  # duty_u16 values written to the servo on P10
         self.pressed = {'A': 0, 'B': 0}
         self.over = threading.Event()
         self.error = None
@@ -172,7 +174,7 @@ def fake_steami(rig):
             pass
 
         def text(self, text, at='CENTER', color=None, scale=1):
-            pass
+            rig.texts.append(text)
 
         def scroll(self, text, delay_ms=80, color=None):
             rig.scrolled.append(text)
@@ -221,6 +223,28 @@ def fake_steami(rig):
     return module
 
 
+def fake_machine(rig):
+    """A `machine` module with the Pin and the PWM of the servo on P10."""
+
+    class Pin:
+        def __init__(self, name, *args):
+            self.name = name
+
+    class PWM:
+        def __init__(self, pin, freq=0, duty_u16=0):
+            assert pin.name == 'P10', pin.name
+            assert freq == 50, freq
+
+        def duty_u16(self, value=None):
+            if value is not None:
+                rig.servo.append(value)
+
+    module = types.ModuleType('machine')
+    module.Pin = Pin
+    module.PWM = PWM
+    return module
+
+
 def fake_time(rig, name):
     module = types.ModuleType(name)
 
@@ -239,6 +263,7 @@ def run(path, incoming=INCOMING):
     rig = Rig(incoming)
     fakes = {
         'steami': fake_steami(rig),
+        'machine': fake_machine(rig),
         'time': fake_time(rig, 'time'),
         'utime': fake_time(rig, 'utime'),
     }
@@ -490,3 +515,93 @@ def test_the_fake_screen_refuses_unknown_methods(tmp_path):
     )
     with pytest.raises(AttributeError):
         run(path)
+
+
+def duty(angle):
+    """The duty_u16 the servo block writes for an angle of -90 to 90."""
+    return int((1550 + min(max(angle, -90), 90) * 950 / 90) * 65535 / 20000)
+
+
+def sent_texts(rig):
+    return [what for what, _size in rig.sent if isinstance(what, str)]
+
+
+def text(value):
+    """A plain text message (kind 0), as Radio.receive() gives it."""
+    return (0, None, value, 'AAAA')
+
+
+HASH_PASSWORD = '77323989'
+HASH_WRONG = '74364386'
+DICTIONARY = (
+    '123456 123456789 12345 000000 azerty qwerty motdepasse password bonjour soleil doudou '
+    'chocolat camille julien football rugby marseille paris toulouse starwars dragon love '
+    'iloveyou bienvenue maison ordinateur toto titi tata abc123 123abc papa maman bebe chien '
+    'chat lapin voiture voiture123 argent argent123 argent2024 soleil123 coucou coucou123 '
+    'password1 motdepasse1 azerty123 azertyuiop 1q2w3e4r'
+).split()
+
+
+@pytest.mark.parametrize('program', PROGRAMS)
+@pytest.mark.parametrize(
+    'folder, secret',
+    [('ch07-coffre-fort', 'password'), ('ch09-coffre-fort', HASH_PASSWORD)],
+)
+def test_safe_opens_only_with_the_right_secret(folder, secret, program):
+    # Starts closed and shows it, ignores a wrong text and a value, opens on the right text.
+    closed = run(KIT / folder / program, [text('autre'), named('password', 'x')])
+    assert set(closed.servo) == {duty(-90)}
+    assert 'ouvert' not in closed.texts and closed.texts[0] == 'fermé'
+    opened = run(KIT / folder / program, [text('autre'), text(secret)])
+    assert opened.servo[0] == duty(-90) and set(opened.servo[1:]) == {duty(0)}
+    assert opened.texts[0] == 'fermé' and 'ouvert' in opened.texts
+    assert not opened.sent
+
+
+@pytest.mark.parametrize('program', PROGRAMS)
+def test_ch09_safe_stays_closed_for_the_clear_password(program):
+    rig = run(KIT / 'ch09-coffre-fort' / program, [text('password'), text(HASH_WRONG)])
+    assert set(rig.servo) == {duty(-90)}
+
+
+@pytest.mark.parametrize('program', PROGRAMS)
+def test_ch09_safe_starter_has_no_hash_yet_and_stays_closed(program):
+    rig = run(KIT / 'ch09-coffre-fort-depart' / program, [text(HASH_PASSWORD), text('password')])
+    assert set(rig.servo) == {duty(-90)}
+
+
+@pytest.mark.parametrize('program', PROGRAMS)
+def test_ch07_sender_sends_the_password_and_another_text(program):
+    rig = run(KIT / 'ch07-emettrice' / program, [])
+    assert set(sent_texts(rig)) == {'password', 'NIMPORTE QUOI'}
+
+
+@pytest.mark.parametrize('program', PROGRAMS)
+def test_ch08_attacker_sends_the_50_words_in_order_then_stops(program):
+    rig = run(KIT / 'ch08-attaquante' / program, [])
+    assert sent_texts(rig) == DICTIONARY
+    assert len(DICTIONARY) == 50
+    assert rig.texts == ['terminé']
+
+
+@pytest.mark.parametrize('program', PROGRAMS)
+def test_ch09_sender_sends_the_hashes_of_the_two_texts(program):
+    rig = run(KIT / 'ch09-emettrice' / program, [])
+    assert set(sent_texts(rig)) == {HASH_PASSWORD, HASH_WRONG}
+
+
+@pytest.mark.parametrize('program', PROGRAMS)
+def test_ch09_sender_starter_still_sends_the_clear_texts(program):
+    rig = run(KIT / 'ch09-emettrice-depart' / program, [])
+    assert set(sent_texts(rig)) == {'password', 'NIMPORTE QUOI'}
+
+
+def test_the_hash_of_the_booklet():
+    def simple_hash(message):
+        h = 12345678
+        for c in message:
+            h = (h + ord(c)) * 37 % 100000000
+        return str(h).zfill(8)
+
+    assert simple_hash('password') == HASH_PASSWORD
+    assert simple_hash('NIMPORTE QUOI') == HASH_WRONG
