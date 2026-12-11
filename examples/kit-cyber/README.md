@@ -28,9 +28,9 @@ par chapitre : les dossiers marqués « prévu » ne sont pas encore là.
 | II. Écoute des communications | 4. Messages en clair | `ch04-client`, `ch04-serveur` | présent |
 | | 5. Données en clair (client et serveur : ceux du chapitre 4) | `ch05-malveillante` | présent |
 | | 6. Chiffrement de César | `ch06-client`, `ch06-client-depart`, `ch06-serveur`, `ch06-serveur-depart` | présent |
-| III. Cassage de mots de passe | 7. Mots de passe par radio | `ch07-coffre-fort`, `ch07-emettrice` | prévu |
-| | 8. Attaque par dictionnaire | `ch08-attaquante` | prévu |
-| | 9. Hachage | `ch09-emettrice`, `ch09-coffre-fort` | prévu |
+| III. Cassage de mots de passe | 7. Mots de passe par radio | `ch07-coffre-fort`, `ch07-emettrice` | présent |
+| | 8. Attaque par dictionnaire | `ch08-attaquante` | présent |
+| | 9. Hachage | `ch09-emettrice`, `ch09-emettrice-depart`, `ch09-coffre-fort`, `ch09-coffre-fort-depart` | présent |
 | IV. Injection de code | 10. Calculatrice à distance | `ch10-client`, `ch10-serveur` | prévu |
 | | 11. Injection de code | `ch11-malveillante` | prévu |
 | | 12. Filtrage des entrées | `ch12-serveur` | prévu |
@@ -63,6 +63,11 @@ Les messages du kit font 128 octets au plus. Un envoi bloque la carte de 1,6 à 
 test « bouton A a été appuyé » (depuis le dernier test) plutôt que « est appuyé ».
 Le test `scripts/tests/test_kit_cyber_tailles.py` exécute chaque programme avec une radio simulée
 et vérifie la taille de chaque message envoyé.
+
+Les cartes coffre-fort (chapitres 7 à 9) pilotent un servomoteur : fil rouge sur la broche `3V`, fil
+noir sur `GND`, fil jaune sur `P10`. Les angles sont ceux du bloc de servo, de -90° à 90° : -90°
+pour le verrou fermé et 0° pour le verrou ouvert (le livret donne 0° et 90° pour la micro:bit).
+Une attaque par dictionnaire (chapitre 8) dure environ 35 s, car chaque envoi prend environ 0,6 s.
 
 ## Crédits et licence
 
