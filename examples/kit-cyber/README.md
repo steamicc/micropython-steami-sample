@@ -1,0 +1,73 @@
+# Kit cybersécurité
+
+Programmes MicroPython du kit cybersécurité sur carte STeaMi. C'est le portage du
+[kit cybersécurité de Vittascience](https://fr.vittascience.com/), prévu pour 3 micro:bit, vers 3 cartes
+STeaMi. Les scénarios, les rôles et les noms de requêtes du livret sont gardés : seuls
+changent ce que la carte impose (radio BLE, écran rond, servomoteur sur P10).
+
+Chaque programme existe sous deux formes, dans un dossier par chapitre et par rôle :
+
+- `main-vittascience.py` : la forme exacte que génèrent les blocs Vittascience de STeaMi. Elle sert de
+  référence pour les blocs, et la CI vérifie qu'elle revient en blocs à l'identique
+  (`scripts/check-vittascience.py`) ;
+- `main.py` : le même programme en MicroPython idiomatique, à lire et à modifier.
+
+Les deux ont le même comportement et parlent aux mêmes cartes. Les croquis jumeaux en Arduino
+sont dans
+[arduino-steami-sample](https://github.com/steamicc/arduino-steami-sample).
+
+## Les parties, les chapitres et les rôles
+
+Un dossier `chNN-role` porte la correction du livret. Quand le livret donne un programme de
+départ non vide, le dossier `chNN-role-depart` le porte aussi. Les dossiers s'ajoutent chapitre
+par chapitre : les dossiers marqués « prévu » ne sont pas encore là.
+
+| Partie | Chapitre | Rôles (dossiers) | État |
+| --- | --- | --- | --- |
+| I. Découverte du matériel | 3. Premier programme | `ch03-premier-programme` | présent |
+| II. Écoute des communications | 4. Messages en clair | `ch04-client`, `ch04-serveur` | prévu |
+| | 5. Données en clair | `ch05-malveillante` | prévu |
+| | 6. Chiffrement de César | `ch06-client`, `ch06-serveur` | prévu |
+| III. Cassage de mots de passe | 7. Mots de passe par radio | `ch07-coffre-fort`, `ch07-emettrice` | prévu |
+| | 8. Attaque par dictionnaire | `ch08-attaquante` | prévu |
+| | 9. Hachage | `ch09-emettrice`, `ch09-coffre-fort` | prévu |
+| IV. Injection de code | 10. Calculatrice à distance | `ch10-client`, `ch10-serveur` | prévu |
+| | 11. Injection de code | `ch11-malveillante` | prévu |
+| | 12. Filtrage des entrées | `ch12-serveur` | prévu |
+| V. Certificats et tiers de confiance | 13. Messages chiffrés | `ch13-client`, `ch13-serveur` | prévu |
+| | 14. Faux certificat | `ch14-client`, `ch14-serveur`, `ch14-malveillante` | prévu |
+| | 15. Autorité de certification | `ch15-ca`, `ch15-serveur`, `ch15-client` | prévu |
+| VI. Culture et métiers | sans programme | | |
+
+Les chapitres 1 et 2 (présentation de la carte et de l'interface) n'ont pas de programme.
+
+## Lancer un chapitre sur 3 cartes
+
+1. Flasher les 3 cartes avec le firmware STeaMi MicroPython v0.70.0 ou plus récent (bloc
+   « faire défiler le texte » et `Screen.scroll`).
+2. Copier le programme du rôle sur chaque carte, par exemple avec
+   [mpremote](https://docs.micropython.org/en/latest/reference/mpremote.html) :
+   `mpremote cp main.py :main.py`, puis redémarrer la carte. Pour un essai sans copier :
+   `mpremote mount . run main.py`.
+3. Au démarrage, chaque carte affiche son rôle en titre et son nom radio (`STeaMi-XXXX`) en
+   sous-titre, avec les icônes d'activité radio en haut de l'écran. Cela permet de reconnaître
+   les cartes sur la table.
+4. Jouer les étapes « Manipulation » de la fiche du chapitre.
+
+Toutes les corrections sont dans le **groupe radio 0**. Les cartes d'un même groupe
+s'entendent, celles de deux groupes différents s'ignorent : pour faire travailler plusieurs
+équipes dans la même salle, changer le groupe (0 à 255) sur les 3 cartes de chaque équipe, par
+exemple `GROUPE = 1` dans `main.py`, ou `set_group(1)` en première ligne du programme.
+
+Les messages du kit font 128 octets au plus. Un envoi bloque la carte de 1,6 à 3 s, d'où le
+test « bouton A a été appuyé » (depuis le dernier test) plutôt que « est appuyé ».
+Le test `scripts/tests/test_kit_cyber_tailles.py` exécute chaque programme avec une radio simulée
+et vérifie la taille de chaque message envoyé.
+
+## Crédits et licence
+
+- Contenu des activités (scénarios, rôles, noms de requêtes, données) : adapté du livret
+  *Kit cybersécurité* de Vittascience (A. Escriva, P. Flores), licence CC BY-NC-SA.
+  Modifications : portage de la micro:bit vers la STeaMi (radio BLE, écran, servomoteur),
+  messages limités à 128 octets, RSA à 8 bits, certificats en texte plat aux chapitres 14 et 15.
+- Code des programmes : licence du dépôt, GPL-3.0-or-later (voir [`LICENSE`](https://github.com/steamicc/micropython-steami-sample/blob/main/LICENSE)).
