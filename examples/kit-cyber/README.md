@@ -31,9 +31,9 @@ par chapitre : les dossiers marqués « prévu » ne sont pas encore là.
 | III. Cassage de mots de passe | 7. Mots de passe par radio | `ch07-coffre-fort`, `ch07-emettrice` | présent |
 | | 8. Attaque par dictionnaire | `ch08-attaquante` | présent |
 | | 9. Hachage | `ch09-emettrice`, `ch09-emettrice-depart`, `ch09-coffre-fort`, `ch09-coffre-fort-depart` | présent |
-| IV. Injection de code | 10. Calculatrice à distance | `ch10-client`, `ch10-serveur` | prévu |
-| | 11. Injection de code | `ch11-malveillante` | prévu |
-| | 12. Filtrage des entrées | `ch12-serveur` | prévu |
+| IV. Injection de code | 10. Calculatrice à distance | `ch10-client`, `ch10-serveur` | présent |
+| | 11. Injection de code | `ch11-malveillante`, `ch11-malveillante-depart` | présent |
+| | 12. Filtrage des entrées | `ch12-serveur`, `ch12-serveur-depart` | présent |
 | V. Certificats et tiers de confiance | 13. Messages chiffrés | `ch13-client`, `ch13-serveur` | prévu |
 | | 14. Faux certificat | `ch14-client`, `ch14-serveur`, `ch14-malveillante` | prévu |
 | | 15. Autorité de certification | `ch15-ca`, `ch15-serveur`, `ch15-client` | prévu |
