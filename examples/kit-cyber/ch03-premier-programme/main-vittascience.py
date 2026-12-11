@@ -1,5 +1,7 @@
 """Kit cybersécurité, chapitre 3 : premier programme, version en blocs Vittascience.
 
+D'après le livret Kit cybersécurité de Vittascience, chapitre 3, CC BY-NC-SA.
+
 Même programme que `main.py`, écrit comme les blocs le régénèrent (blocs Bluetooth
 `steami.Radio` et bloc « faire défiler le texte »). Il se téléverse sur toutes les cartes :
 le bouton A envoie la chaîne « Bonjour ! » aux autres cartes du groupe 0, et chaque chaîne

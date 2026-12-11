@@ -1,5 +1,7 @@
 """Kit cybersécurité, chapitre 3 : premier programme.
 
+D'après le livret Kit cybersécurité de Vittascience, chapitre 3, CC BY-NC-SA.
+
 Le même programme se téléverse sur toutes les cartes : le bouton A envoie la chaîne
 « Bonjour ! » par radio aux autres cartes du groupe 0, et chaque chaîne reçue défile sur
 l'écran. L'écran affiche le titre « Premier programme » et le nom radio de la carte, avec

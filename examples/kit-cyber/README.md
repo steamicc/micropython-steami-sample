@@ -26,7 +26,7 @@ par chapitre : les dossiers marqués « prévu » ne sont pas encore là.
 | --- | --- | --- | --- |
 | I. Découverte du matériel | 3. Premier programme | `ch03-premier-programme` | présent |
 | II. Écoute des communications | 4. Messages en clair | `ch04-client`, `ch04-serveur` | prévu |
-| | 5. Données en clair | `ch05-malveillante` | prévu |
+| | 5. Données en clair (client et serveur : ceux du chapitre 4) | `ch05-malveillante` | prévu |
 | | 6. Chiffrement de César | `ch06-client`, `ch06-serveur` | prévu |
 | III. Cassage de mots de passe | 7. Mots de passe par radio | `ch07-coffre-fort`, `ch07-emettrice` | prévu |
 | | 8. Attaque par dictionnaire | `ch08-attaquante` | prévu |
@@ -67,7 +67,7 @@ et vérifie la taille de chaque message envoyé.
 ## Crédits et licence
 
 - Contenu des activités (scénarios, rôles, noms de requêtes, données) : adapté du livret
-  *Kit cybersécurité* de Vittascience (A. Escriva, P. Flores), licence CC BY-NC-SA.
+  *Kit cybersécurité* de Vittascience (A. Escriva, P. Flores), licence [CC BY-NC-SA](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr).
   Modifications : portage de la micro:bit vers la STeaMi (radio BLE, écran, servomoteur),
   messages limités à 128 octets, RSA à 8 bits, certificats en texte plat aux chapitres 14 et 15.
 - Code des programmes : licence du dépôt, GPL-3.0-or-later (voir [`LICENSE`](https://github.com/steamicc/micropython-steami-sample/blob/main/LICENSE)).
