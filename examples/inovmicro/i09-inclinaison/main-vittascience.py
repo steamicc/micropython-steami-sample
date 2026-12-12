@@ -2,7 +2,7 @@
 
 D'après la fiche Mesurer l'inclinaison du wiki du LAB (I-Novmicro #2), adaptée de Let's STEAM, CC BY-SA 4.0.
 
-Même programme que `main.py`, écrit comme les blocs le régénèrent : affiche l'orientation en titre
+Même programme que `main.py`, écrit comme les blocs le régénèrent : affiche l'orientation au centre
 et les valeurs X, Y, Z en g toutes les 200 ms, et émet un bip quand la norme dépasse `SEUIL_CHOC`
 (1,5 g). Le haut-parleur est coupé à l'arrêt (Ctrl-C).
 
@@ -29,10 +29,13 @@ SEUIL_CHOC = 1.5
 try:
     while True:
         steami_screen.clear()
-        steami_screen.title(steami_accelerometer.orientation())
-        steami_screen.text('X:' + str(round(steami_accelerometer.x(), 2)) + 'g', at='NW')
-        steami_screen.text('Y:' + str(round(steami_accelerometer.y(), 2)) + 'g', at='W')
-        steami_screen.text('Z:' + str(round(steami_accelerometer.z(), 2)) + 'g', at='SW')
+        steami_screen.title('Inclinaison')
+        steami_screen.text(steami_accelerometer.orientation(), at='CENTER')
+        steami_screen.subtitle(
+            'X:' + str(round(steami_accelerometer.x(), 2)) + 'g',
+            'Y:' + str(round(steami_accelerometer.y(), 2)) + 'g',
+            'Z:' + str(round(steami_accelerometer.z(), 2)) + 'g',
+        )
         steami_screen.show()
         if steami_accelerometer.strength() > SEUIL_CHOC:
             tone(int(880), int(80))
