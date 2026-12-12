@@ -38,5 +38,7 @@ Les deux ont le même comportement. Les croquis jumeaux en Arduino sont dans
 | i11 | Afficher un thermomètre très lisible | `i11-thermometre` | aucun | présent |
 | i12 | Fabriquer une alarme de mouvement | `i12-alarme-mouvement` | aucun | présent |
 | i13 | Animer avec un servomoteur | `i13-servomoteur` | servomoteur | présent |
-
-Les fiches suivantes seront ajoutées aux lots suivants.
+| i14 | Fabriquer un minuteur électronique | `i14-minuteur` | aucun | présent |
+| i15 | Collecter des données avec la STeaMi | `i15-collecte-donnees` | aucun | présent |
+| t03, t04, t05 | Premier programme avec Thonny, VS Code et Vittascience | `premier-programme` | aucun | présent |
+| t06 | Découvrir les bases de MicroPython | `t06-bases-micropython` | aucun | présent |
