@@ -1,10 +1,11 @@
 # Fiches I-Novmicro #2
 
 Programmes MicroPython des fiches du projet I-Novmicro #2 (action EXAO) du wiki du LAB, adaptées
-de [Let's STEAM](https://github.com/steamicc) (CC BY-SA 4.0). Les fiches d'origine ont été écrites
-pour une ancienne révision de la carte et pilotaient les broches directement : les programmes sont
-ici réécrits avec la couche portable `steami`, pour tourner à l'identique sur les révisions V1a,
-V1b et V1c. Le scénario, les durées et les constantes de chaque fiche sont gardés.
+des [fiches du projet Let's STEAM](https://wiki.labaixbidouille.com/projets/lets-steam) (CC BY-SA 4.0).
+Les fiches d'origine ont été écrites pour une ancienne révision de la carte et pilotaient les broches
+directement : les programmes sont ici réécrits avec la couche portable `steami`, pour tourner à
+l'identique sur les révisions V1a, V1b et V1c. Le scénario, les durées et les constantes de chaque
+fiche sont gardés.
 
 Chaque programme existe sous deux formes, dans un dossier par fiche :
 

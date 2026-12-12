@@ -3,8 +3,8 @@
 D'après la fiche Utiliser des boutons-poussoirs du wiki du LAB (I-Novmicro #2), adaptée de Let's STEAM, CC BY-SA 4.0.
 
 Même programme que `main.py`, écrit comme les blocs le régénèrent : le premier des boutons A et B
-appuyé allume sa LED (A : rouge, B : bleue) tant qu'il est tenu ; l'autre bouton est sans effet
-jusqu'à ce que les deux soient relâchés. Les LED sont éteintes à l'arrêt (Ctrl-C).
+appuyé allume sa LED (A : rouge, B : bleue) ; l'autre bouton est alors sans effet. Les LED
+s'éteignent quand les deux boutons sont relâchés, et à l'arrêt (Ctrl-C).
 
 Matériel : les boutons A et B et la LED RVB de la carte, sur toutes les révisions. Aucun montage.
 
