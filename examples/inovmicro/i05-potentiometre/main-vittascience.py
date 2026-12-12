@@ -8,6 +8,9 @@ s'écrit sur la console série cinq fois par seconde, ramenée à l'échelle de 
 `main.py` (la lecture des blocs est sur 12 bits, 0 à 4095). La LED est éteinte à l'arrêt
 (Ctrl-C). Sans le montage, le programme tourne sans erreur.
 
+Le bloc qui choisit la fréquence du signal fixe aussi un rapport cyclique de 50 % (32768 sur
+65535) : la LED s'allume à moitié pendant un instant, avant la première lecture du potentiomètre.
+
 Matériel : un potentiomètre dont les extrémités sont reliées à 3V3 et à GND et dont le curseur
 va sur P3, et une LED en série avec une résistance de 330 ohms, entre P10 (anode) et GND
 (cathode), avec un adaptateur pour connecteur edge. Même montage sur toutes les révisions. Ne

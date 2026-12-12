@@ -4,7 +4,8 @@ D'après la fiche Envoyer des messages en code Morse du wiki du LAB (I-Novmicro 
 
 Même programme que `main.py`, écrit comme les blocs le régénèrent : A joue un point (La, 440 Hz,
 100 ms), B un trait (300 ms), et la console série écrit « . » ou « - » à chaque signal.
-Le son est coupé à l'arrêt (Ctrl-C).
+Les blocs testent « a été appuyé » (`was_pressed`) : un appui pendant un signal est retenu et joué
+après. Le son est coupé à l'arrêt (Ctrl-C).
 
 Matériel : le buzzer et les boutons A et B de la carte, sur toutes les révisions. Aucun montage.
 

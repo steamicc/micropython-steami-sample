@@ -9,6 +9,10 @@ revient au centre (0°) et y reste : contrairement à `main.py`, il ne relâche 
 le bloc servo n'a pas de pendant pour couper le signal (`servo_p10.duty_u16(0)` reste un appel
 générique pour py2vitta).
 
+Le bloc servo borne l'angle reçu entre -90° et +90° : c'est le rôle de `min(max(angle, -90), 90)`.
+Il écrit cette formule même quand l'angle est une constante, d'où `min(max(-90, -90), 90)`, qui
+vaut simplement -90.
+
 Matériel : un servomoteur (par exemple SG90) dont :
   fil de signal      sur P10
   fil d'alimentation sur une alimentation externe de 5 V (par exemple un boîtier de 4 piles AA)

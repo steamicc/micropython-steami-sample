@@ -3,8 +3,8 @@
 D'après la fiche Utiliser des boutons-poussoirs du wiki du LAB (I-Novmicro #2), adaptée de Let's STEAM, CC BY-SA 4.0.
 
 Un duel de réflexes : le premier des boutons A et B appuyé allume sa LED (A : rouge, B : bleue),
-qui reste allumée tant que le bouton est tenu. Pendant ce tour, l'autre bouton est sans effet.
-Un nouveau tour ne commence que quand les deux boutons sont relâchés : les LED s'éteignent alors.
+et l'autre bouton est sans effet pendant ce tour. Quand les deux boutons sont relâchés, la LED
+s'éteint et un nouveau tour commence.
 Les LED sont éteintes quand le programme s'arrête (Ctrl-C avec `mpremote`).
 
 Matériel : les boutons A et B et la LED RVB de la carte, sur toutes les révisions. Aucun montage.

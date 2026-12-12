@@ -49,6 +49,8 @@ try:
         regler_servo(90)
         sleep_ms(PAUSE)
 finally:
-    regler_servo(0)
-    sleep_ms(500)  # le temps d'arriver au centre
-    servo.duty_u16(0)
+    try:
+        regler_servo(0)
+        sleep_ms(500)  # le temps d'arriver au centre
+    finally:
+        servo.duty_u16(0)  # relâché même si un second Ctrl-C coupe l'attente
