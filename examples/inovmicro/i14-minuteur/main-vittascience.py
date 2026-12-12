@@ -29,9 +29,8 @@ steami_buttons = Buttons()
 def afficher_menu():
     steami_screen.clear()
     steami_screen.title('Minuteur')
-    steami_screen.text('A : 3 min', at='NW')
-    steami_screen.text('B : 6 min', at='W')
-    steami_screen.text('MENU : 9 min', at='SW')
+    steami_screen.text('Choisir :', at='CENTER')
+    steami_screen.subtitle('A : 3 min', 'B : 6 min', 'MENU : 9 min')
     steami_screen.show()
 
 

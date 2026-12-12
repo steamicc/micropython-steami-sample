@@ -34,9 +34,12 @@ boutons.begin()
 def afficher_menu():
     ecran.clear()
     ecran.title('Minuteur')
-    ecran.text(f'A : {MINUTES_COQUE} min', at='NW')
-    ecran.text(f'B : {MINUTES_MOLLET} min', at='W')
-    ecran.text(f'MENU : {MINUTES_DUR} min', at='SW')
+    ecran.text('Choisir :', at='CENTER')
+    ecran.subtitle(
+        f'A : {MINUTES_COQUE} min',
+        f'B : {MINUTES_MOLLET} min',
+        f'MENU : {MINUTES_DUR} min',
+    )
     ecran.show()
 
 
