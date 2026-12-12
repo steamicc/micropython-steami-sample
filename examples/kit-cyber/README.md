@@ -38,6 +38,7 @@ sont là.
 | | 14. Faux certificat | `ch14-client`, `ch14-client-depart`, `ch14-serveur`, `ch14-serveur-depart`, `ch14-malveillante`, `ch14-malveillante-depart` | présent |
 | | 15. Autorité de certification (la carte malveillante est celle du chapitre 14) | `ch15-ca`, `ch15-serveur`, `ch15-serveur-depart`, `ch15-client`, `ch15-client-depart` | présent |
 | VI. Culture et métiers | sans programme | | |
+| Outil transversal | Écouteur radio (carte sonde USB, tous groupes) | `ecouteur` | présent (sans version en blocs) |
 
 Les chapitres 1 et 2 (présentation de la carte et de l'interface) n'ont pas de programme.
 
