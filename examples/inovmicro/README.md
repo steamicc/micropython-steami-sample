@@ -23,6 +23,7 @@ Les deux ont le même comportement. Les croquis jumeaux en Arduino sont dans
 | i01 | Faire clignoter une LED | `i01-led` | aucun | présent |
 | i02 | Construire un premier circuit sur breadboard | `i02-premier-circuit-breadboard` | breadboard | présent |
 | i03 | Utiliser des boutons-poussoirs | `i03-boutons` | aucun | présent |
+| i04 | Mesurer la lumière ambiante | `i04-capteur-lumiere` | photorésistance | présent |
 | i05 | Contrôler avec un potentiomètre | `i05-potentiometre` | potentiomètre | présent |
 | i06 | Envoyer des messages en code Morse | `i06-code-morse` | aucun | présent |
 | i07 | Composer une mélodie | `i07-musique` | aucun | présent |
@@ -32,6 +33,10 @@ Les deux ont le même comportement. Les croquis jumeaux en Arduino sont dans
 | i07 | Composer une mélodie : Zelda | `i07-musique-zelda` | aucun | présent |
 | i08 | Fabriquer un thérémine | `i08-theremine` | aucun | présent |
 | i08 | Fabriquer un thérémine : avec l'écran | `i08-theremine-ecran` | aucun | présent |
+| i09 | Mesurer l'inclinaison | `i09-inclinaison` | aucun | présent |
+| i10 | Afficher du texte sur l'écran | `i10-texte-ecran` | aucun | présent |
+| i11 | Afficher un thermomètre très lisible | `i11-thermometre` | aucun | présent |
+| i12 | Fabriquer une alarme de mouvement | `i12-alarme-mouvement` | aucun | présent |
 | i13 | Animer avec un servomoteur | `i13-servomoteur` | servomoteur | présent |
 
 Les fiches suivantes seront ajoutées aux lots suivants.
