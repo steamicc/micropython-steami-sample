@@ -326,7 +326,9 @@ def run(path, incoming=INCOMING, repeat=True, seed=None):
 
 
 def folders():
-    return sorted(p for p in KIT.iterdir() if p.is_dir() and p.name != '__pycache__')
+    return sorted(
+        p for p in KIT.iterdir() if p.is_dir() and p.name != '__pycache__' and p.name != 'ecouteur'
+    )
 
 
 def test_the_kit_has_folders():

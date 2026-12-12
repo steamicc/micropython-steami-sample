@@ -77,3 +77,4 @@ activites/robot-ks4034f-ultrasonic  # pilote du robot : aucun bloc robot
 activites/battery-distance  # show_lines, stop_ranging et courant négatif : aucun bloc
 io/callbacks-dpad  # rappels d'interruption du MCP23009E : aucun bloc
 kit-cyber/ch15-ca  # le bloc de chiffrement RSA ajoute import math (la fonction n'en a pas besoin) ; py2vitta retire cet import inutilisé en normalisant, donc le code régénéré garde une ligne import math de plus que le code normalisé : l'aller-retour ne peut pas être égal dans l'éditeur épinglé (a9b6830)
+kit-cyber/ecouteur  # BLE : écoute brute de tous les groupes (Radio.sniff / receive_frame), absent des blocs Vittascience
