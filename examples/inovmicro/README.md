@@ -30,6 +30,8 @@ Les deux ont le même comportement. Les croquis jumeaux en Arduino sont dans
 | i07 | Composer une mélodie : Pac-Man | `i07-musique-pacman` | aucun | présent |
 | i07 | Composer une mélodie : Kirby | `i07-musique-kirby` | aucun | présent |
 | i07 | Composer une mélodie : Zelda | `i07-musique-zelda` | aucun | présent |
+| i08 | Fabriquer un thérémine | `i08-theremine` | aucun | présent |
+| i08 | Fabriquer un thérémine : avec l'écran | `i08-theremine-ecran` | aucun | présent |
 | i13 | Animer avec un servomoteur | `i13-servomoteur` | servomoteur | présent |
 
 Les fiches suivantes seront ajoutées aux lots suivants.
