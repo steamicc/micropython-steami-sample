@@ -67,6 +67,42 @@ def test_unknown_modules_are_refused(tmp_path: Path, line: str) -> None:
     assert 'led/blink/main.py:1' in found[0]
 
 
+INSTALL_JACDAC = 'mpremote mip install github:steamicc/micropython-steami-lib/lib/jacdac'
+
+
+def test_installed_library_is_accepted_with_its_install_command(tmp_path: Path) -> None:
+    write(
+        tmp_path,
+        'communication/jacdac-lumiere/main.py',
+        f'"""Lumière.\n\nInstaller la bibliothèque : `{INSTALL_JACDAC}`.\n"""\n\n'
+        'from jacdac import LightSensor\nimport jacdac\n',
+    )
+    assert problems(tmp_path) == []
+
+
+def test_installed_library_is_refused_without_its_install_command(tmp_path: Path) -> None:
+    write(
+        tmp_path,
+        'communication/jacdac-lumiere/main.py',
+        '"""Lumière, sans dire comment installer la bibliothèque."""\n\n'
+        'from jacdac import LightSensor\n',
+    )
+    found = problems(tmp_path)
+    assert len(found) == 1
+    assert 'communication/jacdac-lumiere/main.py:3' in found[0]
+    assert INSTALL_JACDAC in found[0]
+
+
+def test_install_command_of_another_library_does_not_count(tmp_path: Path) -> None:
+    write(
+        tmp_path,
+        'communication/jacdac-lumiere/main.py',
+        '"""Lumière.\n\n`mpremote mip install github:steamicc/micropython-steami-lib/lib/ble`\n"""\n\n'
+        'import jacdac\n',
+    )
+    assert len(problems(tmp_path)) == 1
+
+
 def test_sibling_file_and_package_are_accepted(tmp_path: Path) -> None:
     write(tmp_path, 'ble/talk/main.py', 'import helper\nimport pkg\nfrom helper import x\n')
     write(tmp_path, 'ble/talk/helper.py', 'x = 1\n')

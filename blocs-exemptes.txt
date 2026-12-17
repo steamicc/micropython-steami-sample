@@ -55,6 +55,15 @@ communication/bme280-externe  # accès bas niveau au composant
 communication/i2c-externe  # accès bas niveau au composant
 communication/i2c-interne  # accès bas niveau au composant
 communication/jacdac  # accès bas niveau au composant
+communication/jacdac-aimant  # bibliothèque jacdac : aucun bloc Jacdac
+communication/jacdac-anneau  # bibliothèque jacdac : aucun bloc Jacdac
+communication/jacdac-bouton  # bibliothèque jacdac : aucun bloc Jacdac
+communication/jacdac-bouton-rotatif  # bibliothèque jacdac : aucun bloc Jacdac
+communication/jacdac-curseur  # bibliothèque jacdac : aucun bloc Jacdac
+communication/jacdac-deux-boutons  # bibliothèque jacdac : aucun bloc Jacdac
+communication/jacdac-lumiere  # bibliothèque jacdac : aucun bloc Jacdac
+communication/jacdac-lumiere-anneau  # bibliothèque jacdac : aucun bloc Jacdac
+communication/jacdac-modules  # bibliothèque jacdac : aucun bloc Jacdac
 communication/spi2  # accès bas niveau au composant
 stockage/fichier-disque-usb  # accès bas niveau au composant
 

@@ -3,10 +3,13 @@
 Envoie le texte `STeaMi` sur la ligne du connecteur Jacdac (USART1, 9600 bauds), le relit et
 l'affiche, puis se termine.
 
-Matériel : aucun montage, rien à brancher. D'après le schéma, TX (PB6) et RX (PB7) sont reliés tous
-les deux à l'unique ligne de données, par des résistances de faible valeur : la carte reçoit donc
-tout ce qu'elle envoie (liaison à l'alternat). Le firmware n'a pas de pilote pour le protocole
-Jacdac lui-même. Même programme sur toutes les révisions.
+Matériel : aucun montage. Débrancher les modules Jacdac : ils parlent sur la même ligne. D'après
+le schéma, TX (PB6) et RX (PB7) sont reliés tous les deux à l'unique ligne de données, par des
+résistances de faible valeur : la carte reçoit donc tout ce qu'elle envoie (liaison à
+l'alternat). Même programme sur toutes les révisions.
+
+Ce programme teste la ligne, sans le protocole Jacdac. Pour les modules Jacdac de KittenBot, voir
+les programmes `jacdac-*` de la même page, qui utilisent la bibliothèque `jacdac`.
 
 Firmware STeaMi MicroPython v0.63.3 ou plus récent.
 

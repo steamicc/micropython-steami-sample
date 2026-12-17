@@ -7,6 +7,8 @@ accepted when its top-level module is:
 
   - a MicroPython built-in module of the firmware (BUILTIN below);
   - a module frozen in the firmware (FROZEN below);
+  - a library of micropython-steami-lib that is not frozen (INSTALLED below), when
+    the module docstring of the program gives the command that installs it;
   - a .py file or a package of the same folder as the program: every example
     is standalone, so a local module is a file next to the `main.py` (the copies
     of the reference modules of `modules/` included). The parent folder does not
@@ -141,6 +143,12 @@ FROZEN = frozenset(
     }
 )
 
+# Libraries of micropython-steami-lib that are not frozen (`.not-frozen`): the
+# student installs them on the board, so the program must say how, in its module
+# docstring, with this command.
+INSTALL_COMMAND = 'mpremote mip install github:steamicc/micropython-steami-lib/lib/{}'
+INSTALLED = frozenset({'jacdac'})
+
 # Folders that do not hold board code.
 SKIPPED_DIRS = frozenset({'scripts', 'modules', 'node_modules', '__pycache__', 'build', 'dist'})
 
@@ -172,8 +180,17 @@ def check_file(path: Path) -> list[str]:
     except (SyntaxError, UnicodeDecodeError) as error:
         return [f'{path}: cannot be parsed ({error})']
     problems = []
+    docstring = ast.get_docstring(tree) or ''
     for line, name in imported_modules(tree):
         if name in BUILTIN or name in U_ALIASES or name in FROZEN or is_local(name, path.parent):
+            continue
+        if name in INSTALLED:
+            command = INSTALL_COMMAND.format(name)
+            if command not in docstring:
+                problems.append(
+                    f"{path}:{line}: import of '{name}', a library that is not frozen in the "
+                    f'firmware: the module docstring must give the command `{command}`'
+                )
             continue
         problems.append(
             f"{path}:{line}: import of '{name}', which is neither a MicroPython built-in "
