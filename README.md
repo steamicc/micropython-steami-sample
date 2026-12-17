@@ -26,6 +26,9 @@ scripts/        the repository checks
   `blocs-exemptes.txt`).
 - An example is standalone: it runs from its own folder and needs nothing outside it. The
   modules it imports (a BLE helper, the software servo...) are copied next to its `main.py`.
+  The Jacdac programs are the exception: they import the `jacdac` library, installed once on the
+  board (see [Requirements](#requirements)), and `scripts/check-imports.py` checks that their
+  docstring gives the command that installs it.
 - The example is identified as `page/example` (for example `io/leds-boutons`): both parts are
   in lower case kebab case, matching
   `^[a-z0-9]+(-[a-z0-9]+)*/[a-z0-9]+(-[a-z0-9]+)*$`, and the identifier is the one of the twin
@@ -58,6 +61,10 @@ scripts/        the repository checks
   (`steami-micropython-firmware-vX.Y.Z.hex`), from the
   [micropython-steami-lib releases](https://github.com/steamicc/micropython-steami-lib/releases).
   It includes the drivers, the `steami` layer and `aioble`.
+- **Jacdac programs** (`communication/jacdac-*`): firmware v0.74.0 or later, and the `jacdac`
+  library, which is not frozen in the firmware. Install it once on the board, and again after
+  each firmware flash:
+  `mpremote mip install github:steamicc/micropython-steami-lib/lib/jacdac`.
 - **Tooling**: [mpremote](https://docs.micropython.org/en/latest/reference/mpremote.html), the
   official MicroPython tool.
 
@@ -203,6 +210,12 @@ the circle of the V1c.
 - `bme280-externe` — read an external BME280 module on the external I2C bus
 - `spi2` — check the external SPI bus with a wire between P14 and P15
 - `jacdac` — send a text on the Jacdac line and read it back
+- `jacdac-lumiere`, `jacdac-anneau`, `jacdac-bouton`, `jacdac-bouton-rotatif`, `jacdac-curseur`,
+  `jacdac-aimant` — one module of the KittenBot Jacdac kit A: the light level, the RGB ring, the
+  presses of the keycap button, the rotary button, the slider on the ring, the magnet sensor
+- `jacdac-lumiere-anneau` — the more light, the bluer the RGB ring
+- `jacdac-deux-boutons` — two keycap buttons, bound by pressing them (`choose()`)
+- `jacdac-modules` — list the Jacdac modules on the bus every two seconds
 - `console` — write to the console and send the temperature to the Vittascience graph every
   second (Vittascience blocks)
 
