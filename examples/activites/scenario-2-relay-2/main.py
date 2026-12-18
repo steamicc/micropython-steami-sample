@@ -23,7 +23,7 @@ Arduino peuvent se mélanger dans un même scénario.
 
 Lancer depuis le dossier du programme : `mpremote mount . run main.py`. Si la radio ne
 répond pas (« BLE timeout »), mettre à jour la pile sans fil de la carte
-(https://steamicc.github.io/steami-tools/webusb-wireless-stack/index.html) : après la
+(https://wiki.steami.cc/docs/software/preparer/pile-radio) : après la
 mise à jour, `bluetooth.BLE().active(True)` doit renvoyer True.
 
 Firmware STeaMi MicroPython v0.63.3 ou plus récent.
