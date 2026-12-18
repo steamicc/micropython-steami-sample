@@ -15,7 +15,7 @@ identifiant de fabricant (-1 quand le capteur ne voit rien). La console série
 (`mpremote`) affiche chaque distance reçue, en mm.
 
 Si la radio ne répond pas (« BLE timeout »), mettre à jour la pile sans fil de la carte
-(https://steamicc.github.io/steami-tools/webusb-wireless-stack/index.html) : après la
+(https://wiki.steami.cc/docs/software/preparer/pile-radio) : après la
 mise à jour, `bluetooth.BLE().active(True)` doit renvoyer True.
 
 Firmware STeaMi MicroPython v0.63.3 ou plus récent.

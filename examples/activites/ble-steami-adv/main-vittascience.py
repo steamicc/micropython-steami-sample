@@ -24,7 +24,7 @@ Matériel : capteur de distance VL53L1X, radio BLE et écran de la carte. Il fau
 2 cartes pour voir un échange.
 
 Si la radio ne démarre pas, mettre à jour la pile sans fil de la carte
-(https://steamicc.github.io/steami-tools/webusb-wireless-stack/index.html).
+(https://wiki.steami.cc/docs/software/preparer/pile-radio).
 
 Firmware STeaMi MicroPython v0.64.0 ou plus récent.
 
