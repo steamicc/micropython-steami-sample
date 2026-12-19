@@ -29,6 +29,11 @@ scripts/        the repository checks
   The Jacdac programs are the exception: they import the `jacdac` library, installed once on the
   board (see [Requirements](#requirements)), and `scripts/check-imports.py` checks that their
   docstring gives the command that installs it.
+- An example that needs such a library declares it in a `package.json` next to its `main.py`,
+  in the format of `mip`:
+  `{"deps": [["github:steamicc/micropython-steami-lib/lib/jacdac", "latest"]]}`. The wiki and
+  the online editor read it from the release archive to install the library in one click, and
+  `scripts/check-imports.py` checks that it matches the imports of the example.
 - The example is identified as `page/example` (for example `io/leds-boutons`): both parts are
   in lower case kebab case, matching
   `^[a-z0-9]+(-[a-z0-9]+)*/[a-z0-9]+(-[a-z0-9]+)*$`, and the identifier is the one of the twin
