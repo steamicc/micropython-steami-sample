@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import json
 import subprocess
 import sys
 from pathlib import Path
@@ -101,6 +102,114 @@ def test_install_command_of_another_library_does_not_count(tmp_path: Path) -> No
         'import jacdac\n',
     )
     assert len(problems(tmp_path)) == 1
+
+
+# The libraries an example needs are declared in its package.json, in the format
+# of `mip`, so that the wiki and the online editor install them in one click.
+SOURCE = 'github:steamicc/micropython-steami-lib/lib/jacdac'
+PACKAGE = {'deps': [[SOURCE, 'latest']]}
+JACDAC_PROGRAM = f'"""Lumière.\n\n`{INSTALL_JACDAC}`\n"""\n\nfrom jacdac import LightSensor\n'
+FOLDER = 'examples/communication/jacdac-lumiere'
+
+
+def write_example(root: Path, package: object | str | None, **files: str) -> None:
+    write(root, f'{FOLDER}/main.py', files.pop('main', JACDAC_PROGRAM))
+    for name, text in files.items():
+        write(root, f'{FOLDER}/{name.replace("_", "-")}.py', text)
+    if package is not None:
+        text = package if isinstance(package, str) else json.dumps(package)
+        write(root, f'{FOLDER}/package.json', text)
+
+
+def test_declaration_in_agreement_is_accepted(tmp_path: Path) -> None:
+    write_example(tmp_path, PACKAGE)
+    assert problems(tmp_path) == []
+
+
+def test_missing_declaration_is_refused_and_shows_the_expected_content(tmp_path: Path) -> None:
+    write_example(tmp_path, None)
+    found = problems(tmp_path)
+    assert len(found) == 1
+    assert f'{FOLDER}/package.json' in found[0]
+    assert 'missing' in found[0]
+    assert json.loads(found[0].split('expected content:\n', 1)[1]) == PACKAGE
+
+
+@pytest.mark.parametrize(
+    'package',
+    [
+        {'deps': []},
+        {
+            'deps': [
+                [SOURCE, 'latest'],
+                ['github:steamicc/micropython-steami-lib/lib/ble', 'latest'],
+            ]
+        },
+        {'deps': [['github:steamicc/micropython-steami-lib/lib/ble', 'latest']]},
+        {'deps': [['github:someone/else/lib/jacdac', 'latest']]},
+        {'deps': [[SOURCE, 'v1.0.0']]},
+        {'deps': [[SOURCE]]},
+        {'deps': [[SOURCE, 'latest', 'x']]},
+        {'deps': [[SOURCE, 'latest'], [SOURCE, 'latest']]},
+        {'deps': [SOURCE]},
+        {'deps': SOURCE},
+        {'deps': [[SOURCE, 'latest']], 'version': '1'},
+        {'urls': [['jacdac.py', f'{SOURCE}/jacdac.py']]},
+        {},
+        [],
+        '{not json',
+        '',
+    ],
+)
+def test_wrong_declaration_is_refused(tmp_path: Path, package: object) -> None:
+    write_example(tmp_path, package)
+    found = problems(tmp_path)
+    assert len(found) == 1
+    assert f'{FOLDER}/package.json' in found[0]
+    assert 'expected content' in found[0]
+
+
+def test_declaration_of_a_library_that_is_not_imported_is_refused(tmp_path: Path) -> None:
+    write_example(tmp_path, PACKAGE, main='"""Rien."""\n\nimport time\n')
+    found = problems(tmp_path)
+    assert len(found) == 1
+    assert f'{FOLDER}/package.json' in found[0]
+    assert 'imports no installed library' in found[0]
+
+
+def test_other_files_of_the_folder_count_as_imports(tmp_path: Path) -> None:
+    write_example(
+        tmp_path,
+        PACKAGE,
+        main='"""Rien."""\n\nimport helper\n',
+        helper=f'"""`{INSTALL_JACDAC}`"""\nimport jacdac\n',
+    )
+    assert problems(tmp_path) == []
+    write(tmp_path, f'{FOLDER}/package.json', '{"deps": []}')
+    assert len(problems(tmp_path)) == 1
+
+
+def test_vittascience_variant_counts_as_imports(tmp_path: Path) -> None:
+    write_example(tmp_path, None, main='"""Rien."""\n')
+    write(tmp_path, f'{FOLDER}/main-vittascience.py', JACDAC_PROGRAM)
+    assert len(problems(tmp_path)) == 1
+    write(tmp_path, f'{FOLDER}/package.json', json.dumps(PACKAGE))
+    assert problems(tmp_path) == []
+
+
+def test_local_file_of_the_same_name_needs_no_declaration(tmp_path: Path) -> None:
+    write_example(tmp_path, None, jacdac='x = 1\n')
+    assert problems(tmp_path) == []
+
+
+def test_no_import_and_no_declaration_is_accepted(tmp_path: Path) -> None:
+    write_example(tmp_path, None, main='"""Rien."""\n\nimport time\n')
+    assert problems(tmp_path) == []
+
+
+def test_declaration_is_not_required_outside_examples(tmp_path: Path) -> None:
+    write(tmp_path, 'communication/jacdac-lumiere/main.py', JACDAC_PROGRAM)
+    assert problems(tmp_path) == []
 
 
 def test_sibling_file_and_package_are_accepted(tmp_path: Path) -> None:
