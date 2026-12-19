@@ -64,6 +64,21 @@ communication/jacdac-deux-boutons  # bibliothèque jacdac : aucun bloc Jacdac
 communication/jacdac-lumiere  # bibliothèque jacdac : aucun bloc Jacdac
 communication/jacdac-lumiere-anneau  # bibliothèque jacdac : aucun bloc Jacdac
 communication/jacdac-modules  # bibliothèque jacdac : aucun bloc Jacdac
+communication/jacdac-boite-rythmes  # bibliothèque jacdac : aucun bloc Jacdac
+communication/jacdac-chasse-tresor  # bibliothèque jacdac : aucun bloc Jacdac
+communication/jacdac-coffre-fort  # bibliothèque jacdac : aucun bloc Jacdac
+communication/jacdac-course  # bibliothèque jacdac : aucun bloc Jacdac
+communication/jacdac-lampe-animee  # bibliothèque jacdac : aucun bloc Jacdac
+communication/jacdac-melangeur  # bibliothèque jacdac : aucun bloc Jacdac
+communication/jacdac-partition  # bibliothèque jacdac : aucun bloc Jacdac
+communication/jacdac-plug-and-play  # bibliothèque jacdac : aucun bloc Jacdac
+communication/jacdac-pong  # bibliothèque jacdac : aucun bloc Jacdac
+communication/jacdac-roue-chance  # bibliothèque jacdac : aucun bloc Jacdac
+communication/jacdac-simon  # bibliothèque jacdac : aucun bloc Jacdac
+communication/jacdac-telecran  # bibliothèque jacdac : aucun bloc Jacdac
+communication/jacdac-theremine  # bibliothèque jacdac : aucun bloc Jacdac
+communication/jacdac-un-deux-trois-soleil  # bibliothèque jacdac : aucun bloc Jacdac
+communication/jacdac-vote  # bibliothèque jacdac : aucun bloc Jacdac
 communication/spi2  # accès bas niveau au composant
 stockage/fichier-disque-usb  # accès bas niveau au composant
 

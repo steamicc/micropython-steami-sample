@@ -221,6 +221,17 @@ the circle of the V1c.
 - `jacdac-lumiere-anneau` — the more light, the bluer the RGB ring
 - `jacdac-deux-boutons` — two keycap buttons, bound by pressing them (`choose()`)
 - `jacdac-modules` — list the Jacdac modules on the bus every two seconds
+- Jacdac demos, several modules combined, most of them with the screen:
+  `jacdac-lampe-animee` (five ring animations: the button picks one, the slider sets the speed, a
+  hand over the light sensor dims the ring), `jacdac-plug-and-play` (each module plugged in adds
+  its effect, the screen lists the modules live), `jacdac-coffre-fort` (a safe opened with the
+  rotary button and a magnet key), `jacdac-roue-chance` (stop the spinning light on the target),
+  `jacdac-course` (a two-player race), `jacdac-theremine` (the slider plays, the hand adds
+  vibrato), `jacdac-simon`, `jacdac-un-deux-trois-soleil` (turn on green, freeze on red),
+  `jacdac-chasse-tresor` (the magnet sensor finds a hidden magnet), `jacdac-pong`,
+  `jacdac-telecran` (two sliders draw), `jacdac-boite-rythmes` (an 8-step sequencer),
+  `jacdac-partition` (compose 8 notes), `jacdac-melangeur` (mix red, green and blue),
+  `jacdac-vote` (a yes/no vote with a histogram)
 - `console` — write to the console and send the temperature to the Vittascience graph every
   second (Vittascience blocks)
 
