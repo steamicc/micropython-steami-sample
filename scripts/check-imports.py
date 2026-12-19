@@ -8,11 +8,19 @@ accepted when its top-level module is:
   - a MicroPython built-in module of the firmware (BUILTIN below);
   - a module frozen in the firmware (FROZEN below);
   - a library of micropython-steami-lib that is not frozen (INSTALLED below), when
-    the module docstring of the program gives the command that installs it;
+    the module docstring of the program gives the command that installs it, and the
+    `package.json` of the example declares it (see below);
   - a .py file or a package of the same folder as the program: every example
     is standalone, so a local module is a file next to the `main.py` (the copies
     of the reference modules of `modules/` included). The parent folder does not
     count.
+
+The wiki and the online editor install the libraries an example needs from the
+`package.json` of its folder (`examples/<page>/<example>/package.json`), in the
+format of `mip`: `{"deps": [["github:steamicc/micropython-steami-lib/lib/<name>",
+"latest"]]}`. For each example folder, the libraries it declares must be exactly the
+INSTALLED libraries imported by its .py files (`main.py`, `main-vittascience.py`,
+its modules); an example that imports none has no `package.json`.
 
 The reference modules of `modules/` are not checked on their own: their imports
 are checked through the copies the examples hold.
@@ -31,6 +39,7 @@ The lists come from the firmware of the STeaMi, branch
 from __future__ import annotations
 
 import ast
+import json
 import sys
 from pathlib import Path
 
@@ -148,6 +157,10 @@ FROZEN = frozenset(
 # docstring, with this command.
 INSTALL_COMMAND = 'mpremote mip install github:steamicc/micropython-steami-lib/lib/{}'
 INSTALLED = frozenset({'jacdac'})
+# The declaration of a library in the package.json of an example (format of `mip`).
+SOURCE = 'github:steamicc/micropython-steami-lib/lib/{}'
+VERSION = 'latest'
+PACKAGE = 'package.json'
 
 # Folders that do not hold board code.
 SKIPPED_DIRS = frozenset({'scripts', 'modules', 'node_modules', '__pycache__', 'build', 'dist'})
@@ -172,6 +185,67 @@ def imported_modules(tree: ast.AST) -> list[tuple[int, str]]:
         elif isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
             found.append((node.lineno, node.module.split('.')[0]))
     return found
+
+
+def installed_imports(path: Path) -> set[str]:
+    """The INSTALLED libraries a program imports (none if it cannot be parsed: the
+    syntax error is reported by `check_file`)."""
+    try:
+        tree = ast.parse(path.read_text(encoding='utf-8'), filename=str(path))
+    except (SyntaxError, UnicodeDecodeError):
+        return set()
+    return {
+        name
+        for _, name in imported_modules(tree)
+        if name in INSTALLED and not is_local(name, path.parent)
+    }
+
+
+def expected_package(libraries: set[str]) -> str:
+    """The text of the package.json that declares `libraries`."""
+    deps = [[SOURCE.format(name), VERSION] for name in sorted(libraries)]
+    return json.dumps({'deps': deps}, indent=2) + '\n'
+
+
+def check_package(folder: Path, libraries: set[str]) -> list[str]:
+    """The package.json of an example folder against the libraries its programs import."""
+    path = folder / PACKAGE
+    where = f'{path}'
+    expected = expected_package(libraries)
+    hint = f'expected content:\n{expected}'
+    if not path.is_file():
+        if not libraries:
+            return []
+        return [
+            f'{where}: missing, the example imports {", ".join(sorted(libraries))}, '
+            f'which {"is" if len(libraries) == 1 else "are"} not frozen in the firmware; {hint}'
+        ]
+    if not libraries:
+        return [f'{where}: the example imports no installed library, remove this file']
+    try:
+        declared = json.loads(path.read_text(encoding='utf-8'))
+    except (ValueError, UnicodeDecodeError) as error:
+        return [f'{where}: not valid JSON ({error}); {hint}']
+    if declared != json.loads(expected):
+        return [f'{where}: does not declare exactly the libraries the example imports; {hint}']
+    return []
+
+
+def check_packages(root: Path) -> list[str]:
+    """The declaration of the libraries of every `examples/<page>/<example>/` folder."""
+    problems = []
+    for folder in sorted(root.glob('examples/*/*')):
+        if not folder.is_dir():
+            continue
+        libraries: set[str] = set()
+        for path in sorted(folder.rglob('*.py')):
+            if not is_skipped(path, root):
+                libraries |= installed_imports(path)
+        problems.extend(
+            message.replace(str(folder), str(folder.relative_to(root)), 1)
+            for message in check_package(folder, libraries)
+        )
+    return problems
 
 
 def check_file(path: Path) -> list[str]:
@@ -207,6 +281,7 @@ def check_tree(root: Path) -> list[str]:
                 message.replace(str(path), str(path.relative_to(root)), 1)
                 for message in check_file(path)
             )
+    problems.extend(check_packages(root))
     return problems
 
 
@@ -219,7 +294,9 @@ def main(argv: list[str]) -> int:
     for problem in problems:
         print(problem)
     if problems:
-        print(f'{len(problems)} import(s) cannot be resolved on the board.', file=sys.stderr)
+        print(
+            f'{len(problems)} problem(s): imports or package.json files to fix.', file=sys.stderr
+        )
         return 1
     print('All the imports can be resolved on the board.')
     return 0

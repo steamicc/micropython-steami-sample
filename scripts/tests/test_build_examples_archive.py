@@ -53,6 +53,12 @@ def test_collect_keeps_subfolders(repo):
     assert 'examples/io/leds-boutons/data/table.txt' in archive.collect(repo)
 
 
+def test_collect_takes_the_package_json_of_an_example(repo):
+    package = repo / 'examples/io/leds-boutons/package.json'
+    package.write_bytes(b'{"deps": []}\n')
+    assert archive.collect(repo)['examples/io/leds-boutons/package.json'] == b'{"deps": []}\n'
+
+
 def test_collect_adds_the_interfaces_pin_and_the_vittascience_variants(repo):
     (repo / 'interfaces.json').write_bytes(b'{"commit": "x"}\n')
     (repo / 'examples/io/leds-boutons/main-vittascience.py').write_bytes(b'"""V."""\n')
