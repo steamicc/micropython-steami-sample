@@ -73,12 +73,8 @@ try:
         bleu.get_presses()
         a = b = 0
         while a < ARRIVEE and b < ARRIVEE:
-            appuis = rouge.get_presses()  # nan si le bouton est débranché
-            if appuis == appuis:
-                a += appuis
-            appuis = bleu.get_presses()
-            if appuis == appuis:
-                b += appuis
+            a += rouge.get_presses()  # les appuis depuis la dernière lecture
+            b += bleu.get_presses()
             piste(a, b)
             barres(a, b, 'Partez !')
         gagnant, couleur = ('ROUGE', (255, 0, 0)) if a >= b else ('BLEU', (0, 0, 255))

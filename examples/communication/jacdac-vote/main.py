@@ -32,8 +32,8 @@ ecran.begin()
 from jacdac import KeycapButton, MagnetSensor, RgbRing, RotaryButton  # noqa: E402
 
 N = 8  # LED de l'anneau du kit A
-BAS = ecran.height * 3 // 4  # le pied des colonnes
-HAUT_MAX = ecran.height // 2  # la plus haute colonne
+BAS = ecran.height * 2 // 3  # le pied des colonnes, les voix s'écrivent dessous
+HAUT_MAX = ecran.height * 2 // 5  # la plus haute colonne
 LARGEUR = ecran.width // 6
 
 oui = KeycapButton()
@@ -78,12 +78,12 @@ oui.get_presses()  # un appui avant le début ne compte pas
 non.get_presses()
 try:
     while True:
-        appuis = oui.get_presses()  # nan si le bouton est débranché
-        if appuis == appuis and appuis:
+        appuis = oui.get_presses()  # les appuis depuis la dernière lecture
+        if appuis:
             voix_oui += appuis
             tone(1200, 60)
         appuis = non.get_presses()
-        if appuis == appuis and appuis:
+        if appuis:
             voix_non += appuis
             tone(400, 60)
         if aimant.was_detected():

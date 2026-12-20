@@ -8,7 +8,9 @@ Essayer rouge + vert, vert + bleu, les trois à fond…
 L'écran de la carte n'a que 16 couleurs : il montre les doses, l'anneau montre le mélange.
 
 Au démarrage, le programme demande de bouger le curseur du rouge, puis celui du vert : `choose()`
-attache chaque objet au curseur que l'on a touché.
+attache chaque objet au curseur que l'on a touché. Dès qu'un curseur est choisi, l'anneau montre
+sa dose. Le bleu part de 0, quelle que soit la position du bouton rotatif : le tourner vers la
+droite pour en ajouter.
 
 Matériel : deux modules Slider, un module Rotary Button et le module RGB Ring de KittenBot,
 branchés sur le connecteur Jacdac de la carte.
@@ -50,21 +52,29 @@ def afficher(doses):
     ecran.clear()
     ecran.title('MÉLANGEUR')
     x = (ecran.width - LARGEUR) // 2
-    for ligne, (dose, couleur) in enumerate(zip(doses, (RED, GREEN, BLUE))):
+    for ligne, (valeur, couleur) in enumerate(zip(doses, (RED, GREEN, BLUE))):
         y = ecran.height // 3 + ligne * 2 * HAUTEUR
         ecran.rect(x, y, LARGEUR, HAUTEUR, couleur)
-        ecran.rect(x, y, LARGEUR * dose // 255, HAUTEUR, couleur, fill=True)
-        ecran.text(str(dose), (x + LARGEUR + 6, y), WHITE)
+        ecran.rect(x, y, LARGEUR * valeur // 255, HAUTEUR, couleur, fill=True)
+        ecran.text(str(valeur), (x + LARGEUR + 6, y), WHITE)
     ecran.subtitle("Couleur sur l'anneau", color=WHITE)
     ecran.show()
 
 
+def dose(curseur, avant):
+    """La dose du curseur, de 0 à 255 ; celle d'avant s'il est débranché."""
+    position = curseur.position()
+    return avant if position != position else int(position * 255 / 100)  # nan != nan
+
+
+anneau = RgbRing()
+anneau.clear()
 consigne('du rouge')
 rouge = Slider.choose('Bouger le curseur du rouge')
+anneau.fill((dose(rouge, 0), 0, 0))
 consigne('du vert')
 vert = Slider.choose('Bouger le curseur du vert')
 molette = RotaryButton()
-anneau = RgbRing()
 
 doses = [0, 0, 0]
 bleu = 0  # en crans, de 0 à 20
@@ -72,10 +82,8 @@ precedent = molette.position()
 affiche = None
 try:
     while True:
-        for numero, curseur in enumerate((rouge, vert)):
-            position = curseur.position()
-            if position == position:  # nan si le curseur est débranché
-                doses[numero] = int(position * 255 / 100)
+        doses[0] = dose(rouge, doses[0])
+        doses[1] = dose(vert, doses[1])
         crans = molette.position()
         if crans == crans and precedent == precedent:
             bleu = max(0, min(20, bleu + crans - precedent))  # bloqué à 0 et à 20

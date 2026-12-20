@@ -39,6 +39,19 @@ molette = RotaryButton()
 anneau = RgbRing()
 
 
+def attendre(module, nom):
+    """Si le module est absent, demande de le brancher ; rend True s'il a fallu attendre."""
+    if module.is_connected():
+        return False
+    ecran.clear()
+    ecran.title('SOLEIL')
+    ecran.subtitle('Brancher :', nom, color=WHITE)
+    ecran.show()
+    while not module.is_connected():
+        sleep_ms(200)
+    return True
+
+
 def afficher(avance, feu):
     ecran.clear()
     ecran.gauge(avance, 0, ARRIVEE, color=GREEN if feu == 'VERT' else RED)
@@ -54,11 +67,15 @@ def crans_tournes(avant):
     return abs(maintenant - avant), maintenant
 
 
+attendre(molette, 'Bouton rotatif')
+attendre(anneau, 'Anneau de LED')
 try:
     while True:
         avance = 0
         position = molette.position()
         while avance < ARRIVEE:
+            if attendre(molette, 'Bouton rotatif'):
+                position = molette.position()
             # Vert : chaque cran fait avancer.
             anneau.fill((0, 255, 0))
             afficher(avance, 'VERT')

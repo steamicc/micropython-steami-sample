@@ -25,7 +25,7 @@ import random
 from time import sleep_ms
 
 from steami import Screen, tone
-from steami_screen import GREEN, LIGHT, YELLOW
+from steami_screen import GREEN, LIGHT, WHITE, YELLOW
 
 # L'écran en premier : son image est allouée par begin(), avant que le tas se morcelle.
 ecran = Screen()
@@ -39,6 +39,19 @@ MELODIE = (523, 659, 784, 1047)  # do, mi, sol, do
 molette = RotaryButton()
 aimant = MagnetSensor()
 anneau = RgbRing()
+
+
+def attendre(module, nom):
+    """Si le module est absent, demande de le brancher ; rend True s'il a fallu attendre."""
+    if module.is_connected():
+        return False
+    ecran.clear()
+    ecran.title('COFFRE-FORT')
+    ecran.subtitle('Brancher :', nom, color=WHITE)
+    ecran.show()
+    while not module.is_connected():
+        sleep_ms(200)
+    return True
 
 
 def afficher(chiffre, trouves, message):
@@ -58,6 +71,9 @@ def anneau_molette(position, couleur):
     anneau.show()
 
 
+attendre(molette, 'Bouton rotatif')
+attendre(aimant, "Capteur d'aimant")
+attendre(anneau, 'Anneau de LED')
 try:
     while True:
         code = [random.randint(0, 9) for _ in range(3)]
@@ -65,9 +81,10 @@ try:
         precedent = None
         molette.was_pressed()  # oublie un appui fait avant la partie
         while len(trouves) < 3:
+            if attendre(molette, 'Bouton rotatif'):
+                precedent = None  # redessine l'écran
             position = molette.position()
-            if position != position:  # nan : la molette n'est pas branchée
-                sleep_ms(200)
+            if position != position:  # nan : pas de réponse, on relit
                 continue
             chiffre = int(position) // 2 % 10  # 2 crans par chiffre
             if chiffre != precedent:
@@ -91,6 +108,8 @@ try:
         afficher(trouves[-1], trouves, 'Approcher la clé')
         aimant.was_detected()  # oublie un aimant passé avant
         while not aimant.was_detected():
+            if attendre(aimant, "Capteur d'aimant"):
+                afficher(trouves[-1], trouves, 'Approcher la clé')
             sleep_ms(50)
 
         ecran.clear()
