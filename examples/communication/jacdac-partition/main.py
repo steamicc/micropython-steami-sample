@@ -19,8 +19,8 @@ de nouveau après chaque flash du firmware (il efface `/flash`) :
 Firmware STeaMi MicroPython v0.74.0 ou plus récent, à jour : `mip` installe la bibliothèque de la
 dernière release, compilée pour le firmware de cette release (sinon message J03, plus lent).
 
-Lancer depuis le dossier du programme : `mpremote mount . run main.py`. Ctrl-C arrête le
-programme, éteint l'anneau et coupe le buzzer.
+Lancer depuis le dossier du programme : `mpremote mount . repl`, puis `import main` à l'invite.
+Ctrl-C arrête le programme, éteint l'anneau et coupe le buzzer ; Ctrl-] quitte mpremote.
 """
 
 from time import sleep_ms

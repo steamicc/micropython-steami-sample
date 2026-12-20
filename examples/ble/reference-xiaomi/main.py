@@ -5,7 +5,8 @@ L'écran montre les deux mesures et leur différence : une photo de la carte suf
 contrôler ses capteurs. Une ligne CSV part sur la console série toutes les PERIODE_CSV_S
 secondes, pour garder une trace de l'essai :
   t_s;adresse;rssi;format;T_ref;HR_ref;T_carte;HR_carte;HR_ref_a_T_carte
-Pour l'enregistrer : `mpremote mount . run main.py | tee essai.csv`.
+Pour l'enregistrer : `mpremote mount . run main.py | tee essai.csv`. Pour arrêter,
+fermer le terminal ou appuyer sur RESET : Ctrl-C bloquerait mpremote.
 
 Matériel : radio BLE et écran de la carte, capteurs de température et d'humidité de la
 carte, et un Xiaomi LYWSD03MMC avec le micrologiciel pvvx

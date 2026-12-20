@@ -19,7 +19,8 @@ Même programme sur toutes les révisions.
 
 Firmware STeaMi MicroPython v0.64.2 ou plus récent.
 
-Lancer depuis le dossier du programme : `mpremote mount . run main-vittascience.py`.
+Lancer depuis le dossier du programme : `mpremote mount . repl`, puis
+`exec(open('main-vittascience.py').read())` à l'invite. Ctrl-] quitte mpremote.
 """
 
 from steami import Temperature

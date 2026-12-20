@@ -6,14 +6,15 @@ Minuteur à œufs. Le menu propose trois durées : A pour 3 minutes (œuf à la 
 (œuf mollet), MENU pour 9 minutes (œuf dur) ; les autres boutons sont ignorés. Le temps restant
 s'affiche ensuite au format MM:SS, avec une barre qui se vide. À zéro, l'alarme sonne, puis le menu
 revient. Le temps se calcule toujours depuis le départ : il ne dérive pas. Le haut-parleur est coupé
-et l'écran effacé à l'arrêt (Ctrl-C avec `mpremote`).
+et l'écran effacé à l'arrêt (Ctrl-C dans la console).
 
 Matériel : les boutons A, B et MENU, l'écran et le haut-parleur de la carte, sur toutes les
 révisions. Aucun montage.
 
 Firmware STeaMi MicroPython v0.70.0 ou plus récent.
 
-Lancer depuis le dossier du programme : `mpremote mount . run main.py`.
+Lancer depuis le dossier du programme : `mpremote mount . repl`, puis `import main` à l'invite.
+Ctrl-] quitte mpremote.
 """
 
 from time import sleep_ms, ticks_diff, ticks_ms

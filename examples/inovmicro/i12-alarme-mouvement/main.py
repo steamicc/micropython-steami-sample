@@ -6,14 +6,15 @@ Le bouton MENU arme ou désarme l'alarme, suivi d'une seconde d'attente le temps
 Une fois armée, l'alarme sonne et écrit la raison sur la console si un objet est détecté à moins de
 `DISTANCE_ALERTE` (200 mm) ou si la somme des variations d'accélération sur les trois axes dépasse
 `SEUIL_MOUVEMENT` (0,3 g). La première mesure après l'armement sert uniquement de référence et ne
-déclenche pas l'alarme. Le haut-parleur est coupé à l'arrêt (Ctrl-C avec `mpremote`).
+déclenche pas l'alarme. Le haut-parleur est coupé à l'arrêt (Ctrl-C dans la console).
 
 Matériel : le bouton MENU, le capteur de proximité, l'accéléromètre et le haut-parleur de la carte,
 sur toutes les révisions. Aucun montage.
 
 Firmware STeaMi MicroPython v0.70.0 ou plus récent.
 
-Lancer depuis le dossier du programme : `mpremote mount . run main.py`.
+Lancer depuis le dossier du programme : `mpremote mount . repl`, puis `import main` à l'invite.
+Ctrl-] quitte mpremote.
 """
 
 from time import sleep_ms

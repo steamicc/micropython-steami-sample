@@ -37,8 +37,9 @@ Il diffère de `main.py` :
 Matériel : écran de la carte (SSD1327 128x128 sur V1a et V1b, GC9A01 rond 240x240 sur V1c)
 et boutons A, B et MENU. Aucun capteur.
 
-Lancer depuis le dossier du programme : `mpremote mount . run main-vittascience.py`, puis
-appuyer sur MENU.
+Lancer depuis le dossier du programme : `mpremote mount . repl`, puis
+`exec(open('main-vittascience.py').read())` à l'invite, puis appuyer sur MENU. Ctrl-C arrête le
+programme, Ctrl-] quitte mpremote.
 """
 
 from steami import Screen

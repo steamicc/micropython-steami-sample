@@ -9,7 +9,9 @@ Matériel : l'écran de la carte, sur toutes les révisions. Aucun montage.
 
 Firmware STeaMi MicroPython v0.70.0 ou plus récent.
 
-Lancer depuis le dossier du programme : `mpremote mount . run main-vittascience.py`.
+Lancer depuis le dossier du programme : `mpremote mount . repl`, puis
+`exec(open('main-vittascience.py').read())` à l'invite. Ctrl-C arrête le programme, Ctrl-] quitte
+mpremote.
 """
 
 from steami import Screen

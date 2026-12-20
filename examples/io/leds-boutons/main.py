@@ -4,7 +4,7 @@ Chaque appui sur un bouton change l'état d'une LED : A pour la rouge, B pour la
 pour la bleue. Un appui est compté une fois, même s'il est tenu, et la console série
 (`mpremote`) écrit une ligne par appui :
   A_BUTTON pressed
-Les trois LED sont éteintes quand le programme s'arrête (Ctrl-C avec `mpremote`).
+Les trois LED sont éteintes quand le programme s'arrête (Ctrl-C dans la console).
 
 Matériel : les boutons A, B et MENU et la LED RVB de la carte, sur toutes les révisions.
 Aucun montage. Les LED sont allumées ou éteintes, sans variation d'intensité.
@@ -17,7 +17,8 @@ ici : s'il ne répond pas, les trois boutons marchent quand même.
 
 Firmware STeaMi MicroPython v0.63.3 ou plus récent.
 
-Lancer depuis le dossier du programme : `mpremote mount . run main.py`.
+Lancer depuis le dossier du programme : `mpremote mount . repl`, puis `import main` à l'invite.
+Ctrl-] quitte mpremote.
 """
 
 from time import sleep_ms

@@ -13,7 +13,8 @@ le WSEN-PADS sur une V1a ou une V1b. Le même programme tourne sur les trois ré
 
 Firmware STeaMi MicroPython v0.63.3 ou plus récent.
 
-Lancer depuis le dossier du programme : `mpremote mount . run main.py`.
+Lancer depuis le dossier du programme : `mpremote mount . repl`, puis `import main` à l'invite.
+Ctrl-] quitte mpremote.
 """
 
 import asyncio

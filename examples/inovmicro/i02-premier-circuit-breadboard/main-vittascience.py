@@ -17,7 +17,8 @@ Même montage sur toutes les révisions. Ne jamais brancher une LED sans résist
 
 Firmware STeaMi MicroPython v0.70.0 ou plus récent.
 
-Lancer depuis le dossier du programme : `mpremote mount . run main-vittascience.py`.
+Lancer depuis le dossier du programme : `mpremote mount . repl`, puis
+`exec(open('main-vittascience.py').read())` à l'invite. Ctrl-] quitte mpremote.
 """
 
 import machine

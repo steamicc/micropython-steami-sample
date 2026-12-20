@@ -4,7 +4,7 @@ D'après la fiche Composer une mélodie du wiki du LAB (I-Novmicro #2), adaptée
 CC BY-SA 4.0.
 
 Joue en boucle sur le buzzer le jingle de démarrage de Pac-Man (Toshio Kai, 1980). Le son est
-coupé quand le programme s'arrête (Ctrl-C avec `mpremote`).
+coupé quand le programme s'arrête (Ctrl-C dans la console).
 
 Matériel : le buzzer de la carte, sur toutes les révisions. Aucun montage.
 
@@ -13,7 +13,8 @@ Matériel : le buzzer de la carte, sur toutes les révisions. Aucun montage.
 
 Firmware STeaMi MicroPython v0.70.0 ou plus récent.
 
-Lancer depuis le dossier du programme : `mpremote mount . run main.py`.
+Lancer depuis le dossier du programme : `mpremote mount . repl`, puis `import main` à l'invite.
+Ctrl-] quitte mpremote.
 """
 
 from time import sleep_ms

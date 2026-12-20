@@ -31,8 +31,8 @@ des pointes de courant), la masse commune et le câblage du signal.
 
 Firmware STeaMi MicroPython v0.63.3 ou plus récent.
 
-Lancer depuis le dossier du programme, `servo.py` à côté de `main.py` :
-`mpremote mount . run main.py`.
+Lancer depuis le dossier du programme, `servo.py` à côté de `main.py` : `mpremote mount . repl`,
+puis `import main` à l'invite. Ctrl-] quitte mpremote.
 """
 
 from time import sleep

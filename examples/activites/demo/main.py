@@ -24,7 +24,8 @@ partie BLE ÉMETTRE demande 2 cartes. Écran : SSD1327 128x128 sur V1a et V1b, G
 240x240 sur V1c. Sur une V1c, le capteur de lumière et de gestes (APDS-9960) manque :
 CAPTEURS affiche « Lum: 0 » et GESTES affiche « Pas de capteur ».
 
-Lancer depuis le dossier : `mpremote mount . run main.py`.
+Lancer depuis le dossier : `mpremote mount . repl`, puis `import main` à l'invite. Ctrl-C arrête
+le programme, Ctrl-] quitte mpremote.
 
 Firmware STeaMi MicroPython v0.63.3 ou plus récent.
 """

@@ -101,13 +101,22 @@ the circle of the V1c.
    mpremote connect list
    ```
 
-2. Run the example without copying it. Mounting its folder makes the modules next to `main.py`
-   importable:
+2. Run the example without copying it. Mount its folder, which makes the modules next to
+   `main.py` importable, open the REPL and import `main`:
 
    ```bash
    cd examples/activites/led-blink
-   mpremote mount . run main.py
+   mpremote mount . repl
    ```
+
+   ```text
+   >>> import main
+   ```
+
+   `Ctrl+C` stops the program, `Ctrl+]` quits mpremote. Do not use
+   `mpremote mount . run main.py` for a program that never ends: with mpremote 1.29, `Ctrl+C`
+   then hangs mpremote, which tries to unmount the folder while the board is still running the
+   program. If it hangs, close the terminal or press RESET on the board.
 
 3. Or install it, so that it runs on every boot:
 
@@ -118,7 +127,9 @@ the circle of the V1c.
    ```
 
 4. Open a REPL (optional) with `mpremote`; `Ctrl+C` stops the program, `Ctrl+D` soft resets the
-   board.
+   board. A program started with `mpremote run main.py` keeps running on the board after
+   `Ctrl+C`, which only closes mpremote: the next mpremote command, `mpremote exec "pass"` for
+   example, stops it.
 
 ## Examples
 

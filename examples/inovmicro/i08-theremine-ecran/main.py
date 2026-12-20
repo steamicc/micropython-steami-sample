@@ -7,7 +7,7 @@ Un thérémine sans contact avec affichage à l'écran : la distance de la main 
 (entre 50 mm et 500 mm) fait varier la hauteur de la note jouée par le buzzer, du La 4
 (440 Hz) au La 5 (880 Hz). L'écran affiche la distance en millimètres (ou « -- » hors plage)
 et une barre de progression. Hors de cette plage (ou sans cible), le buzzer reste silencieux.
-Le son est coupé quand le programme s'arrête (Ctrl-C avec `mpremote`).
+Le son est coupé quand le programme s'arrête (Ctrl-C dans la console).
 
 Matériel : le capteur de distance, le buzzer et l'écran de la carte, sur toutes les révisions.
 Aucun montage.
@@ -19,7 +19,8 @@ chaque tour ralentirait la boucle, si bien que la note suivrait la main moins vi
 
 Firmware STeaMi MicroPython v0.70.0 ou plus récent.
 
-Lancer depuis le dossier du programme : `mpremote mount . run main.py`.
+Lancer depuis le dossier du programme : `mpremote mount . repl`, puis `import main` à l'invite.
+Ctrl-] quitte mpremote.
 """
 
 from time import sleep_ms, ticks_diff, ticks_ms

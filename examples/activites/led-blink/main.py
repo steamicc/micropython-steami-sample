@@ -4,7 +4,7 @@ Fait clignoter en boucle chaque LED seule (rouge, verte, bleue), puis chaque pai
 et verte, rouge et bleue, verte et bleue), puis les trois ensemble. Chaque étape dure une
 seconde : une demi-seconde allumée, une demi-seconde éteinte. L'écran affiche « LED
 Allumée(s) » et la ou les couleurs allumées, au centre. Les LED sont éteintes quand le
-programme s'arrête (Ctrl-C avec `mpremote`).
+programme s'arrête (Ctrl-C dans la console).
 
 Matériel : la LED RVB (trois LED, allumées ou éteintes sans variation d'intensité) et
 l'écran de la carte (SSD1327 128x128 sur V1a et V1b, GC9A01 rond 240x240 sur V1c). Aucun
@@ -18,7 +18,8 @@ simple par la bibliothèque sur 128 px.
 
 Firmware STeaMi MicroPython v0.63.3 ou plus récent.
 
-Lancer depuis le dossier du programme : `mpremote mount . run main.py`.
+Lancer depuis le dossier du programme : `mpremote mount . repl`, puis `import main` à l'invite.
+Ctrl-] quitte mpremote.
 """
 
 from time import sleep

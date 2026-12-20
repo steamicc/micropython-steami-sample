@@ -21,7 +21,8 @@ Comme le croquis Arduino de même nom : MENU sur une colonne pleine ne pose rien
 la main au même joueur ; un plateau plein sans vainqueur finit la partie sur « Égalité ! » ;
 un appui compte une fois, même si le bouton reste enfoncé.
 
-Lancer : `mpremote mount . run main.py`, puis appuyer sur MENU.
+Lancer : `mpremote mount . repl`, puis `import main` à l'invite, puis appuyer sur MENU. Ctrl-C
+arrête le programme, Ctrl-] quitte mpremote.
 
 Firmware STeaMi MicroPython v0.63.3 ou plus récent.
 """

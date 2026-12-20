@@ -30,7 +30,8 @@ sonomètre et un haut-parleur.
 Firmware STeaMi MicroPython v0.63.3 ou plus récent. Créer l'écran avant le microphone : les
 tampons du microphone morcelleraient la RAM dont l'image de l'écran a besoin.
 
-Lancer depuis le dossier du programme : `mpremote mount . run main.py`.
+Lancer depuis le dossier du programme : `mpremote mount . repl`, puis `import main` à l'invite.
+Ctrl-C arrête le programme, Ctrl-] quitte mpremote.
 """
 
 from time import sleep_ms, ticks_diff, ticks_ms

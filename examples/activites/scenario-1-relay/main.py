@@ -22,10 +22,11 @@ Les trames sont celles des croquis Arduino de mêmes noms (nom complet, puis don
 constructeur sans identifiant de fabricant, sans Flags) : des cartes MicroPython et
 Arduino peuvent se mélanger dans un même scénario.
 
-Lancer depuis le dossier du programme : `mpremote mount . run main.py`. Si la radio ne
-répond pas (« BLE timeout »), mettre à jour la pile sans fil de la carte
-(https://wiki.steami.cc/docs/software/preparer/pile-radio) : après la
-mise à jour, `bluetooth.BLE().active(True)` doit renvoyer True.
+Lancer depuis le dossier du programme : `mpremote mount . repl`, puis `import main` à l'invite.
+Ctrl-C arrête le programme, Ctrl-] quitte mpremote. Si la radio ne répond pas (« BLE timeout »),
+mettre à jour la pile sans fil de la carte
+(https://wiki.steami.cc/docs/software/preparer/pile-radio) : après la mise à jour,
+`bluetooth.BLE().active(True)` doit renvoyer True.
 
 Firmware STeaMi MicroPython v0.63.3 ou plus récent.
 """

@@ -4,7 +4,7 @@ D'après la fiche Composer une mélodie du wiki du LAB (I-Novmicro #2), adaptée
 CC BY-SA 4.0.
 
 Joue en boucle sur le buzzer l'ouverture du Ground Theme de Super Mario Bros (Koji Kondo,
-1985). Le son est coupé quand le programme s'arrête (Ctrl-C avec `mpremote`).
+1985). Le son est coupé quand le programme s'arrête (Ctrl-C dans la console).
 
 Matériel : le buzzer de la carte, sur toutes les révisions. Aucun montage.
 
@@ -14,7 +14,8 @@ petit silence de 30 ms sépare deux notes.
 
 Firmware STeaMi MicroPython v0.70.0 ou plus récent.
 
-Lancer depuis le dossier du programme : `mpremote mount . run main.py`.
+Lancer depuis le dossier du programme : `mpremote mount . repl`, puis `import main` à l'invite.
+Ctrl-] quitte mpremote.
 """
 
 from time import sleep_ms

@@ -6,7 +6,7 @@ adaptée de Let's STEAM, CC BY-SA 4.0.
 Un thérémine sans contact : la distance de la main devant le capteur (entre 50 mm et 500 mm)
 fait varier la hauteur de la note jouée par le buzzer, du La 4 (440 Hz) au La 5 (880 Hz). Hors
 de cette plage (ou sans cible devant le capteur), le buzzer reste silencieux. Le son est coupé
-quand le programme s'arrête (Ctrl-C avec `mpremote`).
+quand le programme s'arrête (Ctrl-C dans la console).
 
 Matériel : le capteur de distance et le buzzer de la carte, sur toutes les révisions.
 Aucun montage.
@@ -16,7 +16,8 @@ de hauteur sans coupure à chaque mesure, jusqu'à la note suivante ou jusqu'à 
 
 Firmware STeaMi MicroPython v0.70.0 ou plus récent.
 
-Lancer depuis le dossier du programme : `mpremote mount . run main.py`.
+Lancer depuis le dossier du programme : `mpremote mount . repl`, puis `import main` à l'invite.
+Ctrl-] quitte mpremote.
 """
 
 from time import sleep_ms

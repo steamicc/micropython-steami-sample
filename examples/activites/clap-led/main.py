@@ -45,7 +45,8 @@ les claquements de mains. `frequency()` enregistre 512 échantillons (32 ms) et 
 fréquence la plus forte, ou `nan` quand le son est plus faible que son `min_db` (50 dB SPL par
 défaut).
 
-Lancer depuis le dossier du programme : `mpremote mount . run main.py`.
+Lancer depuis le dossier du programme : `mpremote mount . repl`, puis `import main` à l'invite.
+Ctrl-C arrête le programme, Ctrl-] quitte mpremote.
 """
 
 from time import sleep_ms, ticks_diff, ticks_ms

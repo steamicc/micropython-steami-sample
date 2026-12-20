@@ -19,7 +19,7 @@ que des octets à des positions fixes : les trois formats sont reconnus. Mettre 
 CAPTEURS_SUIVIS une liste de noms BLE (par exemple ["chambre", "salon"]) pour ne suivre
 que ces capteurs.
 
-La console série (`mpremote mount . run main.py`) affiche chaque mesure reçue.
+La console série affiche chaque mesure reçue.
 
 Même programme que la version Arduino, avec une correction commune : un appui tenu sur A
 ou B ne fait plus défiler toutes les 100 ms (un appui = un pas), et l'heure de chaque

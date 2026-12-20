@@ -49,7 +49,8 @@ Les chapitres 1 et 2 (présentation de la carte et de l'interface) n'ont pas de 
 2. Copier le programme du rôle sur chaque carte, par exemple avec
    [mpremote](https://docs.micropython.org/en/latest/reference/mpremote.html) :
    `mpremote cp main.py :main.py`, puis redémarrer la carte. Pour un essai sans copier :
-   `mpremote mount . run main.py`.
+   `mpremote mount . repl`, puis `import main` à l'invite (Ctrl-C arrête le programme, Ctrl-]
+   quitte mpremote).
 3. Au démarrage, chaque carte affiche son rôle en titre et son nom radio (`STeaMi-XXXX`) en
    sous-titre, avec les icônes d'activité radio en haut de l'écran. Cela permet de reconnaître
    les cartes sur la table.

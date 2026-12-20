@@ -7,14 +7,15 @@ Mesure la luminosité sur la broche P3 grâce à un pont diviseur (photorésista
 sur la console à chaque tour (toutes les 500 ms). La LED RVB de la carte s'allume en vert si la
 valeur dépasse `SEUIL_CLAIR`, en rouge sinon ; ce seuil est à régler selon l'éclairage de la pièce.
 Sans le montage branché, la valeur flotte sans provoquer d'erreur. La LED est éteinte à l'arrêt
-(Ctrl-C avec `mpremote`).
+(Ctrl-C dans la console).
 
 Matériel : la LED RVB de la carte, un adaptateur pour le connecteur edge, une photorésistance entre
 3V3 et P3 et une résistance de 10 kΩ entre P3 et GND. Ne jamais dépasser 3,3 V sur P3.
 
 Firmware STeaMi MicroPython v0.70.0 ou plus récent.
 
-Lancer depuis le dossier du programme : `mpremote mount . run main.py`.
+Lancer depuis le dossier du programme : `mpremote mount . repl`, puis `import main` à l'invite.
+Ctrl-] quitte mpremote.
 """
 
 from time import sleep_ms

@@ -5,14 +5,15 @@ D'après la fiche Afficher un thermomètre très lisible du wiki du LAB (I-Novmi
 Mesure la température toutes les 500 ms et l'affiche à l'écran sous forme d'une jauge (dessinée en
 premier), de la valeur en degrés Celsius au centre et d'un message de confort en bas. Sur la
 révision V1c, la carte chauffe et indique environ 4,7 °C de plus que l'air ambiant. L'écran est
-effacé à l'arrêt (Ctrl-C avec `mpremote`).
+effacé à l'arrêt (Ctrl-C dans la console).
 
 Matériel : le capteur de température et l'écran de la carte, sur toutes les révisions. Aucun
 montage.
 
 Firmware STeaMi MicroPython v0.70.0 ou plus récent.
 
-Lancer depuis le dossier du programme : `mpremote mount . run main.py`.
+Lancer depuis le dossier du programme : `mpremote mount . repl`, puis `import main` à l'invite.
+Ctrl-] quitte mpremote.
 """
 
 from time import sleep_ms

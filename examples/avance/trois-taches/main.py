@@ -11,7 +11,8 @@ choisissent la puce de la révision (SSD1327 ou GC9A01 ; WSEN-HIDS ou BME280).
 
 Firmware STeaMi MicroPython v0.63.3 ou plus récent.
 
-Lancer depuis le dossier du programme : `mpremote mount . run main.py`.
+Lancer depuis le dossier du programme : `mpremote mount . repl`, puis `import main` à l'invite.
+Ctrl-C arrête le programme, Ctrl-] quitte mpremote.
 """
 
 import asyncio

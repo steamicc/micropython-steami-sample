@@ -21,7 +21,8 @@ sur MENU fait pour démarrer ne met plus aussitôt le jeu en pause, et un appui 
 B entre deux images n'est pas perdu. La collision reste celle de l'original (seuil y > 70) :
 le personnage perd déjà quand son pied passe jusqu'à 3 unités au-dessus du cactus.
 
-Lancer : `mpremote mount . run main.py`, puis appuyer sur MENU.
+Lancer : `mpremote mount . repl`, puis `import main` à l'invite, puis appuyer sur MENU. Ctrl-C
+arrête le programme, Ctrl-] quitte mpremote.
 
 Firmware STeaMi MicroPython v0.63.3 ou plus récent.
 """
