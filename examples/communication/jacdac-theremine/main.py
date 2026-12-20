@@ -83,9 +83,9 @@ try:
         octave, degre = divmod(rang, 7)
         frequence = DO * 2 ** ((DEMI_TONS[degre] + 12 * octave) / 12)
         lumiere = capteur.light_level()
-        if reference != reference:  # première mesure valide : la lumière de la pièce
+        if not reference > 0:  # ni mesure (nan), ni lumière (0) : on reprend la référence
             reference = lumiere
-        if reference == reference and lumiere == lumiere and reference > 0:
+        if reference > 0 and lumiere == lumiere:
             ombre = max(0, min(1, (reference - lumiere) / reference))  # 0 sans main, 1 caché
             frequence *= 1 + 0.04 * ombre * sin(t * 1.3)  # jusqu'à 4 % de tremblement
         tone(int(frequence))

@@ -1,9 +1,17 @@
 """Communication : boîte à rythmes Jacdac.
 
-Les 8 LED de l'anneau sont les 8 pas d'un rythme qui tourne en boucle : la LED blanche avance
-d'un pas à chaque temps, et le buzzer frappe sur les pas allumés en bleu. Le bouton rotatif
-choisit un pas (orange), le bouton carré l'allume ou l'éteint, et le curseur règle le tempo, de
-60 à 240 battements par minute. L'écran montre la grille des 8 pas et le tempo.
+Les 8 LED de l'anneau sont les 8 pas d'un rythme qui tourne en boucle. La LED blanche avance
+d'un pas à la fois : quand elle passe sur un pas allumé, le buzzer frappe ; sur un pas éteint,
+c'est un silence. L'écran montre la grille des 8 pas et le tempo.
+
+Pour composer un rythme :
+
+1. écouter : les pas allumés sont bleus, sur l'anneau et à l'écran ;
+2. tourner le bouton rotatif pour choisir un pas : sa LED est orange s'il est éteint, violette
+   s'il est allumé, et l'écran l'entoure en jaune ;
+3. appuyer sur le bouton carré pour allumer ou éteindre ce pas ;
+4. recommencer avec les autres pas, et bouger le curseur pour régler le tempo, de 60 à 240
+   battements par minute.
 
 Matériel : les modules RGB Ring, Rotary Button, Keycap Button et Slider du kit Jacdac A de
 KittenBot, branchés sur le connecteur Jacdac de la carte. Sans curseur, le tempo reste à 120.
@@ -32,6 +40,7 @@ from jacdac import KeycapButton, RgbRing, RotaryButton, Slider  # noqa: E402
 
 N = 8  # LED de l'anneau du kit A : un pas par LED
 CASE = ecran.width // 12  # côté d'une case de la grille
+REDESSIN_MS = 300  # dessiner l'écran est lent et retarde le rythme : pas plus souvent
 
 anneau = RgbRing()
 molette = RotaryButton()
@@ -58,7 +67,7 @@ def dessiner(pas, choisi, tete):
         if i == tete:
             couleur = (255, 255, 255)
         elif i == choisi:
-            couleur = (255, 120, 0) if pas[i] else (60, 30, 0)
+            couleur = (200, 0, 255) if pas[i] else (255, 100, 0)
         else:
             couleur = (0, 0, 255) if pas[i] else (0, 0, 0)
         anneau.set_pixel(i, couleur)
@@ -69,8 +78,9 @@ pas = [True, False, False, False, True, False, True, False]  # un premier rythme
 choisi = 0
 tete = 0
 tempo = 120
-affiche = None
-prochain = ticks_ms()
+affiche = None  # ce que montre l'écran
+montre = None  # ce que montre l'anneau
+prochain = dessine = ticks_ms()
 try:
     while True:
         crans = molette.position()
@@ -87,10 +97,16 @@ try:
             if pas[tete]:
                 tone(150 if tete % 4 == 0 else 400, 40)  # grave sur les temps forts
             dessiner(pas, choisi, tete)
-        if affiche != (tuple(pas), choisi, tempo // 5):
-            affiche = (tuple(pas), choisi, tempo // 5)
-            afficher(pas, choisi, tempo)
+        if montre != (tuple(pas), choisi):  # l'anneau répond tout de suite
+            montre = (tuple(pas), choisi)
             dessiner(pas, choisi, tete)
+        a_montrer = (tuple(pas), choisi, tempo // 5)
+        if a_montrer != affiche and (
+            affiche is None or ticks_diff(ticks_ms(), dessine) >= REDESSIN_MS
+        ):
+            affiche = a_montrer
+            afficher(pas, choisi, tempo)
+            dessine = ticks_ms()
         sleep_ms(5)
 finally:
     no_tone()

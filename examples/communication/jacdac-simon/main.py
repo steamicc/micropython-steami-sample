@@ -40,6 +40,19 @@ molette = RotaryButton()
 anneau = RgbRing()
 
 
+def attendre(module, nom):
+    """Si le module est absent, demande de le brancher ; rend True s'il a fallu attendre."""
+    if module.is_connected():
+        return False
+    ecran.clear()
+    ecran.title('SIMON')
+    ecran.subtitle('Brancher :', nom, color=WHITE)
+    ecran.show()
+    while not module.is_connected():
+        sleep_ms(200)
+    return True
+
+
 def allumer(quart):
     """Le quart choisi en plein, les autres à peine allumés (None : tous à peine)."""
     for i in range(N):
@@ -59,18 +72,22 @@ def afficher(manche, message):
     ecran.show()
 
 
-def choix_du_joueur():
+def choix_du_joueur(manche):
     """Attend un appui sur la molette et rend le quart choisi."""
     quart = 0
     while not molette.was_pressed():
+        if attendre(molette, 'Bouton rotatif'):
+            afficher(manche, 'À toi')
         crans = molette.position()
-        if crans == crans:  # nan si la molette est débranchée
+        if crans == crans:  # nan : pas de réponse, on garde le quart
             quart = int(crans) // 5 % 4
         allumer(quart)
         sleep_ms(30)
     return quart
 
 
+attendre(molette, 'Bouton rotatif')
+attendre(anneau, 'Anneau de LED')
 try:
     while True:
         sequence = []
@@ -88,7 +105,7 @@ try:
             afficher(len(sequence), 'À toi')
             molette.was_pressed()  # oublie un appui fait pendant la séquence
             for attendu in sequence:
-                quart = choix_du_joueur()
+                quart = choix_du_joueur(len(sequence))
                 tone(NOTES[quart], 200)
                 if quart != attendu:
                     perdu = True

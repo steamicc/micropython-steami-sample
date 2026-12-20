@@ -1,8 +1,9 @@
 """Communication : plug and play Jacdac.
 
 L'écran liste les six modules du kit A, en vert ceux qui sont branchés, en gris les autres, et
-se met à jour dès qu'on branche ou débranche un module, sans relancer le programme. Chaque
-module branché ajoute son effet à l'anneau de LED :
+se met à jour dès qu'on branche ou débranche un module, sans relancer le programme. Avec deux
+modules du même type, il écrit « x2 » : un seul des deux sert, et l'autre prend sa place quand on
+le débranche. Chaque module branché ajoute son effet à l'anneau de LED :
 
 - le curseur choisit le nombre de LED allumées ;
 - le bouton rotatif change la couleur ;
@@ -44,6 +45,7 @@ from jacdac import (  # noqa: E402
     RgbRing,
     RotaryButton,
     Slider,
+    get_bus,
 )
 
 N = 8  # LED de l'anneau du kit A
@@ -54,13 +56,16 @@ molette = RotaryButton()
 capteur = LightSensor()
 aimant = MagnetSensor()
 bouton = KeycapButton()
+
+# Chaque module annonce sur le bus les services qu'il rend, par leur numéro Jacdac.
+TOURNER = 0x10FA29C9
 MODULES = (
-    ('Anneau', anneau),
-    ('Curseur', curseur),
-    ('Bouton rotatif', molette),
-    ('Lumière', capteur),
-    ('Aimant', aimant),
-    ('Bouton carré', bouton),
+    ('Anneau', 0x1609D4F0),
+    ('Curseur', 0x1F274746),
+    ('Bouton rotatif', TOURNER),
+    ('Lumière', 0x17DC9A1C),
+    ('Aimant', 0x12FE180F),
+    ('Bouton carré', 0x1473A263),
 )
 
 
@@ -76,27 +81,42 @@ def roue(t):
     return (3 * t, 0, 255 - 3 * t)
 
 
-def afficher(presents):
+def compter():
+    """Le nombre de modules branchés de chaque type, dans l'ordre de MODULES."""
+    nombres = [0] * len(MODULES)
+    for appareil in get_bus().devices():
+        for i, (_, service) in enumerate(MODULES):
+            # Le bouton rotatif a aussi le service du bouton : ne le compter qu'une fois.
+            if service in appareil.services and (
+                service == TOURNER or TOURNER not in appareil.services
+            ):
+                nombres[i] += 1
+    return nombres
+
+
+def afficher(nombres):
     ecran.clear()
     ecran.title('MODULES')
     hauteur = ecran.text_height() + 4
     y = (ecran.height - len(MODULES) * hauteur) // 2
-    for (nom, _), present in zip(MODULES, presents):
+    for (nom, _), nombre in zip(MODULES, nombres):
+        if nombre > 1:
+            nom += ' x' + str(nombre)
         x = (ecran.width - ecran.text_width(nom)) // 2
-        ecran.text(nom, (x, y), GREEN if present else DARK)
+        ecran.text(nom, (x, y), GREEN if nombre else DARK)
         y += hauteur
     ecran.show()
 
 
-affiches = None
+affiches = None  # les nombres que montre l'écran
 luminosite = None
 flash = 0
 try:
     while True:
-        presents = tuple(module.is_connected() for _, module in MODULES)
-        if presents != affiches:  # un module vient d'être branché ou débranché
-            affiches = presents
-            afficher(presents)
+        branches = compter()
+        if branches != affiches:  # un module vient d'être branché ou débranché
+            affiches = branches
+            afficher(branches)
 
         # Un module absent donne nan (nan != nan) : son effet ne s'applique pas.
         nombre = N

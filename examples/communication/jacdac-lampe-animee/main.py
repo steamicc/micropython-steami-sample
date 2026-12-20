@@ -22,7 +22,7 @@ programme et éteint l'anneau.
 
 import random
 from math import sin
-from time import sleep_ms
+from time import sleep_ms, ticks_diff, ticks_ms
 
 from steami import Screen
 from steami_screen import LIGHT, WHITE
@@ -36,6 +36,7 @@ from jacdac import KeycapButton, LightSensor, RgbRing, Slider  # noqa: E402
 N = 8  # LED de l'anneau du kit A
 NOMS = ('Arc-en-ciel', 'Comète', 'Respiration', 'Feu de camp', 'Gyrophare')
 GRAND = 2 if ecran.width > 128 else 1  # taille du texte
+REDESSIN_MS = 300  # dessiner l'écran est lent et fige l'anneau : pas plus souvent
 
 anneau = RgbRing()
 bouton = KeycapButton()
@@ -81,7 +82,7 @@ def afficher(animation, vitesse):
     texte = NOMS[animation]
     x = (ecran.width - ecran.text_width(texte, GRAND)) // 2
     ecran.text(texte, (x, ecran.height // 2 - ecran.text_height(GRAND)), WHITE, GRAND)
-    ecran.bar(vitesse, y_offset=20, color=LIGHT)
+    ecran.bar(vitesse, color=LIGHT)
     ecran.subtitle('Bouton : animation', 'Curseur : vitesse')
     ecran.show()
 
@@ -89,6 +90,7 @@ def afficher(animation, vitesse):
 animation = 0
 t = 0
 affiche = None  # ce que montre l'écran : on ne le redessine que s'il change
+dessine = ticks_ms()  # l'heure du dernier dessin
 luminosite = None
 try:
     while True:
@@ -103,9 +105,13 @@ try:
             anneau.set_brightness(3 + lumiere * 30 / 100)  # 3 à 33 %, jamais en plein
         image(animation, t)
         t += 1
-        if affiche != (animation, int(vitesse) // 10):
-            affiche = (animation, int(vitesse) // 10)
+        a_montrer = (animation, int(vitesse) // 10)
+        if a_montrer != affiche and (
+            affiche is None or ticks_diff(ticks_ms(), dessine) >= REDESSIN_MS
+        ):
+            affiche = a_montrer
             afficher(animation, vitesse)
+            dessine = ticks_ms()
         sleep_ms(200 - int(vitesse) * 19 // 10)  # 200 ms (lent) à 10 ms (rapide)
 finally:
     anneau.clear()
