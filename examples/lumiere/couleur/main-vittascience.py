@@ -11,7 +11,8 @@ Une V1c n'a pas de capteur de lumière ni de couleur.
 
 Firmware STeaMi MicroPython v0.63.3 ou plus récent.
 
-Lancer depuis le dossier du programme : `mpremote mount . run main-vittascience.py`.
+Lancer depuis le dossier du programme : `mpremote mount . repl`, puis
+`exec(open('main-vittascience.py').read())` à l'invite. Ctrl-] quitte mpremote.
 """
 
 from steami import Light

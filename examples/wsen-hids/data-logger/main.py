@@ -22,7 +22,8 @@ place, le programme s'arrête avec une erreur `OSError` à la création du pilot
 
 Firmware STeaMi MicroPython v0.63.3 ou plus récent.
 
-Lancer depuis le dossier du programme : `mpremote mount . run main.py`.
+Lancer depuis le dossier du programme : `mpremote mount . repl`, puis `import main` à l'invite.
+Ctrl-] quitte mpremote.
 """
 
 from time import sleep_ms, ticks_diff, ticks_ms

@@ -8,7 +8,9 @@ moyen, pas de test de présence de la jauge.
 Matériel : l'écran et la jauge BQ27441 de la carte, avec une batterie branchée. Même programme
 sur toutes les révisions.
 
-Lancer depuis le dossier du programme : `mpremote mount . run main-vittascience.py`.
+Lancer depuis le dossier du programme : `mpremote mount . repl`, puis
+`exec(open('main-vittascience.py').read())` à l'invite. Ctrl-C arrête le programme, Ctrl-] quitte
+mpremote.
 """
 
 from steami import Screen

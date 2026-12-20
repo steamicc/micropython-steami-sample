@@ -5,7 +5,8 @@ continu et s'arrête au plus 100 ms après le relâchement. Sans fin.
 
 Matériel : le buzzer et le bouton A de la carte. Aucun montage.
 
-Lancer depuis le dossier du programme : `mpremote mount . run main.py`.
+Lancer depuis le dossier du programme : `mpremote mount . repl`, puis `import main` à l'invite.
+Ctrl-C arrête le programme, Ctrl-] quitte mpremote.
 """
 
 from steami import Buttons

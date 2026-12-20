@@ -9,7 +9,9 @@ chaque angle dans la console. Il diffère de `main.py` sur trois points : le sig
 Câblage : signal sur P10, alimentation 5 V externe (le connecteur de la carte ne fournit que du
 3,3 V), masses reliées. Même programme sur toutes les révisions.
 
-Lancer depuis le dossier du programme : `mpremote mount . run main-vittascience.py`.
+Lancer depuis le dossier du programme : `mpremote mount . repl`, puis
+`exec(open('main-vittascience.py').read())` à l'invite. Ctrl-C arrête le programme, Ctrl-] quitte
+mpremote.
 """
 
 import machine

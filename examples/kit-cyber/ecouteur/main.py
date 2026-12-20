@@ -18,7 +18,8 @@ Matériel : une carte STeaMi branchée en USB (V1b ou V1c).
 
 Firmware STeaMi MicroPython v0.72.0 ou plus récent (`Radio.sniff`).
 
-Lancer depuis le dossier du programme : `mpremote mount . run main.py`.
+Lancer depuis le dossier du programme : `mpremote mount . repl`, puis `import main` à l'invite.
+Ctrl-C arrête le programme, Ctrl-] quitte mpremote.
 """
 
 from time import sleep_ms, ticks_diff, ticks_ms

@@ -8,8 +8,9 @@ redonne sa dernière mesure valide.
 Matériel : robot Keyestudio KS4034F (voiture 4 roues) branché sur le connecteur de la
 carte STeaMi.
 
-Lancer depuis le dossier du programme : `mpremote mount . run main.py`. Ctrl+C arrête le
-robot. Le pilote est ks4034f.py (avec servo.py), documenté dans sa docstring.
+Lancer depuis le dossier du programme : `mpremote mount . repl`, puis `import main` à l'invite.
+Ctrl-C arrête le programme, Ctrl-] quitte mpremote. Ctrl-C arrête le robot. Le pilote est
+ks4034f.py (avec servo.py), documenté dans sa docstring.
 
 Firmware STeaMi MicroPython v0.63.3 ou plus récent.
 """

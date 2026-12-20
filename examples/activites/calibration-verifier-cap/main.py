@@ -7,7 +7,8 @@ vents qui suit le cap, à comparer avec une boussole. N'enregistre rien sur la c
 Matériel : la boussole (magnétomètre) et l'écran de la carte, sur toutes les révisions, loin
 des aimants et des pièces métalliques.
 
-Lancer depuis le dossier du programme : `mpremote mount . run main.py`.
+Lancer depuis le dossier du programme : `mpremote mount . repl`, puis `import main` à l'invite.
+Ctrl-C arrête le programme, Ctrl-] quitte mpremote.
 """
 
 from steami import Screen

@@ -42,7 +42,8 @@ pas déjà vu. L'écran montre son nom et « Relais maillé » ; la console sér
 
 Matériel : radio BLE et écran de la carte.
 
-Lancer depuis le dossier du programme : `mpremote mount . run main.py`.
+Lancer depuis le dossier du programme : `mpremote mount . repl`, puis `import main` à l'invite.
+Ctrl-C arrête le programme, Ctrl-] quitte mpremote.
 
 Firmware STeaMi MicroPython v0.63.3 ou plus récent.
 """

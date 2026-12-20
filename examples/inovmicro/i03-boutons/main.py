@@ -5,13 +5,14 @@ D'après la fiche Utiliser des boutons-poussoirs du wiki du LAB (I-Novmicro #2),
 Un duel de réflexes : le premier des boutons A et B appuyé allume sa LED (A : rouge, B : bleue),
 et l'autre bouton est sans effet pendant ce tour. Quand les deux boutons sont relâchés, la LED
 s'éteint et un nouveau tour commence.
-Les LED sont éteintes quand le programme s'arrête (Ctrl-C avec `mpremote`).
+Les LED sont éteintes quand le programme s'arrête (Ctrl-C dans la console).
 
 Matériel : les boutons A et B et la LED RVB de la carte, sur toutes les révisions. Aucun montage.
 
 Firmware STeaMi MicroPython v0.70.0 ou plus récent.
 
-Lancer depuis le dossier du programme : `mpremote mount . run main.py`.
+Lancer depuis le dossier du programme : `mpremote mount . repl`, puis `import main` à l'invite.
+Ctrl-] quitte mpremote.
 """
 
 from time import sleep_ms

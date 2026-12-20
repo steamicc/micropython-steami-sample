@@ -5,7 +5,8 @@ en bleu. La LED s'éteint au relâchement. Sans fin.
 
 Matériel : les boutons A, B et MENU et la LED RVB de la carte. Aucun montage.
 
-Lancer depuis le dossier du programme : `mpremote mount . run main.py`.
+Lancer depuis le dossier du programme : `mpremote mount . repl`, puis `import main` à l'invite.
+Ctrl-C arrête le programme, Ctrl-] quitte mpremote.
 """
 
 from steami import Buttons

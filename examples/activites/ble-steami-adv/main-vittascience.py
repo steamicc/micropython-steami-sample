@@ -28,7 +28,9 @@ Si la radio ne démarre pas, mettre à jour la pile sans fil de la carte
 
 Firmware STeaMi MicroPython v0.64.0 ou plus récent.
 
-Lancer depuis le dossier du programme : `mpremote mount . run main-vittascience.py`.
+Lancer depuis le dossier du programme : `mpremote mount . repl`, puis
+`exec(open('main-vittascience.py').read())` à l'invite. Ctrl-C arrête le programme, Ctrl-] quitte
+mpremote.
 """
 
 from steami import Distance, Radio, Screen

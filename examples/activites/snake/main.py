@@ -20,7 +20,8 @@ le bouton reste enfoncé ; le serpent peut entrer dans la case que sa queue quit
 moment ; la première pomme n'apparaît jamais sous la tête ; si le serpent remplit tout le
 cercle, la partie s'arrête.
 
-Lancer : `mpremote mount . run main.py`, puis appuyer sur MENU.
+Lancer : `mpremote mount . repl`, puis `import main` à l'invite, puis appuyer sur MENU. Ctrl-C
+arrête le programme, Ctrl-] quitte mpremote.
 
 Firmware STeaMi MicroPython v0.63.3 ou plus récent.
 """

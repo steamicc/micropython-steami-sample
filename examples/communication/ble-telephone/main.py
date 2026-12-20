@@ -14,7 +14,8 @@ révisions.
 Le module `stm32_ble_uart.py` (à copier à côté de ce fichier) a la même interface que celui
 que l'éditeur Vittascience envoie sur la carte avec les blocs Bluetooth.
 
-Lancer depuis le dossier du programme : `mpremote mount . run main.py`.
+Lancer depuis le dossier du programme : `mpremote mount . repl`, puis `import main` à l'invite.
+Ctrl-C arrête le programme, Ctrl-] quitte mpremote.
 """
 
 import utime

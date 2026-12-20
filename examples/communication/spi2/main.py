@@ -11,7 +11,8 @@ P16 (CS), au 3V3 et à la masse. Même montage sur toutes les révisions.
 
 Firmware STeaMi MicroPython v0.63.3 ou plus récent.
 
-Lancer depuis le dossier du programme : `mpremote mount . run main.py`.
+Lancer depuis le dossier du programme : `mpremote mount . repl`, puis `import main` à l'invite.
+Ctrl-C arrête le programme, Ctrl-] quitte mpremote.
 """
 
 from machine import SPI, Pin

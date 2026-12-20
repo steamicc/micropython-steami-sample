@@ -19,7 +19,9 @@ Il diffère de `main.py` :
 Matériel : jauge de batterie BQ27441, capteur de température et d'humidité (WSEN-HIDS sur V1a
 et V1b, BME280 sur V1c) et écran de la carte.
 
-Lancer depuis le dossier du programme : `mpremote mount . run main-vittascience.py`.
+Lancer depuis le dossier du programme : `mpremote mount . repl`, puis
+`exec(open('main-vittascience.py').read())` à l'invite. Ctrl-C arrête le programme, Ctrl-] quitte
+mpremote.
 """
 
 from steami import Screen

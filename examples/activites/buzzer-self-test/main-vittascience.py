@@ -24,7 +24,9 @@ Matériel : buzzer, microphone PDM IMP34DT05 et écran de la carte, sur toutes l
 Écran créé avant le microphone, comme dans `main.py` (le microphone prend environ 6600 octets
 de RAM et l'image de l'écran demande un gros bloc).
 
-Lancer depuis le dossier du programme : `mpremote mount . run main-vittascience.py`.
+Lancer depuis le dossier du programme : `mpremote mount . repl`, puis
+`exec(open('main-vittascience.py').read())` à l'invite. Ctrl-C arrête le programme, Ctrl-] quitte
+mpremote.
 """
 
 from steami import Screen

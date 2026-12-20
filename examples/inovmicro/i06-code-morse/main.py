@@ -5,7 +5,7 @@ D'après la fiche Envoyer des messages en code Morse du wiki du LAB (I-Novmicro 
 Un émetteur Morse : chaque appui sur le bouton A joue un point (un La, 440 Hz, pendant 100 ms),
 chaque appui sur B un trait (300 ms). La console série (`mpremote`) écrit « . » ou « - » à
 chaque signal. Pour envoyer SOS : A A A, pause, B B B, pause, A A A. Le son est coupé quand le
-programme s'arrête (Ctrl-C avec `mpremote`).
+programme s'arrête (Ctrl-C dans la console).
 
 Matériel : le buzzer et les boutons A et B de la carte, sur toutes les révisions. Aucun montage.
 
@@ -14,7 +14,8 @@ Matériel : le buzzer et les boutons A et B de la carte, sur toutes les révisio
 
 Firmware STeaMi MicroPython v0.70.0 ou plus récent.
 
-Lancer depuis le dossier du programme : `mpremote mount . run main.py`.
+Lancer depuis le dossier du programme : `mpremote mount . repl`, puis `import main` à l'invite.
+Ctrl-] quitte mpremote.
 """
 
 from time import sleep_ms

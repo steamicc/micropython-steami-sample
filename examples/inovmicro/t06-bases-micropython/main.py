@@ -5,13 +5,14 @@ D'après la fiche Découvrir les bases de MicroPython du wiki du LAB (I-Novmicro
 Choisir une couleur : A pour rouge, B pour bleu (les autres boutons sont ignorés). La LED montre ce
 choix, puis la carte tire une couleur au hasard et l'allume une seconde. La console écrit « Gagné ! »
 si les deux couleurs sont les mêmes, « Perdu ! » sinon, et la partie recommence. Les LED s'éteignent
-à l'arrêt (Ctrl-C avec `mpremote`).
+à l'arrêt (Ctrl-C dans la console).
 
 Matériel : les boutons A et B et la LED de la carte, sur toutes les révisions. Aucun montage.
 
 Firmware STeaMi MicroPython v0.70.0 ou plus récent.
 
-Lancer depuis le dossier du programme : `mpremote mount . run main.py`.
+Lancer depuis le dossier du programme : `mpremote mount . repl`, puis `import main` à l'invite.
+Ctrl-] quitte mpremote.
 """
 
 from random import choice

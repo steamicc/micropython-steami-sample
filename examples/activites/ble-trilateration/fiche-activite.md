@@ -146,10 +146,14 @@ mpremote cp main.py :
 mpremote reset
 ```
 
-Ainsi le programme démarre seul à chaque mise sous tension, sans ordinateur. Pour un essai sans copie (la console reste alors ouverte) :
+Ainsi le programme démarre seul à chaque mise sous tension, sans ordinateur. Pour un essai sans copie, ouvrir la console avec le dossier monté, puis lancer le programme à l'invite (Ctrl-C l'arrête, Ctrl-] quitte mpremote) :
 
 ```sh
-mpremote mount . run main.py
+mpremote mount . repl
+```
+
+```text
+>>> import main
 ```
 
 ---

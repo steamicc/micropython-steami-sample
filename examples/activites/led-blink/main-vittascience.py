@@ -14,7 +14,8 @@ Il diffère de `main.py` :
 
 Matériel : la LED RVB et l'écran de la carte, sur toutes les révisions. Aucun montage.
 
-Lancer depuis le dossier du programme : `mpremote mount . run main-vittascience.py`.
+Lancer depuis le dossier du programme : `mpremote mount . repl`, puis
+`exec(open('main-vittascience.py').read())` à l'invite. Ctrl-] quitte mpremote.
 """
 
 from steami import Screen
