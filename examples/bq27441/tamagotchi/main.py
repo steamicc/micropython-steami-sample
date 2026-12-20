@@ -34,7 +34,6 @@ Ctrl-C arrête le programme, Ctrl-] quitte mpremote.
 from random import choice
 from time import sleep_ms, ticks_diff, ticks_ms
 
-import micropython
 from bq27441 import BQ27441
 from steami import Buttons, Screen, Steami, no_tone, tone
 from steami_screen import WHITE
@@ -230,7 +229,6 @@ def attendre_bouton():
     return None
 
 
-@micropython.native
 def dessiner_personnage(cy, echelle, sprite):
     """Dessine un sprite en pixel art au centre de l'écran, son centre à la ligne cy.
 
