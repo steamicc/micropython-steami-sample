@@ -32,7 +32,6 @@ Ctrl-] quitte mpremote.
 import random
 from time import sleep_ms
 
-import micropython
 from ism330dl import ISM330DL
 from machine import I2C
 from steami import Screen
@@ -212,7 +211,6 @@ def case_vers_pixel(ligne, colonne):
     return X_SUR + colonne * TAILLE_CASE, Y_SUR + ligne * TAILLE_CASE
 
 
-@micropython.native
 def dessiner_labyrinthe(labyrinthe):
     """Dessine tous les murs du labyrinthe en rectangles pleins."""
     for ligne in range(len(labyrinthe)):
