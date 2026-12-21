@@ -52,7 +52,6 @@ from steami import Buttons
 from steami_screen import RED
 from steami_screen import YELLOW
 from steami_screen import BLACK
-from steami_screen import WHITE
 import math
 import utime
 
@@ -153,7 +152,6 @@ def dessiner_curseur(col):
         ecran.u(DECALAGE_Y - 2),
         ecran.u(CASE),
         ecran.u(1.1),
-        color=WHITE,
         fill=True,
     )
     ecran.rect(
@@ -161,7 +159,6 @@ def dessiner_curseur(col):
         ecran.u(BAS_PLATEAU + 1),
         ecran.u(CASE),
         ecran.u(1.1),
-        color=WHITE,
         fill=True,
     )
 
@@ -174,12 +171,12 @@ def dessiner_numeros():
     py = ecran.u(DECALAGE_Y - 3) - haut_chiffre
     for col in range(0, COLONNES, 1):
         px = ecran.u(MILIEU_X + col * CASE) - 4
-        ecran.text(str(col + 1), at=(px, py), color=WHITE)
+        ecran.text(str(col + 1), at=(px, py))
     # Lignes (numéros à gauche du plateau)
     px = ecran.u(DECALAGE_X - 2) - 8
     for ligne in range(0, LIGNES, 1):
         py = ecran.u(MILIEU_Y + ligne * CASE) - math.floor(haut_chiffre / 2)
-        ecran.text(str(ligne + 1), at=(px, py), color=WHITE)
+        ecran.text(str(ligne + 1), at=(px, py))
 
 
 def aligne(x, y, dx, dy, joueur):
