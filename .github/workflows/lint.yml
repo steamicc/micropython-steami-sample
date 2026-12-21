@@ -66,8 +66,10 @@ jobs:
   # Report of which examples convert to Vittascience blocks
   # (scripts/check-vittascience.py, written to the job summary), against the
   # commit of steamicc/interfaces pinned in interfaces.json (moved by
-  # interfaces-pin.yml). Not a required check, and no --strict yet: the job
-  # fails only on a bad blocs-exemptes.txt or interfaces.json, or when py2vitta
+  # interfaces-pin.yml). With --strict, the job fails when an example that
+  # blocs-exemptes.txt does not exempt stops converting, so that neither an
+  # example nor a new pin of the editor breaks the blocks unseen (#259). It
+  # also fails on a bad blocs-exemptes.txt or interfaces.json, or when py2vitta
   # cannot run. py2vitta needs Node.js and Chrome (preinstalled on the runner).
   blocs:
     name: blocs
@@ -107,4 +109,4 @@ jobs:
           python-version: "3.15.2"
 
       - name: Report which examples convert to Vittascience blocks
-        run: python3 sample/scripts/check-vittascience.py interfaces
+        run: python3 sample/scripts/check-vittascience.py --strict interfaces
