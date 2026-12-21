@@ -31,7 +31,8 @@ claquements = 0
 fort = False
 while True:
     if micro.level_ready():
-        maintenant = micro.is_loud(70)  # régler le seuil selon le bruit de la pièce
+        # seuil de 70 dB par défaut ; is_loud(seuil) pour l'adapter au bruit de la pièce
+        maintenant = micro.is_loud()
         if maintenant and not fort:
             claquements += 1
             print('Claquement', claquements)
