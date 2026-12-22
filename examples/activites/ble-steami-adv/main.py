@@ -9,7 +9,7 @@ Matériel : capteur de distance VL53L1X, radio BLE et écran de la carte. Il fau
 aussi : même trame).
 
 Cycle radio, répété : 200 à 711 ms d'écoute, au hasard, 250 ms de pause, 200 ms d'annonce non connectable
-(toutes les 150 ms), 200 ms de pause. Sans ce hasard, deux cartes démarrées ensemble
+(toutes les 30 ms), 200 ms de pause. Sans ce hasard, deux cartes démarrées ensemble
 annonceraient en même temps et pourraient ne jamais s'entendre. La trame est le nom complet (0x09), puis des
 données fabricant (0xFF) de 2 octets : la distance en mm, int16 petit-boutiste, sans
 identifiant de fabricant (-1 quand le capteur ne voit rien). La console série
@@ -46,7 +46,7 @@ print('Nom de la carte :', nom_carte)
 DUREE_ECOUTE_MS = 200  # au moins, plus 0 à 511 ms au hasard (ALEA_BITS)
 ALEA_BITS = 9
 DUREE_ANNONCE_MS = 200
-INTERVALLE_ANNONCE_US = 150_000
+INTERVALLE_ANNONCE_US = 30_000  # 30 ms : plusieurs annonces par cycle, car certaines se perdent
 
 distance_locale = 0  # en mm
 cartes = {}  # {nom: (distance en mm, ticks_ms de la dernière réception)}
@@ -138,7 +138,9 @@ async def tache_affichage():
             y += hauteur_ligne
 
         ecran.show()
-        await asyncio.sleep(0.2)
+        # Une fois par seconde, comme la mesure : dessiner bloque la radio, et des dessins
+        # plus fréquents effacent en partie le hasard de l'écoute
+        await asyncio.sleep(1)
 
 
 async def main():
