@@ -1,0 +1,685 @@
+{
+  "entrees": [
+    {
+      "cle": "apprendre",
+      "nom": "Apprendre",
+      "rubriques": [
+        {
+          "cle": "premiers",
+          "nom": "Premiers programmes",
+          "niveau": "debutant",
+          "programmes": [
+            "inovmicro/i01-led",
+            "inovmicro/premier-programme",
+            "inovmicro/i03-boutons",
+            "io/jouer-son",
+            "ecran/premier-programme",
+            "carte/premier-programme",
+            "inovmicro/i10-texte-ecran",
+            "activites/demo"
+          ]
+        },
+        {
+          "cle": "bases",
+          "nom": "Bases de la programmation",
+          "niveau": "debutant",
+          "programmes": [
+            "bases/variables",
+            "bases/booleens",
+            "bases/hasard",
+            "bases/conditions",
+            "bases/et-ou-non",
+            "bases/boucle-for",
+            "bases/boucle-while",
+            "bases/boucles-imbriquees",
+            "bases/listes",
+            "bases/listes-calculs",
+            "bases/texte",
+            "bases/texte-formate",
+            "bases/fonctions",
+            "bases/fonctions-resultat",
+            "bases/erreurs",
+            "bases/binaire",
+            "bases/code-secret",
+            "bases/trigonometrie",
+            "inovmicro/t06-bases-micropython"
+          ]
+        },
+        {
+          "cle": "mesurer",
+          "nom": "Mesurer avec les capteurs",
+          "niveau": "intermediaire",
+          "programmes": [
+            "inovmicro/i11-thermometre",
+            "inovmicro/i09-inclinaison",
+            "inovmicro/i15-collecte-donnees"
+          ]
+        },
+        {
+          "cle": "montages",
+          "nom": "Premiers montages",
+          "niveau": "intermediaire",
+          "programmes": [
+            "inovmicro/i02-premier-circuit-breadboard",
+            "inovmicro/i05-potentiometre",
+            "inovmicro/i04-capteur-lumiere",
+            "inovmicro/i13-servomoteur",
+            "activites/pwm-servo-sweep"
+          ]
+        }
+      ]
+    },
+    {
+      "cle": "explorer",
+      "nom": "Explorer la carte",
+      "rubriques": [
+        {
+          "cle": "led-boutons",
+          "nom": "LED, boutons et pads",
+          "niveau": "debutant",
+          "programmes": [
+            "io/sept-couleurs",
+            "io/lire-boutons",
+            "io/leds-boutons",
+            "io/attendre-un-appui",
+            "io/appuis-boucle-lente",
+            "io/callbacks-dpad",
+            "io/pads",
+            "mcp23009e/menu-navigation"
+          ]
+        },
+        {
+          "cle": "son",
+          "nom": "Buzzer et microphone",
+          "niveau": "debutant",
+          "programmes": [
+            "io/au-clair-de-la-lune",
+            "microphone/niveau",
+            "microphone/claquements",
+            "microphone/frequence",
+            "microphone/echantillons",
+            "microphone/driver-partage",
+            "imp34dt05/voice-activity-detector",
+            "imp34dt05/sound-logger",
+            "activites/buzzer-self-test"
+          ]
+        },
+        {
+          "cle": "ecran",
+          "nom": "Écran",
+          "niveau": "debutant",
+          "programmes": [
+            "ecran/texte",
+            "ecran/formes",
+            "ecran/couleurs",
+            "ecran/titre-valeur-barre",
+            "ecran/jauge",
+            "ecran/graphe",
+            "ecran/montre",
+            "ecran/visages",
+            "ecran/menu",
+            "ecran/humidite",
+            "gc9a01/cube-3d",
+            "ssd1327/blink-animation"
+          ]
+        },
+        {
+          "cle": "mouvement",
+          "nom": "Mouvement et boussole",
+          "niveau": "intermediaire",
+          "programmes": [
+            "mouvement/imu",
+            "mouvement/chute",
+            "boussole/cap",
+            "boussole/inclinee",
+            "ecran/boussole",
+            "lis2mdl/field-logger"
+          ]
+        },
+        {
+          "cle": "distance",
+          "nom": "Distance",
+          "niveau": "debutant",
+          "programmes": [
+            "distance/mesure",
+            "distance/proximite",
+            "vl53l1x/proximity-alert",
+            "vl53l1x/radar-screen"
+          ]
+        },
+        {
+          "cle": "environnement",
+          "nom": "Température, humidité, pression",
+          "niveau": "debutant",
+          "programmes": [
+            "environnement/meteo",
+            "environnement/rosee",
+            "wsen-hids/data-logger",
+            "wsen-hids/humidity-alert"
+          ]
+        },
+        {
+          "cle": "lumiere",
+          "nom": "Lumière et gestes (V1a, V1b)",
+          "niveau": "intermediaire",
+          "programmes": [
+            "lumiere/couleur",
+            "lumiere/gestes",
+            "apds9960/color-lamp",
+            "apds9960/light-theremin"
+          ]
+        },
+        {
+          "cle": "batterie",
+          "nom": "Batterie",
+          "niveau": "intermediaire",
+          "programmes": [
+            "batterie/niveau",
+            "bq27441/charging-monitor",
+            "bq27441/low-battery-alert",
+            "bq27441/battery-logger"
+          ]
+        },
+        {
+          "cle": "broches",
+          "nom": "Broches et bus",
+          "niveau": "intermediaire",
+          "programmes": [
+            "io/sortie-numerique",
+            "io/entree-numerique",
+            "io/entree-analogique",
+            "io/pwm",
+            "communication/i2c-interne",
+            "communication/i2c-externe",
+            "communication/bme280-externe",
+            "communication/spi2",
+            "mcp23009e/i2c-scan",
+            "communication/console"
+          ]
+        },
+        {
+          "cle": "radio",
+          "nom": "Radio et Bluetooth",
+          "niveau": "intermediaire",
+          "programmes": [
+            "communication/radio-nombre",
+            "communication/radio-texte",
+            "communication/radio-mesures",
+            "communication/ble-voisins",
+            "communication/ble-temperature",
+            "communication/ble-telephone",
+            "activites/ble-beacon",
+            "activites/ble-rssi-proximity",
+            "activites/ble-steami-talk-central",
+            "activites/ble-steami-talk-peripheral",
+            "activites/ble-thermometer-scanner",
+            "ble/reference-xiaomi"
+          ]
+        },
+        {
+          "cle": "fichiers",
+          "nom": "Fichiers et réglages",
+          "niveau": "intermediaire",
+          "programmes": [
+            "stockage/fichier-disque-usb",
+            "stockage/usb",
+            "daplink-flash/sensor-log",
+            "stockage/lire-configuration",
+            "stockage/modifier-configuration-v1c",
+            "stockage/modifier-configuration-v1a",
+            "stockage/modifier-configuration-v1b",
+            "stockage/calibration-appliquee",
+            "stockage/echec-enregistrement"
+          ]
+        },
+        {
+          "cle": "avance",
+          "nom": "Reconnaître la carte et aller plus loin",
+          "niveau": "avance",
+          "programmes": [
+            "carte/version",
+            "carte/forcer-release",
+            "carte/toutes-les-cartes",
+            "carte/drivers-partages",
+            "carte/mes-drivers",
+            "avance/timer",
+            "avance/interruption",
+            "avance/trois-taches",
+            "avance/memoire-libre",
+            "avance/duree-boucle",
+            "avance/attente",
+            "avance/chien-de-garde"
+          ]
+        }
+      ]
+    },
+    {
+      "cle": "projet",
+      "nom": "Réaliser un projet",
+      "rubriques": [
+        {
+          "cle": "jeux",
+          "nom": "Jeux et défis",
+          "niveau": "debutant",
+          "programmes": [
+            "projets/de",
+            "projets/pierre-feuille-ciseaux",
+            "projets/boule-magique",
+            "projets/quiz-tables",
+            "projets/sept-secondes",
+            "projets/tir-a-la-corde",
+            "projets/oeuf-cuillere",
+            "projets/mot-sur-le-front",
+            "mcp23009e/reaction-timer",
+            "io/compteur-de-tapes",
+            "mcp23009e/simon",
+            "activites/snake",
+            "activites/dino-steam",
+            "activites/tic-tac-toe",
+            "ism330dl/falling-blocks",
+            "ism330dl/maze-game"
+          ]
+        },
+        {
+          "cle": "instruments",
+          "nom": "Instruments de mesure",
+          "niveau": "intermediaire",
+          "programmes": [
+            "projets/podometre",
+            "projets/etages",
+            "projets/thermometre-mini-maxi",
+            "projets/isolant-phonique",
+            "projets/vitesse",
+            "steami-board/weather-station",
+            "steami-screen/station-env",
+            "activites/sound-meter",
+            "ism330dl/spirit-level",
+            "lis2mdl/metal-detector",
+            "vl53l1x/parking-sensor"
+          ]
+        },
+        {
+          "cle": "musique",
+          "nom": "Musique et sons",
+          "niveau": "intermediaire",
+          "programmes": [
+            "inovmicro/i07-musique",
+            "io/roi-de-la-montagne",
+            "io/melodie",
+            "mcp23009e/music-player",
+            "mcp23009e/dpad-piano",
+            "inovmicro/i08-theremine-ecran",
+            "activites/tuner",
+            "projets/metronome",
+            "inovmicro/i06-code-morse"
+          ]
+        },
+        {
+          "cle": "objets",
+          "nom": "Objets et animations",
+          "niveau": "debutant",
+          "programmes": [
+            "projets/badge",
+            "projets/bougie",
+            "projets/respiration",
+            "projets/tortue",
+            "projets/tour-de-magie",
+            "inovmicro/i14-minuteur",
+            "inovmicro/i12-alarme-mouvement",
+            "activites/clap-led",
+            "mcp23009e/combination-lock",
+            "bq27441/tamagotchi"
+          ]
+        },
+        {
+          "cle": "modeles",
+          "nom": "Simuler et modéliser",
+          "niveau": "intermediaire",
+          "programmes": [
+            "projets/etats-matiere",
+            "projets/pi-au-hasard",
+            "projets/jeu-de-la-vie"
+          ]
+        },
+        {
+          "cle": "plusieurs",
+          "nom": "À plusieurs cartes",
+          "niveau": "intermediaire",
+          "programmes": [
+            "projets/patate-chaude",
+            "projets/lucioles",
+            "projets/alarme-porte",
+            "projets/epidemie",
+            "activites/ble-hot-cold",
+            "activites/ble-steami-adv",
+            "activites/ble-room-mapper",
+            "activites/ble-trilateration"
+          ]
+        }
+      ]
+    },
+    {
+      "cle": "parcours",
+      "nom": "Suivre un parcours",
+      "rubriques": [
+        {
+          "cle": "cyber",
+          "nom": "Cybersécurité",
+          "niveau": "avance",
+          "programmes": [
+            "kit-cyber/ch03-premier-programme",
+            "kit-cyber/ch04-client",
+            "kit-cyber/ch04-serveur",
+            "kit-cyber/ch05-malveillante",
+            "kit-cyber/ch06-client",
+            "kit-cyber/ch06-client-depart",
+            "kit-cyber/ch06-serveur",
+            "kit-cyber/ch06-serveur-depart",
+            "kit-cyber/ch07-coffre-fort",
+            "kit-cyber/ch07-emettrice",
+            "kit-cyber/ch08-attaquante",
+            "kit-cyber/ch09-coffre-fort",
+            "kit-cyber/ch09-coffre-fort-depart",
+            "kit-cyber/ch09-emettrice",
+            "kit-cyber/ch09-emettrice-depart",
+            "kit-cyber/ch10-client",
+            "kit-cyber/ch10-serveur",
+            "kit-cyber/ch11-malveillante",
+            "kit-cyber/ch11-malveillante-depart",
+            "kit-cyber/ch12-serveur",
+            "kit-cyber/ch12-serveur-depart",
+            "kit-cyber/ch13-client",
+            "kit-cyber/ch13-client-cles",
+            "kit-cyber/ch13-client-depart",
+            "kit-cyber/ch13-serveur",
+            "kit-cyber/ch13-serveur-cles",
+            "kit-cyber/ch13-serveur-depart",
+            "kit-cyber/ch14-client",
+            "kit-cyber/ch14-client-depart",
+            "kit-cyber/ch14-malveillante",
+            "kit-cyber/ch14-malveillante-depart",
+            "kit-cyber/ch14-serveur",
+            "kit-cyber/ch14-serveur-depart",
+            "kit-cyber/ch15-ca",
+            "kit-cyber/ch15-client",
+            "kit-cyber/ch15-client-depart",
+            "kit-cyber/ch15-serveur",
+            "kit-cyber/ch15-serveur-depart",
+            "kit-cyber/ecouteur"
+          ]
+        },
+        {
+          "cle": "jacdac",
+          "nom": "Modules Jacdac",
+          "niveau": "intermediaire",
+          "programmes": [
+            "communication/jacdac",
+            "communication/jacdac-aimant",
+            "communication/jacdac-anneau",
+            "communication/jacdac-boite-rythmes",
+            "communication/jacdac-bouton",
+            "communication/jacdac-bouton-rotatif",
+            "communication/jacdac-chasse-tresor",
+            "communication/jacdac-coffre-fort",
+            "communication/jacdac-course",
+            "communication/jacdac-curseur",
+            "communication/jacdac-deux-boutons",
+            "communication/jacdac-lampe-animee",
+            "communication/jacdac-lumiere",
+            "communication/jacdac-lumiere-anneau",
+            "communication/jacdac-melangeur",
+            "communication/jacdac-modules",
+            "communication/jacdac-partition",
+            "communication/jacdac-plug-and-play",
+            "communication/jacdac-pong",
+            "communication/jacdac-roue-chance",
+            "communication/jacdac-simon",
+            "communication/jacdac-telecran",
+            "communication/jacdac-theremine",
+            "communication/jacdac-un-deux-trois-soleil",
+            "communication/jacdac-vote"
+          ]
+        },
+        {
+          "cle": "scenarios",
+          "nom": "Réseaux de cartes",
+          "niveau": "avance",
+          "programmes": [
+            "activites/scenario-1-peripheral-1",
+            "activites/scenario-1-peripheral-2",
+            "activites/scenario-1-relay",
+            "activites/scenario-2-peripheral-1",
+            "activites/scenario-2-peripheral-2",
+            "activites/scenario-2-relay-1",
+            "activites/scenario-2-relay-2",
+            "activites/scenario-3-peripheral-1",
+            "activites/scenario-3-peripheral-2",
+            "activites/scenario-3-peripheral-3",
+            "activites/scenario-3-relay-1",
+            "activites/scenario-3-relay-2",
+            "activites/scenario-3-relay-3"
+          ]
+        },
+        {
+          "cle": "robot",
+          "nom": "Robot KS4034F",
+          "niveau": "intermediaire",
+          "programmes": [
+            "activites/robot-ks4034f-complete",
+            "activites/robot-ks4034f-control-motors",
+            "activites/robot-ks4034f-line-follower",
+            "activites/robot-ks4034f-servo-scanner",
+            "activites/robot-ks4034f-simple",
+            "activites/robot-ks4034f-ultrasonic"
+          ]
+        },
+        {
+          "cle": "consommation",
+          "nom": "Mesurer la consommation",
+          "niveau": "intermediaire",
+          "programmes": [
+            "activites/battery-ble-mode",
+            "activites/battery-ble-scan-adv",
+            "activites/battery-ble-talk-central",
+            "activites/battery-ble-talk-peripheral",
+            "activites/battery-buzzer",
+            "activites/battery-distance",
+            "activites/battery-led",
+            "activites/battery-screen",
+            "activites/battery-temp-humidity"
+          ]
+        },
+        {
+          "cle": "calibrer",
+          "nom": "Calibrer les capteurs",
+          "niveau": "avance",
+          "programmes": [
+            "activites/calibration-accelerometre",
+            "activites/calibration-boussole",
+            "activites/calibration-microphone",
+            "activites/calibration-temperature",
+            "activites/calibration-temperature-reference",
+            "activites/calibration-verifier-cap"
+          ]
+        }
+      ]
+    }
+  ],
+  "variantes": {
+    "activites/battery-ble-mode-radio": "activites/battery-ble-mode",
+    "activites/battery-ble-scan-adv-radio": "activites/battery-ble-scan-adv",
+    "activites/ble-beacon-radio": "activites/ble-beacon",
+    "activites/ble-rssi-proximity-radio": "activites/ble-rssi-proximity",
+    "activites/ble-steami-adv-radio": "activites/ble-steami-adv",
+    "activites/led-basic-toggle": "io/sept-couleurs",
+    "activites/led-blink": "io/sept-couleurs",
+    "activites/scenario-1-peripheral-1-radio": "activites/scenario-1-peripheral-1",
+    "activites/scenario-1-peripheral-2-radio": "activites/scenario-1-peripheral-2",
+    "activites/scenario-1-relay-radio": "activites/scenario-1-relay",
+    "activites/scenario-2-peripheral-1-radio": "activites/scenario-2-peripheral-1",
+    "activites/scenario-2-peripheral-2-radio": "activites/scenario-2-peripheral-2",
+    "activites/scenario-2-relay-1-radio": "activites/scenario-2-relay-1",
+    "activites/scenario-2-relay-2-radio": "activites/scenario-2-relay-2",
+    "bme280/weather-station": "environnement/meteo",
+    "communication/ble-voisins-radio": "communication/ble-voisins",
+    "inovmicro/i07-musique-kirby": "inovmicro/i07-musique",
+    "inovmicro/i07-musique-mario": "inovmicro/i07-musique",
+    "inovmicro/i07-musique-pacman": "inovmicro/i07-musique",
+    "inovmicro/i07-musique-zelda": "inovmicro/i07-musique",
+    "inovmicro/i08-theremine": "inovmicro/i08-theremine-ecran",
+    "io/clignoter-led": "inovmicro/i01-led",
+    "io/led": "inovmicro/i01-led",
+    "lis2mdl/compass-display": "ecran/boussole",
+    "mcp23009e/morse-code": "inovmicro/i06-code-morse",
+    "wsen-pads/weather-station": "environnement/meteo"
+  },
+  "arduino": {
+    "batterie/driver-bq27441": "batterie",
+    "boussole/driver-lis2mdl": "mouvement",
+    "carte/carte-detectee": "avance",
+    "distance/driver-vl53l1x": "distance",
+    "ecran/bonjour": "premiers",
+    "ecran/driver-gc9a01": "ecran",
+    "ecran/driver-ssd1327": "ecran",
+    "environnement/driver-bme280": "environnement",
+    "environnement/driver-wsen": "environnement",
+    "installation/bus-interne": "broches",
+    "io/boutons": "led-boutons",
+    "io/driver-mcp23009e": "led-boutons",
+    "lumiere/driver-apds9960": "lumiere",
+    "microphone/driver-imp34dt05": "son",
+    "microphone/sonometre": "son",
+    "mouvement/driver-ism330dl": "mouvement"
+  },
+  "materiel": {
+    "inovmicro/i02-premier-circuit-breadboard": "trois LED, trois résistances et une plaque d'essai",
+    "inovmicro/i05-potentiometre": "un potentiomètre, une LED, une résistance et une plaque d'essai",
+    "inovmicro/i04-capteur-lumiere": "une photorésistance, une résistance et une plaque d'essai",
+    "inovmicro/i13-servomoteur": "un servomoteur et son alimentation",
+    "activites/pwm-servo-sweep": "un servomoteur et son alimentation",
+    "io/pads": "un fil à pince crocodile",
+    "batterie/niveau": "une batterie",
+    "bq27441/charging-monitor": "une batterie",
+    "bq27441/low-battery-alert": "une batterie",
+    "bq27441/battery-logger": "une batterie",
+    "io/sortie-numerique": "une LED et une résistance",
+    "io/entree-numerique": "un fil",
+    "io/entree-analogique": "un potentiomètre",
+    "io/pwm": "une LED et une résistance",
+    "communication/i2c-externe": "un module I2C (STEMMA QT ou Qwiic)",
+    "communication/bme280-externe": "un module BME280",
+    "communication/spi2": "un fil",
+    "communication/radio-nombre": "une deuxième carte",
+    "communication/radio-texte": "une deuxième carte",
+    "communication/radio-mesures": "une deuxième carte",
+    "communication/ble-temperature": "un téléphone",
+    "communication/ble-telephone": "un téléphone",
+    "activites/ble-beacon": "un téléphone",
+    "activites/ble-rssi-proximity": "une deuxième carte",
+    "activites/ble-steami-talk-central": "une deuxième carte",
+    "activites/ble-steami-talk-peripheral": "une deuxième carte",
+    "activites/ble-thermometer-scanner": "un thermomètre Xiaomi LYWSD03MMC",
+    "ble/reference-xiaomi": "un thermomètre Xiaomi LYWSD03MMC",
+    "projets/tour-de-magie": "un petit aimant",
+    "bq27441/tamagotchi": "une batterie",
+    "projets/patate-chaude": "une deuxième carte",
+    "projets/lucioles": "une deuxième carte",
+    "projets/alarme-porte": "une deuxième carte et un aimant",
+    "projets/epidemie": "une deuxième carte",
+    "activites/ble-hot-cold": "une deuxième carte",
+    "activites/ble-steami-adv": "une deuxième carte",
+    "activites/ble-room-mapper": "trois cartes ou plus",
+    "activites/ble-trilateration": "quatre cartes",
+    "kit-cyber/ch03-premier-programme": "trois cartes",
+    "kit-cyber/ch04-client": "une deuxième carte",
+    "kit-cyber/ch04-serveur": "une deuxième carte",
+    "kit-cyber/ch05-malveillante": "trois cartes",
+    "kit-cyber/ch06-client": "trois cartes",
+    "kit-cyber/ch06-client-depart": "trois cartes",
+    "kit-cyber/ch06-serveur": "trois cartes",
+    "kit-cyber/ch06-serveur-depart": "trois cartes",
+    "kit-cyber/ch07-coffre-fort": "une deuxième carte",
+    "kit-cyber/ch07-emettrice": "une deuxième carte",
+    "kit-cyber/ch08-attaquante": "une deuxième carte",
+    "kit-cyber/ch09-coffre-fort": "une deuxième carte",
+    "kit-cyber/ch09-coffre-fort-depart": "une deuxième carte",
+    "kit-cyber/ch09-emettrice": "une deuxième carte",
+    "kit-cyber/ch09-emettrice-depart": "une deuxième carte",
+    "kit-cyber/ch10-client": "une deuxième carte",
+    "kit-cyber/ch10-serveur": "une deuxième carte",
+    "kit-cyber/ch11-malveillante": "une deuxième carte",
+    "kit-cyber/ch11-malveillante-depart": "une deuxième carte",
+    "kit-cyber/ch12-serveur": "une deuxième carte",
+    "kit-cyber/ch12-serveur-depart": "une deuxième carte",
+    "kit-cyber/ch13-client": "une deuxième carte",
+    "kit-cyber/ch13-client-cles": "une deuxième carte",
+    "kit-cyber/ch13-client-depart": "une deuxième carte",
+    "kit-cyber/ch13-serveur": "une deuxième carte",
+    "kit-cyber/ch13-serveur-cles": "une deuxième carte",
+    "kit-cyber/ch13-serveur-depart": "une deuxième carte",
+    "kit-cyber/ch14-client": "trois cartes",
+    "kit-cyber/ch14-client-depart": "trois cartes",
+    "kit-cyber/ch14-malveillante": "trois cartes",
+    "kit-cyber/ch14-malveillante-depart": "trois cartes",
+    "kit-cyber/ch14-serveur": "trois cartes",
+    "kit-cyber/ch14-serveur-depart": "trois cartes",
+    "kit-cyber/ch15-ca": "trois cartes",
+    "kit-cyber/ch15-client": "trois cartes",
+    "kit-cyber/ch15-client-depart": "trois cartes",
+    "kit-cyber/ch15-serveur": "trois cartes",
+    "kit-cyber/ch15-serveur-depart": "trois cartes",
+    "communication/jacdac-aimant": "module Jacdac Magnet Sensor",
+    "communication/jacdac-anneau": "module Jacdac RGB Ring",
+    "communication/jacdac-boite-rythmes": "modules Jacdac Keycap Button, RGB Ring, Rotary Button, Slider",
+    "communication/jacdac-bouton": "module Jacdac Keycap Button",
+    "communication/jacdac-bouton-rotatif": "module Jacdac Rotary Button",
+    "communication/jacdac-chasse-tresor": "modules Jacdac Keycap Button, Magnet Sensor, RGB Ring",
+    "communication/jacdac-coffre-fort": "modules Jacdac Magnet Sensor, RGB Ring, Rotary Button",
+    "communication/jacdac-course": "modules Jacdac Keycap Button, RGB Ring, Rotary Button",
+    "communication/jacdac-curseur": "modules Jacdac RGB Ring, Slider",
+    "communication/jacdac-deux-boutons": "module Jacdac Keycap Button",
+    "communication/jacdac-lampe-animee": "modules Jacdac Keycap Button, Light Sensor, RGB Ring, Slider",
+    "communication/jacdac-lumiere": "module Jacdac Light Sensor",
+    "communication/jacdac-lumiere-anneau": "modules Jacdac Light Sensor, RGB Ring",
+    "communication/jacdac-melangeur": "modules Jacdac RGB Ring, Rotary Button, Slider",
+    "communication/jacdac-modules": "un ou plusieurs modules Jacdac",
+    "communication/jacdac-partition": "modules Jacdac Keycap Button, RGB Ring, Rotary Button, Slider",
+    "communication/jacdac-plug-and-play": "modules Jacdac Keycap Button, Light Sensor, Magnet Sensor, RGB Ring, Rotary Button, Slider",
+    "communication/jacdac-pong": "modules Jacdac Keycap Button, RGB Ring, Slider",
+    "communication/jacdac-roue-chance": "modules Jacdac Keycap Button, RGB Ring",
+    "communication/jacdac-simon": "modules Jacdac RGB Ring, Rotary Button",
+    "communication/jacdac-telecran": "modules Jacdac Keycap Button, Slider",
+    "communication/jacdac-theremine": "modules Jacdac Keycap Button, Light Sensor, RGB Ring, Slider",
+    "communication/jacdac-un-deux-trois-soleil": "modules Jacdac RGB Ring, Rotary Button",
+    "communication/jacdac-vote": "modules Jacdac Keycap Button, Magnet Sensor, RGB Ring, Rotary Button",
+    "activites/scenario-1-peripheral-1": "trois cartes",
+    "activites/scenario-1-peripheral-2": "trois cartes",
+    "activites/scenario-1-relay": "trois cartes",
+    "activites/scenario-2-peripheral-1": "quatre cartes",
+    "activites/scenario-2-peripheral-2": "quatre cartes",
+    "activites/scenario-2-relay-1": "quatre cartes",
+    "activites/scenario-2-relay-2": "quatre cartes",
+    "activites/scenario-3-peripheral-1": "six cartes",
+    "activites/scenario-3-peripheral-2": "six cartes",
+    "activites/scenario-3-peripheral-3": "six cartes",
+    "activites/scenario-3-relay-1": "six cartes",
+    "activites/scenario-3-relay-2": "six cartes",
+    "activites/scenario-3-relay-3": "six cartes",
+    "activites/robot-ks4034f-complete": "le robot Keyestudio KS4034F",
+    "activites/robot-ks4034f-control-motors": "le robot Keyestudio KS4034F",
+    "activites/robot-ks4034f-line-follower": "le robot Keyestudio KS4034F",
+    "activites/robot-ks4034f-servo-scanner": "le robot Keyestudio KS4034F",
+    "activites/robot-ks4034f-simple": "le robot Keyestudio KS4034F",
+    "activites/robot-ks4034f-ultrasonic": "le robot Keyestudio KS4034F",
+    "activites/battery-ble-mode": "une batterie",
+    "activites/battery-ble-scan-adv": "une batterie",
+    "activites/battery-ble-talk-central": "une batterie et une deuxième carte",
+    "activites/battery-ble-talk-peripheral": "une batterie et une deuxième carte",
+    "activites/battery-buzzer": "une batterie",
+    "activites/battery-distance": "une batterie",
+    "activites/battery-led": "une batterie",
+    "activites/battery-screen": "une batterie",
+    "activites/battery-temp-humidity": "une batterie",
+    "activites/calibration-microphone": "un sonomètre et un haut-parleur"
+  }
+}

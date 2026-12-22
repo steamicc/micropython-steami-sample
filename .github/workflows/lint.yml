@@ -54,6 +54,9 @@ jobs:
       - name: Check the layout of the examples
         run: python scripts/check-layout.py
 
+      - name: Check the classification of the examples
+        run: python scripts/check-classement.py
+
       - name: Check the imports
         run: python scripts/check-imports.py
 
