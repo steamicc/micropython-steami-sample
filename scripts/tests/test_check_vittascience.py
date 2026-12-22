@@ -281,3 +281,434 @@ def test_run_py2vitta_without_a_report_is_an_error(tmp_path):
     script.write_text('import sys\nsys.exit(3)\n')
     with pytest.raises(RuntimeError, match='no report .exit 3.'):
         check.run_py2vitta(tmp_path / 'interfaces', [], tmp_path)
+
+
+# The five indicators, with a fake py2vitta and a fake simulator in a fake interfaces folder
+
+FAKE_PY2VITTA = r'''
+import json
+import sys
+from pathlib import Path
+
+# "--raw" is what check-vittascience.py looks for in this file.
+argv = sys.argv[1:]
+data = json.loads((Path(__file__).parent / 'fake.json').read_text())
+mode = 'raw' if '--raw' in argv else 'normalized'
+out_dir = Path(argv[argv.index('--out-dir') + 1])
+report_path = Path(argv[argv.index('--report') + 1])
+inputs, skip = [], False
+for position, argument in enumerate(argv):
+    if skip:
+        skip = False
+    elif argument in ('--out-dir', '--report'):
+        skip = True
+    elif not argument.startswith('--'):
+        inputs.append(argument)
+if data.get('crash') == mode:
+    print('boom', file=sys.stderr)
+    sys.exit(3)
+report = []
+for path in inputs:
+    spec = data[mode].get(Path(path).name, {})
+    entry = {
+        'input': path,
+        'output': str(out_dir / (Path(path).stem + '_vitta.py')),
+        'blockCount': 3,
+        'generic': spec.get('generic', []),
+        'equal': spec.get('equal', True),
+        'error': spec.get('error'),
+    }
+    report.append(entry)
+    if entry['error']:
+        print(f'[ERROR] {Path(path).name}: {entry["error"]}')
+        continue
+    out_dir.mkdir(parents=True, exist_ok=True)
+    out_path = out_dir / (Path(path).stem + '_vitta.py')
+    regen = spec.get('regen', 'x = 1\n')
+    out_path.write_text(
+        '"""\nInterface: steami\nBlocks: <xml/>\n\n'
+        "Projet généré par Vittascience.\nIl peut être importé de nouveau\n"
+        'sur l\'interface http://vittascience.com/steami\n\n"""\n\n' + regen.rstrip() + '\n'
+    )
+    if spec.get('drop_output'):
+        del entry['output']
+    status = 'WARN' if spec.get('regen_error') else 'OK'
+    print(f'[{status}] {Path(path).name} -> {out_dir} (3 blocks, generic=0, synced=True)')
+    if spec.get('regen_error'):
+        print(f'    ! regen error: {spec["regen_error"]}')
+report_path.write_text(json.dumps(report))
+'''
+
+FAKE_SIMULATOR = r"""
+import json
+import sys
+import time
+from pathlib import Path
+
+argv = sys.argv
+data = json.loads((Path(__file__).parent / 'fake.json').read_text())
+sim = data.get('simulator', {})
+programs = json.loads(Path(argv[argv.index('--programs') + 1]).read_text())
+Path(__file__).parent.joinpath('seen.json').write_text(json.dumps(
+    {'argv': argv[1:], 'programs': programs}
+))
+if sim.get('hang'):
+    time.sleep(60)
+if sim.get('crash'):
+    print('Chrome DevTools: timeout', file=sys.stderr)
+    sys.exit(3)
+results = []
+if sim.get('malformed'):
+    results = [{'revision': 'V1c'}]
+    programs = {}
+for identifiant in programs:
+    spec = sim.get('results', {}).get(identifiant, {})
+    result = {'identifiant': identifiant, 'revision': 'V1c', 'status': spec.get('status', 'termine')}
+    if 'error' in spec:
+        result['error'] = spec['error']
+    results.append(result)
+report_dir = Path(argv[-1])
+report_dir.mkdir(parents=True, exist_ok=True)
+(report_dir / 'resultats.json').write_text(json.dumps(results))
+bad = ('erreur', 'erreur_inventaire', 'demarrage_non_observe')
+sys.exit(1 if any(r['status'] in bad for r in results) else 0)
+"""
+
+FAKE_LAUNCHER = '#!/usr/bin/env bash\nexec python3 "$(dirname "$0")/fake_simulator.py" "$@"\n'
+
+
+def make_interfaces(
+    tmp_path: Path,
+    *,
+    normalized=None,
+    raw=None,
+    simulator=None,
+    crash=None,
+    raw_option=True,
+    programs_option=True,
+) -> Path:
+    scripts = tmp_path / 'interfaces' / '.github' / 'scripts'
+    scripts.mkdir(parents=True)
+    # An editor without --raw: its py2vitta only knows the normalized pass.
+    py2vitta = FAKE_PY2VITTA
+    if not raw_option:
+        py2vitta = py2vitta.replace('"--raw"', 'the raw option').replace(
+            "'--raw' in argv", 'False'
+        )
+    (scripts / 'py2vitta.py').write_text(py2vitta)
+    (scripts / 'fake_simulator.py').write_text(FAKE_SIMULATOR)
+    (scripts / 'with-steami-browser.sh').write_text(FAKE_LAUNCHER)
+    option = 'programs' if programs_option else 'wiki'
+    (scripts / 'test-steami-simulator.mjs').write_text(
+        f"const {{values}} = parseArgs({{\n  options: {{\n    {option}: {{type: 'string'}},\n  }},\n}});\n"
+    )
+    (scripts / 'fake.json').write_text(
+        json.dumps(
+            {
+                'normalized': normalized or {},
+                'raw': raw or {},
+                'simulator': simulator or {},
+                'crash': crash,
+            }
+        )
+    )
+    return tmp_path / 'interfaces'
+
+
+def make_root(tmp_path: Path, *identifiers: str) -> Path:
+    root = tmp_path / 'sample'
+    for identifier in identifiers:
+        make_example(root, identifier, 'main.py')
+    (root / 'modules').mkdir()
+    (root / 'modules' / 'helper.py').write_text('def helper():\n    return 1\n')
+    (root / 'interfaces.json').write_text(json.dumps({'ref': 'feat/x', 'commit': 'c' * 40}))
+    return root
+
+
+def run_check(tmp_path, interfaces, root, *options, capsys):
+    code = check.main(['check-vittascience.py', str(interfaces), '--root', str(root), *options])
+    return code, capsys.readouterr().out
+
+
+def test_a_generic_block_on_opening_is_counted_and_does_not_fail(tmp_path, capsys):
+    root = make_root(tmp_path, 'io/leds', 'io/buzzer')
+    interfaces = make_interfaces(
+        tmp_path,
+        raw={'io__leds.py': {'generic': ['untranslatable_block: a', 'call_expression: b']}},
+    )
+    code, report = run_check(tmp_path, interfaces, root, '--strict', capsys=capsys)
+    assert code == 0
+    assert '| Generic blocks on opening | 2 blocks in 1 example |' in report
+    assert '`io/leds`' in report.split('### Generic blocks on opening')[1]
+    assert report.index('| Generic blocks on opening') < report.index('**2 of 2**')
+
+
+def test_a_rewritten_example_is_counted_and_does_not_fail(tmp_path, capsys):
+    root = make_root(tmp_path, 'io/leds', 'io/buzzer')
+    interfaces = make_interfaces(tmp_path, raw={'io__leds.py': {'equal': False}})
+    code, report = run_check(tmp_path, interfaces, root, '--strict', capsys=capsys)
+    assert code == 0
+    assert '| Rewritten on opening | 1 of 2 |' in report
+    assert '| Generic blocks on opening | 0 |' in report
+
+
+def test_a_python_error_in_the_simulator_is_counted_and_does_not_fail(tmp_path, capsys):
+    root = make_root(tmp_path, 'io/leds', 'io/buzzer', 'io/sensor', 'io/mic')
+    interfaces = make_interfaces(
+        tmp_path,
+        simulator={
+            'results': {
+                'io/leds': {'status': 'erreur', 'error': 'NameError: name x is not defined'},
+                'io/buzzer': {'status': 'erreur_inventaire', 'error': 'no code'},
+                'io/sensor': {'status': 'capteur_absent', 'error': 'BME280NotFound'},
+            }
+        },
+    )
+    code, report = run_check(tmp_path, interfaces, root, '--strict', capsys=capsys)
+    assert code == 0
+    assert '| Python error in the simulator | 2 of 4 |' in report
+    section = report.split('### Python errors in the simulator')[1]
+    assert '`io/leds`' in section and 'NameError: name x is not defined' in section
+    assert '`io/buzzer`' in section and '`io/sensor`' not in section
+
+
+def test_a_program_that_did_not_start_is_not_an_error(tmp_path, capsys):
+    root = make_root(tmp_path, 'io/leds', 'io/buzzer')
+    interfaces = make_interfaces(
+        tmp_path, simulator={'results': {'io/leds': {'status': 'demarrage_non_observe'}}}
+    )
+    code, report = run_check(tmp_path, interfaces, root, '--strict', capsys=capsys)
+    assert code == 0
+    assert '| Python error in the simulator | 0 of 2 (1 not started) |' in report
+
+
+def test_the_simulator_runs_the_regenerated_code_with_the_modules(tmp_path, capsys):
+    root = make_root(tmp_path, 'io/leds')
+    (root / 'examples' / 'io' / 'leds' / 'pins.py').write_text('PIN = 1\n')
+    interfaces = make_interfaces(tmp_path, raw={'io__leds.py': {'regen': 'y = 2\n'}})
+    run_check(tmp_path, interfaces, root, capsys=capsys)
+    seen = json.loads((interfaces / '.github' / 'scripts' / 'seen.json').read_text())
+    assert seen['programs']['io/leds']['code'].endswith('y = 2\n')
+    modules = seen['programs']['io/leds']['modules']
+    assert modules['helper.py'].startswith('def helper')
+    assert modules['pins.py'] == 'PIN = 1\n'
+    assert 'main.py' not in modules
+    assert seen['argv'][seen['argv'].index('--revision') + 1] == 'V1c'
+
+
+def test_an_interfaces_without_raw_is_not_measured(tmp_path, capsys):
+    root = make_root(tmp_path, 'io/leds')
+    interfaces = make_interfaces(tmp_path, raw_option=False)
+    code, report = run_check(tmp_path, interfaces, root, '--strict', capsys=capsys)
+    assert code == 0
+    assert '| Generic blocks on opening | not measured: py2vitta has no --raw' in report
+    assert '| Rewritten on opening | not measured: py2vitta has no --raw' in report
+    assert '| Python error in the simulator | not measured: py2vitta has no --raw' in report
+    assert '| Round trip equivalent | 1 of 1 |' in report
+
+
+def test_an_interfaces_without_programs_is_not_measured(tmp_path, capsys):
+    root = make_root(tmp_path, 'io/leds')
+    interfaces = make_interfaces(tmp_path, programs_option=False)
+    code, report = run_check(tmp_path, interfaces, root, '--strict', capsys=capsys)
+    assert code == 0
+    assert (
+        '| Python error in the simulator | not measured: the simulator has no --programs' in report
+    )
+    assert '| Generic blocks on opening | 0 |' in report
+
+
+def test_a_crash_of_the_raw_pass_is_not_measured_with_its_reason(tmp_path, capsys):
+    root = make_root(tmp_path, 'io/leds')
+    interfaces = make_interfaces(tmp_path, crash='raw')
+    code, report = run_check(tmp_path, interfaces, root, '--strict', capsys=capsys)
+    assert code == 0
+    assert (
+        '| Generic blocks on opening | not measured: py2vitta wrote no report (exit 3)' in report
+    )
+
+
+def test_a_crash_of_the_simulator_is_not_measured_with_its_reason(tmp_path, capsys):
+    root = make_root(tmp_path, 'io/leds')
+    interfaces = make_interfaces(tmp_path, simulator={'crash': True})
+    code, report = run_check(tmp_path, interfaces, root, '--strict', capsys=capsys)
+    assert code == 0
+    assert (
+        '| Python error in the simulator | not measured: the simulator wrote no report' in report
+    )
+    assert '(exit 3)' in report
+
+
+def test_a_timeout_of_the_simulator_is_not_measured(tmp_path, capsys, monkeypatch):
+    monkeypatch.setattr(check, 'SIMULATOR_TIMEOUT', 1)
+    root = make_root(tmp_path, 'io/leds')
+    interfaces = make_interfaces(tmp_path, simulator={'hang': True})
+    code, report = run_check(tmp_path, interfaces, root, '--strict', capsys=capsys)
+    assert code == 0
+    assert 'not measured: the simulator did not finish within 1 s' in report
+
+
+def test_a_conversion_failure_of_the_raw_pass_is_counted_and_does_not_fail(tmp_path, capsys):
+    root = make_root(tmp_path, 'io/leds', 'io/buzzer')
+    interfaces = make_interfaces(
+        tmp_path, raw={'io__leds.py': {'error': 'parse failed: SyntaxError: x'}}
+    )
+    code, report = run_check(tmp_path, interfaces, root, '--strict', capsys=capsys)
+    assert code == 0
+    assert '| Conversion failure or invalid Python | 1 |' in report
+    assert 'parse failed: SyntaxError: x' in report
+
+
+def test_a_regenerated_python_that_does_not_parse_is_counted(tmp_path, capsys):
+    root = make_root(tmp_path, 'io/leds')
+    interfaces = make_interfaces(tmp_path, raw={'io__leds.py': {'regen': 'def (:\n'}})
+    code, report = run_check(tmp_path, interfaces, root, '--strict', capsys=capsys)
+    assert code == 0
+    assert '| Conversion failure or invalid Python | 1 |' in report
+    seen = interfaces / '.github' / 'scripts' / 'seen.json'
+    assert not seen.exists() or 'io/leds' not in json.loads(seen.read_text())['programs']
+
+
+def test_the_present_failures_still_fail_with_strict(tmp_path, capsys):
+    root = make_root(tmp_path, 'io/leds', 'io/buzzer', 'io/sensor')
+    interfaces = make_interfaces(
+        tmp_path,
+        normalized={'io__leds.py': {'error': 'boom'}},
+    )
+    code, report = run_check(tmp_path, interfaces, root, '--strict', capsys=capsys)
+    assert code == 1
+    assert '| Round trip equivalent | 2 of 3 |' in report
+    code, _ = run_check(tmp_path, interfaces, root, capsys=capsys)
+    assert code == 0
+    interfaces = make_interfaces(
+        tmp_path / 'b', normalized={'io__buzzer.py': {'generic': ['x'], 'equal': False}}
+    )
+    code, _ = run_check(tmp_path, interfaces, root, '--strict', capsys=capsys)
+    assert code == 1
+
+
+def test_generic_blocks_on_opening_become_blocking_with_one_switch(tmp_path, capsys, monkeypatch):
+    monkeypatch.setattr(check, 'GENERIC_ON_OPENING_BLOCKS', True)
+    root = make_root(tmp_path, 'io/leds')
+    interfaces = make_interfaces(tmp_path, raw={'io__leds.py': {'generic': ['x']}})
+    code, report = run_check(tmp_path, interfaces, root, '--strict', capsys=capsys)
+    assert code == 1
+    assert '| Generic blocks on opening | 1 block in 1 example | fails the job |' in report
+
+
+def test_regenerated_python_is_what_follows_the_header():
+    project = (
+        '"""\nInterface: steami\nBlocks: <x a="1"/>\n\nProjet généré par Vittascience.\n'
+        'Il peut être importé\n\n"""\n\ns = """a"""\nprint(s)\n'
+    )
+    assert check.regenerated_python(project) == 's = """a"""\nprint(s)\n'
+    with pytest.raises(ValueError, match='header'):
+        check.regenerated_python('print(1)\n')
+
+
+def test_capabilities_are_read_from_the_editor_sources(tmp_path):
+    with_both = make_interfaces(tmp_path / 'a')
+    assert check.has_raw(with_both) and check.has_programs(with_both)
+    without = make_interfaces(tmp_path / 'b', raw_option=False, programs_option=False)
+    assert not check.has_raw(without) and not check.has_programs(without)
+
+
+def test_no_simulator_leaves_the_simulator_indicator_not_measured(tmp_path, capsys):
+    root = make_root(tmp_path, 'io/leds')
+    interfaces = make_interfaces(
+        tmp_path, simulator={'results': {'io/leds': {'status': 'erreur', 'error': 'boom'}}}
+    )
+    code, report = run_check(
+        tmp_path, interfaces, root, '--strict', '--no-simulator', capsys=capsys
+    )
+    assert code == 0
+    assert (
+        '| Python error in the simulator | not measured: not run here, see the blocs-simulator '
+        'workflow |'
+    ) in report
+    assert '| Rewritten on opening | 0 of 1 |' in report
+    assert not (interfaces / '.github' / 'scripts' / 'seen.json').exists()
+
+
+def test_a_failed_regeneration_is_a_failure_not_a_rewrite(tmp_path, capsys):
+    root = make_root(tmp_path, 'io/leds', 'io/buzzer')
+    interfaces = make_interfaces(
+        tmp_path,
+        raw={'io__leds.py': {'equal': False, 'regen_error': 'TypeError: x is undefined'}},
+    )
+    code, report = run_check(tmp_path, interfaces, root, '--strict', capsys=capsys)
+    assert code == 0
+    assert '| Rewritten on opening | 0 of 2 |' in report
+    assert '| Conversion failure or invalid Python | 1 |' in report
+    assert 'regen error: TypeError: x is undefined' in report
+
+
+def test_an_empty_regenerated_program_is_a_failure_not_a_rewrite(tmp_path, capsys):
+    root = make_root(tmp_path, 'io/leds')
+    interfaces = make_interfaces(tmp_path, raw={'io__leds.py': {'equal': False, 'regen': ''}})
+    code, report = run_check(tmp_path, interfaces, root, '--strict', capsys=capsys)
+    assert code == 0
+    assert '| Rewritten on opening | 0 of 1 |' in report
+    assert '| Conversion failure or invalid Python | 1 |' in report
+
+
+def test_a_regen_error_of_the_normalized_pass_is_counted_and_still_fails(tmp_path, capsys):
+    root = make_root(tmp_path, 'io/leds', 'io/buzzer')
+    interfaces = make_interfaces(
+        tmp_path, normalized={'io__leds.py': {'regen_error': 'TypeError: x'}}
+    )
+    code, report = run_check(tmp_path, interfaces, root, '--strict', capsys=capsys)
+    assert code == 1
+    assert '| Conversion failure or invalid Python | 1 |' in report
+    assert 'normalized: regen error: TypeError: x' in report
+
+
+def test_a_record_without_output_or_error_is_a_failure_not_a_crash(tmp_path, capsys):
+    root = make_root(tmp_path, 'io/leds', 'io/buzzer')
+    interfaces = make_interfaces(
+        tmp_path,
+        normalized={'io__leds.py': {'drop_output': True}},
+        raw={'io__buzzer.py': {'drop_output': True}},
+    )
+    code, report = run_check(tmp_path, interfaces, root, capsys=capsys)
+    assert code == 0
+    assert '| Conversion failure or invalid Python | 2 |' in report
+
+
+def test_a_malformed_record_of_the_simulator_is_not_measured(tmp_path, capsys):
+    root = make_root(tmp_path, 'io/leds')
+    interfaces = make_interfaces(tmp_path, simulator={'malformed': True})
+    code, report = run_check(tmp_path, interfaces, root, '--strict', capsys=capsys)
+    assert code == 0
+    assert '| Python error in the simulator | not measured: the report of the simulator' in report
+
+
+def test_nothing_checked_is_not_a_good_zero(tmp_path, capsys):
+    root = make_root(tmp_path, 'io/leds')
+    (root / 'blocs-exemptes.txt').write_text('io  # nothing to check here\n')
+    interfaces = make_interfaces(tmp_path)
+    code, report = run_check(tmp_path, interfaces, root, '--strict', capsys=capsys)
+    assert code == 0
+    assert '| Round trip equivalent | nothing checked |' in report
+    assert '| Rewritten on opening | nothing checked |' in report
+    assert '0 of 0' not in report
+
+
+def test_the_examples_left_out_of_the_simulator_are_counted(tmp_path, capsys):
+    root = make_root(tmp_path, 'io/leds', 'io/buzzer', 'io/sensor')
+    interfaces = make_interfaces(
+        tmp_path,
+        raw={'io__leds.py': {'error': 'boom'}, 'io__buzzer.py': {'regen': 'def (:\n'}},
+    )
+    _, report = run_check(tmp_path, interfaces, root, capsys=capsys)
+    assert (
+        '| Python error in the simulator | 0 of 1 (2 left out: no regenerated Python) |' in report
+    )
+    interfaces = make_interfaces(
+        tmp_path / 'b',
+        raw={
+            name: {'error': 'boom'} for name in ('io__leds.py', 'io__buzzer.py', 'io__sensor.py')
+        },
+    )
+    _, report = run_check(tmp_path, interfaces, root, capsys=capsys)
+    assert '| Python error in the simulator | no program to run (3 left out' in report

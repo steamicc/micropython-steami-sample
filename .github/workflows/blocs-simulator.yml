@@ -1,0 +1,72 @@
+name: Blocs simulator
+
+# Counts how the examples open in the block editor, simulator included
+# (scripts/check-vittascience.py, written to the job summary): the Python
+# errors of the regenerated code in the simulator of the editor pinned in
+# interfaces.json. It only counts, it never fails on an indicator, and it is
+# not a required check: the required job `blocs` of lint.yml skips the
+# simulator (--no-simulator) because the simulator takes about 13 minutes.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "examples/**"
+      - "modules/**"
+      - "blocs-exemptes.txt"
+      - "interfaces.json"
+      - "scripts/check-vittascience.py"
+      - ".github/workflows/blocs-simulator.yml"
+  pull_request:
+    paths:
+      - "interfaces.json"
+      - "scripts/check-vittascience.py"
+      - ".github/workflows/blocs-simulator.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  simulator:
+    name: simulator
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: sample
+          persist-credentials: false
+
+      - name: Read the pinned commit of steamicc/interfaces
+        id: pin
+        run: |
+          commit="$(jq -r '.commit' sample/interfaces.json)"
+          if ! [[ "$commit" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error file=interfaces.json::expected a 40 hex commit, got '$commit'"
+            exit 1
+          fi
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: steamicc/interfaces
+          ref: ${{ steps.pin.outputs.commit }}
+          path: interfaces
+          fetch-depth: 1
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.13.1
+          package-manager-cache: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.15.2"
+
+      - name: Report the five indicators, simulator included
+        run: python3 sample/scripts/check-vittascience.py interfaces
