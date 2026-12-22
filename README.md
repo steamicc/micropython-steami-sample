@@ -22,8 +22,9 @@ scripts/        the repository checks
 - One folder per example, with a `main.py`. The documentation of the example is the docstring
   at the top of that file: what it does, the hardware it needs, how it works. An example may
   also have a `main-vittascience.py`, the version that converts to Vittascience blocks (the
-  `blocs` job checks it; the examples built on features without blocks are listed in
-  `blocs-exemptes.txt`).
+  `blocs` job checks that the example, as the wiki shows it, opens in the editor without a
+  generic block and converts back to the same program; the examples built on features without
+  blocks are listed in `blocs-exemptes.txt`).
 - An example is standalone: it runs from its own folder and needs nothing outside it. The
   modules it imports (a BLE helper, the software servo...) are copied next to its `main.py`.
   The Jacdac programs are the exception: they import the `jacdac` library, installed once on the
