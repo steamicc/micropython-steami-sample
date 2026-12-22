@@ -138,7 +138,9 @@ async def tache_affichage():
             y += hauteur_ligne
 
         ecran.show()
-        await asyncio.sleep(0.2)
+        # Une fois par seconde, comme la mesure : dessiner bloque la radio, et des dessins
+        # plus fréquents effacent en partie le hasard de l'écoute
+        await asyncio.sleep(1)
 
 
 async def main():
