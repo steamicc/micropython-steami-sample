@@ -30,8 +30,9 @@ does not finish, only leaves the simulator indicator "not measured", with the re
 
 The report is Markdown: the table of the five indicators, the counts, the counts per page, then
 one row per example checked (source, result, first lines of the difference or the error), the
-examples behind each indicator, what to fix when the job fails, and the exemptions. It is written to stdout, and appended to
-`$GITHUB_STEP_SUMMARY` when that variable is set. The raw output of py2vitta goes to stderr.
+examples behind each indicator, what to fix when the job fails, and the exemptions. It is
+written to stdout, and appended to `$GITHUB_STEP_SUMMARY` when that variable is set. The raw
+output of py2vitta goes to stderr.
 
 Usage: check-vittascience.py INTERFACES_DIR [--strict] [--no-simulator] [--root ROOT]
 
@@ -255,6 +256,12 @@ def classify(entry: dict, output: tuple[str, list[str]] | None) -> tuple[str, li
     return 'pass', []
 
 
+def code_span(text: str) -> str:
+    """`text` as Markdown code: `*`, `_` and backticks in it show as they are."""
+    fence = '`' * (1 + max((len(run) for run in re.findall('`+', text)), default=0))
+    return f'{fence} {" ".join(text.split())} {fence}'
+
+
 def cell(lines: list[str]) -> str:
     if not lines:
         return ''
@@ -347,9 +354,7 @@ def blocking(
             'see the table of examples above, and fix the code of each or the editor.'
         )
     for identifier, reasons in sorted(failures.items()):
-        problems.append(
-            f'`{identifier}`: ' + '; '.join(html.escape(r, quote=False) for r in reasons)
-        )
+        problems.append(f'`{identifier}`: ' + '; '.join(code_span(r) for r in reasons))
     if isinstance(openings, str):
         problems.append(
             f'The generic blocks on opening were not measured ({openings}): the job cannot '
@@ -358,7 +363,7 @@ def blocking(
         return problems
     for identifier, opening in sorted(openings.items()):
         if opening.generic:
-            blocks = '; '.join(html.escape(g, quote=False) for g in opening.generic)
+            blocks = '; '.join(code_span(g) for g in opening.generic)
             problems.append(
                 f'`{identifier}` opens with {plural(len(opening.generic), "generic block")} '
                 f'({blocks}). Write the example with constructions that have a block (in '
