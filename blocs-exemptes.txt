@@ -24,6 +24,10 @@ wsen-pads  # exemple de pilote
 # parameter, f-string, try, bits...), which the blocks write in another way or do not have.
 bases  # notions de Python montrées en texte
 
+# The small projects: written to be read as text, with functions, default values and drawings that
+# the blocks do not have. Variants in blocks can come later, one project at a time.
+projets  # projets écrits en texte, variantes en blocs à faire
+
 # Asynchronous programs
 activites/demo  # asyncio : aucun bloc asynchrone
 activites/scenario-3-peripheral-1  # asyncio : aucun bloc asynchrone
