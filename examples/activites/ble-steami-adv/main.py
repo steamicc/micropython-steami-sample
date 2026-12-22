@@ -10,7 +10,7 @@ aussi : même trame).
 
 Cycle radio, répété : 200 à 711 ms d'écoute, au hasard, 250 ms de pause, 200 ms d'annonce non connectable
 (toutes les 150 ms), 200 ms de pause. Sans ce hasard, deux cartes démarrées ensemble
-annonceraient toujours en même temps et ne s'entendraient jamais. La trame est le nom complet (0x09), puis des
+annonceraient en même temps et pourraient ne jamais s'entendre. La trame est le nom complet (0x09), puis des
 données fabricant (0xFF) de 2 octets : la distance en mm, int16 petit-boutiste, sans
 identifiant de fabricant (-1 quand le capteur ne voit rien). La console série
 (`mpremote`) affiche chaque distance reçue, en mm.
