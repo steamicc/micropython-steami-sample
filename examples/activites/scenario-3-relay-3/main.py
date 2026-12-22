@@ -30,7 +30,7 @@ nœud et les Flags, l'annonce fait 24 octets. Le format est dans mesh.py. hop au
 chaque relais : au-delà de MAX_HOPS (3), le message n'est plus retransmis, ce qui évite
 les boucles infinies.
 
-Ce relais, STeaMi-R3 : il écoute 800 ms toutes les cartes du maillage, puis réannonce
+Ce relais, STeaMi-R3 : il écoute environ 800 ms toutes les cartes du maillage, puis réannonce
 300 ms sous son nom chaque nouveau message, avec un relais de plus (hop). Il retient le
 dernier numéro de séquence de chaque émetteur pour ignorer les messages déjà vus, et jette
 un message déjà passé par 3 relais. Par exemple, le message de P1 est reçu par le relais à
