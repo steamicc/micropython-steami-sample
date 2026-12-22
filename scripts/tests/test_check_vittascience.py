@@ -323,13 +323,17 @@ for path in inputs:
         print(f'[ERROR] {Path(path).name}: {entry["error"]}')
         continue
     out_dir.mkdir(parents=True, exist_ok=True)
+    out_path = out_dir / (Path(path).stem + '_vitta.py')
     regen = spec.get('regen', 'x = 1\n')
-    Path(entry['output']).write_text(
+    out_path.write_text(
         '"""\nInterface: steami\nBlocks: <xml/>\n\n'
         "Projet généré par Vittascience.\nIl peut être importé de nouveau\n"
         'sur l\'interface http://vittascience.com/steami\n\n"""\n\n' + regen.rstrip() + '\n'
     )
-    print(f'[OK] {Path(path).name} -> {entry["output"]} (3 blocks, generic=0, synced=True)')
+    if spec.get('drop_output'):
+        del entry['output']
+    status = 'WARN' if spec.get('regen_error') else 'OK'
+    print(f'[{status}] {Path(path).name} -> {out_dir} (3 blocks, generic=0, synced=True)')
     if spec.get('regen_error'):
         print(f'    ! regen error: {spec["regen_error"]}')
 report_path.write_text(json.dumps(report))
@@ -354,6 +358,9 @@ if sim.get('crash'):
     print('Chrome DevTools: timeout', file=sys.stderr)
     sys.exit(3)
 results = []
+if sim.get('malformed'):
+    results = [{'revision': 'V1c'}]
+    programs = {}
 for identifiant in programs:
     spec = sim.get('results', {}).get(identifiant, {})
     result = {'identifiant': identifiant, 'revision': 'V1c', 'status': spec.get('status', 'termine')}
@@ -643,3 +650,65 @@ def test_an_empty_regenerated_program_is_a_failure_not_a_rewrite(tmp_path, capsy
     assert code == 0
     assert '| Rewritten on opening | 0 of 1 |' in report
     assert '| Conversion failure or invalid Python | 1 |' in report
+
+
+def test_a_regen_error_of_the_normalized_pass_is_counted_and_still_fails(tmp_path, capsys):
+    root = make_root(tmp_path, 'io/leds', 'io/buzzer')
+    interfaces = make_interfaces(
+        tmp_path, normalized={'io__leds.py': {'regen_error': 'TypeError: x'}}
+    )
+    code, report = run_check(tmp_path, interfaces, root, '--strict', capsys=capsys)
+    assert code == 1
+    assert '| Conversion failure or invalid Python | 1 |' in report
+    assert 'normalized: regen error: TypeError: x' in report
+
+
+def test_a_record_without_output_or_error_is_a_failure_not_a_crash(tmp_path, capsys):
+    root = make_root(tmp_path, 'io/leds', 'io/buzzer')
+    interfaces = make_interfaces(
+        tmp_path,
+        normalized={'io__leds.py': {'drop_output': True}},
+        raw={'io__buzzer.py': {'drop_output': True}},
+    )
+    code, report = run_check(tmp_path, interfaces, root, capsys=capsys)
+    assert code == 0
+    assert '| Conversion failure or invalid Python | 2 |' in report
+
+
+def test_a_malformed_record_of_the_simulator_is_not_measured(tmp_path, capsys):
+    root = make_root(tmp_path, 'io/leds')
+    interfaces = make_interfaces(tmp_path, simulator={'malformed': True})
+    code, report = run_check(tmp_path, interfaces, root, '--strict', capsys=capsys)
+    assert code == 0
+    assert '| Python error in the simulator | not measured: the report of the simulator' in report
+
+
+def test_nothing_checked_is_not_a_good_zero(tmp_path, capsys):
+    root = make_root(tmp_path, 'io/leds')
+    (root / 'blocs-exemptes.txt').write_text('io  # nothing to check here\n')
+    interfaces = make_interfaces(tmp_path)
+    code, report = run_check(tmp_path, interfaces, root, '--strict', capsys=capsys)
+    assert code == 0
+    assert '| Round trip equivalent | nothing checked |' in report
+    assert '| Rewritten on opening | nothing checked |' in report
+    assert '0 of 0' not in report
+
+
+def test_the_examples_left_out_of_the_simulator_are_counted(tmp_path, capsys):
+    root = make_root(tmp_path, 'io/leds', 'io/buzzer', 'io/sensor')
+    interfaces = make_interfaces(
+        tmp_path,
+        raw={'io__leds.py': {'error': 'boom'}, 'io__buzzer.py': {'regen': 'def (:\n'}},
+    )
+    _, report = run_check(tmp_path, interfaces, root, capsys=capsys)
+    assert (
+        '| Python error in the simulator | 0 of 1 (2 left out: no regenerated Python) |' in report
+    )
+    interfaces = make_interfaces(
+        tmp_path / 'b',
+        raw={
+            name: {'error': 'boom'} for name in ('io__leds.py', 'io__buzzer.py', 'io__sensor.py')
+        },
+    )
+    _, report = run_check(tmp_path, interfaces, root, capsys=capsys)
+    assert '| Python error in the simulator | no program to run (3 left out' in report

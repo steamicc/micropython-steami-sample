@@ -86,6 +86,8 @@ SIMULATOR_TIMEOUT = 30 * 60
 # editor still leaves some. Set to True once it reaches 0.
 GENERIC_ON_OPENING_BLOCKS = False
 
+NOTHING = 'nothing checked'
+
 # Statuses of the simulator that count as a Python error. `capteur_absent` and `ecran_absent`
 # do not: the simulator gives them to errors that name a sensor or the screen of another
 # revision, so a real error whose message names one can be missed. The field `error` of a
@@ -287,17 +289,25 @@ def indicators(
             f'{plural(blocks, "block")} in {plural(len(generic), "example")}' if blocks else '0'
         )
         rewritten = sum(o.rewritten for o in measured.values())
-        rewritten_value = f'{rewritten} of {len(measured)}'
+        rewritten_value = f'{rewritten} of {len(measured)}' if measured else NOTHING
     failure_value = str(len(failures)) + (
         ' (normalized conversion only)' if isinstance(openings, str) else ''
     )
     if isinstance(simulated, str):
         simulator_value = f'not measured: {simulated}'
     else:
-        simulator_value = f'{len(simulator_errors)} of {len(simulated)}'
+        simulator_value = f'{len(simulator_errors)} of {len(simulated)}' if simulated else ''
+        notes = []
         not_started = sum(status == 'demarrage_non_observe' for status, _ in simulated.values())
         if not_started:
-            simulator_value += f' ({not_started} not started)'
+            notes.append(f'{not_started} not started')
+        left_out = sum(bool(o.failure) for o in measured.values())
+        if left_out:
+            notes.append(f'{left_out} left out: no regenerated Python')
+        if not simulated:
+            simulator_value = 'no program to run' if left_out else NOTHING
+        if notes:
+            simulator_value += f' ({"; ".join(notes)})'
     return [
         (
             'Generic blocks on opening',
@@ -306,7 +316,7 @@ def indicators(
         ),
         (
             'Round trip equivalent',
-            f'{sum(row.result == "pass" for row in rows)} of {len(rows)}',
+            f'{sum(row.result == "pass" for row in rows)} of {len(rows)}' if rows else NOTHING,
             'fails the job',
         ),
         (
@@ -344,8 +354,12 @@ def build_report(
         f'py2vitta of steamicc/interfaces `{pin["ref"]}` at `{pin["commit"][:7]}`'
         ' (`--strict --require-equal`).',
         '',
-        f'**{passed} of {len(rows)}** checked examples convert to blocks: '
-        f'{failed} fail, {len(exempted)} exempted.',
+        (
+            f'**{passed} of {len(rows)}** checked examples convert to blocks: '
+            f'{failed} fail, {len(exempted)} exempted.'
+            if rows
+            else f'**No example checked**: {len(exempted)} exempted.'
+        ),
         '',
         '| Page | Checked | Pass | Fail | Exempted |',
         '| --- | ---: | ---: | ---: | ---: |',
@@ -477,7 +491,7 @@ def regenerated(entry: dict, lines: list[str] | None = None) -> tuple[str, str]:
         ast.parse(code)
         if not code.strip() and Path(entry['input']).read_text(encoding='utf-8').strip():
             raise ValueError('empty program')
-    except (OSError, ValueError, SyntaxError, RecursionError) as error:
+    except (OSError, ValueError, SyntaxError, RecursionError, KeyError, TypeError) as error:
         return '', f'regenerated Python unusable: {type(error).__name__}: {error}'
     return code, ''
 
@@ -628,7 +642,10 @@ def simulate(
         results = json.loads(report.read_text(encoding='utf-8'))
     except (RuntimeError, ValueError) as error:
         return str(error)
-    found = {r['identifiant']: (r['status'], r.get('error', '')) for r in results}
+    try:
+        found = {r['identifiant']: (r['status'], r.get('error', '')) for r in results}
+    except (KeyError, TypeError, AttributeError):
+        return 'the report of the simulator has a record without identifiant or status'
     if set(programs) - set(found):
         return f'the simulator ran {len(set(programs) & set(found))} of {len(programs)} programs'
     return {identifier: found[identifier] for identifier in programs}
@@ -697,7 +714,7 @@ def main(argv: list[str]) -> int:
             entry = by_name.get(name, {'error': 'missing from the report of py2vitta'})
             result, details = classify(entry, output.get(name))
             rows.append(Row(identifier, source.name, result, details))
-            _, failure = regenerated(entry)
+            _, failure = regenerated(entry, output.get(name, ('', []))[1])
             if failure:
                 failures.setdefault(identifier, []).append(f'normalized: {failure}')
 
