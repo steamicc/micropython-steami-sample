@@ -67,14 +67,17 @@ jobs:
   # (scripts/check-vittascience.py, written to the job summary), against the
   # commit of steamicc/interfaces pinned in interfaces.json (moved by
   # interfaces-pin.yml). With --strict, the job fails when an example that
-  # blocs-exemptes.txt does not exempt stops converting, so that neither an
-  # example nor a new pin of the editor breaks the blocks unseen (#259). It
-  # also fails on a bad blocs-exemptes.txt or interfaces.json, or when py2vitta
-  # cannot run. py2vitta needs Node.js and Chrome (preinstalled on the runner).
-  # The report also counts, without failing the job, how the examples open as
-  # written (py2vitta --raw). The simulator pass, which takes about 13 minutes,
-  # is left to the workflow blocs-simulator (--no-simulator), so that this
-  # required job stays fast.
+  # blocs-exemptes.txt does not exempt stops converting, or opens with a
+  # generic block when it is pasted as written (py2vitta --raw), so that
+  # neither an example nor a new pin of the editor breaks the blocks unseen
+  # (#259, #266). A conversion failure or an invalid regenerated Python fails
+  # in both conversions, and the job also fails when the raw pass could not be
+  # measured. It also fails on a bad blocs-exemptes.txt or interfaces.json, or
+  # when py2vitta cannot run. py2vitta needs Node.js and Chrome (preinstalled
+  # on the runner). The report also counts, without failing the job, the
+  # examples that the editor rewrites on opening. The simulator pass, which
+  # takes about 13 minutes, is left to the workflow blocs-simulator
+  # (--no-simulator), so that this required job stays fast.
   blocs:
     name: blocs
     runs-on: ubuntu-latest
