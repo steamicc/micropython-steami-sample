@@ -12,8 +12,8 @@
             "inovmicro/i01-led",
             "inovmicro/premier-programme",
             "inovmicro/i03-boutons",
+            "io/lire-boutons",
             "io/jouer-son",
-            "ecran/premier-programme",
             "carte/premier-programme",
             "inovmicro/i10-texte-ecran",
             "activites/demo"
@@ -79,13 +79,13 @@
           "niveau": "debutant",
           "programmes": [
             "io/sept-couleurs",
-            "io/lire-boutons",
             "io/leds-boutons",
             "io/attendre-un-appui",
             "io/appuis-boucle-lente",
             "io/callbacks-dpad",
             "io/pads",
-            "mcp23009e/menu-navigation"
+            "mcp23009e/menu-navigation",
+            "io/compteur-de-tapes"
           ]
         },
         {
@@ -109,6 +109,7 @@
           "nom": "Écran",
           "niveau": "debutant",
           "programmes": [
+            "ecran/premier-programme",
             "ecran/texte",
             "ecran/formes",
             "ecran/couleurs",
@@ -120,7 +121,8 @@
             "ecran/menu",
             "ecran/humidite",
             "gc9a01/cube-3d",
-            "ssd1327/blink-animation"
+            "ssd1327/blink-animation",
+            "ecran/boussole"
           ]
         },
         {
@@ -132,7 +134,6 @@
             "mouvement/chute",
             "boussole/cap",
             "boussole/inclinee",
-            "ecran/boussole",
             "lis2mdl/field-logger"
           ]
         },
@@ -194,7 +195,8 @@
             "communication/bme280-externe",
             "communication/spi2",
             "mcp23009e/i2c-scan",
-            "communication/console"
+            "communication/console",
+            "communication/jacdac"
           ]
         },
         {
@@ -271,7 +273,6 @@
             "projets/oeuf-cuillere",
             "projets/mot-sur-le-front",
             "mcp23009e/reaction-timer",
-            "io/compteur-de-tapes",
             "mcp23009e/simon",
             "activites/snake",
             "activites/dino-steam",
@@ -413,7 +414,6 @@
           "nom": "Modules Jacdac",
           "niveau": "intermediaire",
           "programmes": [
-            "communication/jacdac",
             "communication/jacdac-aimant",
             "communication/jacdac-anneau",
             "communication/jacdac-boite-rythmes",
@@ -529,7 +529,7 @@
     "inovmicro/i08-theremine": "inovmicro/i08-theremine-ecran",
     "io/clignoter-led": "inovmicro/i01-led",
     "io/led": "inovmicro/i01-led",
-    "lis2mdl/compass-display": "ecran/boussole",
+    "lis2mdl/compass-display": "boussole/cap",
     "mcp23009e/morse-code": "inovmicro/i06-code-morse",
     "wsen-pads/weather-station": "environnement/meteo"
   },
@@ -538,7 +538,7 @@
     "boussole/driver-lis2mdl": "mouvement",
     "carte/carte-detectee": "avance",
     "distance/driver-vl53l1x": "distance",
-    "ecran/bonjour": "premiers",
+    "ecran/bonjour": "ecran",
     "ecran/driver-gc9a01": "ecran",
     "ecran/driver-ssd1327": "ecran",
     "environnement/driver-bme280": "environnement",
