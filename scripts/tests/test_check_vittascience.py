@@ -557,7 +557,7 @@ def test_a_conversion_failure_of_the_raw_pass_fails_strict(tmp_path, capsys):
     assert code == 1
     assert '| Conversion failure or invalid Python | 1 |' in report
     assert 'parse failed: SyntaxError: x' in report
-    assert '`io/leds`: as written: parse failed' in report.split('### To fix')[1]
+    assert '`io/leds`: ` as written: parse failed' in report.split('### To fix')[1]
     assert run_check(tmp_path, interfaces, root, capsys=capsys)[0] == 0
 
 
@@ -599,7 +599,7 @@ def test_a_generic_block_on_opening_fails_strict_and_names_what_to_do(tmp_path, 
     assert '| Generic blocks on opening | 2 blocks in 1 example | fails the job' in report
     advice = report.split('### To fix')[1].split('###')[0]
     assert '`io/leds`' in advice and '`io/buzzer`' not in advice
-    assert 'x = foo(1)' in advice and 'bar()' in advice
+    assert '` x = foo(1) `' in advice and '` bar() `' in advice
     assert 'main-vittascience.py' in advice
     assert run_check(tmp_path, interfaces, root, capsys=capsys)[0] == 0
 
