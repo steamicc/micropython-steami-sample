@@ -29,9 +29,10 @@ DO_5 = 523
 MI_5 = 659
 SOL_5 = 784
 
-# Durées en millisecondes (ms).
-CROCHE = 250
-NOIRE = 500
+# Durées en millisecondes (ms). Avec les 30 ms de silence entre deux notes, une croche prend
+# 150 ms et une noire 300 ms : le tempo du jeu, 200 noires par minute.
+CROCHE = 120
+NOIRE = 270
 
 # fmt: off
 partition = [

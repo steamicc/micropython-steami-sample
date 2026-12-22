@@ -24,8 +24,8 @@ DO_5 = 523
 MI_5 = 659
 SOL_5 = 784
 
-CROCHE = 250
-NOIRE = 500
+CROCHE = 120
+NOIRE = 270
 
 partition = [
     [MI_5, CROCHE],
