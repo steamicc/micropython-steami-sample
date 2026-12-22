@@ -4,8 +4,9 @@
 
 The archive holds every file of every example folder, at the path it has in the
 repository (`examples/<page>/<example>/...`, `main-vittascience.py` variants
-included), `interfaces.json` at its root (the commit of steamicc/interfaces whose
-blocks the examples are checked against; the wiki reads it from the archive), and
+included), at its root `interfaces.json` (the commit of steamicc/interfaces whose
+blocks the examples are checked against; the wiki reads it from the archive) and
+`classement.json` (where each example goes in the editor and in the wiki), and
 `SHA256SUMS`, the SHA-256 of each of them in the format of `sha256sum`. The zip is
 reproducible: sorted entries, fixed timestamps and permissions, so the same tree
 gives the same bytes.
@@ -37,7 +38,7 @@ from pathlib import Path
 TAG = re.compile(r'^v\d+\.\d+\.\d+$')
 SUMS = 'SHA256SUMS'
 # Files of the root of the repository that go into the archive, when present.
-ROOT_FILES = ('interfaces.json',)
+ROOT_FILES = ('classement.json', 'interfaces.json')
 IGNORED_DIRS = {'__pycache__'}
 IGNORED_SUFFIXES = {'.pyc', '.mpy'}
 

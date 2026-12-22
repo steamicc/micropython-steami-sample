@@ -67,6 +67,15 @@ def test_collect_adds_the_interfaces_pin_and_the_vittascience_variants(repo):
     assert 'examples/io/leds-boutons/main-vittascience.py' in files
 
 
+def test_the_classification_is_in_the_archive(tmp_path):
+    (tmp_path / 'examples').mkdir()
+    (tmp_path / 'classement.json').write_bytes(b'{"entrees": []}\n')
+    out = tmp_path / 'out.zip'
+    archive.write_archive(archive.collect(tmp_path), out)
+    with zipfile.ZipFile(out) as zf:
+        assert zf.read('classement.json') == b'{"entrees": []}\n'
+
+
 def test_verify_detects_a_changed_interfaces_pin(repo, tmp_path):
     (repo / 'interfaces.json').write_bytes(b'{"commit": "x"}\n')
     out = tmp_path / 'a.zip'

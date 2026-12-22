@@ -57,6 +57,20 @@ scripts/        the repository checks
   `scenario-1-peripheral-1`, `scenario-1-peripheral-2` and `scenario-1-relay`: each folder is
   copied to its own board.
 
+## Classification
+
+`classement.json` says where each example goes in the
+[editor](https://python.steami.cc) and in the wiki. It sorts the examples by what one wants to
+do, not by component or by origin: learn, explore the board, make a project, follow a course.
+
+- A new example goes in one list (`programmes`), at the place where it should show. When it is
+  too close to another one, it goes in `variantes` instead, with that other one: the lists leave
+  it out, the search and its own address still find it.
+- When it needs more than one board, `materiel` says what, in a few words of French.
+- A sketch of arduino-steami-sample that has no twin here goes in `arduino`, with its group.
+
+`python scripts/check-classement.py` names what is missing.
+
 ## Conventions
 
 - Code, comments and identifiers are in French. The API of the shared modules in `modules/` is
@@ -398,7 +412,8 @@ The CI runs two checks on every pull request:
 
 - `lint`: `ruff check`, `ruff format --check`, `mpy-cross` on every `.py` outside `scripts/`
   (the file must compile for the firmware), `scripts/check-layout.py` (the layout and the
-  identifiers of the examples), `scripts/check-imports.py` (every import resolves on the board), `scripts/sync-modules.py --check` (the copies of the shared modules) and
+  identifiers of the examples), `scripts/check-classement.py` (every example has a place in
+  `classement.json`), `scripts/check-imports.py` (every import resolves on the board), `scripts/sync-modules.py --check` (the copies of the shared modules) and
   `pytest` (the tests of the scripts).
 - `pr-title`: the title follows Conventional Commits (`scripts/check-pr-title.sh`).
 
@@ -410,6 +425,7 @@ ruff check . && ruff format --check .
 find . -name '*.py' -not -path './scripts/*' -not -path './node_modules/*' -not -path './.*' -print0 \
   | xargs -0 -n1 mpy-cross -march=armv7m -o /dev/null
 python scripts/check-layout.py
+python scripts/check-classement.py
 python scripts/check-imports.py
 python scripts/sync-modules.py --check
 python -m pytest -q
