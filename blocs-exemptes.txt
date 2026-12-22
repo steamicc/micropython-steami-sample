@@ -20,6 +20,10 @@ vl53l1x  # exemple de pilote
 wsen-hids  # exemple de pilote
 wsen-pads  # exemple de pilote
 
+# The basics of Python: each program shows a notion of the language as text (default value of a
+# parameter, f-string, try, bits...), which the blocks write in another way or do not have.
+bases  # notions de Python montrées en texte
+
 # Asynchronous programs
 activites/demo  # asyncio : aucun bloc asynchrone
 activites/scenario-3-peripheral-1  # asyncio : aucun bloc asynchrone
