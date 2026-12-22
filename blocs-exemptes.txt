@@ -57,8 +57,12 @@ avance/duree-boucle  # accès bas niveau au composant
 avance/interruption  # accès bas niveau au composant
 avance/memoire-libre  # accès bas niveau au composant
 avance/timer  # accès bas niveau au composant
+avance/attente  # accès bas niveau au composant
+avance/chien-de-garde  # accès bas niveau au composant
+microphone/driver-partage  # accès bas niveau au composant
 carte/drivers-partages  # accès bas niveau au composant
 carte/mes-drivers  # accès bas niveau au composant
+carte/forcer-release  # révision imposée à la main : aucun bloc
 communication/bme280-externe  # accès bas niveau au composant
 communication/i2c-externe  # accès bas niveau au composant
 communication/i2c-interne  # accès bas niveau au composant
