@@ -93,7 +93,7 @@ croche = 230
 octave = 1
 
 try:
-    for tour in range(3):
+    for tour in range(0, 3, 1):
         print('Tour ' + str(tour + 1))
         for phrase in [PHRASE_1, PHRASE_2, PHRASE_1]:
             for note in phrase:
