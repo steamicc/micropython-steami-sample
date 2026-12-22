@@ -9,12 +9,16 @@ arrive à P2 même quand P2 est hors de portée de P1.
 """
 
 import asyncio
+import random
 
 import aioble
 from mesh import MAX_HOPS, NODES, decode, encode, is_new
 
-SCAN_MS = 800  # Écouter 800 ms...
+SCAN_MS = 800  # Écouter 800 ms (et un peu plus, voir JITTER_BITS)...
 ADV_MS = 300  # ...puis réannoncer chaque nouveau message 300 ms
+# Chaque écoute dure de 0 à 127 ms de plus, au hasard : sans cela, des cartes de même
+# cycle peuvent rester calées ensemble et ne plus s'entendre
+JITTER_BITS = 7
 
 
 async def ble_task(device_name):
@@ -25,7 +29,10 @@ async def ble_task(device_name):
         # === Collecter les nouveaux messages ===
         to_forward = []
         async with aioble.scan(
-            SCAN_MS, interval_us=30000, window_us=30000, active=True
+            SCAN_MS + random.getrandbits(JITTER_BITS),
+            interval_us=30000,
+            window_us=30000,
+            active=True,
         ) as scanner:
             async for result in scanner:
                 name = result.name()

@@ -31,7 +31,7 @@ chaque relais : au-delà de MAX_HOPS (3), le message n'est plus retransmis, ce q
 les boucles infinies.
 
 Ce périphérique, STeaMi-P2 : il lit la distance, l'annonce 500 ms à destination de STeaMi-P3
-avec un nouveau numéro de séquence, puis écoute les relais 1 s pour recevoir les messages
+avec un nouveau numéro de séquence, puis écoute les relais environ 1 s pour recevoir les messages
 qui lui sont destinés. Il allume sa LED rouge quand la distance reçue de STeaMi-P1 est sous
 300 mm, et l'éteint sinon, y compris pour -1 (rien à portée, donc loin). L'écran montre
 « Périphérique » et son nom ; la console série (`mpremote`) suit les envois et les

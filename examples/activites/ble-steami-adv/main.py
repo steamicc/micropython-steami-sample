@@ -8,8 +8,9 @@ Matériel : capteur de distance VL53L1X, radio BLE et écran de la carte. Il fau
 2 cartes pour voir un échange ; toutes font tourner le même programme (la version Arduino
 aussi : même trame).
 
-Cycle radio, répété : 200 ms d'écoute, 250 ms de pause, 200 ms d'annonce non connectable
-(toutes les 150 ms), 200 ms de pause. La trame est le nom complet (0x09), puis des
+Cycle radio, répété : 200 à 711 ms d'écoute, au hasard, 250 ms de pause, 200 ms d'annonce non connectable
+(toutes les 150 ms), 200 ms de pause. Sans ce hasard, deux cartes démarrées ensemble
+annonceraient en même temps et pourraient ne jamais s'entendre. La trame est le nom complet (0x09), puis des
 données fabricant (0xFF) de 2 octets : la distance en mm, int16 petit-boutiste, sans
 identifiant de fabricant (-1 quand le capteur ne voit rien). La console série
 (`mpremote`) affiche chaque distance reçue, en mm.
@@ -22,6 +23,7 @@ Firmware STeaMi MicroPython v0.63.3 ou plus récent.
 """
 
 import asyncio
+import random
 import struct
 from time import ticks_ms
 
@@ -41,7 +43,8 @@ nom_carte = f'STeaMi-{suffixe}'
 print('Nom de la carte :', nom_carte)
 
 # Durées du cycle radio
-DUREE_ECOUTE_MS = 200
+DUREE_ECOUTE_MS = 200  # au moins, plus 0 à 511 ms au hasard (ALEA_BITS)
+ALEA_BITS = 9
 DUREE_ANNONCE_MS = 200
 INTERVALLE_ANNONCE_US = 150_000
 
@@ -79,7 +82,10 @@ async def tache_ble():
     while True:
         print('Tâche BLE : début du scan...')
         async with aioble.scan(
-            DUREE_ECOUTE_MS, interval_us=30000, window_us=30000, active=True
+            DUREE_ECOUTE_MS + random.getrandbits(ALEA_BITS),
+            interval_us=30000,
+            window_us=30000,
+            active=True,
         ) as scanner:
             print('Tâche BLE : scan en cours...')
             async for resultat in scanner:

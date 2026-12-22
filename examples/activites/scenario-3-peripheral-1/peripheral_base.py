@@ -16,7 +16,10 @@ from mesh import NODES, decode, encode, is_new
 
 THRESHOLD_MM = 300
 ADV_MS = 500  # Annoncer chaque message 500 ms...
-SCAN_MS = 1000  # ...puis écouter les relais 1 s
+SCAN_MS = 1000  # ...puis écouter les relais 1 s (et un peu plus, voir JITTER_BITS)
+# Chaque écoute dure de 0 à 127 ms de plus, au hasard : sans cela, des cartes de même
+# cycle peuvent rester calées ensemble et ne plus s'entendre
+JITTER_BITS = 7
 
 
 def next_peripheral(name):
@@ -50,7 +53,10 @@ async def ble_task(device_name, distance, leds, color):
 
         # === Recevoir les messages adressés à ce périphérique ===
         async with aioble.scan(
-            SCAN_MS, interval_us=30000, window_us=30000, active=True
+            SCAN_MS + random.getrandbits(JITTER_BITS),
+            interval_us=30000,
+            window_us=30000,
+            active=True,
         ) as scanner:
             async for result in scanner:
                 name = result.name()
