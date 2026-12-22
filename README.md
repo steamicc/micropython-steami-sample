@@ -11,9 +11,9 @@ each `lib/<driver>/examples/` folder.
 Two pages have no twin sketch yet:
 
 - `examples/bases/`: 18 very short programs, one notion of Python each, explained in
-  [Bases de Python](https://wiki.steami.cc/docs/software/micropython/bases-python/);
+  [Bases de Python](https://wiki.steami.cc/docs/software/micropython/apprendre/bases/);
 - `examples/projets/`: 26 small games, tools and models that need no wiring, explained in
-  [Petits projets](https://wiki.steami.cc/docs/software/micropython/petits-projets/).
+  [Petits projets](https://wiki.steami.cc/docs/software/micropython/projets/).
 
 The wiki gives a challenge and its solution for each of them: when one of these programs changes,
 check that its solution there still applies.
