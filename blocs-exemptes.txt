@@ -28,13 +28,6 @@ bases/erreurs  # try, except, else : montré en texte
 bases/texte  # caractères et opérateur in : montrés en texte
 bases/trigonometrie  # dessin calculé point par point, en texte
 
-# The small projects: written to be read as text, with functions, default values and drawings that
-# the blocks do not have. Variants in blocks can come later, one project at a time.
-projets/alarme-porte  # projet écrit en texte, variante en blocs à faire
-projets/epidemie  # projet écrit en texte, variante en blocs à faire
-projets/lucioles  # projet écrit en texte, variante en blocs à faire
-projets/patate-chaude  # projet écrit en texte, variante en blocs à faire
-
 # Asynchronous programs
 activites/demo  # asyncio : aucun bloc asynchrone
 activites/scenario-3-peripheral-1  # asyncio : aucun bloc asynchrone
