@@ -27,11 +27,18 @@ def attendre(ligne):
         distance = steami_distance.read()
 
 
+def attendre_libre():
+    distance = steami_distance.read()
+    while distance > 0 and distance < 600:
+        distance = steami_distance.read()
+
+
 steami_screen.clear()
 steami_screen.title('Vitesse')
 steami_screen.text('Approcher', at='CENTER')
 steami_screen.show()
 while True:
+    attendre_libre()
     attendre(600)
     debut = utime.ticks_ms()
     attendre(200)

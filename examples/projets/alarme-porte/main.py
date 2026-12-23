@@ -1,12 +1,14 @@
 """Petit projet : une alarme de porte.
 
 Deux cartes avec ce même programme. La première se fixe sur le cadre d'une porte, avec un aimant
-collé sur la porte juste en face : au démarrage, y appuyer sur A, porte fermée. La seconde reste
-avec soi : y appuyer sur B. Quand la porte s'ouvre, l'aimant s'éloigne, et la seconde sonne. A
-arrête la sonnerie.
+collé sur la porte juste en face : au démarrage, y appuyer sur A, puis suivre l'écran, qui demande
+d'appuyer sur A porte ouverte, puis porte fermée. La seconde reste avec soi : y appuyer sur B. Quand
+la porte s'ouvre, l'aimant s'éloigne, et la seconde sonne. A arrête la sonnerie.
 
-La première carte mesure le champ magnétique porte fermée, puis surveille l'écart. Elle annonce sans
-arrêt « 1 » (ouverte) ou « 0 » (fermée). La seconde peut donc aussi dire que la première ne répond
+La première carte retient donc deux champs magnétiques, porte ouverte et porte fermée. Ensuite, elle
+cherche duquel des deux la mesure est la plus proche : la place de l'aimant n'a pas à être précise.
+S'il est trop loin pour changer le champ, elle demande de le rapprocher. Elle annonce sans arrêt
+« 1 » (ouverte) ou « 0 » (fermée). La seconde peut donc aussi dire que la première ne répond
 plus : une alarme en panne ne doit pas passer pour une porte fermée.
 
 Pour aller plus loin : compter les ouvertures, ou prévenir quand la porte reste ouverte une minute.
@@ -26,7 +28,7 @@ from steami import Buttons, Magnetometer, Radio, Screen, no_tone, tone
 from steami_screen import GRAY, GREEN, RED
 
 NOM = 'Porte'  # le même sur les deux cartes, différent de celui des voisins
-ECART_UT = 30  # microteslas : un écart plus grand veut dire que l'aimant a bougé
+ECART_UT = 30  # microteslas : entre ouverte et fermée, il en faut au moins autant
 
 # L'écran d'abord : la radio réserve de la mémoire vive sur le tas.
 ecran = Screen()
@@ -44,20 +46,36 @@ def afficher(titre, texte, couleur, bas=''):
     ecran.show()
 
 
-def surveiller():
-    """La carte de la porte : compare le champ magnétique à celui de la porte fermée."""
-    capteur = Magnetometer()
-    capteur.begin()
+def mesurer(capteur, consigne):
+    """Le champ moyen, après un appui sur A."""
+    afficher('Capteur', consigne, GRAY, 'Puis A')
+    while not boutons.was_pressed('A'):
+        sleep_ms(20)
     somme = 0
     for _ in range(10):
         somme += capteur.strength()
         sleep_ms(50)
-    ferme = somme / 10
-    print('Porte fermée :', round(ferme), 'uT')
+    return somme / 10
+
+
+def surveiller():
+    """La carte de la porte : la mesure est-elle plus proche d'ouverte ou de fermée ?"""
+    capteur = Magnetometer()
+    capteur.begin()
+    ouvert = ferme = 0
+    while abs(ferme - ouvert) < ECART_UT:
+        ouvert = mesurer(capteur, 'Ouvrir')
+        ferme = mesurer(capteur, 'Fermer')
+        print('Ouverte :', round(ouvert), 'uT, fermée :', round(ferme), 'uT')
+        if abs(ferme - ouvert) < ECART_UT:
+            print("L'aimant est trop loin")
+            afficher('Capteur', 'Rapprocher', RED, "l'aimant")
+            sleep_ms(2500)
 
     avant = None
     while True:
-        ouverte = abs(capteur.strength() - ferme) > ECART_UT
+        champ = capteur.strength()
+        ouverte = abs(champ - ouvert) < abs(champ - ferme)
         if ouverte != avant:
             avant = ouverte
             radio.advertise(NOM, 1 if ouverte else 0)
@@ -102,11 +120,10 @@ ecran.title('Alarme')
 ecran.text('A : sur la porte', color=GREEN)
 ecran.subtitle('B : avec moi')
 ecran.show()
-print('A : carte de la porte (fermée). B : carte à garder avec soi')
+print('A : carte de la porte. B : carte à garder avec soi')
 
 if boutons.wait_for_press() == 'B':
     afficher('Alarme', 'Écoute...', GRAY)
     recevoir()
 else:
-    afficher('Capteur', 'Réglage', GRAY)
     surveiller()

@@ -1,8 +1,8 @@
 """Petit projet : une alarme de porte, version en blocs.
 
-Écrit comme les blocs le régénèrent. A sur la carte fixée au cadre de la porte, porte fermée, avec
-un aimant en face. B sur la carte à garder avec soi : elle sonne quand la porte s'ouvre, et A la
-fait taire.
+Écrit comme les blocs le régénèrent. A sur la carte fixée au cadre de la porte, avec un aimant en
+face : elle mesure le champ porte ouverte, puis porte fermée. B sur la carte à garder avec soi :
+elle sonne quand la porte s'ouvre, et A la fait taire.
 
 Matériel : deux cartes avec la pile radio, magnétomètre, écran et buzzer, et un aimant. Toutes les
 révisions.
@@ -36,14 +36,28 @@ def afficher(titre, texte, couleur):
     steami_screen.show()
 
 
-def surveiller():
+def mesurer(consigne):
+    afficher('Puis A', consigne, (153, 153, 153))
+    while steami_buttons.wait_for_press() != 'A':
+        pass
     somme = 0
     for count in range(10):
         somme = somme + steami_magnetometer.strength()
         utime.sleep_ms(50)
-    ferme = somme / 10
+    return somme / 10
+
+
+def surveiller():
+    ouvert = mesurer('Ouvrir')
+    ferme = mesurer('Fermer')
+    while math.fabs(ferme - ouvert) < 30:
+        afficher('Aimant', 'Trop loin', (255, 85, 85))
+        utime.sleep(2)
+        ouvert = mesurer('Ouvrir')
+        ferme = mesurer('Fermer')
     while True:
-        if math.fabs(steami_magnetometer.strength() - ferme) > 30:
+        champ = steami_magnetometer.strength()
+        if math.fabs(champ - ouvert) < math.fabs(champ - ferme):
             steami_radio.advertise('Porte', 1)
             afficher('Capteur', 'Ouverte', (255, 85, 85))
         else:
