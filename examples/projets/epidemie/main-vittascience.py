@@ -94,6 +94,7 @@ while True:
                         devenir(1)
         if etat == 1 and secondes >= 20:
             devenir(2)
-        print('Malades : ' + str(malades))
+        print('@Graph:Malades:' + str(malades) + '|')
+        utime.sleep_ms(50)
         afficher(malades, len(cartes))
     utime.sleep_ms(50)
