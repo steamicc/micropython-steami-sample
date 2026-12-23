@@ -32,7 +32,7 @@ from steami import Buttons, Magnetometer, Radio, Screen, no_tone, tone
 from steami_screen import GRAY, GREEN, RED
 
 NOM = 'Porte'  # le même sur les deux cartes, différent de celui des voisins
-LIMITE_UT = 350  # microteslas : ouverte en dessous, fermée au double (30 dans un simulateur)
+LIMITE_UT = 350  # microteslas : ouverte en dessous, fermée au double
 
 # L'écran d'abord : la radio réserve de la mémoire vive sur le tas.
 ecran = Screen()
