@@ -31,17 +31,9 @@ bases/trigonometrie  # dessin calculé point par point, en texte
 # The small projects: written to be read as text, with functions, default values and drawings that
 # the blocks do not have. Variants in blocks can come later, one project at a time.
 projets/alarme-porte  # projet écrit en texte, variante en blocs à faire
-projets/badge  # projet écrit en texte, variante en blocs à faire
 projets/epidemie  # projet écrit en texte, variante en blocs à faire
-projets/etats-matiere  # projet écrit en texte, variante en blocs à faire
-projets/isolant-phonique  # projet écrit en texte, variante en blocs à faire
-projets/jeu-de-la-vie  # projet écrit en texte, variante en blocs à faire
 projets/lucioles  # projet écrit en texte, variante en blocs à faire
-projets/oeuf-cuillere  # projet écrit en texte, variante en blocs à faire
 projets/patate-chaude  # projet écrit en texte, variante en blocs à faire
-projets/pi-au-hasard  # projet écrit en texte, variante en blocs à faire
-projets/pierre-feuille-ciseaux  # projet écrit en texte, variante en blocs à faire
-projets/tortue  # projet écrit en texte, variante en blocs à faire
 
 # Asynchronous programs
 activites/demo  # asyncio : aucun bloc asynchrone
