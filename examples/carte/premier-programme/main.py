@@ -1,4 +1,4 @@
-"""Carte : le premier programme en blocs Vittascience.
+"""Carte : le premier programme.
 
 Affiche chaque seconde la température sur l'écran (titre « Bonjour », valeur en °C) et l'écrit
 dans la console, sans fin.
@@ -10,18 +10,19 @@ Lancer depuis le dossier du programme : `mpremote mount . repl`, puis `import ma
 Ctrl-C arrête le programme, Ctrl-] quitte mpremote.
 """
 
-from steami import Screen
-from steami import Temperature
-import utime
+from time import sleep
 
-steami_screen = Screen()
-steami_screen.begin()
-steami_temperature = Temperature()
+from steami import Screen, Temperature
+
+ecran = Screen()
+ecran.begin()
+capteur = Temperature()
 
 while True:
-    steami_screen.clear()
-    steami_screen.title('Bonjour')
-    steami_screen.value(round(steami_temperature.read(), 1), unit='°C')
-    steami_screen.show()
-    print(str(steami_temperature.read()))
-    utime.sleep(1)
+    temperature = round(capteur.read(), 1)
+    ecran.clear()
+    ecran.title('Bonjour')
+    ecran.value(temperature, unit='°C')
+    ecran.show()
+    print(temperature, '°C')
+    sleep(1)
