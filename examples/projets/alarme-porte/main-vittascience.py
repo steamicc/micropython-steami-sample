@@ -37,10 +37,13 @@ def afficher(titre, texte, couleur):
     steami_screen.show()
 
 
-def mesurer(consigne):
+def attendre(consigne):
     afficher('Puis A', consigne, (153, 153, 153))
     while steami_buttons.wait_for_press() != 'A':
         pass
+
+
+def mesurer():
     x = 0
     y = 0
     z = 0
@@ -60,20 +63,24 @@ def ecart(champ):
 
 
 def surveiller():
-    ouvert = mesurer('Ouvrir')
-    ferme = mesurer('Fermer')
-    while ecart(ouvert) < 100:
-        afficher('Aimant', 'Trop loin', (255, 85, 85))
-        utime.sleep(2)
-        ouvert = mesurer('Ouvrir')
-        ferme = mesurer('Fermer')
+    effet = 0
+    while effet < 100:
+        attendre('Ouvrir')
+        ouvert = mesurer()
+        attendre('Fermer')
+        effet = ecart(ouvert)
+        if effet < 100:
+            afficher('Aimant', 'Trop loin', (255, 85, 85))
+            utime.sleep(2)
+    limite = max([effet / 8, 30])
     while True:
-        if ecart(ouvert) < ecart(ferme) / 2:
-            steami_radio.advertise('Porte', 1)
-            afficher('Capteur', 'Ouverte', (255, 85, 85))
-        elif ecart(ferme) < ecart(ouvert) / 2:
+        change = ecart(ouvert)
+        if change > 2 * limite:
             steami_radio.advertise('Porte', 0)
             afficher('Capteur', 'Fermée', (119, 255, 119))
+        elif change < limite:
+            steami_radio.advertise('Porte', 1)
+            afficher('Capteur', 'Ouverte', (255, 85, 85))
         utime.sleep_ms(200)
 
 

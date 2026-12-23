@@ -5,13 +5,15 @@ collé sur la porte juste en face : au démarrage, y appuyer sur A, puis suivre 
 d'appuyer sur A porte ouverte, puis porte fermée. La seconde reste avec soi : y appuyer sur B. Quand
 la porte s'ouvre, l'aimant s'éloigne, et la seconde sonne. A arrête la sonnerie.
 
-La première carte retient donc deux champs magnétiques, porte ouverte et porte fermée, sur les trois
-axes x, y et z. La force seule ne suffit pas : selon sa place, un aimant l'augmente ou la diminue.
-Ensuite, la carte cherche duquel des deux champs la mesure est la plus proche. Elle ne change d'avis
-que si l'autre est au moins deux fois plus proche : l'alarme n'hésite pas à la limite. Une fois les
-deux champs mesurés, la carte ne doit plus bouger. Si l'aimant est trop loin, elle demande de le
-rapprocher. Elle annonce sans arrêt « 1 » (ouverte) ou « 0 » (fermée). La seconde peut donc aussi dire que la première ne répond
-plus : une alarme en panne ne doit pas passer pour une porte fermée.
+La première carte retient le champ magnétique porte ouverte, sur les trois axes x, y et z. La force
+seule ne suffit pas : selon sa place, un aimant l'augmente ou la diminue. Porte fermée, elle mesure
+de combien l'aimant change ce champ. Ensuite, la porte est fermée tant que le champ est assez changé,
+quel que soit le sens de l'aimant. Entre les deux limites, l'état ne change pas : l'alarme n'hésite
+pas. Une fois ces mesures faites, la carte ne doit plus bouger. Si l'aimant est trop loin, elle
+demande de le rapprocher.
+
+Elle annonce sans arrêt « 1 » (ouverte) ou « 0 » (fermée). La seconde peut donc aussi dire que la
+première ne répond plus : une alarme en panne ne doit pas passer pour une porte fermée.
 
 Pour aller plus loin : compter les ouvertures, ou prévenir quand la porte reste ouverte une minute.
 
@@ -30,7 +32,8 @@ from steami import Buttons, Magnetometer, Radio, Screen, no_tone, tone
 from steami_screen import GRAY, GREEN, RED
 
 NOM = 'Porte'  # le même sur les deux cartes, différent de celui des voisins
-ECART_UT = 100  # microteslas : entre ouverte et fermée, il en faut au moins autant
+EFFET_MIN_UT = 100  # microteslas : l'aimant doit changer le champ au moins autant
+LIMITE_MIN_UT = 30  # sous cette valeur, le champ peut changer sans aimant
 
 # L'écran d'abord : la radio réserve de la mémoire vive sur le tas.
 ecran = Screen()
@@ -69,28 +72,29 @@ def ecart(a, b):
 
 
 def surveiller():
-    """La carte de la porte : la mesure est-elle plus proche d'ouverte ou de fermée ?"""
+    """La carte de la porte : l'aimant change-t-il assez le champ ?"""
     capteur = Magnetometer()
     capteur.begin()
     while True:
         ouvert = mesurer(capteur, 'Ouvrir')
-        ferme = mesurer(capteur, 'Fermer')
-        print('Écart entre ouverte et fermée :', round(ecart(ouvert, ferme)), 'uT')
-        if ecart(ouvert, ferme) >= ECART_UT:
+        effet = ecart(mesurer(capteur, 'Fermer'), ouvert)
+        print("Effet de l'aimant :", round(effet), 'uT')
+        if effet >= EFFET_MIN_UT:
             break
         print("L'aimant est trop loin")
         afficher('Capteur', 'Rapprocher', RED, "l'aimant")
         sleep_ms(2500)
 
+    limite = max(effet / 8, LIMITE_MIN_UT)
     ouverte = None
     while True:
         champ = capteur.read()
-        champ = (champ.x, champ.y, champ.z)
+        change = ecart((champ.x, champ.y, champ.z), ouvert)
         avant = ouverte
-        if ecart(champ, ouvert) < ecart(champ, ferme) / 2:
-            ouverte = True
-        elif ecart(champ, ferme) < ecart(champ, ouvert) / 2:
+        if change > 2 * limite:
             ouverte = False
+        elif change < limite:
+            ouverte = True
         if ouverte != avant:
             radio.advertise(NOM, 1 if ouverte else 0)
             print('Ouverte' if ouverte else 'Fermée')
