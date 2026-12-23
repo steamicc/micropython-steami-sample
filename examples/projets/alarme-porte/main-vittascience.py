@@ -1,8 +1,9 @@
 """Petit projet : une alarme de porte, version en blocs.
 
 Écrit comme les blocs le régénèrent. A sur la carte fixée au cadre de la porte, avec un aimant en
-face : elle mesure le champ porte ouverte, puis porte fermée. B sur la carte à garder avec soi :
-elle sonne quand la porte s'ouvre, et A la fait taire.
+face : elle mesure le champ sur trois axes, porte ouverte, puis porte fermée. Elle ne doit plus
+bouger ensuite. B sur la carte à garder avec soi : elle sonne quand la porte s'ouvre, et A la fait
+taire.
 
 Matériel : deux cartes avec la pile radio, magnétomètre, écran et buzzer, et un aimant. Toutes les
 révisions.
@@ -40,27 +41,37 @@ def mesurer(consigne):
     afficher('Puis A', consigne, (153, 153, 153))
     while steami_buttons.wait_for_press() != 'A':
         pass
-    somme = 0
+    x = 0
+    y = 0
+    z = 0
     for count in range(10):
-        somme = somme + steami_magnetometer.strength()
+        x = x + steami_magnetometer.x() / 10
+        y = y + steami_magnetometer.y() / 10
+        z = z + steami_magnetometer.z() / 10
         utime.sleep_ms(50)
-    return somme / 10
+    return [x, y, z]
+
+
+def ecart(champ):
+    dx = math.fabs(steami_magnetometer.x() - champ[0])
+    dy = math.fabs(steami_magnetometer.y() - champ[1])
+    dz = math.fabs(steami_magnetometer.z() - champ[2])
+    return dx + (dy + dz)
 
 
 def surveiller():
     ouvert = mesurer('Ouvrir')
     ferme = mesurer('Fermer')
-    while math.fabs(ferme - ouvert) < 30:
+    while ecart(ouvert) < 100:
         afficher('Aimant', 'Trop loin', (255, 85, 85))
         utime.sleep(2)
         ouvert = mesurer('Ouvrir')
         ferme = mesurer('Fermer')
     while True:
-        champ = steami_magnetometer.strength()
-        if math.fabs(champ - ouvert) < math.fabs(champ - ferme):
+        if ecart(ouvert) < ecart(ferme) / 2:
             steami_radio.advertise('Porte', 1)
             afficher('Capteur', 'Ouverte', (255, 85, 85))
-        else:
+        elif ecart(ferme) < ecart(ouvert) / 2:
             steami_radio.advertise('Porte', 0)
             afficher('Capteur', 'Fermée', (119, 255, 119))
         utime.sleep_ms(200)
