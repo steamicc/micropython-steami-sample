@@ -64,15 +64,14 @@ def ecart(champ):
 
 def surveiller():
     effet = 0
-    while effet < 100:
+    while effet < 2 * limite:
         attendre('Ouvrir')
         ouvert = mesurer()
         attendre('Fermer')
         effet = ecart(ouvert)
-        if effet < 100:
+        if effet < 2 * limite:
             afficher('Aimant', 'Trop loin', (255, 85, 85))
             utime.sleep(2)
-    limite = max([effet / 8, 30])
     while True:
         change = ecart(ouvert)
         if change > 2 * limite:
@@ -103,6 +102,7 @@ def recevoir():
         utime.sleep_ms(200)
 
 
+limite = 350
 steami_screen.clear()
 steami_screen.title('Alarme')
 steami_screen.text('A : sur la porte', at='CENTER')

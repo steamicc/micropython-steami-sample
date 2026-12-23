@@ -6,11 +6,11 @@ d'appuyer sur A porte ouverte, puis porte fermée. La seconde reste avec soi : y
 la porte s'ouvre, l'aimant s'éloigne, et la seconde sonne. A arrête la sonnerie.
 
 La première carte retient le champ magnétique porte ouverte, sur les trois axes x, y et z. La force
-seule ne suffit pas : selon sa place, un aimant l'augmente ou la diminue. Porte fermée, elle mesure
-de combien l'aimant change ce champ. Ensuite, la porte est fermée tant que le champ est assez changé,
-quel que soit le sens de l'aimant. Entre les deux limites, l'état ne change pas : l'alarme n'hésite
-pas. Une fois ces mesures faites, la carte ne doit plus bouger. Si l'aimant est trop loin, elle
-demande de le rapprocher.
+seule ne suffit pas : selon sa place, un aimant l'augmente ou la diminue. Ensuite, la porte est
+fermée quand le champ a beaucoup changé, quel que soit le sens de l'aimant, et ouverte quand il est
+presque revenu. Entre les deux limites, l'état ne change pas : l'alarme n'hésite pas. Une fois le
+champ retenu, la carte ne doit plus bouger. Porte fermée, si l'aimant est trop loin, elle demande de
+le rapprocher.
 
 Elle annonce sans arrêt « 1 » (ouverte) ou « 0 » (fermée). La seconde peut donc aussi dire que la
 première ne répond plus : une alarme en panne ne doit pas passer pour une porte fermée.
@@ -32,8 +32,7 @@ from steami import Buttons, Magnetometer, Radio, Screen, no_tone, tone
 from steami_screen import GRAY, GREEN, RED
 
 NOM = 'Porte'  # le même sur les deux cartes, différent de celui des voisins
-EFFET_MIN_UT = 100  # microteslas : l'aimant doit changer le champ au moins autant
-LIMITE_MIN_UT = 30  # sous cette valeur, le champ peut changer sans aimant
+LIMITE_UT = 350  # microteslas : ouverte en dessous, fermée au double (30 dans un simulateur)
 
 # L'écran d'abord : la radio réserve de la mémoire vive sur le tas.
 ecran = Screen()
@@ -79,21 +78,20 @@ def surveiller():
         ouvert = mesurer(capteur, 'Ouvrir')
         effet = ecart(mesurer(capteur, 'Fermer'), ouvert)
         print("Effet de l'aimant :", round(effet), 'uT')
-        if effet >= EFFET_MIN_UT:
+        if effet > 2 * LIMITE_UT:
             break
         print("L'aimant est trop loin")
         afficher('Capteur', 'Rapprocher', RED, "l'aimant")
         sleep_ms(2500)
 
-    limite = max(effet / 8, LIMITE_MIN_UT)
     ouverte = None
     while True:
         champ = capteur.read()
         change = ecart((champ.x, champ.y, champ.z), ouvert)
         avant = ouverte
-        if change > 2 * limite:
+        if change > 2 * LIMITE_UT:
             ouverte = False
-        elif change < limite:
+        elif change < LIMITE_UT:
             ouverte = True
         if ouverte != avant:
             radio.advertise(NOM, 1 if ouverte else 0)
