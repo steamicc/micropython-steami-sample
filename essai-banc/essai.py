@@ -83,8 +83,9 @@ for nom, source in programmes():
         time.sleep(1.5)
         cible = pathlib.Path(a.photos) / (re.sub(r'\W+', '-', nom).strip('-') + '.jpg')
         photo = subprocess.Popen(
-            ['ffmpeg', '-y', '-loglevel', 'error', '-f', 'v4l2', '-i', a.webcam]
-            + ['-vf', r'select=gte(n\,60)', '-frames:v', '1', str(cible)]
+            ['ffmpeg', '-y', '-loglevel', 'error', '-f', 'v4l2', '-input_format', 'mjpeg']
+            + ['-video_size', '1600x1200', '-i', a.webcam]
+            + ['-vf', r'select=gte(n\,60),hflip,vflip,scale=800:-1', '-frames:v', '1', str(cible)]
         )
     recu = lire(carte.serial, a.duree, b'\x04')
     seul = b'\x04' in recu
