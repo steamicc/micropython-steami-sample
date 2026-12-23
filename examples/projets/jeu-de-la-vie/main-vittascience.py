@@ -60,7 +60,7 @@ def generation():
             )
         else:
             suivantes.append(0)
-    steami_screen.subtitle(numero)
+    steami_screen.subtitle('Tour ' + str(numero))
     steami_screen.show()
     vivantes = suivantes
 

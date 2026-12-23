@@ -1,8 +1,9 @@
 """Petit projet : une alarme de porte, version en blocs.
 
-Écrit comme les blocs le régénèrent. A sur la carte fixée au cadre de la porte, porte fermée, avec
-un aimant en face. B sur la carte à garder avec soi : elle sonne quand la porte s'ouvre, et A la
-fait taire.
+Écrit comme les blocs le régénèrent. A sur la carte fixée au cadre de la porte, avec un aimant en
+face : elle mesure le champ sur trois axes, porte ouverte, puis porte fermée. Elle ne doit plus
+bouger ensuite. B sur la carte à garder avec soi : elle sonne quand la porte s'ouvre, et A la fait
+taire.
 
 Matériel : deux cartes avec la pile radio, magnétomètre, écran et buzzer, et un aimant. Toutes les
 révisions.
@@ -36,19 +37,49 @@ def afficher(titre, texte, couleur):
     steami_screen.show()
 
 
-def surveiller():
-    somme = 0
+def attendre(consigne):
+    afficher('Puis A', consigne, (153, 153, 153))
+    while steami_buttons.wait_for_press() != 'A':
+        pass
+
+
+def mesurer():
+    x = 0
+    y = 0
+    z = 0
     for count in range(10):
-        somme = somme + steami_magnetometer.strength()
+        x = x + steami_magnetometer.x() / 10
+        y = y + steami_magnetometer.y() / 10
+        z = z + steami_magnetometer.z() / 10
         utime.sleep_ms(50)
-    ferme = somme / 10
+    return [x, y, z]
+
+
+def ecart(champ):
+    dx = math.fabs(steami_magnetometer.x() - champ[0])
+    dy = math.fabs(steami_magnetometer.y() - champ[1])
+    dz = math.fabs(steami_magnetometer.z() - champ[2])
+    return dx + (dy + dz)
+
+
+def surveiller():
+    effet = 0
+    while effet < 2 * limite:
+        attendre('Ouvrir')
+        ouvert = mesurer()
+        attendre('Fermer')
+        effet = ecart(ouvert)
+        if effet < 2 * limite:
+            afficher('Aimant', 'Trop loin', (255, 85, 85))
+            utime.sleep(2)
     while True:
-        if math.fabs(steami_magnetometer.strength() - ferme) > 30:
-            steami_radio.advertise('Porte', 1)
-            afficher('Capteur', 'Ouverte', (255, 85, 85))
-        else:
+        change = ecart(ouvert)
+        if change > 2 * limite:
             steami_radio.advertise('Porte', 0)
             afficher('Capteur', 'Fermée', (119, 255, 119))
+        elif change < limite:
+            steami_radio.advertise('Porte', 1)
+            afficher('Capteur', 'Ouverte', (255, 85, 85))
         utime.sleep_ms(200)
 
 
@@ -71,6 +102,7 @@ def recevoir():
         utime.sleep_ms(200)
 
 
+limite = 350
 steami_screen.clear()
 steami_screen.title('Alarme')
 steami_screen.text('A : sur la porte', at='CENTER')
