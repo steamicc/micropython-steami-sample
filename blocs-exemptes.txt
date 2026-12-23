@@ -20,13 +20,40 @@ vl53l1x  # exemple de pilote
 wsen-hids  # exemple de pilote
 wsen-pads  # exemple de pilote
 
-# The basics of Python: each program shows a notion of the language as text (default value of a
-# parameter, f-string, try, bits...), which the blocks write in another way or do not have.
-bases  # notions de Python montrées en texte
+# The basics of Python that show a notion of the language as text (try, bits, characters...), which
+# the blocks write in another way or do not have.
+bases/binaire  # bits : aucun bloc
+bases/boucles-imbriquees  # coordonnées calculées en pixels, à reprendre en blocs
+bases/code-secret  # codes des caractères : aucun bloc
+bases/erreurs  # try, except, else : montré en texte
+bases/listes-calculs  # sorted : aucun bloc
+bases/texte  # caractères et opérateur in : montrés en texte
+bases/texte-formate  # f-string : aucun bloc
+bases/trigonometrie  # dessin calculé point par point, en texte
 
 # The small projects: written to be read as text, with functions, default values and drawings that
 # the blocks do not have. Variants in blocks can come later, one project at a time.
-projets  # projets écrits en texte, variantes en blocs à faire
+projets/alarme-porte  # projet écrit en texte, variante en blocs à faire
+projets/badge  # projet écrit en texte, variante en blocs à faire
+projets/bougie  # projet écrit en texte, variante en blocs à faire
+projets/epidemie  # projet écrit en texte, variante en blocs à faire
+projets/etages  # projet écrit en texte, variante en blocs à faire
+projets/etats-matiere  # projet écrit en texte, variante en blocs à faire
+projets/isolant-phonique  # projet écrit en texte, variante en blocs à faire
+projets/jeu-de-la-vie  # projet écrit en texte, variante en blocs à faire
+projets/lucioles  # projet écrit en texte, variante en blocs à faire
+projets/metronome  # projet écrit en texte, variante en blocs à faire
+projets/mot-sur-le-front  # projet écrit en texte, variante en blocs à faire
+projets/oeuf-cuillere  # projet écrit en texte, variante en blocs à faire
+projets/patate-chaude  # projet écrit en texte, variante en blocs à faire
+projets/pi-au-hasard  # projet écrit en texte, variante en blocs à faire
+projets/pierre-feuille-ciseaux  # projet écrit en texte, variante en blocs à faire
+projets/respiration  # projet écrit en texte, variante en blocs à faire
+projets/thermometre-mini-maxi  # projet écrit en texte, variante en blocs à faire
+projets/tir-a-la-corde  # projet écrit en texte, variante en blocs à faire
+projets/tortue  # projet écrit en texte, variante en blocs à faire
+projets/tour-de-magie  # projet écrit en texte, variante en blocs à faire
+projets/vitesse  # projet écrit en texte, variante en blocs à faire
 
 # Asynchronous programs
 activites/demo  # asyncio : aucun bloc asynchrone
