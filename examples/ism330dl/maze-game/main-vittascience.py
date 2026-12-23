@@ -29,8 +29,8 @@ def dessiner_case(case, couleur):
     steami_screen.rect(
         steami_screen.u(19 + 7 * (case % 13)),
         steami_screen.u(19 + 7 * math.floor(case / 13)),
-        steami_screen.u(7),
-        steami_screen.u(7),
+        steami_screen.u(7.5),
+        steami_screen.u(7.5),
         color=couleur,
         fill=True,
     )
