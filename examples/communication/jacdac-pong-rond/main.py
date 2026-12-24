@@ -47,6 +47,8 @@ ecran.begin()
 
 from jacdac import RotaryButton, Slider, get_bus  # noqa: E402
 
+get_bus()  # le bus Jacdac aussi demande un bloc de 4 Ko : avant de calculer les cases
+
 GAGNE = 5  # points pour gagner
 VERT, JAUNE = 0, 1
 NOMS = ('Vert', 'Jaune')
