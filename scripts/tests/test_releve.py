@@ -51,10 +51,13 @@ class Disk:
 
 
 class FakeFlash:
+    reads: list[int] = []
+
     def read_sector(self, sector):
         if not Disk.disk:
             raise OSError('no bridge')
-        data = Disk.data.encode()[:256]
+        FakeFlash.reads.append(sector)
+        data = Disk.data.encode()[sector * 256 : (sector + 1) * 256]
         return data + b'\xff' * (256 - len(data))
 
 
@@ -125,6 +128,7 @@ class FakeScreen:
 @pytest.fixture
 def releve(monkeypatch):
     Disk.reset()
+    FakeFlash.reads = []
     FakeButtons.held = set()
     FakeButtons.pending = []
     steami = types.ModuleType('steami')
@@ -558,3 +562,159 @@ def test_retry_after_a_failed_record_all_resumes(releve) -> None:
     assert recorder.retry() is True
     assert recorder.record_all([(3, 4)]) == 1
     assert Disk.writes[-1] == '\n3;4'
+
+
+def file_of(size):
+    """The content of a file of this activity, `size` bytes long, header first."""
+    data = HEADER + '\n'
+    while size - len(data) > 60:
+        data += 'x' * 49 + '\n'
+    rest = size - len(data)
+    assert rest >= 2
+    return data + 'x' * (rest - 1) + '\n'
+
+
+# --- the line after B held (round 3, point 1) ---
+
+
+def test_b_held_on_a_file_with_the_same_header_leaves_no_blank_line(releve) -> None:
+    Disk.put(HEADER, '1;2')
+    FakeButtons.held = {'B'}
+    recorder, _ = make(releve)
+    recorder.record(5, 6)
+    assert Disk.data == HEADER + '\n5;6\n'
+
+
+def test_b_held_then_record_all_leaves_no_blank_line(releve) -> None:
+    Disk.put(HEADER, '1;2')
+    FakeButtons.held = {'B'}
+    recorder, _ = make(releve)
+    recorder.record_all([(5, 6), (7, 8)])
+    assert Disk.data == HEADER + '\n5;6\n7;8\n'
+
+
+# --- the size limit (round 3, point 2) ---
+
+
+@pytest.mark.parametrize('size', [20, 255, 256, 257, 512, 1000, 7424, 7680, 7900])
+def test_the_size_of_an_existing_file_is_found(releve, size) -> None:
+    Disk.data = file_of(size)
+    assert len(Disk.data) == size
+    recorder, _ = make(releve)
+    assert recorder._size == size
+    assert len(FakeFlash.reads) <= 9  # a binary search, not a full read
+
+
+def test_a_line_right_at_the_limit_is_written(releve) -> None:
+    Disk.data = file_of(7900)
+    recorder, _ = make(releve)
+    assert recorder.record('x' * 98) is True  # 1 + 98 + 1 = 100 bytes
+    assert len(Disk.data.encode()) == 8000
+    assert recorder.full is False
+
+
+def test_one_byte_over_the_limit_is_not_sent_and_says_full(releve) -> None:
+    Disk.data = file_of(7900)
+    recorder, screen = make(releve)
+    before = Disk.data
+    assert recorder.record('x' * 99) is False
+    assert Disk.data == before
+    assert recorder.ready is False
+    assert recorder.full is True
+    assert screen.shown[-1][0] == 'Fichier plein'
+    assert recorder.record(1) is False  # nothing more is written
+
+
+def test_accents_count_as_bytes_against_the_limit(releve) -> None:
+    Disk.data = file_of(7900)
+    recorder, _ = make(releve)
+    assert recorder.record('é' * 49 + 'xx') is False  # 51 characters, but 100 bytes + 2 = 102''
+
+    assert recorder.full is True
+
+
+def test_a_refused_write_counts_in_full_against_the_limit(releve) -> None:
+    Disk.data = file_of(7900)
+    recorder, _ = make(releve)
+    Disk.fail_after = len(Disk.writes)
+    assert recorder.record('x' * 58) is False  # 1 + 58 + 1 = 60 bytes, refused but counted
+    assert recorder.ready is False and recorder.full is False
+    Disk.fail_after = None
+    assert recorder.retry() is True
+    assert recorder.record('x' * 58) is False  # 7900 + 60 + 61 > 8000
+    assert recorder.full is True
+
+
+def test_record_all_writes_the_blocks_that_fit_then_stops(releve, capsys) -> None:
+    Disk.data = file_of(7800)
+    recorder, screen = make(releve)
+    rows = [(i, 1000 + i) for i in range(100)]
+    written = recorder.record_all(rows)
+    assert 0 < written < 100
+    assert len(Disk.data.encode()) <= 8000
+    assert Disk.data.count(';') - 1 == written  # exact (the header holds one ';')
+    assert recorder.full is True and recorder.ready is False
+    assert screen.shown[-1][0] == 'Fichier plein'
+    assert len(capsys.readouterr().out.splitlines()) >= 100  # the rest still goes to the console
+
+
+def test_record_all_counts_the_lead_line_break_against_the_limit(releve) -> None:
+    Disk.data = file_of(7900)
+    recorder, _ = make(releve)
+    row = ('x' * 8, 1)  # 'xxxxxxxx;1' = 10 bytes, 11 with its line break
+    assert recorder.record_all([row] * 9) == 9  # 1 + 9 * 11 = 100 bytes: exactly the room
+    assert len(Disk.data.encode()) == 8000
+
+
+def test_record_all_one_line_too_many_is_not_sent(releve) -> None:
+    Disk.data = file_of(7900)
+    recorder, _ = make(releve)
+    row = ('x' * 8, 1)
+    assert recorder.record_all([row] * 10) == 9  # the tenth line does not fit
+    assert len(Disk.data.encode()) == 8000
+    assert recorder.full is True
+
+
+def test_retry_returns_false_when_full(releve) -> None:
+    Disk.data = file_of(7900)
+    recorder, _ = make(releve)
+    recorder.record('x' * 99)
+    assert recorder.full is True
+    assert recorder.retry() is False
+    assert recorder.ready is False
+
+
+def test_a_file_already_full_asks_and_b_erases_it(releve) -> None:
+    Disk.data = file_of(7950)
+    FakeButtons.pending = ['B']
+    recorder, screen = make(releve)
+    assert 'Fichier plein' in screen.texts()
+    assert 'B : effacer' in screen.texts()
+    assert recorder.ready is True and recorder.full is False
+    assert Disk.lines() == [HEADER]
+
+
+def test_a_file_already_full_asks_and_a_goes_on_without_file(releve) -> None:
+    Disk.data = file_of(8100)
+    before = Disk.data
+    FakeButtons.pending = ['A']
+    recorder, _ = make(releve)
+    assert recorder.ready is False and recorder.full is True
+    assert recorder.retry() is False
+    assert Disk.data == before
+
+
+def test_a_file_with_room_does_not_ask(releve) -> None:
+    Disk.data = file_of(7890)
+    recorder, screen = make(releve)
+    assert recorder.ready is True
+    assert 'Fichier plein' not in screen.texts()
+
+
+def test_b_held_erases_a_full_file_without_asking(releve) -> None:
+    Disk.data = file_of(8100)
+    FakeButtons.held = {'B'}
+    recorder, screen = make(releve)
+    assert 'Fichier plein' not in screen.texts()
+    assert recorder.ready is True
+    assert Disk.lines() == [HEADER]

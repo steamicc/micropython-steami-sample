@@ -164,9 +164,9 @@ def run(monkeypatch):
         steami.UsbFile = UsbFile
         steami.Steami = types.SimpleNamespace(
             daplink_flash=lambda: types.SimpleNamespace(
-                read_sector=lambda n: b''.join(x.encode() + b'\n' for x in world.lines).ljust(
-                    256, b'\xff'
-                )[:256]
+                read_sector=lambda n: b''.join(x.encode() + b'\n' for x in world.lines)[
+                    n * 256 : n * 256 + 256
+                ].ljust(256, b'\xff')
             )
         )
 
@@ -302,3 +302,14 @@ def test_the_file_of_another_program_left_intact_keeps_the_counter(run) -> None:
     run(world)
     assert world.lines == ['autre;fichier']
     assert '2/5 sans fich.' in text(world)
+
+
+def test_a_full_file_keeps_the_counter_with_the_short_note(run) -> None:
+    world = World([('react', 250)] * 5, events=[(50, 'A')])
+    world.lines.extend(['essai;signal;distraction;temps_ms'] + ['x' * 49] * 165)
+    world.events.append((0, 'A'))  # "Fichier plein": A means "sans fichier"
+    before = list(world.lines)
+    run(world)
+    assert world.lines == before
+    assert 'Fichier plein' in text(world)
+    assert '3/5 sans fich.' in text(world)
