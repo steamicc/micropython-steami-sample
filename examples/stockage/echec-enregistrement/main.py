@@ -19,6 +19,8 @@ Lancer depuis le dossier du programme : `mpremote mount . repl`, puis `import ma
 Ctrl-C arrête le programme, Ctrl-] quitte mpremote.
 """
 
+from time import sleep_ms
+
 from steami import Steami
 from steami_config import SteamiConfigSaveError
 
@@ -26,6 +28,12 @@ config = Steami.config()
 if config is None:
     print('Pas de zone de configuration : mettre à jour le DAPLink')
 else:
+    # Une lecture ratée ressemble à une zone vide : relire avant d'écrire, car save() réécrit tout.
+    for _ in range(3):
+        if not config.is_empty():
+            break
+        sleep_ms(200)
+        config.load_strict()  # refuse un contenu qui n'est pas du JSON valide
     config.board_name = 'STeaMi-07'
     for essai in range(3):
         try:
