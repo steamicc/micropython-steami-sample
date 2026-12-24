@@ -1,11 +1,16 @@
 """Communication : Pong circulaire Jacdac.
 
-Un Pong pour deux où les raquettes sont des arcs qui tournent au bord de l'écran rond. Le bouton
-rotatif fait tourner l'arc vert, le curseur l'arc jaune : d'un bout à l'autre, il lui fait faire
-un tour complet. Chacun renvoie la balle à son tour : elle a la couleur de celui qui doit la
-renvoyer, et l'arc de l'autre ne l'arrête pas. Chaque renvoi l'accélère. Une balle manquée donne
-un point à l'autre joueur ; le premier à 5 gagne. Un appui sur le bouton rotatif relance une
-partie.
+Un Pong pour deux où les raquettes sont des arcs qui tournent au bord de l'écran rond, un vert et
+un jaune. Il est fait pour deux boutons rotatifs, un par joueur : ils tournent sans fin, comme les
+arcs. Avec un seul bouton rotatif, le joueur jaune prend le curseur : d'un bout à l'autre, il fait
+faire un tour complet à son arc.
+
+Chacun renvoie la balle à son tour : elle a la couleur de celui qui doit la renvoyer, et l'arc de
+l'autre ne l'arrête pas. Chaque renvoi l'accélère. Une balle manquée donne un point à l'autre
+joueur ; le premier à 5 gagne. Un appui sur un bouton rotatif relance une partie.
+
+Les deux boutons sont pareils : au démarrage, le programme demande à chaque joueur de tourner le
+sien. `choose()` l'attache à son arc, quel que soit l'ordre des modules sur le câble.
 
 Envoyer une image complète à l'écran de la V1c prend 74 ms environ. Pour aller plus vite, le
 programme n'envoie (`show_rows()`) que les lignes où quelque chose bouge. La vitesse de la balle
@@ -13,8 +18,8 @@ se compte en pixels par seconde : elle ne dépend pas du nombre d'images. Tracer
 `arc()` prend 90 ms : ici, un arc est une suite de petits carrés dont les places sont calculées
 une fois au départ, et le programme ne redessine que ceux qui changent.
 
-Matériel : les modules Slider et Rotary Button du kit Jacdac A de KittenBot, branchés sur le
-connecteur Jacdac de la carte.
+Matériel : deux modules Rotary Button de KittenBot (conseillé), ou un Rotary Button et un Slider,
+branchés sur le connecteur Jacdac de la carte.
 
 Bibliothèque : `jacdac`, qui n'est pas dans le firmware. L'installer une fois sur la carte, et
 de nouveau après chaque flash du firmware (il efface `/flash`) :
@@ -38,10 +43,11 @@ from steami_screen import BLACK, GREEN, YELLOW
 ecran = Screen()
 ecran.begin()
 
-from jacdac import RotaryButton, Slider  # noqa: E402
+from jacdac import RotaryButton, Slider, get_bus  # noqa: E402
 
 GAGNE = 5  # points pour gagner
 VERT, JAUNE = 0, 1
+NOMS = ('Vert', 'Jaune')
 COULEURS = (GREEN, YELLOW)
 CASES = 120  # le tour de l'écran est coupé en 120 cases, de 3 degrés
 LONGUEUR = 20  # cases d'un arc : 60 degrés
@@ -56,8 +62,7 @@ VITESSE = ecran.width * 0.35  # au départ, en pixels par seconde
 H_SCORE = ecran.text_height()
 Y_SCORE = CENTRE - H_SCORE // 2
 
-curseur = Slider()
-molette = RotaryButton()
+TOURNER = 0x10FA29C9  # le service Jacdac d'un bouton qui tourne
 
 
 def places(rayon):
@@ -101,6 +106,24 @@ def deplacer(joueur, avant, apres):
     envoyer(joueur, [case for case in nouvelles if case not in anciennes])
 
 
+def consigne(joueur):
+    ecran.clear()
+    ecran.title('PONG ROND')
+    ecran.value(NOMS[joueur], color=COULEURS[joueur])
+    ecran.subtitle('Tourner', 'son bouton')
+    ecran.show()
+    return 'Joueur {} : tourner son bouton'.format(NOMS[joueur].lower())
+
+
+def choisir_modules():
+    """Le module de chaque joueur : deux boutons rotatifs, ou un seul et le curseur."""
+    vert = RotaryButton.choose(consigne(VERT))
+    rotatifs = [appareil for appareil in get_bus().devices() if TOURNER in appareil.services]
+    if len(rotatifs) > 1:
+        return vert, RotaryButton.choose(consigne(JAUNE))
+    return vert, Slider()
+
+
 def ecrire_scores(scores):
     for joueur, x in ((VERT, CENTRE * 2 // 3), (JAUNE, CENTRE * 4 // 3)):
         texte = str(scores[joueur])
@@ -110,7 +133,7 @@ def ecrire_scores(scores):
 def jouer_balle(scores, joueur):
     """Joue une balle, que joueur doit renvoyer en premier ; rend celui qui l'a manquée."""
     arcs = [CASES * 3 // 4, CASES // 4]  # la case du milieu de chaque arc
-    crans = molette.position()
+    lues = [module.position() for module in modules]
     ecran.clear()
     ecrire_scores(scores)
     for j in (VERT, JAUNE):
@@ -134,14 +157,15 @@ def jouer_balle(scores, joueur):
 
         # Les raquettes : la nouvelle place de chaque arc.
         nouveaux = arcs[:]
-        position = molette.position()
-        if position == position:  # nan : le bouton rotatif est débranché
-            if crans == crans:
-                nouveaux[VERT] = (arcs[VERT] + (position - crans) * CRAN) % CASES
-            crans = position
-        position = curseur.position()
-        if position == position:
-            nouveaux[JAUNE] = int(position * CASES / 100) % CASES
+        for j in (VERT, JAUNE):
+            position = modules[j].position()
+            if position != position:  # nan : le module est débranché, l'arc attend
+                continue
+            if isinstance(modules[j], Slider):
+                nouveaux[j] = int(position * CASES / 100) % CASES
+            elif lues[j] == lues[j]:
+                nouveaux[j] = (arcs[j] + (position - lues[j]) * CRAN) % CASES
+            lues[j] = position
 
         # La balle arrive au bord : l'arc du joueur est-il là ?
         dx, dy = x - CENTRE, y - CENTRE
@@ -185,6 +209,9 @@ def jouer_balle(scores, joueur):
         sleep_ms(5)
 
 
+modules = choisir_modules()
+boutons = [module for module in modules if isinstance(module, RotaryButton)]
+
 while True:
     scores = [0, 0]
     joueur = VERT
@@ -195,10 +222,11 @@ while True:
         sleep_ms(800)
     gagnant = 1 - joueur
     ecran.clear()
-    ecran.title(('Vert', 'Jaune')[gagnant], color=COULEURS[gagnant])
+    ecran.title(NOMS[gagnant], color=COULEURS[gagnant])
     ecran.value('{}-{}'.format(scores[gagnant], scores[joueur]), color=COULEURS[gagnant])
     ecran.subtitle('gagne !', 'Appui : rejouer')
     ecran.show()
-    molette.was_pressed()
-    while not molette.was_pressed():
+    for bouton in boutons:
+        bouton.was_pressed()  # oublier les appuis faits pendant la partie
+    while not any([bouton.was_pressed() for bouton in boutons]):
         sleep_ms(50)
