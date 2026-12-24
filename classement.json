@@ -506,6 +506,18 @@
           ]
         }
       ]
+    },
+    {
+      "cle": "classe",
+      "nom": "Pour la classe",
+      "rubriques": [
+        {
+          "cle": "exao",
+          "nom": "ExAO",
+          "niveau": "intermediaire",
+          "programmes": ["exao/temps-reaction"]
+        }
+      ]
     }
   ],
   "variantes": {
