@@ -522,7 +522,8 @@
             "exao/acceleration-corps",
             "exao/pendule",
             "exao/eolienne-tours",
-            "exao/niveau-sonore"
+            "exao/niveau-sonore",
+            "exao/confort-pieces"
           ]
         }
       ]
