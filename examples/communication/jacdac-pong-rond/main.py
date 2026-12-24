@@ -16,9 +16,9 @@ sien. `choose()` l'attache à son arc, quel que soit l'ordre des modules sur le 
 
 Envoyer une image complète à l'écran de la V1c prend 74 ms environ. Pour aller plus vite, le
 programme n'envoie (`show_rows()`) que les lignes où quelque chose bouge. La vitesse de la balle
-se compte en pixels par seconde : elle ne dépend pas du nombre d'images. Tracer un arc avec
-`arc()` prend 90 ms : ici, un arc est une suite de petits carrés dont les places sont calculées
-une fois au départ, et le programme ne redessine que ceux qui changent.
+se compte en pixels par seconde : elle ne dépend pas du nombre d'images. Un arc est
+une suite de petits carrés dont les places sont calculées une fois au départ : le programme ne
+redessine que ceux qui changent, c'est plus court que de tracer tout l'arc à chaque image.
 
 Matériel : deux modules Rotary Button de KittenBot (conseillé), ou un Rotary Button et un Slider,
 branchés sur le connecteur Jacdac de la carte.
