@@ -54,7 +54,7 @@ COULEURS = (GREEN, YELLOW)
 # montre : la moitié de droite va de 0 à 60, celle de gauche de 60 à 120.
 CASES = 120
 LONGUEUR = 16  # cases d'une raquette : 48 degrés
-MARGE = LONGUEUR // 2 + 2  # la raquette ne dépasse pas de sa moitié
+MARGE = LONGUEUR // 2 + 1  # la raquette atteint les bouts de sa moitié sans en sortir
 CENTRE = ecran.width // 2
 COTE = max(3, ecran.width // 40)  # côté du carré d'une case, en pixels
 R = max(2, ecran.width // 60)  # rayon de la balle
