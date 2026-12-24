@@ -8,12 +8,19 @@ n'est enregistré, seulement ces deux nombres.
 
 Le bouton A démarre le relevé, puis le met en pause et le reprend. Le bouton B passe au lieu
 suivant (1, 2, 3...) et recommence une période entière : une ligne ne mélange jamais deux lieux.
-Noter sur papier l'heure du départ et ce que chaque numéro désigne. Pour changer de lieu : A
-(pause), déplacer la carte, B, puis A. La période interrompue par A ou par B n'est pas enregistrée.
+Noter sur papier l'heure du départ et ce que chaque numéro désigne. La période interrompue par A ou
+par B n'est pas enregistrée.
+
+Pour changer de lieu, si la carte reste alimentée : A (pause), déplacer la carte, B, puis A. S'il
+faut la débrancher : A (pause), attendre qu'il n'y ait plus de ligne en attente, débrancher, déplacer.
+Au rallumage, l'écran affiche « Reprise » et un décompte de 30 secondes : appuyer seulement sur B, le
+relevé part seul dans le nouveau lieu à la fin du décompte. Un appui sur A arrêterait ce départ ; il
+faudrait alors appuyer encore sur A pour démarrer.
 
 L'écran montre le numéro du lieu, le niveau de la dernière seconde, la durée du relevé, et les
 lignes en attente quand le disque refuse une écriture. « micro muet » : le microphone ne répond
-pas, un nouvel essai a lieu toutes les 5 secondes, et les cases du fichier restent vides.
+pas, un nouvel essai a lieu toutes les 5 secondes. Une ligne garde ses deux cases vides quand moins
+de la moitié de la période a été mesurée ; au-dessus, le niveau vient des seules secondes mesurées.
 « Non enregistré » : pas de disque, ou choix « sans fichier » ; les mesures vont seulement sur la console.
 
 Fichier du disque USB, BRUIT.CSV : `temps_s;reprise;lieu;niveau_db;max_db`. `temps_s` compte les
@@ -22,9 +29,11 @@ une coupure) écrit aussitôt une ligne sans niveau : elle marque le départ et 
 `niveau_db` est la moyenne de l'énergie du son : 60 dB puis 80 dB, autant de temps, donnent 77 dB et
 non 70. Pour réunir plusieurs lignes, faire la même moyenne, pas celle des dB.
 
-Après une coupure de courant, le relevé continue seul au bout de 30 secondes, dans le même lieu, et
-`reprise` augmente de 1 ; A pendant ce décompte : attendre. La durée de la coupure n'est pas comptée :
-noter l'heure de la reprise.
+Après une coupure de courant, le relevé continue seul au bout de 30 secondes, dans le lieu de la
+dernière ligne du fichier, et `reprise` augmente de 1. Un changement de lieu fait en pause est oublié
+si le courant est coupé avant l'appui sur A : vérifier le numéro pendant le décompte, B le corrige. A
+pendant ce décompte : attendre, jusqu'au prochain appui sur A. La durée de la coupure n'est pas
+comptée : noter l'heure de la reprise.
 
 Durée : le fichier est limité à 8 000 octets, soit environ 30 heures à une ligne toutes les 5
 minutes. `PERIODE_S` se règle en tête du programme : 10 pour des mesures courtes en plusieurs lieux
@@ -126,8 +135,11 @@ def ecrire_depart():
 
 
 def ecrire_niveau():
-    moyenne = 10 * log10(energie / fenetres) if fenetres else NAN
-    suivi.record(lieu, '{:.1f}'.format(moyenne), '{:.1f}'.format(le_plus_fort))
+    if 2 * fenetres * FENETRE_MS < PERIODE_S * 1000:  # moins de la moitié : cases vides
+        suivi.record(lieu, NAN, NAN)
+    else:
+        moyenne = 10 * log10(energie / fenetres)
+        suivi.record(lieu, '{:.1f}'.format(moyenne), '{:.1f}'.format(le_plus_fort))
     nouvelle_periode()
 
 

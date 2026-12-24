@@ -281,6 +281,46 @@ def test_place_comes_back_after_a_reboot(world) -> None:
     assert before[0][4] == 'A : attendre'
 
 
+def test_b_during_the_countdown_resumes_alone_in_the_next_place(world) -> None:
+    # The board was unplugged to be moved, even if B was pressed in pause before.
+    Disk.put(HEADER, '0;0;1;;', '300;0;1;61.2;70.1')
+    world.events = [(12, 'B')]
+    world.run(360)
+    assert world.rows()[2:] == ['301;1;2;;', '601;1;2;60.0;60.0']
+
+
+def test_a_during_the_countdown_waits_for_a_second_a(world) -> None:
+    Disk.put(HEADER, '0;0;1;;', '300;0;1;61.2;70.1')
+    world.events = [(12, 'A'), (100, 'B'), (200, 'A')]
+    world.run(210)
+    assert world.rows()[2:] == ['301;1;2;;']  # nothing was written alone in place 1
+
+
+def test_level_of_a_small_part_of_the_period_is_not_written(world) -> None:
+    world.events = [(5, 'A')]
+    world.mute = lambda second: 10 <= second < 290  # about 20 s heard out of 300
+    world.run(620)
+    rows = [values(row) for row in world.rows()]
+    assert rows[1] == ('300', '1', '', '')
+    assert rows[2] == ('600', '1', '60.0', '60.0')
+
+
+def test_level_of_most_of_the_period_is_written(world) -> None:
+    world.events = [(5, 'A')]
+    world.mute = lambda second: 100 <= second < 200
+    world.run(320)
+    assert values(world.rows()[1])[2:] == ('60.0', '60.0')
+
+
+def test_slow_writes_do_not_empty_the_short_periods(world) -> None:
+    SlowUsbFile.write_ms = 2000  # the longest measured below 8,000 bytes is 1.7 s
+    world.events = [(5, 'A')]
+    world.run(100, period_s=10)
+    rows = [values(row) for row in world.rows()]
+    assert len(rows) > 5
+    assert all(row[2:] == ('60.0', '60.0') for row in rows[1:])
+
+
 def test_no_window_gives_empty_cells(world) -> None:
     world.events = [(5, 'A')]
     world.mute = lambda second: 300 <= second < 700
