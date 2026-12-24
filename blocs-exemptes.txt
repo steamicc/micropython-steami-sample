@@ -85,6 +85,8 @@ communication/jacdac-melangeur  # bibliothèque jacdac : aucun bloc Jacdac
 communication/jacdac-partition  # bibliothèque jacdac : aucun bloc Jacdac
 communication/jacdac-plug-and-play  # bibliothèque jacdac : aucun bloc Jacdac
 communication/jacdac-pong  # bibliothèque jacdac : aucun bloc Jacdac
+communication/jacdac-pong-duel  # bibliothèque jacdac : aucun bloc Jacdac
+communication/jacdac-pong-rond  # bibliothèque jacdac : aucun bloc Jacdac
 communication/jacdac-roue-chance  # bibliothèque jacdac : aucun bloc Jacdac
 communication/jacdac-simon  # bibliothèque jacdac : aucun bloc Jacdac
 communication/jacdac-telecran  # bibliothèque jacdac : aucun bloc Jacdac

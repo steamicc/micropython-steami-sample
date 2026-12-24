@@ -1,0 +1,182 @@
+"""Communication : Pong circulaire Jacdac.
+
+Un Pong pour deux où les raquettes sont des arcs qui tournent au bord de l'écran rond. Le bouton
+rotatif fait tourner l'arc vert, le curseur l'arc jaune : d'un bout à l'autre, il lui fait faire
+un tour complet. Chacun renvoie la balle à son tour : elle a la couleur de celui qui doit la
+renvoyer, et l'arc de l'autre ne l'arrête pas. Chaque renvoi l'accélère. Une balle manquée donne
+un point à l'autre joueur ; le premier à 5 gagne. Un appui sur le bouton rotatif relance une
+partie.
+
+Envoyer une image complète à l'écran de la V1c prend 74 ms environ. Pour aller plus vite, le
+programme n'envoie (`show_rows()`) que les lignes où quelque chose bouge. La vitesse de la balle
+se compte en pixels par seconde : elle ne dépend pas du nombre d'images.
+
+Matériel : les modules Slider et Rotary Button du kit Jacdac A de KittenBot, branchés sur le
+connecteur Jacdac de la carte.
+
+Bibliothèque : `jacdac`, qui n'est pas dans le firmware. L'installer une fois sur la carte, et
+de nouveau après chaque flash du firmware (il efface `/flash`) :
+`mpremote mip install github:steamicc/micropython-steami-lib/lib/jacdac`.
+
+Firmware STeaMi MicroPython v0.82.0 ou plus récent, à jour : `mip` installe la bibliothèque de la
+dernière release, compilée pour le firmware de cette release (sinon message J03, plus lent).
+
+Lancer depuis le dossier du programme : `mpremote mount . repl`, puis `import main` à l'invite.
+Ctrl-C arrête le programme ; Ctrl-] quitte mpremote.
+"""
+
+from math import atan2, cos, degrees, radians, sin, sqrt
+from random import randrange
+from time import sleep_ms, ticks_diff, ticks_ms
+
+from steami import Screen, tone
+from steami_screen import BLACK, GREEN, YELLOW
+
+# L'écran en premier : son image est allouée par begin(), avant que le tas se morcelle.
+ecran = Screen()
+ecran.begin()
+
+from jacdac import RotaryButton, Slider  # noqa: E402
+
+GAGNE = 5  # points pour gagner
+VERT, JAUNE = 0, 1
+COULEURS = (GREEN, YELLOW)
+OUVERTURE = 60  # la longueur d'un arc, en degrés
+CRAN = 12  # degrés par cran du bouton rotatif
+CENTRE = ecran.width // 2
+EPAISSEUR = max(3, ecran.width // 48)  # des arcs
+# Deux anneaux voisins, le vert dehors : les arcs se croisent sans se cacher.
+RAYONS = (CENTRE - 1, CENTRE - 2 - EPAISSEUR)
+R = max(2, ecran.width // 60)  # rayon de la balle
+LIMITE = RAYONS[JAUNE] - EPAISSEUR - R - 2  # la balle est au bord à cette distance du centre
+VITESSE = ecran.width * 0.35  # au départ, en pixels par seconde
+H_SCORE = ecran.text_height()
+Y_SCORE = CENTRE - H_SCORE // 2
+
+curseur = Slider()
+molette = RotaryButton()
+
+
+# Les angles sont en degrés, 0 en haut, dans le sens des aiguilles d'une montre.
+
+
+def tracer_arc(joueur, angle, couleur):
+    debut = angle - OUVERTURE / 2
+    ecran.arc(CENTRE, CENTRE, RAYONS[joueur], debut, OUVERTURE, couleur, EPAISSEUR)
+
+
+def lignes_arc(angle):
+    """La première et la dernière ligne de l'écran que touche un arc."""
+    bouts = []
+    for bout in (angle - OUVERTURE / 2, angle + OUVERTURE / 2):
+        for rayon in (RAYONS[VERT], RAYONS[JAUNE] - EPAISSEUR):
+            bouts.append(CENTRE - rayon * cos(radians(bout)))
+    premiere, derniere = min(bouts), max(bouts)
+    if ecart_angle(angle, 0) <= OUVERTURE / 2:  # l'arc passe tout en haut
+        premiere = 0
+    if ecart_angle(angle, 180) <= OUVERTURE / 2:  # ou tout en bas
+        derniere = ecran.height - 1
+    return max(0, int(premiere) - 1), min(ecran.height - 1, int(derniere) + 1)
+
+
+def ecart_angle(a, b):
+    """L'écart entre deux angles, de 0 à 180 degrés."""
+    return abs((a - b + 180) % 360 - 180)
+
+
+def ecrire_scores(scores):
+    for joueur, x in ((VERT, CENTRE * 2 // 3), (JAUNE, CENTRE * 4 // 3)):
+        texte = str(scores[joueur])
+        ecran.text(texte, (x - ecran.text_width(texte) // 2, Y_SCORE), COULEURS[joueur])
+
+
+def jouer_balle(scores, joueur):
+    """Joue une balle, que joueur doit renvoyer en premier ; rend celui qui l'a manquée."""
+    arcs = [270, 90]
+    crans = molette.position()
+    ecran.clear()
+    ecrire_scores(scores)
+    for j in (VERT, JAUNE):
+        tracer_arc(j, arcs[j], COULEURS[j])
+    ecran.show()
+    x = y = CENTRE
+    vitesse = VITESSE
+    direction = radians(randrange(360))
+    vx, vy = vitesse * sin(direction), -vitesse * cos(direction)
+    avant = ticks_ms()
+    while True:
+        # Avancer du temps écoulé, en secondes.
+        maintenant = ticks_ms()
+        duree = min(ticks_diff(maintenant, avant), 100) / 1000
+        avant = maintenant
+        haut = int(y) - R
+        ecran.circle(int(x), int(y), R, BLACK, fill=True)
+        x += vx * duree
+        y += vy * duree
+
+        # Les raquettes : la nouvelle place de chaque arc.
+        nouveaux = arcs[:]
+        position = molette.position()
+        if position == position:  # nan : le bouton rotatif est débranché
+            if crans == crans:
+                nouveaux[VERT] = (arcs[VERT] + (position - crans) * CRAN) % 360
+            crans = position
+        position = curseur.position()
+        if position == position:
+            nouveaux[JAUNE] = int(position * 3.6) % 360
+
+        # La balle arrive au bord : l'arc du joueur est-il là ?
+        dx, dy = x - CENTRE, y - CENTRE
+        distance = sqrt(dx * dx + dy * dy)
+        renvoyee = False
+        if distance >= LIMITE and vx * dx + vy * dy > 0:
+            angle = degrees(atan2(dx, -dy)) % 360
+            if ecart_angle(angle, nouveaux[joueur]) > OUVERTURE / 2 + 3:
+                return joueur
+            x, y = CENTRE + dx / distance * LIMITE, CENTRE + dy / distance * LIMITE
+            vitesse = min(vitesse * 1.06, 3 * VITESSE)
+            # Elle repart vers le centre, un peu de côté pour que l'autre joueur doive bouger.
+            direction = radians(angle + 180 + randrange(-50, 51))
+            vx, vy = vitesse * sin(direction), -vitesse * cos(direction)
+            joueur = 1 - joueur
+            renvoyee = True
+
+        # Redessiner les arcs qui ont tourné.
+        for j in (VERT, JAUNE):
+            if nouveaux[j] != arcs[j]:
+                tracer_arc(j, arcs[j], BLACK)
+                tracer_arc(j, nouveaux[j], COULEURS[j])
+                for angle in (arcs[j], nouveaux[j]):
+                    premiere, derniere = lignes_arc(angle)
+                    ecran.show_rows(premiere, derniere - premiere + 1)
+        arcs = nouveaux
+
+        # La balle, et les lignes où elle était et où elle est.
+        bas = max(haut, int(y) - R) + 2 * R
+        haut = min(haut, int(y) - R)
+        if haut < Y_SCORE + H_SCORE and bas >= Y_SCORE:
+            ecrire_scores(scores)  # la balle a pu passer dessus
+        ecran.circle(int(x), int(y), R, COULEURS[joueur], fill=True)
+        ecran.show_rows(haut, bas - haut + 1)
+        if renvoyee:
+            tone(880 if joueur == VERT else 660, 30)
+        sleep_ms(5)
+
+
+while True:
+    scores = [0, 0]
+    joueur = VERT
+    while max(scores) < GAGNE:
+        joueur = jouer_balle(scores, joueur)  # celui qui a manqué commence la balle suivante
+        scores[1 - joueur] += 1
+        tone(150, 400)
+        sleep_ms(800)
+    gagnant = 1 - joueur
+    ecran.clear()
+    ecran.title(('Vert', 'Jaune')[gagnant], color=COULEURS[gagnant])
+    ecran.value('{}-{}'.format(scores[gagnant], scores[joueur]), color=COULEURS[gagnant])
+    ecran.subtitle('gagne !', 'Appui : rejouer')
+    ecran.show()
+    molette.was_pressed()
+    while not molette.was_pressed():
+        sleep_ms(50)
