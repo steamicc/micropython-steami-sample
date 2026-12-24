@@ -9,7 +9,9 @@ partie.
 
 Envoyer une image complète à l'écran de la V1c prend 74 ms environ. Pour aller plus vite, le
 programme n'envoie (`show_rows()`) que les lignes où quelque chose bouge. La vitesse de la balle
-se compte en pixels par seconde : elle ne dépend pas du nombre d'images.
+se compte en pixels par seconde : elle ne dépend pas du nombre d'images. Tracer un arc avec
+`arc()` prend 90 ms : ici, un arc est une suite de petits carrés dont les places sont calculées
+une fois au départ, et le programme ne redessine que ceux qui changent.
 
 Matériel : les modules Slider et Rotary Button du kit Jacdac A de KittenBot, branchés sur le
 connecteur Jacdac de la carte.
@@ -41,14 +43,15 @@ from jacdac import RotaryButton, Slider  # noqa: E402
 GAGNE = 5  # points pour gagner
 VERT, JAUNE = 0, 1
 COULEURS = (GREEN, YELLOW)
-OUVERTURE = 60  # la longueur d'un arc, en degrés
-CRAN = 12  # degrés par cran du bouton rotatif
+CASES = 120  # le tour de l'écran est coupé en 120 cases, de 3 degrés
+LONGUEUR = 20  # cases d'un arc : 60 degrés
+CRAN = 4  # cases par cran du bouton rotatif
 CENTRE = ecran.width // 2
-EPAISSEUR = max(3, ecran.width // 48)  # des arcs
-# Deux anneaux voisins, le vert dehors : les arcs se croisent sans se cacher.
-RAYONS = (CENTRE - 1, CENTRE - 2 - EPAISSEUR)
+COTE = max(3, ecran.width // 40)  # côté du carré d'une case, en pixels
 R = max(2, ecran.width // 60)  # rayon de la balle
-LIMITE = RAYONS[JAUNE] - EPAISSEUR - R - 2  # la balle est au bord à cette distance du centre
+# Deux anneaux voisins, le vert dehors : les arcs se croisent sans se cacher.
+RAYONS = (CENTRE - COTE, CENTRE - COTE * 5 // 2)
+LIMITE = RAYONS[JAUNE] - COTE - R  # la balle est au bord à cette distance du centre
 VITESSE = ecran.width * 0.35  # au départ, en pixels par seconde
 H_SCORE = ecran.text_height()
 Y_SCORE = CENTRE - H_SCORE // 2
@@ -57,31 +60,45 @@ curseur = Slider()
 molette = RotaryButton()
 
 
-# Les angles sont en degrés, 0 en haut, dans le sens des aiguilles d'une montre.
+def places(rayon):
+    """Le coin de chaque case d'un anneau, à partir du haut, dans le sens d'une montre."""
+    coins = []
+    for case in range(CASES):
+        angle = radians(case * 360 / CASES)
+        x = CENTRE + rayon * sin(angle) - COTE / 2
+        y = CENTRE - rayon * cos(angle) - COTE / 2
+        coins.append((int(x + 0.5), int(y + 0.5)))
+    return coins
 
 
-def tracer_arc(joueur, angle, couleur):
-    debut = angle - OUVERTURE / 2
-    ecran.arc(CENTRE, CENTRE, RAYONS[joueur], debut, OUVERTURE, couleur, EPAISSEUR)
+ANNEAUX = (places(RAYONS[VERT]), places(RAYONS[JAUNE]))
 
 
-def lignes_arc(angle):
-    """La première et la dernière ligne de l'écran que touche un arc."""
-    bouts = []
-    for bout in (angle - OUVERTURE / 2, angle + OUVERTURE / 2):
-        for rayon in (RAYONS[VERT], RAYONS[JAUNE] - EPAISSEUR):
-            bouts.append(CENTRE - rayon * cos(radians(bout)))
-    premiere, derniere = min(bouts), max(bouts)
-    if ecart_angle(angle, 0) <= OUVERTURE / 2:  # l'arc passe tout en haut
-        premiere = 0
-    if ecart_angle(angle, 180) <= OUVERTURE / 2:  # ou tout en bas
-        derniere = ecran.height - 1
-    return max(0, int(premiere) - 1), min(ecran.height - 1, int(derniere) + 1)
+def cases_arc(milieu):
+    return [(milieu - LONGUEUR // 2 + i) % CASES for i in range(LONGUEUR + 1)]
 
 
-def ecart_angle(a, b):
-    """L'écart entre deux angles, de 0 à 180 degrés."""
-    return abs((a - b + 180) % 360 - 180)
+def colorier(joueur, cases, couleur):
+    for case in cases:
+        x, y = ANNEAUX[joueur][case]
+        ecran.rect(x, y, COTE, COTE, couleur, fill=True)
+
+
+def envoyer(joueur, cases):
+    """Envoie à l'écran les lignes de ces cases."""
+    if cases:
+        hauts = [ANNEAUX[joueur][case][1] for case in cases]
+        ecran.show_rows(min(hauts), max(hauts) - min(hauts) + COTE)
+
+
+def deplacer(joueur, avant, apres):
+    """Déplace un arc : efface les cases quittées, colorie les autres, n'envoie que ce qui change."""
+    anciennes, nouvelles = cases_arc(avant), cases_arc(apres)
+    quittees = [case for case in anciennes if case not in nouvelles]
+    colorier(joueur, quittees, BLACK)
+    colorier(joueur, nouvelles, COULEURS[joueur])
+    envoyer(joueur, quittees)
+    envoyer(joueur, [case for case in nouvelles if case not in anciennes])
 
 
 def ecrire_scores(scores):
@@ -92,12 +109,12 @@ def ecrire_scores(scores):
 
 def jouer_balle(scores, joueur):
     """Joue une balle, que joueur doit renvoyer en premier ; rend celui qui l'a manquée."""
-    arcs = [270, 90]
+    arcs = [CASES * 3 // 4, CASES // 4]  # la case du milieu de chaque arc
     crans = molette.position()
     ecran.clear()
     ecrire_scores(scores)
     for j in (VERT, JAUNE):
-        tracer_arc(j, arcs[j], COULEURS[j])
+        colorier(j, cases_arc(arcs[j]), COULEURS[j])
     ecran.show()
     x = y = CENTRE
     vitesse = VITESSE
@@ -119,19 +136,21 @@ def jouer_balle(scores, joueur):
         position = molette.position()
         if position == position:  # nan : le bouton rotatif est débranché
             if crans == crans:
-                nouveaux[VERT] = (arcs[VERT] + (position - crans) * CRAN) % 360
+                nouveaux[VERT] = (arcs[VERT] + (position - crans) * CRAN) % CASES
             crans = position
         position = curseur.position()
         if position == position:
-            nouveaux[JAUNE] = int(position * 3.6) % 360
+            nouveaux[JAUNE] = int(position * CASES / 100) % CASES
 
         # La balle arrive au bord : l'arc du joueur est-il là ?
         dx, dy = x - CENTRE, y - CENTRE
         distance = sqrt(dx * dx + dy * dy)
         renvoyee = False
         if distance >= LIMITE and vx * dx + vy * dy > 0:
-            angle = degrees(atan2(dx, -dy)) % 360
-            if ecart_angle(angle, nouveaux[joueur]) > OUVERTURE / 2 + 3:
+            angle = degrees(atan2(dx, -dy)) % 360  # 0 en haut, dans le sens d'une montre
+            # L'écart entre la balle et le milieu de l'arc, de 0 à la moitié du tour.
+            ecart = abs((angle * CASES / 360 - nouveaux[joueur] + CASES / 2) % CASES - CASES / 2)
+            if ecart > LONGUEUR / 2 + 1:
                 return joueur
             x, y = CENTRE + dx / distance * LIMITE, CENTRE + dy / distance * LIMITE
             vitesse = min(vitesse * 1.06, 3 * VITESSE)
@@ -141,14 +160,9 @@ def jouer_balle(scores, joueur):
             joueur = 1 - joueur
             renvoyee = True
 
-        # Redessiner les arcs qui ont tourné.
         for j in (VERT, JAUNE):
             if nouveaux[j] != arcs[j]:
-                tracer_arc(j, arcs[j], BLACK)
-                tracer_arc(j, nouveaux[j], COULEURS[j])
-                for angle in (arcs[j], nouveaux[j]):
-                    premiere, derniere = lignes_arc(angle)
-                    ecran.show_rows(premiere, derniere - premiere + 1)
+                deplacer(j, arcs[j], nouveaux[j])
         arcs = nouveaux
 
         # La balle, et les lignes où elle était et où elle est.
