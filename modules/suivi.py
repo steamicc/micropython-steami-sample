@@ -9,6 +9,8 @@ garde une copie, avec celle de `releve.py` qu'il utilise (voir `modules/README.m
     while True:
         if suivi.update():
             suivi.record(lieu, niveau)
+        if suivi.full:
+            continue  # ne rien dessiner : l'écran garde « Fichier plein »
 
 Le fichier commence par deux colonnes communes : `temps_s` (secondes depuis le départ, pauses
 comprises, durée des coupures non comprise) et `reprise` (0, puis 1 de plus à chaque redémarrage).
@@ -24,6 +26,7 @@ _DISK_MS = 10000
 _SEARCHES = 6  # essais de recherche de la dernière ligne, de 10 s au moins si le disque est muet
 _RESUME_MS = 30000
 _MAX_WAITING = 10
+_MESSAGE_MS = 2000
 _SKIPS = (0, 1, 4)  # périodes sans essai après 1, 2, puis 3 refus et plus
 
 
@@ -87,16 +90,16 @@ class LongRecorder:
     """Dit quand écrire une ligne, et l'écrit dans `<name>.CSV`.
 
     `ready` : le fichier est ouvert ; faux, rien ne s'enregistre et l'écran doit le dire.
+    `full` : fichier plein (taille limitée par `releve.py`) ; le relevé est fini, `ready` et `running`
+    sont faux, et `update()` redessine « Fichier plein » toutes les 2 s.
+    `lost` : lignes perdues, que l'écran doit dire aussi.
     `running` : relevé en marche. `last` : valeurs de la dernière ligne du fichier au démarrage, sans
     les colonnes communes, ou None. `buttons` : le seul objet `Buttons` à utiliser.
     """
 
     def __init__(self, name, header, screen, period_s=60):
-        screen.clear()
-        screen.title('Relevé')
-        screen.value('...')
-        screen.subtitle('Lecture', 'du fichier')
-        screen.show()
+        self._screen = screen
+        self._message('Relevé', '...', None, 'Lecture', 'du fichier')
         try:
             _sector(0)  # attend le disque
         except OSError:
@@ -108,7 +111,7 @@ class LongRecorder:
         self.buttons.begin()
         # La première lecture ne compte aucun appui : la faire ici, pour ne pas perdre les suivants.
         self.buttons.was_pressed('A')
-        last = self._search(header, screen) if self.ready else None
+        last = self._search(header) if self.ready else None
         self.last = last[2:] if last else None
         self.running = False
         self._started = False
@@ -118,11 +121,28 @@ class LongRecorder:
         self._period = period_s * 1000
         self._due = self._ms
         self._lines = []  # lignes en attente
+        self.lost = 0
         self._refusals = 0
         self._skip = 0
         self._ticks = ticks_ms()
+        self._told = None  # heure du dernier message « Fichier plein »
 
-    def _search(self, header, screen):
+    def _message(self, title, value, unit, *details):
+        screen = self._screen
+        screen.clear()
+        screen.title(title)
+        screen.value(value, unit)
+        screen.subtitle(*details)
+        screen.show()
+
+    def _message_lost(self, title, *details):
+        unit = 'lignes perdues' if self.lost > 1 else 'ligne perdue'
+        if self.lost:
+            self._message(title, self.lost, unit, *details)
+        else:
+            self._message(title, '--', None, *details)
+
+    def _search(self, header):
         """La dernière ligne du fichier. Disque muet : sans elle, `temps_s` serait faux, ne rien écrire."""
         for _ in range(_SEARCHES):
             try:
@@ -130,13 +150,14 @@ class LongRecorder:
             except OSError:
                 pass
         self.ready = self._recorder.ready = False
-        screen.clear()
-        screen.title('Relevé')
-        screen.value('--')
-        screen.subtitle('Pas de disque')
-        screen.show()
-        sleep_ms(2000)
+        self._message('Relevé', '--', None, 'Pas de disque')
+        sleep_ms(_MESSAGE_MS)
         return None
+
+    @property
+    def full(self):
+        """Fichier plein : plus rien ne s'écrit jusqu'au redémarrage avec B."""
+        return self._recorder.full
 
     @property
     def waiting(self):
@@ -156,6 +177,12 @@ class LongRecorder:
     def update(self):
         """À appeler à chaque tour : traite A et le temps. Rend True quand une ligne est à écrire."""
         now = ticks_ms()
+        if self.full:
+            # Redessiné sans fin : le programme a pu dessiner par-dessus.
+            if self._told is None or ticks_diff(now, self._told) >= _MESSAGE_MS:
+                self._told = now
+                self._message_lost('Fichier plein', 'Copier le CSV', 'puis B efface')
+            return False
         step = ticks_diff(now, self._ticks)
         self._ticks = now
         if self._started:
@@ -183,8 +210,9 @@ class LongRecorder:
     def record(self, *values):
         """Écrit `temps_s;reprise;valeurs` (`nan` : case vide). Rend True si tout est écrit.
 
-        Une ligne refusée attend, avec les suivantes (10 au plus, les plus anciennes sont perdues) ;
-        nouvel essai après 1, 2, puis 5 périodes.
+        Une ligne refusée attend, avec les suivantes (10 au plus : la plus ancienne est alors perdue, et
+        l'écran le dit pendant 2 s) ; nouvel essai après 1, 2, puis 5 périodes. Fichier plein : les
+        lignes en attente sont perdues, le relevé s'arrête.
         """
         line = '{};{}'.format(self.time_s, self._restart)
         for value in values:
@@ -196,12 +224,21 @@ class LongRecorder:
         lines.append(line)
         if len(lines) > _MAX_WAITING:
             lines.pop(0)
+            self.lost += 1
+            self._message_lost('Relevé', 'Écriture refusée')
+            sleep_ms(_MESSAGE_MS)
         if self._skip:
             self._skip -= 1
             return False
         self._recorder.retry()
         while lines:
             if not self._recorder.record(lines[0]):
+                if self.full:
+                    self.lost += len(lines)
+                    lines.clear()
+                    self.ready = self.running = False
+                    self._message_lost('Fichier plein', 'Copier le CSV', 'puis B efface')
+                    return False
                 self._skip = _SKIPS[min(self._refusals, 2)]
                 self._refusals += 1
                 return False

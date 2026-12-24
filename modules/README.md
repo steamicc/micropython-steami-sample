@@ -68,6 +68,8 @@ suivi = LongRecorder('BRUIT', 'lieu;niveau_db', ecran)
 while True:
     if suivi.update():
         suivi.record(lieu, niveau)
+    if suivi.full:
+        continue  # draw nothing: the screen keeps « Fichier plein »
 ```
 
 - Empty file: A starts, and the first line is due at once. A then pauses and goes on.
@@ -79,23 +81,25 @@ while True:
   stops answering during the search of the last line, the search is tried for about 1 min, with the
   same end: a line written without it would have a wrong time.
 
-**Limit of the file size.** In the one test made on a board (V1c, lines of 240 bytes one after the
-other), the disk refused a write at about 12 KB, then the internal I2C bus stayed blocked: no sensor
-answered any more, and trying again changed nothing. Until this is fixed, choose `period_s` to keep
-the file below 8,000 bytes: with lines of about 22 bytes, 6 h at one line per minute, 30 h at one
-line every 5 minutes. The lines kept in memory only help with a refusal that does not last.
+**Full file.** With the limit of `releve.py` and lines of about 22 bytes, a file holds 6 h at one line
+per minute, 30 h at one line every 5 minutes: choose `period_s` for it. Then `full` is `True`, `ready`
+and `running` are `False`, the waiting lines are lost, A does nothing and nothing is tried again.
+`update()` draws « Fichier plein », with the number of lost lines, every 2 s: a program that draws
+nothing while `full` keeps it on the screen. Same thing when the file is full at start-up and A is
+chosen.
 
 Attributes: `ready` (`False`: nothing is recorded until the restart, the program must keep saying
-so on the screen), `running`, `last` (the texts of the last line of the file at start-up, without
-the two common columns, or `None`), `waiting` (lines not written yet), `time_s`, `resume_in`
-(seconds left before the recording goes on alone, or 0) and `buttons`, the only `Buttons` object to
-use.
+so on the screen), `full`, `lost` (lines that will never be written, to show when it is not 0),
+`running`, `last` (the texts of the last line of the file at start-up, without the two common
+columns, or `None`), `waiting` (lines not written yet), `time_s`, `resume_in` (seconds left before
+the recording goes on alone, or 0) and `buttons`, the only `Buttons` object to use.
 
 - `update() -> bool`: call it at each turn of the loop. `True` when a line is due. The deadlines are
   fixed; the missed ones are skipped.
 - `record(*values) -> bool`: writes a line; `nan` gives an empty cell. A refused line waits in
-  memory (10 lines at most, the oldest is dropped) and is tried again after 1, 2, then 5 periods. A
-  line may be written twice: `temps_s` tells. `False` while lines are waiting.
+  memory (10 lines at most; then the oldest is lost, and the screen says so for 2 s) and is tried
+  again after 1, 2, then 5 periods. A line may be written twice: `temps_s` tells. `False` while
+  lines are waiting.
 - `restart_period()`: waits for a whole period from now, without writing.
 - `last_line(header) -> list | None`: the texts of the last complete line of the file, or `None`
   (no disk, no line, file of another activity). `header` is the whole first line of the file.
