@@ -93,7 +93,10 @@ try:
             tempo = 60 + int(position * 1.8)
         if ticks_diff(ticks_ms(), prochain) >= 0:  # temps du pas suivant
             tete = (tete + 1) % N
-            prochain = ticks_add(ticks_ms(), 60000 // tempo // 2)  # deux pas par battement
+            duree = 60000 // tempo // 2  # deux pas par battement
+            prochain = ticks_add(prochain, duree)  # un retard ne décale pas la suite
+            if ticks_diff(ticks_ms(), prochain) >= 0:  # plus d'un pas de retard
+                prochain = ticks_add(ticks_ms(), duree)  # repartir de maintenant
             if pas[tete]:
                 tone(150 if tete % 4 == 0 else 400, 40)  # grave sur les temps forts
             dessiner(pas, choisi, tete)
