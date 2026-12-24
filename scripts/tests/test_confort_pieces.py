@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import sys
 import time
+import types
 
 import pytest
 from test_releve import NAN, ROOT, Disk, FakeButtons, FakeScreen
@@ -15,6 +16,8 @@ from test_suivi import suivi as suivi  # the fixture that installs the fakes
 MAIN = ROOT / 'examples' / 'exao' / 'confort-pieces' / 'main.py'
 HEADER = 'temps_s;reprise;temperature_c;humidite_pct'
 MAX_LINE = 14  # characters per title or subtitle line, as in test_temps_reaction.py
+# The names given by `chip()`, for each driver of `Steami`.
+CHIPS = {'bme280': 'BME280', 'wsen_hids': 'WSEN-HIDS', 'wsen_pads': 'WSEN-PADS'}
 MODULE_TEXTS = ('A : sans fichier', 'Écriture refusée')
 
 
@@ -25,15 +28,44 @@ class Stop(Exception):
 class Sensor:
     values = {'temperature': 24.7, 'humidity': 38.0}
     present = True
+    release_chip = CHIPS['bme280']
+    stored = (1.0, 0.0)  # gain and offset of the config zone
+    applied = (1.0, 0.0)  # those of the shared driver
+
+
+class Driver:
+    """The shared driver: its correction changes the temperature, not the humidity."""
+
+    def set_temp_offset(self, offset_c):
+        Sensor.applied = (1.0, offset_c)
+
+
+def driver_of(chip):
+    """As `Steami.bme280()`: None for a chip that is not there."""
+    return lambda: Driver() if Sensor.present and chip == Sensor.release_chip else None
 
 
 def sensor(name):
     class Fake:
+        def __init__(self):
+            self._begun = False
+
         def begin(self):
+            if not self._begun:
+                self._begun = True
+                if Sensor.present and name == 'temperature':
+                    Sensor.applied = Sensor.stored  # the steami layer applies it once
             return Sensor.present
 
+        def chip(self):
+            return Sensor.release_chip if self._begun and Sensor.present else ''
+
         def read(self):
-            return Sensor.values[name] if Sensor.present else NAN
+            self.begin()
+            if not Sensor.present:
+                return NAN
+            gain, offset = Sensor.applied if name == 'temperature' else (1.0, 0.0)
+            return gain * Sensor.values[name] + offset
 
     return Fake
 
@@ -71,10 +103,15 @@ def run(suivi, monkeypatch):
     """
     steami = sys.modules['steami']
     steami.Screen = Screen
+    steami.Chip = types.SimpleNamespace(**{name.upper(): chip for name, chip in CHIPS.items()})
     steami.Temperature = sensor('temperature')
     steami.Humidity = sensor('humidity')
+    for chip in ('bme280', 'wsen_hids', 'wsen_pads'):
+        setattr(steami.Steami, chip, driver_of(CHIPS[chip]))
     Sensor.values = {'temperature': 24.7, 'humidity': 38.0}
     Sensor.present = True
+    Sensor.release_chip = CHIPS['bme280']
+    Sensor.stored = Sensor.applied = (1.0, 0.0)
 
     def go(seconds, *events, step_ms=0, **constants):
         Screen.pages = []
@@ -148,6 +185,16 @@ def test_offset_is_removed_from_the_temperature(run) -> None:
 def test_offset_of_the_board_is_the_constant(run) -> None:
     run(20, (10, 'A'), ECART_C='0')
     assert rows() == ['0;0;24.7;38.0']
+
+
+@pytest.mark.parametrize('chip', ['bme280', 'wsen_hids', 'wsen_pads'])
+@pytest.mark.parametrize('stored', [(1.0, -4.7), (1.02, -5.0)])
+def test_stored_calibration_is_not_added_to_the_offset(run, chip, stored) -> None:
+    # The board keeps a temperature correction: ECART_C stays the only one.
+    Sensor.release_chip = CHIPS[chip]
+    Sensor.stored = stored
+    run(20, (10, 'A'))
+    assert rows() == ['0;0;20.0;50.6']
 
 
 def test_one_line_every_ten_minutes(run) -> None:
