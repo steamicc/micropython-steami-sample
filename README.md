@@ -265,7 +265,7 @@ the circle of the V1c.
   `jacdac-course` (a two-player race), `jacdac-theremine` (the slider plays, the hand adds
   vibrato), `jacdac-simon`, `jacdac-un-deux-trois-soleil` (turn on green, freeze on red),
   `jacdac-chasse-tresor` (the magnet sensor finds a hidden magnet), `jacdac-pong`
-  (one player), `jacdac-pong-duel` (two players, one module each), `jacdac-pong-rond` (two
+  (one player), `jacdac-pong-duel` (two players, best with two sliders), `jacdac-pong-rond` (two
   players, the bats are arcs along the edge of the round screen; best with two rotary buttons), `jacdac-telecran` (two sliders
   draw), `jacdac-boite-rythmes` (an 8-step sequencer),
   `jacdac-partition` (compose 8 notes), `jacdac-melangeur` (mix red, green and blue),

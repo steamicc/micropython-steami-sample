@@ -648,7 +648,7 @@
     "communication/jacdac-partition": "modules Jacdac Keycap Button, RGB Ring, Rotary Button, Slider",
     "communication/jacdac-plug-and-play": "modules Jacdac Keycap Button, Light Sensor, Magnet Sensor, RGB Ring, Rotary Button, Slider",
     "communication/jacdac-pong": "modules Jacdac Keycap Button, RGB Ring, Slider",
-    "communication/jacdac-pong-duel": "modules Jacdac Rotary Button, Slider",
+    "communication/jacdac-pong-duel": "deux modules Jacdac Slider, ou un Slider et un Rotary Button",
     "communication/jacdac-pong-rond": "deux modules Jacdac Rotary Button, ou un Rotary Button et un Slider",
     "communication/jacdac-roue-chance": "modules Jacdac Keycap Button, RGB Ring",
     "communication/jacdac-simon": "modules Jacdac RGB Ring, Rotary Button",

@@ -1,17 +1,23 @@
 """Communication : Pong Jacdac à deux joueurs.
 
-Un Pong pour deux, sur tout l'écran rond : le curseur déplace la raquette jaune, en bas ; le
-bouton rotatif déplace la raquette verte, en haut. La balle rebondit sur les bords du disque et
-accélère à chaque renvoi. L'endroit où elle touche la raquette choisit sa direction : au milieu
-elle repart droit, près d'un bout elle part de côté. Une balle manquée donne un point à l'autre
-joueur ; le premier à 5 gagne. Un appui sur le bouton rotatif relance une partie.
+Un Pong pour deux, sur tout l'écran rond : la raquette verte est en haut, la jaune en bas. Il est
+fait pour deux curseurs, un par joueur. Avec un seul curseur, le joueur vert prend le bouton
+rotatif.
+
+La balle rebondit sur les bords du disque et accélère à chaque renvoi. L'endroit où elle touche la
+raquette choisit sa direction : au milieu elle repart droit, près d'un bout elle part de côté. Une
+balle manquée donne un point à l'autre joueur ; le premier à 5 gagne. Le bouton A de la carte
+relance une partie.
+
+Les deux curseurs sont pareils : au démarrage, le programme demande à chaque joueur de bouger le
+sien. `choose()` l'attache à sa raquette, quel que soit l'ordre des modules sur le câble.
 
 Envoyer une image complète à l'écran de la V1c prend 74 ms environ. Pour aller plus vite, le
 programme n'envoie (`show_rows()`) que les lignes où quelque chose bouge. La vitesse de la balle
 se compte en pixels par seconde : elle ne dépend pas du nombre d'images.
 
-Matériel : les modules Slider et Rotary Button du kit Jacdac A de KittenBot, branchés sur le
-connecteur Jacdac de la carte.
+Matériel : deux modules Slider de KittenBot (conseillé), ou un Slider et un Rotary Button, branchés
+sur le connecteur Jacdac de la carte.
 
 Bibliothèque : `jacdac`, qui n'est pas dans le firmware. L'installer une fois sur la carte, et
 de nouveau après chaque flash du firmware (il efface `/flash`) :
@@ -27,14 +33,14 @@ Ctrl-C arrête le programme ; Ctrl-] quitte mpremote.
 from math import cos, sin, sqrt
 from time import sleep_ms, ticks_diff, ticks_ms
 
-from steami import Screen, tone
+from steami import Buttons, Screen, tone
 from steami_screen import BLACK, DARK, GREEN, WHITE, YELLOW
 
 # L'écran en premier : son image est allouée par begin(), avant que le tas se morcelle.
 ecran = Screen()
 ecran.begin()
 
-from jacdac import RotaryButton, Slider  # noqa: E402
+from jacdac import RotaryButton, Slider, get_bus  # noqa: E402
 
 GAGNE = 5  # points pour gagner
 CENTRE = ecran.width // 2
@@ -53,15 +59,26 @@ VITESSE = ecran.width * 0.45  # au départ, en pixels par seconde
 H_SCORE = ecran.text_height()
 Y_SCORE = CENTRE - H_SCORE // 2
 
-curseur = Slider()
-molette = RotaryButton()
+BOUGER = 0x1F274746  # le service Jacdac d'un curseur
+boutons = Buttons()
 
 
-def lire_curseur(avant):
-    position = curseur.position()
-    if position != position:  # nan : le curseur est débranché, la raquette attend
-        return avant
-    return GAUCHE + int(position * (DROITE - GAUCHE) / 100)
+def consigne(nom, couleur):
+    ecran.clear()
+    ecran.title('PONG')
+    ecran.value(nom, color=couleur)
+    ecran.subtitle('Bouger', 'son curseur')
+    ecran.show()
+    return 'Joueur {} : bouger son curseur'.format(nom.lower())
+
+
+def choisir_modules():
+    """Le module de chaque joueur (1 : en bas, -1 : en haut) : deux curseurs, ou un seul."""
+    bas = Slider.choose(consigne('Jaune', YELLOW))
+    curseurs = [appareil for appareil in get_bus().devices() if BOUGER in appareil.services]
+    if len(curseurs) > 1:
+        return {1: bas, -1: Slider.choose(consigne('Vert', GREEN))}
+    return {1: bas, -1: RotaryButton()}
 
 
 def ecrire_scores(jaune, vert):
@@ -94,7 +111,7 @@ def jouer_balle(jaune, vert, sens):
     raquettes = {1: CENTRE - LARGEUR // 2, -1: CENTRE - LARGEUR // 2}  # 1 : en bas, -1 : en haut
     lignes = {1: BAS, -1: HAUT}
     couleurs = {1: YELLOW, -1: GREEN}
-    crans = molette.position()
+    lues = {cote: module.position() for cote, module in modules.items()}
     x, y = CENTRE, CENTRE
     vitesse = VITESSE
     vx, vy = vitesse * 0.5, vitesse * 0.85 * sens
@@ -111,13 +128,16 @@ def jouer_balle(jaune, vert, sens):
         maintenant = ticks_ms()
         duree = min(ticks_diff(maintenant, avant), 100) / 1000
         avant = maintenant
-        raquettes[1] = lire_curseur(raquettes[1])
-        position = molette.position()
-        if position == position:  # nan : le bouton rotatif est débranché
-            if crans == crans:
-                nouvelle = raquettes[-1] + (position - crans) * CRAN
-                raquettes[-1] = max(GAUCHE, min(DROITE, nouvelle))
-            crans = position
+        for cote, module in modules.items():
+            position = module.position()
+            if position != position:  # nan : le module est débranché, la raquette attend
+                continue
+            if isinstance(module, Slider):
+                raquettes[cote] = GAUCHE + int(position * (DROITE - GAUCHE) / 100)
+            elif lues[cote] == lues[cote]:
+                nouvelle = raquettes[cote] + (position - lues[cote]) * CRAN
+                raquettes[cote] = max(GAUCHE, min(DROITE, nouvelle))
+            lues[cote] = position
         x += vx * duree
         y += vy * duree
         renvoyee = False
@@ -157,6 +177,8 @@ def jouer_balle(jaune, vert, sens):
         sleep_ms(5)
 
 
+modules = choisir_modules()
+
 while True:
     jaune = vert = 0
     sens = 1
@@ -172,8 +194,8 @@ while True:
     gagnant, couleur = ('Jaune', YELLOW) if jaune > vert else ('Vert', GREEN)
     ecran.title(gagnant, color=couleur)
     ecran.value('{}-{}'.format(max(jaune, vert), min(jaune, vert)), color=couleur)
-    ecran.subtitle('gagne !', 'Appui : rejouer')
+    ecran.subtitle('gagne !', 'A : rejouer')
     ecran.show()
-    molette.was_pressed()
-    while not molette.was_pressed():
+    boutons.was_pressed('A')  # oublier un appui fait pendant la partie
+    while not boutons.was_pressed('A'):
         sleep_ms(50)
