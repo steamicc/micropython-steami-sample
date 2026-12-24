@@ -515,7 +515,7 @@
           "cle": "exao",
           "nom": "ExAO",
           "niveau": "intermediaire",
-          "programmes": ["exao/temps-reaction", "exao/ensoleillement"]
+          "programmes": ["exao/temps-reaction", "exao/ensoleillement", "exao/eolienne-levage"]
         }
       ]
     }
@@ -644,6 +644,7 @@
     "kit-cyber/ch15-serveur": "trois cartes",
     "kit-cyber/ch15-serveur-depart": "trois cartes",
     "exao/ensoleillement": "module Jacdac Light Sensor",
+    "exao/eolienne-levage": "module Jacdac Magnet Sensor, un aimant, une éolienne qui enroule un fil, une masse et un ventilateur",
     "communication/jacdac-aimant": "module Jacdac Magnet Sensor",
     "communication/jacdac-anneau": "module Jacdac RGB Ring",
     "communication/jacdac-boite-rythmes": "modules Jacdac Keycap Button, RGB Ring, Rotary Button, Slider",

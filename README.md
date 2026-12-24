@@ -311,6 +311,8 @@ the circle of the V1c.
   the firmware)
 - `temps-reaction` — measure one's reaction time to a sound or a light, with or without a
   distraction, series of 5 trials recorded in the file of the USB disk (it writes; the board alone)
+- `eolienne-levage` — measure the power of a wind turbine that lifts a mass: height from the distance
+  sensor, turns from a Jacdac Magnet Sensor (it writes to the file of the USB disk)
 
 `gc9a01`
 
