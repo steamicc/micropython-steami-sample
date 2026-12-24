@@ -82,6 +82,7 @@ while True:
     if secondes < DUREE_MIN_S:
         dire('Trop vite')
         sleep_ms(1500)
+        afficher(vitesse, record)
         continue
     vitesse = LONGUEUR_M / secondes
     record = max(record, vitesse)

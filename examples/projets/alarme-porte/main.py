@@ -13,7 +13,8 @@ champ retenu, la carte ne doit plus bouger. Porte fermée, si l'aimant est trop 
 le rapprocher.
 
 Elle annonce sans arrêt « 1 » (ouverte) ou « 0 » (fermée). La seconde peut donc aussi dire que la
-première ne répond plus : une alarme en panne ne doit pas passer pour une porte fermée.
+première ne répond plus, ou que son capteur est en panne : une alarme en panne ne doit pas passer
+pour une porte fermée.
 
 Pour aller plus loin : compter les ouvertures, ou prévenir quand la porte reste ouverte une minute.
 
@@ -26,6 +27,7 @@ Lancer depuis le dossier du programme : `mpremote mount . repl`, puis `import ma
 Ctrl-C arrête le programme, Ctrl-] quitte mpremote.
 """
 
+from math import isnan
 from time import sleep_ms
 
 from steami import Buttons, Magnetometer, Radio, Screen, no_tone, tone
@@ -45,7 +47,9 @@ radio = Radio()
 def afficher(titre, texte, couleur, bas=''):
     ecran.clear()
     ecran.title(titre)
-    ecran.text(texte, color=couleur, scale=2)
+    # En grand, sauf si le texte est trop large pour l'écran
+    en_grand = ecran.text_width(texte, 2) <= ecran.width * 3 // 4
+    ecran.text(texte, color=couleur, scale=2 if en_grand else 1)
     ecran.subtitle(bas)
     ecran.show()
 
@@ -53,6 +57,7 @@ def afficher(titre, texte, couleur, bas=''):
 def mesurer(capteur, consigne):
     """Le champ moyen sur les trois axes, après un appui sur A."""
     afficher('Capteur', consigne, GRAY, 'Puis A')
+    boutons.was_pressed('A')  # oublier un appui fait trop tôt
     while not boutons.was_pressed('A'):
         sleep_ms(20)
     x = y = z = 0
@@ -77,6 +82,11 @@ def surveiller():
     while True:
         ouvert = mesurer(capteur, 'Ouvrir')
         effet = ecart(mesurer(capteur, 'Fermer'), ouvert)
+        if isnan(effet):
+            print('Le magnétomètre ne répond pas')
+            afficher('Capteur', 'Absent', RED)
+            sleep_ms(2500)
+            continue
         print("Effet de l'aimant :", round(effet), 'uT')
         if effet > 2 * LIMITE_UT:
             break
@@ -88,6 +98,12 @@ def surveiller():
     while True:
         champ = capteur.read()
         change = ecart((champ.x, champ.y, champ.z), ouvert)
+        if isnan(change) and ouverte is not None:
+            # Le capteur ne répond plus : se taire, l'autre carte dira « Muet »
+            ouverte = None
+            radio.stop_advertising()
+            print('Le magnétomètre ne répond pas')
+            afficher('Capteur', 'Absent', RED)
         avant = ouverte
         if change > 2 * LIMITE_UT:
             ouverte = False
@@ -133,7 +149,7 @@ def recevoir():
 
 ecran.clear()
 ecran.title('Alarme')
-ecran.text('A : sur la porte', color=GREEN)
+ecran.text('A : la porte', color=GREEN)
 ecran.subtitle('B : avec moi')
 ecran.show()
 print('A : carte de la porte. B : carte à garder avec soi')

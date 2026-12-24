@@ -107,5 +107,6 @@ while True:
     ecran.face('happy' if score >= 8 else 'surprised' if score >= 5 else 'sad', compact=True)
     ecran.subtitle('A : rejouer')
     ecran.show()
+    boutons.was_pressed('A')  # oublier un appui fait pendant la correction
     while not boutons.was_pressed('A'):
         sleep_ms(50)

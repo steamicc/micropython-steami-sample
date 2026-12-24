@@ -34,7 +34,7 @@ r = ecran.radius
 
 def dessiner(noeud):
     """noeud va de -CRANS (gagné par A) à CRANS (gagné par B)."""
-    x = cx + noeud * r * 6 // (10 * CRANS)
+    x = cx + int(noeud * r * 6 / (10 * CRANS))
     ecran.clear()
     ecran.circle(cx - 3 * r // 4, cy, r // 8, RED, fill=True)
     ecran.circle(cx + 3 * r // 4, cy, r // 8, BLUE, fill=True)

@@ -18,7 +18,7 @@ Lancer depuis le dossier du programme : `mpremote mount . repl`, puis `import ma
 Ctrl-C arrête le programme, Ctrl-] quitte mpremote.
 """
 
-from math import cos, radians, sin
+from math import cos, isnan, radians, sin
 from time import sleep_ms
 
 from steami import Buttons, Screen, Temperature
@@ -75,11 +75,23 @@ def graduations():
         ecran.text(texte, at=(x, y), color=GRAY)
 
 
+def afficher_panne():
+    print('Le capteur ne répond pas')
+    ecran.clear()
+    ecran.text('Pas de mesure')
+    ecran.show()
+
+
 mini = maxi = capteur.read()
 
 while True:
     temperature = capteur.read()
-    if boutons.was_pressed('A'):
+    if isnan(temperature):  # le capteur ne répond pas, réessayer
+        afficher_panne()
+        sleep_ms(500)
+        continue
+    # Sans mesure au départ, le minimum et le maximum commencent ici
+    if boutons.was_pressed('A') or isnan(mini):
         mini = maxi = temperature
     mini = min(mini, temperature)
     maxi = max(maxi, temperature)
@@ -91,6 +103,7 @@ while True:
     aiguille(maxi, 0.55, RED)
     aiguille(temperature, 0.6, WHITE)
     ecran.circle(cx, cy, r // 14, WHITE, fill=True)
-    ecran.subtitle(str(round(temperature, 1)) + ' C', str(round(mini)) + ' / ' + str(round(maxi)))
+    mesure = round(temperature, 1) + 0.0  # + 0.0 : pour écrire 0.0, et non -0.0
+    ecran.subtitle(str(mesure) + ' C', str(round(mini)) + ' / ' + str(round(maxi)))
     ecran.show()
     sleep_ms(500)

@@ -1,7 +1,8 @@
 """Petit projet : compter les étages, version en blocs.
 
 Écrit comme les blocs le régénèrent. La pression baisse quand on monte, d'environ 1 hPa tous les
-8,3 m. A fixe le départ. Un étage compte pour 3 m.
+8,3 m. A fixe le départ. Un étage compte pour 3 m. Une mesure compte seulement si le capteur
+répond : `pression > 0` est faux quand il ne répond pas.
 
 Matériel : le capteur de pression, l'écran et le bouton A de la carte. Aucun montage, toutes les
 révisions.
@@ -26,8 +27,12 @@ steami_pressure = Pressure()
 
 def mesurer():
     somme = 0
-    for count in range(10):
-        somme = somme + steami_pressure.read()
+    nombre = 0
+    while nombre < 10:
+        pression = steami_pressure.read()
+        if pression > 0:
+            somme = somme + pression
+            nombre = nombre + 1
         utime.sleep_ms(50)
     return somme / 10
 

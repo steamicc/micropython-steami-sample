@@ -22,6 +22,7 @@ Lancer depuis le dossier du programme : `mpremote mount . repl`, puis `import ma
 Ctrl-C arrête le programme, Ctrl-] quitte mpremote.
 """
 
+from math import isnan
 from random import randint
 from time import sleep_ms
 
@@ -49,7 +50,17 @@ places = []
 for i in range(NOMBRE):
     places.append((cx + (i % 5 - 2) * 3 * taille, bas - (i // 5) * 3 * taille))
 particules = [list(place) for place in places]
-vitesses = [[randint(-6, 6), randint(-6, 6)] for _ in range(NOMBRE)]
+
+
+def tirer_vitesse():
+    """Au hasard, mais jamais nulle : la particule resterait immobile dans le gaz."""
+    x, y = 0, 0
+    while x == 0 and y == 0:
+        x, y = randint(-6, 6), randint(-6, 6)
+    return [x, y]
+
+
+vitesses = [tirer_vitesse() for _ in range(NOMBRE)]
 
 
 def vibrer(i, force):
@@ -74,9 +85,20 @@ def voler(i):
             vitesses[i][axe] = -vitesses[i][axe]
 
 
+def afficher_panne():
+    print('Le capteur ne répond pas')
+    ecran.clear()
+    ecran.text('Pas de mesure')
+    ecran.show()
+
+
 avant = ''
 while True:
     temperature = capteur.read()
+    if isnan(temperature):
+        afficher_panne()
+        sleep_ms(500)
+        continue
     if temperature < FUSION:
         etat, couleur = 'Solide', BLUE
     elif temperature < EBULLITION:

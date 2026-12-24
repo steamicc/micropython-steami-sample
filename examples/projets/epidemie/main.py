@@ -2,14 +2,15 @@
 
 Chaque carte est une personne. Lancer ce programme sur toutes les cartes de la classe, puis appuyer
 sur A sur une seule : elle tombe malade. Une carte saine proche d'une carte malade a chaque seconde
-une chance sur dix de l'attraper. Après vingt secondes, elle guérit et ne peut plus l'attraper.
+une chance sur dix de l'attraper. Une carte malade guérit après vingt secondes, et ne peut plus
+l'attraper.
 
 Les couleurs : vert, saine ; rouge, malade ; bleu, guérie. B vaccine : la carte passe directement au
 bleu. MENU la rend saine.
 
 En se promenant dans la salle, observer ce qui change quand on s'éloigne, ou quand la moitié de la
 classe est vaccinée. La console donne, chaque seconde, le nombre de cartes de chaque sorte autour
-de soi : l'onglet Courbes de STeaMi Python trace l'épidémie.
+de soi, seize au plus : l'onglet Courbes de STeaMi Python trace l'épidémie.
 
 Pour aller plus loin : changer `RISQUE` ou `DUREE_S`, et comparer les courbes.
 
@@ -60,30 +61,30 @@ def afficher(nombres):
     ecran.text(NOMS[etat])
     if etat == MALADE:
         ecran.subtitle(str(DUREE_S - secondes) + ' s')
-    # Un point par carte entendue, en haut, de sa couleur
+    # Un point par carte entendue, en haut, de sa couleur. Nombreux, ils se serrent
     total = sum(nombres)
+    ecart = r / max(14, 5 * total // 3)
     place = 0
     for sorte in range(3):
         for _ in range(nombres[sorte]):
-            x = cx + (2 * place - total + 1) * r // 14
-            ecran.circle(x, cy - 3 * r // 4, r // 20, COULEURS[sorte], fill=True)
+            x = cx + int((2 * place - total + 1) * ecart)
+            ecran.circle(x, cy - 3 * r // 4, int(min(r / 20, ecart)), COULEURS[sorte], fill=True)
             place += 1
     ecran.show()
 
 
 etat = SAINE
 secondes = 0
+nombres = [0, 0, 0]  # cartes entendues, de chaque sorte
 devenir(SAINE)
-afficher([0, 0, 0])
+afficher(nombres)
 derniere = ticks_ms()
 
 while True:
-    if boutons.was_pressed('A'):
-        devenir(MALADE)
-    if boutons.was_pressed('B'):
-        devenir(GUERIE)
-    if boutons.was_pressed('MENU'):
-        devenir(SAINE)
+    for bouton, sorte in (('A', MALADE), ('B', GUERIE), ('MENU', SAINE)):
+        if boutons.was_pressed(bouton):
+            devenir(sorte)
+            afficher(nombres)
 
     if ticks_diff(ticks_ms(), derniere) >= 1000:
         derniere = ticks_ms()

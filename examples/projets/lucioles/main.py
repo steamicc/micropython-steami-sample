@@ -64,10 +64,12 @@ dessiner(False, 0)
 print('Luciole', radio.name())
 
 while True:
+    voisines = 0  # celles que j'entends en ce moment
     for carte in radio.devices('STeaMi-'):
         nombre = radio.value(carte)
         if nombre is None or radio.rssi(carte) is None or radio.rssi(carte) < SIGNAL_MIN:
             continue
+        voisines += 1
         if carte in comptes and comptes[carte] != nombre:
             # Une voisine a brillé il y a RETARD_MS : l'écart avec moi, entre -1500 et 1500 ms
             ecart = RETARD_MS - ticks_diff(ticks_ms(), debut)
@@ -83,9 +85,9 @@ while True:
         allumee = True
         print('Éclat', eclats)
         led.on(Led.GREEN)
-        dessiner(True, len(comptes))
+        dessiner(True, voisines)
     elif allumee and passe >= ECLAT_MS:
         allumee = False
         led.off()
-        dessiner(False, len(comptes))
+        dessiner(False, voisines)
     sleep_ms(20)

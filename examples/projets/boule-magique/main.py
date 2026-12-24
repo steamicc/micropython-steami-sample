@@ -23,7 +23,8 @@ from time import sleep_ms
 from steami import Accelerometer, Screen
 from steami_screen import BLUE, DARK, GRAY, LIGHT, WHITE
 
-# Une ou deux lignes de dix lettres au plus : elles tiennent dans le triangle
+# Une ou deux lignes de dix lettres au plus : c'est la largeur du triangle
+# (sur un écran de 128 pixels, les plus longues dépassent un peu)
 REPONSES = [
     ['Oui'],
     ['Non'],

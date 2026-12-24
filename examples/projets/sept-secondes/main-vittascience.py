@@ -39,7 +39,9 @@ while True:
         ecart = math.fabs(duree - 7)
         print('Temps : ' + str(duree) + ' s, écart : ' + str(ecart) + ' s')
         steami_screen.clear()
-        if duree < 7:
+        if ecart < 0.005:
+            steami_screen.title('Pile !')
+        elif duree < 7:
             steami_screen.title('Trop court')
         else:
             steami_screen.title('Trop long')

@@ -1,8 +1,9 @@
 """Petit projet : quel matériau arrête le mieux le bruit ?, version en blocs.
 
 Écrit comme les blocs le régénèrent. A mesure le bruit sans rien, B avec un matériau autour de la
-source : une barre montre combien de décibels il a retirés. Jusqu'à six barres. Sans la barre jaune
-ou verte de `main.py`, qui montre le meilleur.
+source : une barre montre combien de décibels il a retirés. L'écran garde les six dernières barres.
+Sans la barre jaune ou verte de `main.py`, qui montre le meilleur. `niveau > 0` est faux quand le
+microphone ne répond pas.
 
 Matériel : le microphone, l'écran et les boutons A et B de la carte, une source de bruit et des
 matériaux. Aucun montage, toutes les révisions.
@@ -38,7 +39,14 @@ def mesurer(titre):
     return somme / 60
 
 
-def afficher(reference, ecarts):
+def signaler_panne():
+    print('Le microphone ne répond pas')
+    steami_screen.clear()
+    steami_screen.text('Pas de mesure', at='CENTER')
+    steami_screen.show()
+
+
+def afficher(reference, ecarts, numero):
     steami_screen.clear()
     steami_screen.title('Réf. ' + str(round(reference)) + ' dB')
     steami_screen.line(
@@ -63,28 +71,37 @@ def afficher(reference, ecarts):
     if len(ecarts) == 0:
         steami_screen.subtitle('B : avec isolant')
     else:
-        steami_screen.subtitle(
-            'No ' + str(len(ecarts)) + ' : ' + str(0 - round(ecarts[-1])) + ' dB'
-        )
+        steami_screen.subtitle('No ' + str(numero) + ' : ' + str(0 - round(ecarts[-1])) + ' dB')
     steami_screen.show()
 
 
 reference = 0
 ecarts = []
+numero = 0
 steami_screen.clear()
 steami_screen.title('Isolant')
 steami_screen.text('A : sans rien', at='CENTER')
 steami_screen.show()
 while True:
     if steami_buttons.was_pressed('A'):
-        reference = mesurer('Sans rien')
-        ecarts = []
-        print('Référence : ' + str(round(reference, 1)) + ' dB')
-        afficher(reference, ecarts)
+        niveau = mesurer('Sans rien')
+        if niveau > 0:
+            reference = niveau
+            ecarts = []
+            numero = 0
+            print('Référence : ' + str(round(reference, 1)) + ' dB')
+            afficher(reference, ecarts, numero)
+        else:
+            signaler_panne()
     if steami_buttons.was_pressed('B') and reference > 0:
-        ecarts.append(reference - mesurer('Avec isolant'))
-        if len(ecarts) > 6:
-            ecarts.pop(0)
-        print('Écart : ' + str(round(ecarts[-1], 1)) + ' dB')
-        afficher(reference, ecarts)
+        niveau = mesurer('Avec isolant')
+        if niveau > 0:
+            ecarts.append(reference - niveau)
+            if len(ecarts) > 6:
+                ecarts.pop(0)
+            numero = numero + 1
+            print('Écart : ' + str(round(ecarts[-1], 1)) + ' dB')
+            afficher(reference, ecarts, numero)
+        else:
+            signaler_panne()
     utime.sleep_ms(50)

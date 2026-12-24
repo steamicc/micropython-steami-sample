@@ -5,7 +5,8 @@ gauche pour pierre, haut pour feuille, droite pour ciseaux. MENU passe d'un mode
 
 À deux, chaque carte annonce par radio la manche et son choix, sans arrêt : une annonce perdue est
 donc remplacée par la suivante. Le résultat s'affiche quand les deux cartes ont choisi pour la même
-manche.
+manche. Pendant l'attente de l'autre carte, MENU abandonne le choix. L'adversaire est la carte la
+plus proche au premier choix, jusqu'au prochain changement de mode.
 
 Les choix sont numérotés 0, 1, 2 dans l'ordre pierre, feuille, ciseaux : chacun bat le précédent.
 Le reste de (moi - autre) divisé par 3 dit donc tout : 0 pour une égalité, 1 si je gagne, 2 si je
@@ -30,6 +31,7 @@ from steami_screen import GREEN, RED, YELLOW
 
 NOMS = ['Pierre', 'Feuille', 'Ciseaux']
 TOUCHES = ['LEFT', 'UP', 'RIGHT']
+PAS_CHOISI = 3  # annoncé avant de choisir
 RESULTATS = [('Égalité', YELLOW), ('Gagné !', GREEN), ('Perdu', RED)]
 
 # L'écran d'abord : la radio réserve de la mémoire vive sur le tas.
@@ -41,6 +43,7 @@ boutons.begin()
 radio = Radio()
 
 a_deux = False
+adversaire = None  # le nom de l'autre carte
 manche = 1
 mes_points = 0
 ses_points = 0
@@ -55,31 +58,42 @@ def afficher(titre, texte, couleur=YELLOW):
 
 
 def lire_autre():
-    """La manche et le choix de l'autre carte, ou (0, 0) si elle n'annonce rien."""
+    """La manche et le choix de l'autre carte ; manche 0 si elle n'annonce rien."""
+    global adversaire
     cartes = radio.devices('STeaMi-')
-    valeur = radio.value(cartes[0]) if cartes else None
+    if adversaire is None and cartes:
+        adversaire = cartes[0]  # la plus proche
+    valeur = radio.value(adversaire) if adversaire else None
     if not isinstance(valeur, int):
-        return 0, 0
-    return valeur // 3, valeur % 3
+        return 0, PAS_CHOISI
+    return valeur // 4, valeur % 4
+
+
+def annoncer(choix):
+    radio.advertise(value=manche * 4 + choix)
 
 
 def attendre_autre():
-    """Le choix de l'autre pour cette manche, ou None si MENU abandonne."""
+    """Le choix de l'autre pour cette manche, ou None si la manche s'arrête là."""
     while not boutons.was_pressed('MENU'):
         sa_manche, son_choix = lire_autre()
-        if sa_manche == manche:
+        if sa_manche == manche and son_choix != PAS_CHOISI:
             return son_choix
+        if sa_manche > manche:
+            return None  # l'autre carte est déjà à la manche suivante
         sleep_ms(100)
     return None
 
 
 def inviter():
     ecran.clear()
-    ecran.title('À deux' if a_deux else 'Contre la carte')
+    # Sur l'écran de 128 pixels, des textes plus courts
+    grand = ecran.width > 200
+    ecran.title('À deux' if a_deux else 'Contre la carte' if grand else 'Seul')
     largeur = ecran.text_width('^ Feuille')
     ecran.text('^ Feuille', at=(cx - largeur // 2, cy - ecran.height // 6))
-    ecran.text('< Pierre', at='W')
-    ecran.text('Ciseaux >', at='E')
+    ecran.text('< Pierre' if grand else 'Pierre', at='W')
+    ecran.text('Ciseaux >' if grand else 'Ciseaux', at='E')
     ecran.subtitle(str(mes_points) + ' - ' + str(ses_points))
     ecran.show()
 
@@ -92,7 +106,9 @@ while True:
         a_deux = not a_deux
         mes_points = ses_points = 0
         if a_deux:
+            adversaire = None
             radio.listen()
+            annoncer(PAS_CHOISI)
         else:
             radio.stop_advertising()
         print('À deux' if a_deux else 'Contre la carte')
@@ -107,7 +123,7 @@ while True:
         if a_deux:
             # Rattraper l'autre carte si elle a déjà joué plus de manches
             manche = max(manche, lire_autre()[0])
-            radio.advertise(value=manche * 3 + mon_choix)
+            annoncer(mon_choix)
             afficher('Mon choix', NOMS[mon_choix])
             son_choix = attendre_autre()
         else:
@@ -126,5 +142,7 @@ while True:
             sleep_ms(2500)
             if a_deux:  # seules les manches à deux doivent rester d'accord
                 manche += 1
+        if a_deux:
+            annoncer(PAS_CHOISI)
         inviter()
     sleep_ms(30)

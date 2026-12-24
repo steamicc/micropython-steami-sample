@@ -32,7 +32,10 @@ def dessiner(couleur, visage, image):
         steami_screen.title(str(nom), color=couleur)
         steami_screen.face('happy', compact=True, color=couleur)
     else:
-        steami_screen.value(nom, unit='', color=couleur)
+        if petit:
+            steami_screen.text(str(nom), at='CENTER', color=couleur)
+        else:
+            steami_screen.value(nom, unit='', color=couleur)
     for i in range(0, 12, 1):
         if (i - image) % 4 == 0:
             steami_screen.circle(
@@ -54,6 +57,8 @@ def dessiner(couleur, visage, image):
 
 
 nom = 'Camille'
+# Sur l'écran de 128 pixels, un nom de plus de six lettres s'écrit en petit
+petit = steami_screen.width == 128 and len(nom) > 6
 couleurs = [(255, 255, 85), (119, 255, 119), (255, 85, 85), (255, 255, 255)]
 places_x = []
 places_y = []

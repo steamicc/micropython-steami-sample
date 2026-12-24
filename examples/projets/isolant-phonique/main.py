@@ -6,7 +6,7 @@ distance fixe, puis :
 1. A mesure le bruit sans rien : c'est la référence ;
 2. entourer la source d'un matériau, puis B mesure de nouveau. Une barre montre combien de décibels
    il a retirés ;
-3. recommencer avec un autre matériau : jusqu'à six barres.
+3. recommencer avec un autre matériau : l'écran garde les six dernières barres.
 
 Chaque mesure dure trois secondes et donne une moyenne, car le niveau varie sans cesse. Seule la
 différence compte : le niveau lui-même n'est qu'une estimation, sans étalonnage. 10 dB de moins,
@@ -23,6 +23,7 @@ Lancer depuis le dossier du programme : `mpremote mount . repl`, puis `import ma
 Ctrl-C arrête le programme, Ctrl-] quitte mpremote.
 """
 
+from math import isnan
 from time import sleep_ms, ticks_diff, ticks_ms
 
 from steami import Buttons, Microphone, Screen
@@ -41,7 +42,7 @@ cx, cy = ecran.center
 
 
 def mesurer(titre):
-    """Le niveau moyen, en dB, pendant DUREE_MS."""
+    """Le niveau moyen, en dB, pendant DUREE_MS ; nan si le microphone ne répond pas."""
     ecran.clear()
     ecran.title(titre)
     ecran.text('Chut...', color=YELLOW, scale=2)
@@ -57,7 +58,15 @@ def mesurer(titre):
     return somme / nombre
 
 
-def afficher(reference, ecarts):
+def signaler_panne():
+    print('Le microphone ne répond pas')
+    ecran.clear()
+    ecran.text('Pas de mesure')
+    ecran.show()
+    sleep_ms(1500)
+
+
+def afficher(reference, ecarts, numero):
     ecran.clear()
     if reference is None:
         ecran.title('Isolant')
@@ -77,7 +86,7 @@ def afficher(reference, ecarts):
             x + 2, bas - hauteur, largeur - 4, hauteur, GREEN if meilleur else YELLOW, fill=True
         )
     if ecarts:
-        ecran.subtitle('No ' + str(len(ecarts)) + ' : ' + str(-round(ecarts[-1])) + ' dB')
+        ecran.subtitle('No ' + str(numero) + ' : ' + str(-round(ecarts[-1])) + ' dB')
     else:
         ecran.subtitle('B : avec isolant', color=RED)
     ecran.show()
@@ -85,18 +94,28 @@ def afficher(reference, ecarts):
 
 reference = None
 ecarts = []
-afficher(reference, ecarts)
+numero = 0  # celui du dernier matériau
+afficher(reference, ecarts, numero)
 print('A : mesurer sans rien, puis B : avec un matériau')
 
 while True:
     if boutons.was_pressed('A'):
-        reference = mesurer('Sans rien')
-        ecarts = []
-        print('Référence :', round(reference, 1), 'dB')
-        afficher(reference, ecarts)
+        niveau = mesurer('Sans rien')
+        if isnan(niveau):  # garder la référence d'avant
+            signaler_panne()
+        else:
+            reference = niveau
+            ecarts = []
+            numero = 0
+            print('Référence :', round(reference, 1), 'dB')
+        afficher(reference, ecarts, numero)
     if boutons.was_pressed('B') and reference is not None:
         ecart = reference - mesurer('Avec isolant')
-        ecarts = (ecarts + [ecart])[-BARRES:]
-        print('Matériau', len(ecarts), ':', round(ecart, 1), 'dB de moins')
-        afficher(reference, ecarts)
+        if isnan(ecart):
+            signaler_panne()
+        else:
+            ecarts = (ecarts + [ecart])[-BARRES:]
+            numero += 1
+            print('Matériau', numero, ':', round(ecart, 1), 'dB de moins')
+        afficher(reference, ecarts, numero)
     sleep_ms(50)

@@ -2,6 +2,8 @@
 
 Écrit comme les blocs le régénèrent. Quinze particules, au lieu de vingt dans `main.py`, réagissent
 à la température : cette matière imaginaire fond à 26 °C et bout à 30 °C.
+Si le capteur ne répond pas, la température n'est pas un nombre : elle est alors différente
+d'elle-même, et l'écran affiche « Pas de mesure ».
 
 Matériel : le capteur de température et l'écran de la carte. Aucun montage, toutes les révisions.
 
@@ -47,38 +49,43 @@ for count in range(15):
     les_x.append(64)
     les_y.append(80)
     les_vx.append(random.randint(-4, 4))
-    les_vy.append(random.randint(-4, 4))
+    les_vy.append(random.choice([-3, -2, 2, 3]))
 while True:
     temperature = steami_temperature.read()
-    if temperature < 26:
-        etat = 'Solide'
-        couleur = (85, 85, 255)
-    elif temperature < 30:
-        etat = 'Liquide'
-        couleur = (255, 255, 255)
+    if temperature != temperature:
+        steami_screen.clear()
+        steami_screen.text('Pas de mesure', at='CENTER')
+        steami_screen.show()
     else:
-        etat = 'Gaz'
-        couleur = (255, 85, 85)
-    for i in range(0, 15, 1):
-        deplacer(i, etat)
-    steami_screen.clear()
-    steami_screen.rect(
-        steami_screen.u(29),
-        steami_screen.u(29),
-        steami_screen.u(70),
-        steami_screen.u(70),
-        color=(153, 153, 153),
-        fill=False,
-    )
-    for i in range(0, 15, 1):
-        steami_screen.circle(
-            steami_screen.u(les_x[int(i)]),
-            steami_screen.u(les_y[int(i)]),
-            steami_screen.u(4),
-            color=couleur,
-            fill=True,
+        if temperature < 26:
+            etat = 'Solide'
+            couleur = (85, 85, 255)
+        elif temperature < 30:
+            etat = 'Liquide'
+            couleur = (255, 255, 255)
+        else:
+            etat = 'Gaz'
+            couleur = (255, 85, 85)
+        for i in range(0, 15, 1):
+            deplacer(i, etat)
+        steami_screen.clear()
+        steami_screen.rect(
+            steami_screen.u(29),
+            steami_screen.u(29),
+            steami_screen.u(70),
+            steami_screen.u(70),
+            color=(153, 153, 153),
+            fill=False,
         )
-    steami_screen.title(str(etat))
-    steami_screen.subtitle(str(round(temperature, 1)) + ' C')
-    steami_screen.show()
+        for i in range(0, 15, 1):
+            steami_screen.circle(
+                steami_screen.u(les_x[int(i)]),
+                steami_screen.u(les_y[int(i)]),
+                steami_screen.u(4),
+                color=couleur,
+                fill=True,
+            )
+        steami_screen.title(str(etat))
+        steami_screen.subtitle(str(round(temperature, 1)) + ' C')
+        steami_screen.show()
     utime.sleep_ms(30)

@@ -1,7 +1,7 @@
 """Petit projet : un métronome.
 
-Bat la mesure. A le lance et l'arrête ; haut et bas changent le tempo de 1, droite et gauche de 10 ;
-B choisit 2, 3 ou 4 temps. Le premier temps de chaque mesure est plus aigu, avec la LED rouge.
+Bat la mesure. A le lance et l'arrête ; haut et bas changent le tempo de 1, droite et gauche de
+10 ; B choisit 2, 3 ou 4 temps. Le premier temps de chaque mesure est plus aigu, avec la LED rouge.
 
 Le prochain battement est calculé à partir du précédent, et non de l'heure qu'il est : le temps
 passé à dessiner ne s'ajoute pas, et le tempo reste juste.
@@ -63,7 +63,7 @@ while True:
     tempo = min(max(tempo, 40), 200)
     if boutons.was_pressed('B'):
         temps = 2 if temps == 4 else temps + 1
-        numero = 0
+        numero = temps - 1  # le battement suivant sera le premier de la mesure
     if boutons.was_pressed('A'):
         actif = not actif
         numero = temps - 1
