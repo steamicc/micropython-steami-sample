@@ -311,6 +311,8 @@ the circle of the V1c.
   the firmware)
 - `acceleration-corps` — measure the acceleration of the body (jump, walk, lift), series of 2 s at
   50 Hz recorded in the file of the USB disk (it writes; the board alone)
+- `pendule` — the period of a pendulum over 10 periods, a magnet on the bob passing the Jacdac
+  Magnet Sensor, one line per series in the file of the USB disk (it writes)
 - `temps-reaction` — measure one's reaction time to a sound or a light, with or without a
   distraction, series of 5 trials recorded in the file of the USB disk (it writes; the board alone)
 - `eolienne-levage` — measure the power of a wind turbine that lifts a mass: height from the distance

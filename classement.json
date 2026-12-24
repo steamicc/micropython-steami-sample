@@ -519,7 +519,8 @@
             "exao/temps-reaction",
             "exao/ensoleillement",
             "exao/eolienne-levage",
-            "exao/acceleration-corps"
+            "exao/acceleration-corps",
+            "exao/pendule"
           ]
         }
       ]
@@ -650,6 +651,7 @@
     "kit-cyber/ch15-serveur-depart": "trois cartes",
     "exao/ensoleillement": "module Jacdac Light Sensor",
     "exao/eolienne-levage": "module Jacdac Magnet Sensor, un aimant, une éolienne qui enroule un fil, une masse et un ventilateur",
+    "exao/pendule": "module Jacdac Magnet Sensor, un aimant et un pendule",
     "communication/jacdac-aimant": "module Jacdac Magnet Sensor",
     "communication/jacdac-anneau": "module Jacdac RGB Ring",
     "communication/jacdac-boite-rythmes": "modules Jacdac Keycap Button, RGB Ring, Rotary Button, Slider",
