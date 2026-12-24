@@ -25,7 +25,11 @@ steami_microphone = Microphone()
 while True:
     steami_screen.clear()
     steami_screen.title('Son')
-    steami_screen.value(round(steami_microphone.read()), unit='dB')
+    niveau = steami_microphone.read()
+    if niveau > 0:
+        steami_screen.value(round(niveau), unit='dB')
+    else:
+        steami_screen.text('Pas de son', at='CENTER')
     steami_screen.show()
-    print(str(steami_microphone.read()))
+    print(str(niveau))
     utime.sleep_ms(500)

@@ -1,7 +1,7 @@
 """Télémètre : l'alarme de proximité.
 
 Le buzzer sonne tant qu'un objet est à moins de 200 mm du capteur, et sa note monte quand
-l'objet s'approche : 500 Hz à 200 mm, 1500 Hz à 100 mm ou moins. Sans objet à portée, il reste
+l'objet s'approche : 500 Hz à 200 mm, 1000 Hz à 100 mm, près de 1500 Hz tout contre. Sans objet à portée, il reste
 muet. Une mesure de 0 veut dire que le capteur ne voit rien, pas un objet à 0 mm. La console
 série (`mpremote`) écrit chaque mesure :
   Distance : 87 mm

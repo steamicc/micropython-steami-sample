@@ -19,7 +19,7 @@ une batterie branchée. Aucun montage. Si la jauge ne répond pas, le programme 
 console et sur l'écran, et s'arrête.
 
 `steami.Screen` s'adapte à l'écran trouvé. `begin()` de l'écran vient en premier : l'image de
-l'écran de la V1c fait 115 200 octets d'un seul bloc, plus facile à obtenir tant que la mémoire
+l'écran de la V1c fait 28 800 octets d'un seul bloc, plus facile à obtenir tant que la mémoire
 est libre.
 
 Firmware STeaMi MicroPython v0.63.3 ou plus récent.

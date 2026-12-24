@@ -3,8 +3,8 @@
 Un cube en fil de fer tourne sans fin au centre de l'écran, en perspective. Le programme détecte
 l'écran de la carte et garde, pour chaque écran, son propre dessin :
   - V1c, écran rond couleur de 240 px (GC9A01) : le cube tourne sur deux axes, et ses arêtes sont
-    de trois couleurs : rouge pour la face arrière, cyan pour la face avant, jaune pour les quatre
-    arêtes qui les relient ;
+    de trois couleurs : rouge pour la face avant au départ, cyan pour la face arrière, jaune pour
+    les quatre arêtes qui les relient ;
   - V1a et V1b, écran de 128 px à 16 niveaux de gris (SSD1327) : le cube tourne d'un degré par
     image sur ses trois axes, en arêtes blanches.
 Ctrl-C arrête le programme et efface l'écran. Il n'écrit rien sur la console série.
@@ -61,7 +61,7 @@ CUBE = (
     (-1, 1, 1),
 )
 
-# face arrière, face avant, puis les quatre arêtes qui les relient
+# face avant au départ, face arrière, puis les quatre arêtes qui les relient
 COULEURS_ARETES = (RED, CYAN, YELLOW)
 
 ecran_x = [0] * 8
