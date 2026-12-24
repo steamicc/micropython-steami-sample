@@ -54,7 +54,7 @@ COULEURS = (GREEN, YELLOW)
 # montre : la moitié de droite va de 0 à 60, celle de gauche de 60 à 120.
 CASES = 120
 LONGUEUR = 16  # cases d'une raquette : 48 degrés
-MARGE = LONGUEUR // 2 + 2  # la raquette ne dépasse pas de sa moitié
+MARGE = LONGUEUR // 2 + 1  # la raquette atteint les bouts de sa moitié sans en sortir
 CENTRE = ecran.width // 2
 COTE = max(3, ecran.width // 40)  # côté du carré d'une case, en pixels
 R = max(2, ecran.width // 60)  # rayon de la balle
@@ -104,7 +104,8 @@ def deplacer(joueur, avant, apres):
 
 def placer(joueur, position):
     """La case du milieu de la raquette, pour un curseur de 0 (en bas) à 100 (en haut)."""
-    chemin = int(position * (CASES // 2 - 2 * MARGE) / 100)
+    # Arrondi au plus proche : au bout de sa course, le curseur donne 99,6 et non 100.
+    chemin = int(position * (CASES // 2 - 2 * MARGE) / 100 + 0.5)
     if joueur == VERT:
         return CASES // 2 + MARGE + chemin
     return CASES // 2 - MARGE - chemin
