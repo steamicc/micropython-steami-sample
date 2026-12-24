@@ -43,10 +43,16 @@ class Flash:
     reads: list[int] = []
     mute_until = 0
     errors: list[int] = []  # numbers of the reads that fail once
+    mute_at = None  # (number of the read, seconds): silent from this read, for this time
+    press_at = None  # number of the read during which A is pressed
 
     def read_sector(self, sector):
         assert 0 <= sector < SECTORS
         Flash.reads.append(sector)
+        if Flash.mute_at and len(Flash.reads) == Flash.mute_at[0]:
+            Flash.mute_until = Clock.ms + Flash.mute_at[1] * 1000
+        if len(Flash.reads) == Flash.press_at:
+            FakeButtons.pending.append('A')
         Clock.sleep_ms(SECTOR_MS)
         if not Disk.disk or Clock.ms < Flash.mute_until or len(Flash.reads) in Flash.errors:
             raise OSError('no bridge')
@@ -80,6 +86,26 @@ class FakeSteami:
         return self._flash
 
 
+class PrimedButtons(FakeButtons):
+    """As the real ones: the first call only takes the levels, the presses made before it are lost."""
+
+    def __init__(self):
+        self._primed = False
+
+    def _prime(self):
+        if not self._primed:
+            self._primed = True
+            FakeButtons.pending.clear()
+
+    def is_pressed(self, name):
+        self._prime()
+        return super().is_pressed(name)
+
+    def was_pressed(self, name):
+        self._prime()
+        return super().was_pressed(name)
+
+
 class SlowUsbFile(FakeUsbFile):
     """A write that takes `write_ms`."""
 
@@ -99,10 +125,12 @@ def suivi(monkeypatch):
     Flash.reads = []
     Flash.mute_until = 0
     Flash.errors = []
+    Flash.mute_at = None
+    Flash.press_at = None
     SlowUsbFile.write_ms = 0
     steami = types.ModuleType('steami')
     steami.UsbFile = SlowUsbFile
-    steami.Buttons = FakeButtons
+    steami.Buttons = PrimedButtons
     steami.Steami = FakeSteami()
     monkeypatch.setitem(sys.modules, 'steami', steami)
     for name in ('ticks_ms', 'ticks_diff', 'sleep_ms'):
@@ -316,6 +344,46 @@ def test_resume_survives_a_failed_read(suivi) -> None:
     assert make(suivi)[0].last == ['1', '199']
 
 
+def test_resume_waits_for_a_disk_silent_during_the_search(suivi) -> None:
+    Disk.put(FULL, *(f'{60 * i};0;3;{i}' for i in range(200)))
+    Flash.mute_at = (5, 12)
+    recorder, _ = make(suivi)
+    assert (recorder.ready, recorder.last, recorder.resume_in) == (True, ['3', '199'], 30)
+    assert wait(recorder, 30) == 1
+    recorder.record(3, 200)
+    assert rows()[-1] == '11941;1;3;200'
+
+
+def test_search_that_never_ends_is_told_and_writes_nothing(suivi) -> None:
+    Disk.put(FULL, *(f'{60 * i};0;3;{i}' for i in range(200)))
+    Flash.mute_at = (5, 600)
+    start = Clock.ms
+    recorder, screen = make(suivi)
+    assert Clock.ms - start < 90_000
+    assert (recorder.ready, recorder.last, recorder.resume_in) == (False, None, 0)
+    assert 'Pas de disque' in screen.shown[-1]
+    wait(recorder, 600)
+    press(recorder)
+    assert recorder.record(3, 200) is False
+    assert Disk.writes == []  # never a line with a wrong time and a wrong restart number
+
+
+def test_a_pressed_before_the_first_update_stops_the_resume(suivi) -> None:
+    Disk.put(FULL, '120;0;3;61.2')
+    recorder, _ = make(suivi)
+    assert press(recorder) is False
+    assert recorder.resume_in == 0
+    assert wait(recorder, 600) == 0
+
+
+def test_a_pressed_during_the_search_stops_the_resume(suivi) -> None:
+    Disk.put(FULL, *(f'{60 * i};0;3;{i}' for i in range(200)))
+    Flash.press_at = 8
+    recorder, _ = make(suivi)
+    assert recorder.resume_in == 30
+    assert wait(recorder, 600) == 0
+
+
 def test_button_b_held_at_start_erases_and_waits_for_a(suivi) -> None:
     Disk.put(FULL, '120;0;3;61.2')
     FakeButtons.held = {'B'}
@@ -384,10 +452,17 @@ def test_disk_that_answers_after_five_seconds_is_used(suivi) -> None:
     assert 'Pas de disque' not in screen.texts()
 
 
-def test_never_writes_in_the_file_of_another_activity(suivi) -> None:
+def test_never_writes_in_the_file_of_another_activity(suivi, monkeypatch) -> None:
     old = ['temps_s;reprise;temperature_c;humidite_pct', '600;0;21;40']
     Disk.put(*old)
-    FakeButtons.pending = ['A']
+    show = FakeScreen.show
+
+    def answer(self):
+        show(self)
+        if 'Autre fichier' in self.shown[-1]:
+            FakeButtons.pending.append('A')
+
+    monkeypatch.setattr(FakeScreen, 'show', answer)
     recorder, _ = make(suivi)
     assert (recorder.ready, recorder.last, recorder.resume_in) == (False, None, 0)
     press(recorder)

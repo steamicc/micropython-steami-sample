@@ -73,8 +73,17 @@ while True:
 - Empty file: A starts, and the first line is due at once. A then pauses and goes on.
 - File that already holds lines (restart, power cut): the recording goes on alone after 30 s, from
   the time of the last complete line plus 1 s. A during these 30 s stops the countdown, the next A
-  goes on. The end of the file is found in about 15 sector reads (« Lecture du fichier »).
-- Disk that does not answer: tried for 10 s, then « Pas de disque » and `ready` is `False`.
+  goes on; A during the search counts too. The end of the file is found in about 15 sector reads
+  (« Lecture du fichier »).
+- Disk that does not answer: tried for 10 s, then « Pas de disque » and `ready` is `False`. If it
+  stops answering during the search of the last line, the search is tried for about 1 min, with the
+  same end: a line written without it would have a wrong time.
+
+**Limit of the file size.** In the one test made on a board (V1c, lines of 240 bytes one after the
+other), the disk refused a write at about 12 KB, then the internal I2C bus stayed blocked: no sensor
+answered any more, and trying again changed nothing. Until this is fixed, choose `period_s` to keep
+the file below 8,000 bytes: with lines of about 22 bytes, 6 h at one line per minute, 30 h at one
+line every 5 minutes. The lines kept in memory only help with a refusal that does not last.
 
 Attributes: `ready` (`False`: nothing is recorded until the restart, the program must keep saying
 so on the screen), `running`, `last` (the texts of the last line of the file at start-up, without

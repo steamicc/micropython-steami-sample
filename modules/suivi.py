@@ -21,6 +21,7 @@ from steami import Buttons, Steami
 
 _SECTORS = 32752  # secteurs de 256 octets du fichier
 _DISK_MS = 10000
+_SEARCHES = 6  # essais de recherche de la dernière ligne, de 10 s au moins si le disque est muet
 _RESUME_MS = 30000
 _MAX_WAITING = 10
 _SKIPS = (0, 1, 4)  # périodes sans essai après 1, 2, puis 3 refus et plus
@@ -103,7 +104,11 @@ class LongRecorder:
         header = 'temps_s;reprise;' + header
         self._recorder = Recorder(name, header, screen)
         self.ready = self._recorder.ready
-        last = last_line(header) if self.ready else None
+        self.buttons = Buttons()
+        self.buttons.begin()
+        # La première lecture ne compte aucun appui : la faire ici, pour ne pas perdre les suivants.
+        self.buttons.was_pressed('A')
+        last = self._search(header, screen) if self.ready else None
         self.last = last[2:] if last else None
         self.running = False
         self._started = False
@@ -115,9 +120,23 @@ class LongRecorder:
         self._lines = []  # lignes en attente
         self._refusals = 0
         self._skip = 0
-        self.buttons = Buttons()
-        self.buttons.begin()
         self._ticks = ticks_ms()
+
+    def _search(self, header, screen):
+        """La dernière ligne du fichier. Disque muet : sans elle, `temps_s` serait faux, ne rien écrire."""
+        for _ in range(_SEARCHES):
+            try:
+                return _find_last(header)
+            except OSError:
+                pass
+        self.ready = self._recorder.ready = False
+        screen.clear()
+        screen.title('Relevé')
+        screen.value('--')
+        screen.subtitle('Pas de disque')
+        screen.show()
+        sleep_ms(2000)
+        return None
 
     @property
     def waiting(self):
