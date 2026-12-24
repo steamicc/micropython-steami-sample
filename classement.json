@@ -515,7 +515,12 @@
           "cle": "exao",
           "nom": "ExAO",
           "niveau": "intermediaire",
-          "programmes": ["exao/temps-reaction", "exao/ensoleillement", "exao/eolienne-levage"]
+          "programmes": [
+            "exao/temps-reaction",
+            "exao/ensoleillement",
+            "exao/eolienne-levage",
+            "exao/acceleration-corps"
+          ]
         }
       ]
     }
