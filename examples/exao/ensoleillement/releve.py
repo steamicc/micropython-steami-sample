@@ -27,7 +27,16 @@ programmes : `Recorder` le nomme `<name>.CSV`. Au démarrage, il lit le début d
 dans le fichier et sur la console série ; une ligne qui contient `nan` n'est ni écrite ni affichée.
 `ready` devient faux dès qu'une écriture échoue (disque absent ou plein) et l'enregistrement
 **s'arrête jusqu'au redémarrage** : les lignes suivantes restent affichées sur la console, sans
-nouvel essai d'écriture, sauf si le programme appelle `retry()`. L'écriture dure environ 6 ms par octet, et 150 ms par tranche de
+nouvel essai d'écriture, sauf si le programme appelle `retry()`.
+
+**Taille limitée à 8 000 octets**, tous démarrages cumulés (de 400 à 800 lignes de 10 à 20 octets) :
+mesuré sur V1c le 2026-12-25, l'écriture ralentit avec la taille du fichier, échoue vers 12,3 Ko, puis
+le bus I2C interne reste bloqué (plus aucun capteur ne répond). La taille d'un fichier commencé est
+trouvée au démarrage par dichotomie sur ses secteurs, et chaque écriture (même refusée) s'ajoute. Une
+écriture qui dépasserait la limite n'est pas envoyée : `ready` et `full` valent False et True, et
+l'écran garde « Fichier plein » (copier le fichier, puis B au démarrage pour effacer). Un fichier qui
+laisse moins de 100 octets libres au démarrage donne le même choix que « Autre fichier » (B efface, A
+continue sans fichier, `full` vrai). À relever quand le DAPLink sera corrigé. L'écriture dure environ 6 ms par octet, et 150 ms par tranche de
 30 octets : `record_all()` regroupe les lignes pour l'accélérer.
 """
 
@@ -39,6 +48,12 @@ _BLOCK_BYTES = 240
 _MESSAGE_MS = 2000
 _BRIEF_MS = 500
 _ERASED = 0xFF
+_SECTOR = 256
+# Taille maximale du fichier, tous démarrages cumulés. Mesuré sur V1c le 2026-12-25 : l'écriture
+# ralentit avec la taille du fichier, échoue vers 12,3 Ko, puis le bus I2C interne reste bloqué
+# (plus aucun capteur ne répond). À relever quand le DAPLink sera corrigé.
+_MAX_BYTES = 8000
+_FULL_MARGIN = 100  # moins d'octets libres que cela au démarrage : fichier déjà plein
 
 
 def _is_nan(value):
@@ -55,21 +70,39 @@ def _has_nan(values):
 
 
 def _first_line(header):
-    """Compare le début du fichier à `header` : 'none' (pas de disque), 'empty', 'same', 'other'."""
+    """Compare le début du fichier à `header` : ('none' (pas de disque), 'empty', 'same' ou 'other', flash)."""
     try:
         flash = Steami.daplink_flash()
         if flash is None:
-            return 'none'
+            return 'none', None
         sector = bytes(flash.read_sector(0))
     except OSError:
-        return 'none'
+        return 'none', None
     if sector[0] == _ERASED:
-        return 'empty'
+        return 'empty', flash
     wanted = header.encode()
     start = sector[: len(wanted) + 2]
     if start.startswith(wanted) and start[len(wanted) :][:1] in (b'\n', b'\r'):
-        return 'same'
-    return 'other'
+        return 'same', flash
+    return 'other', flash
+
+
+def _file_size(flash):
+    """Taille du fichier en octets, par dichotomie sur les secteurs (un octet 0xFF marque la fin).
+
+    Rend `_MAX_BYTES + 1` quand le fichier va au-delà de la limite. Peut lever OSError.
+    """
+    last = _MAX_BYTES // _SECTOR + 1
+    if bytes(flash.read_sector(last)).find(b'\xff') < 0:
+        return _MAX_BYTES + 1
+    low, high = 0, last  # le secteur `high` contient une fin ; ceux d'avant `low` sont pleins
+    while low < high:
+        mid = (low + high) // 2
+        if bytes(flash.read_sector(mid)).find(b'\xff') >= 0:
+            high = mid
+        else:
+            low = mid + 1
+    return low * _SECTOR + bytes(flash.read_sector(low)).find(b'\xff')
 
 
 class Recorder:
@@ -79,24 +112,37 @@ class Recorder:
         self._file = UsbFile()
         self._screen = screen
         self.ready = False
+        self.full = False
         self._opened = False  # le démarrage a ouvert le fichier de cette activité
         self._lead = False
+        self._size = 0  # octets du fichier, écritures refusées comprises
         print(header)
-        state = _first_line(header)
+        state, flash = _first_line(header)
         if state == 'none':
             self._failure('--', 'Pas de disque')
             return
-        self._lead = state == 'same'
         buttons = Buttons()
         buttons.begin()
         erase = buttons.is_pressed('B')
-        if state == 'other' and not erase:
-            self._message('?', 'B : effacer', 'A : sans fichier', title='Autre fichier')
+        title = None
+        if state == 'other':
+            title = 'Autre fichier'
+        elif state == 'same' and not erase:
+            try:
+                self._size = _file_size(flash)
+            except OSError:
+                self._failure('--', 'Pas de disque')
+                return
+            if self._size > _MAX_BYTES - _FULL_MARGIN:
+                title = 'Fichier plein'
+        if title and not erase:
+            self._message('?', 'B : effacer', 'A : sans fichier', title=title)
             while True:
                 if buttons.was_pressed('B'):
                     erase = True
                     break
                 if buttons.was_pressed('A'):
+                    self.full = title == 'Fichier plein'
                     return
                 time.sleep_ms(20)
         if erase:
@@ -108,12 +154,16 @@ class Recorder:
                 return
             else:
                 state = 'empty'
+            self._size = 0
         if not self._file.set_name(name, 'CSV'):
             self._failure('--', 'Pas de disque')
             return
-        if state == 'empty' and not self._file.write_line(header):
-            self._failure('--', 'Pas de disque')
-            return
+        if state == 'empty':
+            self._size = len(header.encode()) + 1
+            if not self._file.write_line(header):
+                self._failure('--', 'Pas de disque')
+                return
+        self._lead = state == 'same'
         self.ready = True
         self._opened = True
 
@@ -137,11 +187,24 @@ class Recorder:
         print(line)
         if not self.ready:
             return False
-        if not self._file.write_line(('\n' if self._lead else '') + line):
+        text = ('\n' if self._lead else '') + line
+        if not self._fits(len(text.encode()) + 1):
+            self._stop_full()
+            return False
+        self._size += len(text.encode()) + 1  # une écriture refusée compte aussi
+        if not self._file.write_line(text):
             self.ready = False
             return False
         self._lead = False
         return True
+
+    def _fits(self, nbytes):
+        return self._size + nbytes <= _MAX_BYTES
+
+    def _stop_full(self):
+        self.ready = False
+        self.full = True
+        self._message('--', 'Copier le CSV', 'puis B efface', title='Fichier plein')
 
     def retry(self):
         """Autorise un nouvel essai d'écriture après un refus ; rend `ready`.
@@ -154,7 +217,7 @@ class Recorder:
         """
         if self.ready:
             return True
-        if not self._opened:
+        if self.full or not self._opened:
             return False
         self.ready = True
         self._lead = True
@@ -168,7 +231,12 @@ class Recorder:
 
     def _flush(self, block, count, done, total):
         """Écrit un bloc de lignes, après avoir montré l'avancement `done` ; rend les lignes écrites."""
+        nbytes = len('\n'.join(block).encode()) + 1
+        if not self._fits(nbytes):
+            self._stop_full()
+            return 0
         self._progress(done, total)
+        self._size += nbytes  # une écriture refusée compte aussi
         if not self._file.write_line('\n'.join(block)):
             self.ready = False
             self._message('--', 'Écriture', 'impossible')
@@ -194,6 +262,7 @@ class Recorder:
         block = []
         size = 0  # octets du bloc tel qu'il sera écrit, sauts de ligne compris
         count = 0  # lignes du bloc
+        cap = _BLOCK_BYTES
         start = 0  # lignes déjà traitées quand le bloc a commencé
         done = 0
         for row in rows:
@@ -205,7 +274,7 @@ class Recorder:
             if not self.ready:
                 continue
             need = len(line.encode()) + 1
-            if count and size + need > _BLOCK_BYTES:
+            if count and size + need > cap:
                 written += self._flush(block, count, start, total)
                 block = []
                 count = 0
@@ -215,6 +284,9 @@ class Recorder:
                 start = done - 1
                 block = [''] if self._lead else []
                 size = 1 if self._lead else 0
+                cap = min(
+                    _BLOCK_BYTES, _MAX_BYTES - self._size
+                )  # un bloc ne dépasse pas la limite
             block.append(line)
             count += 1
             size += need

@@ -3,9 +3,10 @@
 D'après la fiche Étudier un panneau solaire sur une journée et la fiche Étudier l'énergie de la lumière du projet The Dexter Lab (Wiki@LAB), CC BY-SA 4.0.
 
 L'écran montre la lumière reçue par le module, en pourcentage, mise à jour chaque seconde. Le
-bouton A démarre le relevé : une mesure tout de suite, puis une par minute. Un nouvel appui sur A met
-le relevé en pause, un autre le reprend. Le temps continue pendant la pause, et les mesures
-restent sur les mêmes minutes : après une reprise, la suivante peut donc attendre jusqu'à une minute.
+bouton A démarre le relevé : une mesure tout de suite, puis une toutes les 2 minutes (PERIODE_S). Un
+nouvel appui sur A met le relevé en pause, un autre le reprend. Le temps continue pendant la pause, et
+les mesures restent sur les mêmes instants : après une reprise, la suivante peut donc attendre jusqu'à
+2 minutes.
 
 Chaque mesure est écrite dans le fichier du disque USB de la carte, SOLEIL.CSV, et sur la console
 série : `temps_s;lumiere_pct` (secondes depuis le premier appui sur A, pauses comprises). La puce de
@@ -16,10 +17,20 @@ nouveau sur A. Pour repartir d'un fichier vide, tenir le bouton B pendant le dé
 message « Effacement ». Pour voir le fichier sur le lecteur STEAMI, débrancher le câble USB, et aussi
 la batterie si elle est branchée, puis rebrancher (le bouton Reset ne suffit pas).
 
+Le fichier est limité à 8 000 octets, tous relevés cumulés : au moins 665 mesures (12 octets pour la
+ligne la plus longue), soit 22 heures sans interruption. Pour une journée entière, partir d'un fichier
+vide. Quand il est plein, l'écran indique « fichier plein », rien n'est réessayé, et les mesures
+continuent sur la console seulement : copier le fichier, puis l'effacer avec B au démarrage.
+
 Sans fichier (pas de disque, écriture refusée, ou choix « sans fichier »), l'écran indique « sans
 fichier » et les mesures continuent sur la console. Après une écriture refusée, le programme essaie
-de nouveau à la mesure suivante. Module débranché : l'écran affiche « -- », les mesures de ces
-minutes manquent dans le fichier, et le relevé reprend seul au rebranchement.
+de nouveau à la mesure suivante.
+
+Module débranché : l'écran affiche « -- » et le relevé reprend seul au rebranchement. Si le module ne
+répond pas à l'instant d'une mesure, le programme essaie encore pendant 5 secondes, et `temps_s` donne
+l'instant réel ; ensuite, cette mesure manque dans le fichier. Un débranchement de quelques secondes
+entre deux mesures ne laisse aucune trace dans le fichier : remettre alors le module exactement à la
+même place, sinon la suite du relevé ne se compare plus au début.
 
 Ce que dit la mesure : le pourcentage est une fraction de la plus grande valeur que le module sait
 donner. Ce n'est ni un éclairement en lux, ni une énergie ; il sert à comparer des moments mesurés
@@ -55,13 +66,15 @@ boutons.begin()
 from jacdac import LightSensor  # noqa: E402
 from releve import Recorder  # noqa: E402
 
-PERIODE_S = 60  # une mesure écrite toutes les 60 secondes
+PERIODE_S = 120  # une mesure écrite toutes les 120 secondes
+ESSAIS_MS = 5000  # sans réponse du module à l'instant prévu : nouveaux essais pendant ce temps
 AFFICHAGE_MS = 1000
 PAUSE_MS = 20
 
 ARRET = 0
 RELEVE = 1
 PAUSE = 2
+ACTIONS = ('A : démarrer', 'A : pause', 'A : reprendre')  # ce que fait A, pour chaque état
 
 capteur = LightSensor()
 releve = Recorder('SOLEIL', 'temps_s;lumiere_pct', ecran)
@@ -85,13 +98,13 @@ def lire():
 def afficher(etat, valeur, ecrites):
     """Redessine l'écran, seulement si quelque chose a changé."""
     global page
-    if etat == ARRET:
-        details = ('A : démarrer',)
+    details = [ACTIONS[etat]]
+    if not releve.ready:
+        details.insert(0, 'fichier plein' if releve.full else 'sans fichier')
+    elif etat == RELEVE:
+        details.insert(0, f'{ecrites} mesure{"s" if ecrites > 1 else ""}')
     elif etat == PAUSE:
-        details = ('en pause', 'A : reprendre')
-    else:
-        compte = f'{ecrites} mesure{"s" if ecrites > 1 else ""}'
-        details = (compte if releve.ready else 'sans fichier', 'A : pause')
+        details.insert(0, 'en pause')
     nouvelle = (valeur, details)
     if nouvelle == page:
         return
@@ -110,7 +123,8 @@ etat = ARRET
 temps_ms = 0  # depuis le premier démarrage, pauses comprises
 echeance = 0
 ecrites = 0
-valeur = lire()
+attendue = False  # la mesure prévue n'a pas encore eu de réponse, on essaie de nouveau
+valeur = lire()  # la recherche du module (0,6 s) se fait ici, avant l'appui sur A
 boutons.was_pressed('A')  # un appui pendant le démarrage ne compte pas
 afficher(etat, valeur, ecrites)
 avant = lecture = ticks_ms()
@@ -128,20 +142,22 @@ while True:
         else:
             if etat == PAUSE:
                 echeance = prochaine_echeance(temps_ms)
+            attendue = False
             etat = RELEVE
         afficher(etat, valeur, ecrites)
 
-    if etat == RELEVE and temps_ms >= echeance:
-        echeance = prochaine_echeance(temps_ms)
-        valeur = lire()
-        lecture = maintenant
-        if valeur is not None:
-            releve.retry()  # après une écriture refusée : un nouvel essai par mesure
-            if releve.record(temps_ms // 1000, valeur):
-                ecrites += 1
-        afficher(etat, valeur, ecrites)
-    elif ticks_diff(maintenant, lecture) >= AFFICHAGE_MS:
+    prevue = etat == RELEVE and temps_ms >= echeance
+    if (prevue and not attendue) or ticks_diff(maintenant, lecture) >= AFFICHAGE_MS:
         lecture = maintenant
         valeur = lire()
+        if prevue:
+            attendue = valeur is None and temps_ms - echeance < ESSAIS_MS
+            if not attendue:
+                echeance = prochaine_echeance(temps_ms)
+            if valeur is not None:
+                if not releve.full:
+                    releve.retry()  # après une écriture refusée : un nouvel essai par mesure
+                if releve.record(temps_ms // 1000, valeur):
+                    ecrites += 1
         afficher(etat, valeur, ecrites)
     sleep_ms(PAUSE_MS)

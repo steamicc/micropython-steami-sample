@@ -306,9 +306,9 @@ the circle of the V1c.
 
 `exao`
 
-- `ensoleillement` — follow the sunlight over a day with the Jacdac Light Sensor, one measure per
-  minute recorded in the file of the USB disk (it writes; the `jacdac` library is not in the
-  firmware)
+- `ensoleillement` — follow the sunlight over a day with the Jacdac Light Sensor, one measure
+  every 2 minutes recorded in the file of the USB disk (it writes; the `jacdac` library is not in
+  the firmware)
 - `temps-reaction` — measure one's reaction time to a sound or a light, with or without a
   distraction, series of 5 trials recorded in the file of the USB disk (it writes; the board alone)
 
