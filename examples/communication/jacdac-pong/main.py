@@ -26,7 +26,7 @@ Ctrl-C arrête le programme et éteint l'anneau ; Ctrl-] quitte mpremote.
 """
 
 from math import cos, sin, sqrt
-from random import choice
+from random import randrange
 from time import sleep_ms, ticks_diff, ticks_ms
 
 from steami import Screen, tone
@@ -100,7 +100,7 @@ def jouer_balle(score):
     raquette = CENTRE - LARGEUR // 2
     x, y = CENTRE, CENTRE - RAYON // 2  # la balle part du haut
     vitesse = VITESSE
-    vx, vy = vitesse * choice((-0.5, 0.5)), vitesse * 0.85  # d'un côté ou de l'autre
+    vx, vy = vitesse * randrange(-25, 26) / 100, vitesse * 0.85  # presque droit vers la raquette
     manquee = False
     avant = ticks_ms()
     while True:
