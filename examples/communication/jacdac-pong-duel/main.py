@@ -31,6 +31,7 @@ Ctrl-C arrête le programme ; Ctrl-] quitte mpremote.
 """
 
 from math import cos, sin, sqrt
+from random import choice
 from time import sleep_ms, ticks_diff, ticks_ms
 
 from steami import Buttons, Screen, tone
@@ -114,7 +115,7 @@ def jouer_balle(jaune, vert, sens):
     lues = {cote: module.position() for cote, module in modules.items()}
     x, y = CENTRE, CENTRE
     vitesse = VITESSE
-    vx, vy = vitesse * 0.5, vitesse * 0.85 * sens
+    vx, vy = vitesse * choice((-0.5, 0.5)), vitesse * 0.85 * sens
     manquee = False
     avant = ticks_ms()
     while True:
