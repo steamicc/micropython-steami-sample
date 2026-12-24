@@ -103,6 +103,7 @@ try:
                     tone(150, 500)
                     afficher(avance, 'BOUGÉ !')
                     sleep_ms(1500)
+                    position = molette.position()  # oublier les crans de la pause
                     break
                 sleep_ms(30)
         ecran.clear()

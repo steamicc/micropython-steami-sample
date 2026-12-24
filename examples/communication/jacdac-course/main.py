@@ -37,6 +37,11 @@ rouge = KeycapButton()
 bleu = RotaryButton()
 anneau = RgbRing()
 
+# Chercher les modules maintenant : cela prend plus d'une demi-seconde. Au départ de la course,
+# les premiers appuis seraient perdus.
+for module in (rouge, bleu, anneau):
+    module.is_connected()
+
 
 def piste(a, b):
     """La lumière de chaque joueur sur l'anneau, violette quand ils sont côte à côte."""
