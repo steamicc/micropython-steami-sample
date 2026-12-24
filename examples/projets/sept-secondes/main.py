@@ -1,7 +1,8 @@
 """Petit projet : sept secondes, pile.
 
 Appuyer sur A, compter sept secondes dans sa tête, puis appuyer de nouveau. L'écran montre le temps
-réel et l'écart ; le meilleur essai reste affiché. Pendant l'attente, rien ne donne l'heure.
+réel, et le record : le plus petit écart avec sept secondes. La console donne l'écart de chaque
+essai. Pendant l'attente, rien ne donne l'heure.
 
 `ticks_ms()` compte les millisecondes depuis le démarrage. La différence entre deux lectures, avec
 `ticks_diff()`, donne une durée.
@@ -55,8 +56,14 @@ while True:
         record = ecart
     print('Temps : {:.2f} s, écart : {:.2f} s'.format(duree / 1000, ecart / 1000))
 
+    if ecart < 5:  # l'écart s'affiche 0.00
+        titre = 'Pile !'
+    elif duree < CIBLE_MS:
+        titre = 'Trop court'
+    else:
+        titre = 'Trop long'
     ecran.clear()
-    ecran.title('Trop court' if duree < CIBLE_MS else 'Trop long')
+    ecran.title(titre)
     ecran.text('{:.2f} s'.format(duree / 1000), color=GREEN if ecart < 300 else RED, scale=2)
     ecran.subtitle('Record {:.2f} s'.format(record / 1000), 'A : rejouer')
     ecran.show()

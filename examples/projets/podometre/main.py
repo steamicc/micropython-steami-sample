@@ -4,9 +4,9 @@ Compte les pas quand la carte est dans une poche ou tenue à la main. L'arc auto
 vers l'objectif ; un visage content le fête quand il est atteint. MENU remet le compteur à zéro.
 
 Marcher secoue un peu la carte : la force mesurée par l'accéléromètre passe au-dessus de 1 g à
-chaque pas, puis redescend. Un pas compte quand la force dépasse `SEUIL_HAUT`, et le suivant
-n'est possible qu'après être repassée sous `SEUIL_BAS`, 300 ms plus tard au moins : sans ces deux
-règles, une seule secousse compterait plusieurs fois.
+chaque pas, puis redescend. Un pas compte quand la force dépasse `SEUIL_HAUT`. Le suivant
+n'est possible qu'une fois la force repassée sous `SEUIL_BAS`, et plus de 300 ms après le
+précédent : sans ces deux règles, une seule secousse compterait plusieurs fois.
 
 Au simulateur, le bouton Secouer fait un pas : attendre deux secondes entre deux secousses.
 

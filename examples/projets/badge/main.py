@@ -4,7 +4,8 @@ Affiche un nom, entouré de points de couleur qui tournent. A change de couleur,
 le visage. Posée écran vers le bas, la carte éteint son dessin ; elle le reprend quand on la
 retourne.
 
-Écrire son nom à la place de `NOM`, huit lettres au plus pour qu'il tienne en grand.
+Écrire son nom à la place de `NOM`, huit lettres au plus. Sur l'écran de 128 pixels (V1a et V1b), il
+s'écrit en grand jusqu'à six lettres, et en petit au-delà.
 
 Pour aller plus loin : ajouter une ligne avec sa classe ou son métier, ou envoyer la carte dire
 bonjour par radio aux badges voisins.
@@ -43,6 +44,9 @@ for i in range(POINTS):
     angle = radians(i * 360 / POINTS)
     places.append((int(cx + 0.88 * r * cos(angle)), int(cy + 0.88 * r * sin(angle))))
 
+# En grand si le nom tient entre les points de gauche et de droite, sinon en petit
+echelle = 2 if ecran.text_width(NOM, 2) < 1.6 * r else 1
+
 numero = 0
 visage = False
 image = 0
@@ -67,7 +71,7 @@ while True:
             ecran.title(NOM, color=couleur)
             ecran.face('happy', compact=True, color=couleur)
         else:
-            ecran.text(NOM, color=couleur, scale=2)
+            ecran.text(NOM, color=couleur, scale=echelle)
         image += 1
     ecran.show()
     sleep_ms(120)

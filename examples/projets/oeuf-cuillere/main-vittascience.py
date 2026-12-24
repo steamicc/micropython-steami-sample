@@ -68,13 +68,13 @@ while True:
     temps = 0
     debut = utime.ticks_ms()
     while x * x + y * y < 54 * 54:
+        temps = int(utime.ticks_diff(utime.ticks_ms(), debut) / 1000)
+        dessiner(x, y, temps)
+        utime.sleep_ms(20)
         vx = (vx + 2 * steami_accelerometer.y()) * 0.97
         vy = (vy - 2 * steami_accelerometer.x()) * 0.97
         x = x + vx
         y = y + vy
-        temps = int(utime.ticks_diff(utime.ticks_ms(), debut) / 1000)
-        dessiner(x, y, temps)
-        utime.sleep_ms(20)
     record = max([record, temps])
     print('Tenu ' + str(temps) + ' s, record ' + str(record) + ' s')
     tone(int(150), int(400))

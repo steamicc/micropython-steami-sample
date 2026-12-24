@@ -20,6 +20,7 @@ Lancer depuis le dossier du programme : `mpremote mount . repl`, puis `import ma
 Ctrl-C arrête le programme, Ctrl-] quitte mpremote.
 """
 
+from math import isnan
 from time import sleep_ms
 
 from steami import Buttons, Pressure, Screen
@@ -41,7 +42,10 @@ def afficher(etages, metres):
     ecran.clear()
     ecran.gauge(min(etages, OBJECTIF), 0, OBJECTIF, color=GREEN if etages >= OBJECTIF else YELLOW)
     ecran.value(etages, unit='étages')
-    ecran.subtitle('+' + str(round(metres, 1)) + ' m')
+    if isnan(metres):  # nan : le capteur n'a encore rien mesuré
+        ecran.subtitle('Pas de mesure')
+    else:
+        ecran.subtitle('+' + str(round(metres, 1)) + ' m')
     ecran.show()
 
 
@@ -50,8 +54,12 @@ point_bas = pression  # la pression la plus forte : le point le plus bas
 etages = 0
 
 while True:
-    # Lisser : neuf dixièmes de l'ancienne valeur, un dixième de la nouvelle
-    pression = 0.9 * pression + 0.1 * capteur.read()
+    mesure = capteur.read()
+    if isnan(pression):  # pas de mesure au départ : commencer par celle-ci
+        pression = point_bas = mesure
+    elif not isnan(mesure):  # nan quand le capteur ne répond pas
+        # Lisser : neuf dixièmes de l'ancienne valeur, un dixième de la nouvelle
+        pression = 0.9 * pression + 0.1 * mesure
     point_bas = max(point_bas, pression)
     metres = (point_bas - pression) * METRES_PAR_HPA
     if metres >= ETAGE_M:
@@ -62,5 +70,6 @@ while True:
     if boutons.was_pressed('MENU'):
         etages = 0
         point_bas = pression
+        metres = 0.0
     afficher(etages, metres)
     sleep_ms(100)

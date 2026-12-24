@@ -105,7 +105,7 @@ def recevoir():
 limite = 350
 steami_screen.clear()
 steami_screen.title('Alarme')
-steami_screen.text('A : sur la porte', at='CENTER')
+steami_screen.text('A : la porte', at='CENTER')
 steami_screen.subtitle('B : avec moi')
 steami_screen.show()
 if steami_buttons.wait_for_press() == 'B':

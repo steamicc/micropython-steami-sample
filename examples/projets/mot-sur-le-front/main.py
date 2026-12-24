@@ -78,19 +78,22 @@ def jouer():
         ecran.clear()
         if mot:
             ecran.gauge(reste / 1000, 0, DUREE_MS // 1000, color=YELLOW)
-            ecran.text(mot, scale=2)
+            # En grand, sauf si le mot est trop large pour l'écran
+            en_grand = ecran.text_width(mot, 2) <= ecran.width * 3 // 4
+            ecran.text(mot, scale=2 if en_grand else 1)
         else:
             ecran.text('Redresse-toi')
         ecran.show()
         sleep_ms(50)
 
 
+ecran.clear()
+ecran.title('Sur le front')
+ecran.text('A : partir')
+ecran.show()
+print('A pour partir, puis carte contre le front')
+
 while True:
-    ecran.clear()
-    ecran.title('Sur le front')
-    ecran.text('A : partir')
-    ecran.show()
-    print('A pour partir, puis carte contre le front')
     while not boutons.was_pressed('A'):
         sleep_ms(50)
     trouves = jouer()
@@ -101,5 +104,4 @@ while True:
     ecran.value(trouves, unit='mots')
     ecran.subtitle('A : rejouer', color=GREEN)
     ecran.show()
-    while not boutons.was_pressed('A'):
-        sleep_ms(50)
+    boutons.was_pressed('A')  # oublier un appui fait pendant la partie

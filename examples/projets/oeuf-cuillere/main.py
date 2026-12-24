@@ -16,6 +16,7 @@ Lancer depuis le dossier du programme : `mpremote mount . repl`, puis `import ma
 Ctrl-C arrête le programme, Ctrl-] quitte mpremote.
 """
 
+from math import isnan
 from time import sleep_ms, ticks_diff, ticks_ms
 
 from steami import Accelerometer, Buttons, Screen, tone
@@ -41,6 +42,8 @@ def jouer():
     debut = ticks_ms()
     while x * x + y * y < bord * bord:
         a = accelerometre.read()
+        if isnan(a.x):
+            break  # le capteur ne répond pas : la partie s'arrête
         # Pencher à droite donne a.y > 0, pencher vers le haut de l'écran donne a.x > 0
         vx = (vx + a.y * ELAN * r) * FREIN
         vy = (vy - a.x * ELAN * r) * FREIN
@@ -75,3 +78,4 @@ while True:
     ecran.value(temps, unit='s')
     ecran.show()
     sleep_ms(2000)
+    boutons.was_pressed('A')  # oublier un appui fait pendant la partie

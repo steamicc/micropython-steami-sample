@@ -12,6 +12,9 @@ d'autres qui se déplacent. A sème une nouvelle grille au hasard, B met en paus
 Le programme compte à l'envers : chaque cellule vivante ajoute 1 au compte de ses huit voisines. Les
 cases mortes, bien plus nombreuses, ne coûtent presque rien.
 
+L'écran est rond et la grille carrée : les cellules des coins vivent aussi, mais hors de l'écran. Une
+forme peut donc surgir du bord.
+
 Pour aller plus loin : dessiner un planeur, avec les cases (1,0), (2,1), (0,2), (1,2) et (2,2).
 
 Matériel : l'écran et les boutons A et B de la carte, sur toutes les révisions.
@@ -35,6 +38,7 @@ ecran.begin()
 boutons = Buttons()
 boutons.begin()
 taille = ecran.width // COTE
+marge = (ecran.width - COTE * taille) // 2  # pour centrer la grille
 
 
 def semer():
@@ -64,7 +68,8 @@ def dessiner():
     for case in range(COTE * COTE):
         if vivantes[case]:
             ligne, colonne = divmod(case, COTE)
-            ecran.rect(colonne * taille, ligne * taille, taille - 1, taille - 1, GREEN, fill=True)
+            x, y = marge + colonne * taille, marge + ligne * taille
+            ecran.rect(x, y, taille - 1, taille - 1, GREEN, fill=True)
     ecran.subtitle(str(numero))
     ecran.show()
 
@@ -76,13 +81,14 @@ pause = False
 
 while True:
     dessiner()
+    if boutons.was_pressed('B'):
+        pause = not pause
     if boutons.was_pressed('A'):
+        # La grille semée sera dessinée telle quelle, avant la génération suivante
         print('Génération', numero, ':', sum(vivantes), 'cellules')
         vivantes = semer()
         numero = 0
-    if boutons.was_pressed('B'):
-        pause = not pause
-    if not pause:
+    elif not pause:
         generation()
         numero += 1
     sleep_ms(50)
