@@ -2,8 +2,8 @@
 
 Le chien de garde redémarre la carte si le programme ne le « nourrit » pas toutes les 5 secondes.
 Tant que tout va bien, la boucle appelle `feed()`. Un appui sur A imite un programme bloqué : plus
-de `feed()`, et la carte redémarre 5 secondes plus tard. Relancer alors le programme : il dit que
-le dernier démarrage vient du chien de garde.
+de `feed()`, et la carte redémarre 5 secondes plus tard. Relancé sans redémarrage logiciel, le
+programme dit alors que le dernier démarrage vient du chien de garde.
 
 Une fois lancé, le chien de garde ne s'arrête plus : arrêter le programme redémarre donc aussi la
 carte, au bout de 5 secondes. C'est normal.
@@ -14,6 +14,10 @@ Firmware STeaMi MicroPython v0.70.0 ou plus récent.
 
 Lancer depuis le dossier du programme : `mpremote mount . repl`, puis `import main` à l'invite.
 Ctrl-C arrête le programme, Ctrl-] quitte mpremote.
+
+Après le redémarrage de la carte, quitter mpremote et relancer avec `mpremote resume mount . repl`,
+puis `import main`. Sans `resume`, mpremote fait d'abord un redémarrage logiciel, et la carte oublie
+que le chien de garde l'a redémarrée.
 """
 
 from time import sleep_ms, ticks_diff, ticks_ms
