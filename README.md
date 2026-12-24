@@ -8,12 +8,14 @@ driver stay next to it in
 [micropython-steami-lib](https://github.com/steamicc/micropython-steami-lib/tree/main/lib), in
 each `lib/<driver>/examples/` folder.
 
-Two pages have no twin sketch yet:
+Three pages have no twin sketch yet:
 
 - `examples/bases/`: 18 very short programs, one notion of Python each, explained in
   [Bases de Python](https://wiki.steami.cc/docs/software/micropython/apprendre/bases/);
 - `examples/projets/`: 26 small games, tools and models that need no wiring, explained in
-  [Petits projets](https://wiki.steami.cc/docs/software/micropython/projets/).
+  [Petits projets](https://wiki.steami.cc/docs/software/micropython/projets/);
+- `examples/exao/`: experiments for science teachers (ExAO), one activity per folder, adapted
+  from The Dexter Lab; each records its measures with the shared module `releve`.
 
 The wiki gives a challenge and its solution for each of them: when one of these programs changes,
 check that its solution there still applies.
@@ -301,6 +303,11 @@ the circle of the V1c.
 
 - `meteo` — temperature, humidity, pressure and altitude
 - `rosee` — the dew point in the console, every 2 seconds
+
+`exao`
+
+- `temps-reaction` — measure one's reaction time to a sound or a light, with or without a
+  distraction, recorded in the file of the USB disk (it writes; Jacdac Keycap Button and RGB Ring)
 
 `gc9a01`
 

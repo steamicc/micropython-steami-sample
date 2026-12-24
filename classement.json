@@ -506,6 +506,18 @@
           ]
         }
       ]
+    },
+    {
+      "cle": "classe",
+      "nom": "Pour la classe",
+      "rubriques": [
+        {
+          "cle": "exao",
+          "nom": "ExAO",
+          "niveau": "intermediaire",
+          "programmes": ["exao/temps-reaction"]
+        }
+      ]
     }
   ],
   "variantes": {
@@ -686,6 +698,7 @@
     "activites/battery-led": "une batterie",
     "activites/battery-screen": "une batterie",
     "activites/battery-temp-humidity": "une batterie",
-    "activites/calibration-microphone": "un sonomètre et un haut-parleur"
+    "activites/calibration-microphone": "un sonomètre et un haut-parleur",
+    "exao/temps-reaction": "modules Jacdac Keycap Button, RGB Ring"
   }
 }
