@@ -698,7 +698,6 @@
     "activites/battery-led": "une batterie",
     "activites/battery-screen": "une batterie",
     "activites/battery-temp-humidity": "une batterie",
-    "activites/calibration-microphone": "un sonomètre et un haut-parleur",
-    "exao/temps-reaction": "modules Jacdac Keycap Button, RGB Ring"
+    "activites/calibration-microphone": "un sonomètre et un haut-parleur"
   }
 }

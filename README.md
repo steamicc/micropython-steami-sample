@@ -17,8 +17,8 @@ Three pages have no twin sketch yet:
 - `examples/exao/`: experiments for science teachers (ExAO), one activity per folder, adapted
   from The Dexter Lab; each records its measures with the shared module `releve`.
 
-The wiki gives a challenge and its solution for each of them: when one of these programs changes,
-check that its solution there still applies.
+The wiki gives a challenge and its solution for each program of `bases` and `projets`: when one of
+these programs changes, check that its solution there still applies.
 
 ## Layout
 
@@ -307,7 +307,7 @@ the circle of the V1c.
 `exao`
 
 - `temps-reaction` — measure one's reaction time to a sound or a light, with or without a
-  distraction, recorded in the file of the USB disk (it writes; Jacdac Keycap Button and RGB Ring)
+  distraction, series of 5 trials recorded in the file of the USB disk (it writes; the board alone)
 
 `gc9a01`
 

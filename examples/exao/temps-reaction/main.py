@@ -2,167 +2,164 @@
 
 D'après la fiche Temps de réaction d'une demi-seconde et la fiche Distraction et temps de réaction du projet The Dexter Lab (Wiki@LAB), CC BY-SA 4.0.
 
-Chaque essai commence par une attente au hasard de 2 à 5 secondes, puis le signal : un bip (son) ou
-l'anneau vert pendant 0,2 seconde (lumière). Appuyer le plus vite possible sur le Keycap Button : le
-temps de réaction s'affiche en millisecondes, avec la moyenne de la série (tous les essais valables
-depuis le démarrage). Un appui avant le signal affiche « Trop tôt » et l'essai n'est pas compté ; sans
-appui dans les 3 secondes, « Pas de réponse ». Les essais s'enchaînent seuls.
+Au repos, la croix directionnelle règle l'expérience : DROITE ou GAUCHE change le signal (son ou
+lumière : la LED verte de la carte), HAUT ou BAS dit si l'essai se fait avec une distraction (un
+téléphone, une conversation...), « oui » ou « non ». Le bouton A lance une série de 5 essais, avec
+les réglages figés pour toute la série. Un essai : attente au hasard de 2 à 5 secondes, puis le
+signal (un bip, ou la LED allumée 0,2 seconde), puis appui sur A le plus vite possible. L'écran
+donne le temps de réaction en millisecondes, et la moyenne de la série à la fin. L'appui qui lance la
+série ne compte pas comme réponse.
 
-Le bouton A de la carte choisit le signal (son ou lumière), le bouton B dit si l'essai se fait avec
-une distraction (par exemple un téléphone ou une conversation) : « oui » ou « non ». Ce n'est qu'une
-étiquette écrite dans le fichier, la distraction est créée par l'élève.
+Un appui avant le signal, ou moins de 100 ms après (c'est une anticipation, pas une réaction),
+affiche « Trop tôt » : l'essai n'est pas enregistré et recommence. Sans appui dans les 3 secondes :
+« Pas de réponse », l'essai recommence. Comparer le son et la lumière, ou avec et sans distraction,
+demande des séries séparées : aucune moyenne n'est faite entre des réglages différents.
 
-Chaque essai valable est écrit dans le fichier REACTION.CSV du disque USB de la carte et sur la
-console série : `essai;signal;distraction;temps_ms`. Les nouveaux essais s'ajoutent à la suite, même
-après un redémarrage ; pour commencer une nouvelle série dans un fichier vide, tenir le bouton B
-pendant le démarrage. Pour voir le fichier sur le lecteur STEAMI, débrancher le câble USB, et aussi
-la batterie si elle est branchée, puis rebrancher (le bouton Reset ne suffit pas).
+Chaque essai valable est écrit dans le fichier du disque USB de la carte, REACTION.CSV, et sur la
+console série : `essai;signal;distraction;temps_ms` (essai de 1 à 5 dans la série). La puce de la
+carte ne garde qu'un seul fichier, partagé avec les autres programmes : si un autre fichier est là,
+l'écran le dit (B l'efface, A continue sans fichier). Les nouveaux essais s'ajoutent à la suite, même
+après un redémarrage ; pour repartir d'un fichier vide, tenir le bouton B pendant le démarrage
+jusqu'au message « Effacement ». Pour voir le fichier sur le lecteur STEAMI, débrancher le câble USB,
+et aussi la batterie si elle est branchée, puis rebrancher (le bouton Reset ne suffit pas). Sans
+disque, « Pas de disque » s'affiche et les essais continuent, visibles sur la console.
 
-Si le Keycap Button est débranché, l'écran le dit et les essais reprennent seuls au rebranchement.
-Sans l'anneau RGB, le signal lumineux ne se voit pas : choisir le son. Le temps compte jusqu'à la
-détection de l'appui par le programme (au centième de seconde près environ).
+Exactitude : le temps est celui que le programme voit en lisant le bouton, avec le délai du bip ou
+de la LED ; son exactitude reste à mesurer. Le temps de réaction varie d'un essai à l'autre : se fier
+à la moyenne d'au moins une série, pas à un essai seul.
 
-Matériel : le module Keycap Button et le module RGB Ring du kit Jacdac A de KittenBot, branchés sur
-le connecteur Jacdac de la carte (le Keycap Button seul suffit avec le son), l'écran, le buzzer, les
-boutons A et B et le disque USB de la carte.
+Matériel : la carte seule (bouton A, croix directionnelle, LED, buzzer, écran, disque USB), sur
+toutes les révisions.
 
-Bibliothèque : `jacdac`, qui n'est pas dans le firmware. L'installer une fois sur la carte, et
-de nouveau après chaque flash du firmware (il efface `/flash`) :
-`mpremote mip install github:steamicc/micropython-steami-lib/lib/jacdac`.
-
-Firmware STeaMi MicroPython v0.74.0 ou plus récent, à jour : `mip` installe la bibliothèque de la
-dernière release, compilée pour le firmware de cette release (sinon message J03, plus lent).
+Firmware STeaMi MicroPython v0.74.0 ou plus récent.
 
 Lancer depuis le dossier du programme : `mpremote mount . repl`, puis `import main` à l'invite.
-Ctrl-C arrête le programme, Ctrl-] quitte mpremote.
+Ctrl-C arrête le programme (la LED est éteinte), Ctrl-] quitte mpremote.
 """
 
 from random import randint
 from time import sleep_ms, ticks_diff, ticks_ms
 
-from steami import Buttons, Screen, tone
+from steami import Buttons, Led, Screen, tone
 
 ecran = Screen()
 ecran.begin()
 boutons = Buttons()
 boutons.begin()
+led = Led()
 
-from jacdac import KeycapButton, RgbRing  # noqa: E402
 from releve import Recorder  # noqa: E402
 
+ESSAIS_PAR_SERIE = 5
 ATTENTE_MIN_MS = 2000
 ATTENTE_MAX_MS = 5000
 SIGNAL_MS = 200
 DELAI_MS = 3000
-RESULTAT_MS = 2000
+REACTION_MIN_MS = 100
+MESSAGE_MS = 2000
+FIN_MS = 4000
 PAUSE_MS = 2
 
-bouton = KeycapButton()
-anneau = RgbRing()
 releve = Recorder('REACTION', 'essai;signal;distraction;temps_ms', ecran)
 
 son = True
 distraction = False
-essais = []
 
 
-def afficher(valeur, detail, unite=None):
+def reglages(signal, avec):
+    return f'{"son" if signal else "lumière"} / distraction {"oui" if avec else "non"}'
+
+
+def afficher(valeur, detail, unite=None, reglage=''):
     ecran.clear()
     ecran.title('Réaction')
     ecran.value(valeur, unit=unite)
-    ecran.subtitle(
-        detail, f'{"son" if son else "lumière"} / distraction {"oui" if distraction else "non"}'
-    )
+    ecran.subtitle(detail, reglage)
     ecran.show()
 
 
-def moyenne():
-    return f'moy. {sum(essais) // len(essais)} ms' if essais else 'A signal, B distraction'
-
-
-def gerer_boutons():
-    """Les boutons A et B de la carte changent le signal et la distraction pour l'essai suivant."""
+def repos():
+    """Règle le signal et la distraction avec la croix, jusqu'à l'appui sur A."""
     global son, distraction
-    if boutons.was_pressed('A'):
-        son = not son
-        afficher('--', 'Signal changé')
-    if boutons.was_pressed('B'):
-        distraction = not distraction
-        afficher('--', 'Distraction changée')
+    for nom in ('A', 'UP', 'DOWN', 'LEFT', 'RIGHT'):
+        boutons.was_pressed(nom)
+    afficher('--', 'A : démarrer', reglage=reglages(son, distraction))
+    while not boutons.was_pressed('A'):
+        if boutons.was_pressed('RIGHT') or boutons.was_pressed('LEFT'):
+            son = not son
+            afficher('--', 'A : démarrer', reglage=reglages(son, distraction))
+        if boutons.was_pressed('UP') or boutons.was_pressed('DOWN'):
+            distraction = not distraction
+            afficher('--', 'A : démarrer', reglage=reglages(son, distraction))
+        sleep_ms(PAUSE_MS * 10)
 
 
-def attendre_branche():
-    """Attend le Keycap Button, en le disant à l'écran."""
-    if bouton.is_connected():
-        return
-    afficher('--', 'Brancher Keycap')
-    while not bouton.is_connected():
-        gerer_boutons()
-        sleep_ms(100)
-    bouton.was_pressed()
-
-
-def attendre_signal(duree):
-    """Attend `duree` ms ; vrai si le bouton a été pressé trop tôt."""
-    debut = ticks_ms()
-    while ticks_diff(ticks_ms(), debut) < duree:
-        gerer_boutons()
-        if bouton.was_pressed():
-            return True
-        sleep_ms(PAUSE_MS)
-    return False
-
-
-def donner_signal():
-    if son:
-        tone(880, SIGNAL_MS)
-    else:
-        anneau.fill((0, 255, 0))
-
-
-def attendre_reponse():
-    """Rend le temps de réaction en ms, ou None sans appui dans le délai."""
-    debut = ticks_ms()
-    allume = not son
-    try:
-        while ticks_diff(ticks_ms(), debut) < DELAI_MS:
-            if bouton.was_pressed():
-                return ticks_diff(ticks_ms(), debut)
-            if allume and ticks_diff(ticks_ms(), debut) >= SIGNAL_MS:
-                anneau.clear()
-                allume = False
-            sleep_ms(PAUSE_MS)
-        return None
-    finally:
-        anneau.clear()
-
-
-def un_essai():
-    attendre_branche()
-    bouton.was_pressed()
+def essai(signal):
+    """Un essai : rend le temps en ms, ou None (« Trop tôt » ou « Pas de réponse » déjà dit)."""
+    boutons.was_pressed('A')
     afficher('...', 'Attendre le signal')
-    if attendre_signal(randint(ATTENTE_MIN_MS, ATTENTE_MAX_MS)):
-        afficher('Trop tôt', moyenne())
-        print('Trop tôt')
-        sleep_ms(RESULTAT_MS)
-        return
-    signal = 'son' if son else 'lumiere'
-    reponse = 'oui' if distraction else 'non'
-    donner_signal()
-    temps = attendre_reponse()
-    if temps is None:
-        afficher('--', 'Pas de réponse')
-        print('Pas de réponse')
-    else:
-        essais.append(temps)
-        releve.record(len(essais), signal, reponse, temps)
-        afficher(temps, moyenne(), 'ms')
-    sleep_ms(RESULTAT_MS)
+    debut = ticks_ms()
+    attente = randint(ATTENTE_MIN_MS, ATTENTE_MAX_MS)
+    while ticks_diff(ticks_ms(), debut) < attente:
+        if boutons.was_pressed('A'):
+            return refus('Trop tôt')
+        sleep_ms(PAUSE_MS)
+    try:
+        if signal:
+            tone(880, SIGNAL_MS)
+        else:
+            led.on(Led.GREEN)
+        depart = ticks_ms()
+        allumee = not signal
+        while ticks_diff(ticks_ms(), depart) < DELAI_MS:
+            if boutons.was_pressed('A'):
+                temps = ticks_diff(ticks_ms(), depart)
+                if temps < REACTION_MIN_MS:
+                    return refus('Trop tôt')
+                return temps
+            if allumee and ticks_diff(ticks_ms(), depart) >= SIGNAL_MS:
+                led.off()
+                allumee = False
+            sleep_ms(PAUSE_MS)
+    finally:
+        led.off()
+    return refus('Pas de réponse')
 
 
-afficher('--', moyenne())
+def refus(message):
+    led.off()
+    afficher('--', message)
+    print(message)
+    sleep_ms(MESSAGE_MS)
+
+
+def serie():
+    signal = son
+    avec = distraction
+    reglage = reglages(signal, avec)
+    temps = []
+    while len(temps) < ESSAIS_PAR_SERIE:
+        duree = essai(signal)
+        if duree is None:
+            continue
+        temps.append(duree)
+        ecrit = releve.record(
+            len(temps), 'son' if signal else 'lumiere', 'oui' if avec else 'non', duree
+        )
+        afficher(
+            duree,
+            f'essai {len(temps)}/{ESSAIS_PAR_SERIE}' if ecrit else 'Pas de disque',
+            'ms',
+            reglage,
+        )
+        sleep_ms(MESSAGE_MS)
+    afficher(sum(temps) // len(temps), 'moy. de la série', 'ms', reglage)
+    sleep_ms(FIN_MS)
+
+
 try:
     while True:
-        un_essai()
+        repos()
+        serie()
 finally:
-    anneau.clear()
+    led.off()

@@ -18,11 +18,23 @@ To use a module in a new project, copy it next to the `main.py` of the project
 ## `releve.py`
 
 `Recorder(name, header, screen)` records the measures of the ExAO activities (`examples/exao/`):
-each line goes to `<name>.CSV` on the USB disk of the board (`;` separator, header written once,
-button B held at start-up erases the file) and to the serial console.
+each line goes to `<name>.CSV` on the USB disk of the board (`;` separator) and to the serial
+console. The DAPLink chip keeps **one user file only**, shared by every program, so at start-up
+the recorder reads the start of the file:
 
-- `record(*values) -> bool`: writes one line; `False` (nothing written) if a value is `nan` or if
-  the disk is missing, in which case the line still goes to the console.
-- `record_all(rows) -> int`: writes a list of tuples, returns the number of lines written (fast
-  acquisitions kept in memory, written at the end).
-- `ready`: `False` when there is no USB disk (the screen says « Pas de disque »).
+- empty: it writes the header;
+- same header: the lines are appended, even after a restart;
+- another file: the screen says « Autre fichier »; B erases it and creates the new one, A goes on
+  without a file (console only) and leaves the old file intact;
+- B held at start-up: the file is erased at once. Hold B **until the message « Effacement »**
+  appears (erasing takes 0.4 s to 20 s).
+
+Failure messages stay on the screen for 2 s. `ready` is `False` when there is no disk and after
+any failed write: the next lines are only printed.
+
+- `record(*values) -> bool`: writes one line; `False` (nothing written) if a value is `nan` (or
+  the text `'nan'`) or if the write failed.
+- `record_all(rows, total=None) -> int`: joins the lines in blocks of at most 240 bytes, one write
+  per block (a write costs about 150 ms per 30 bytes, full or not), shows « Enregistrement » with a
+  percentage (`total`, or `len(rows)`; none for a generator without `total`), and returns the
+  number of lines written. After a failed block it stops writing and only prints.
