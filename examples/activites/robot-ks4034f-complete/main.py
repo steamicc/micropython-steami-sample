@@ -201,28 +201,38 @@ def demo_suivi_ligne(robot):
         robot.stop()  # même après Ctrl-C
 
 
+MODE_D_EMPLOI = """\
+=== Test complet du robot KS4034F ===
+
+Ce fichier est conçu pour être utilisé de manière interactive.
+
+Pour utiliser dans le REPL:
+>>> from main import *
+>>> robot = KS4034F()
+>>> robot.begin()  # arrête les moteurs, False si le robot ne répond pas
+
+Puis appelez les fonctions de test:
+>>> tester_moteurs(robot)
+>>> tester_mouvements(robot)
+>>> tester_leds(robot)
+>>> tester_servo(robot)
+>>> tester_suivi_ligne(robot)
+>>> tester_ultrason(robot)
+>>> demo_evitement(robot)
+>>> demo_suivi_ligne(robot)
+>>> run_all_tests(robot)  # Tous les tests sauf démos
+
+N'oubliez pas d'appeler robot.cleanup() à la fin!
+
+==================================================
+Exécution automatique: Tous les tests de base
+==================================================
+"""
+
+
 def main():
     """Programme principal"""
-    print('=== Test complet du robot KS4034F ===\n')
-    print('Ce fichier est conçu pour être utilisé de manière interactive.')
-    print('\nPour utiliser dans le REPL:')
-    print('>>> from main import *')
-    print('>>> robot = KS4034F()')
-    print('>>> robot.begin()  # arrête les moteurs, False si le robot ne répond pas')
-    print('\nPuis appelez les fonctions de test:')
-    print('>>> tester_moteurs(robot)')
-    print('>>> tester_mouvements(robot)')
-    print('>>> tester_leds(robot)')
-    print('>>> tester_servo(robot)')
-    print('>>> tester_suivi_ligne(robot)')
-    print('>>> tester_ultrason(robot)')
-    print('>>> demo_evitement(robot)')
-    print('>>> demo_suivi_ligne(robot)')
-    print('>>> run_all_tests(robot)  # Tous les tests sauf démos')
-    print("\nN'oubliez pas d'appeler robot.cleanup() à la fin!")
-    print('\n' + '=' * 50)
-    print('Exécution automatique: Tous les tests de base')
-    print('=' * 50 + '\n')
+    print(MODE_D_EMPLOI)
 
     # Initialiser le robot
     robot = KS4034F()
@@ -249,8 +259,7 @@ def main():
 
 def run_all_tests(robot):
     """Exécute tous les tests (sans les démos)"""
-    # Chaque test arrête les moteurs avant de rendre la main ; stop() entre deux tests
-    # par sécurité.
+    # stop() après chaque test, par sécurité.
     for test in (
         tester_moteurs,
         tester_mouvements,
