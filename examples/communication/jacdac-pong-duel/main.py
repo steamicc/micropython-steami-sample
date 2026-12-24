@@ -133,9 +133,8 @@ def jouer_balle(jaune, vert, sens):
                 renvoyee = True
             else:
                 manquee = True
-        if (x - CENTRE) ** 2 + (y - CENTRE) ** 2 > LIMITE**2:
-            if manquee:
-                return cote
+        distance = sqrt((x - CENTRE) ** 2 + (y - CENTRE) ** 2)
+        if distance > LIMITE and not manquee:
             x, y, vx, vy = rebondir(x, y, vx, vy)
 
         # Dessiner, puis envoyer seulement les lignes qui ont changé.
@@ -151,6 +150,8 @@ def jouer_balle(jaune, vert, sens):
         ecran.show_rows(haut, bas - haut + 1)
         ecran.show_rows(BAS, EPAISSEUR)
         ecran.show_rows(HAUT, EPAISSEUR)
+        if distance > RAYON + R:  # manquée, la balle est sortie de l'écran
+            return 1 if vy > 0 else -1
         if renvoyee:
             tone(880, 30)
         sleep_ms(5)

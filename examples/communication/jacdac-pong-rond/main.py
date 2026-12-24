@@ -120,6 +120,7 @@ def jouer_balle(scores, joueur):
     vitesse = VITESSE
     direction = radians(randrange(360))
     vx, vy = vitesse * sin(direction), -vitesse * cos(direction)
+    manquee = False
     avant = ticks_ms()
     while True:
         # Avancer du temps écoulé, en secondes.
@@ -146,24 +147,29 @@ def jouer_balle(scores, joueur):
         dx, dy = x - CENTRE, y - CENTRE
         distance = sqrt(dx * dx + dy * dy)
         renvoyee = False
-        if distance >= LIMITE and vx * dx + vy * dy > 0:
+        if distance >= LIMITE and vx * dx + vy * dy > 0 and not manquee:
             angle = degrees(atan2(dx, -dy)) % 360  # 0 en haut, dans le sens d'une montre
             # L'écart entre la balle et le milieu de l'arc, de 0 à la moitié du tour.
             ecart = abs((angle * CASES / 360 - nouveaux[joueur] + CASES / 2) % CASES - CASES / 2)
-            if ecart > LONGUEUR / 2 + 1:
-                return joueur
-            x, y = CENTRE + dx / distance * LIMITE, CENTRE + dy / distance * LIMITE
-            vitesse = min(vitesse * 1.06, 3 * VITESSE)
-            # Elle repart vers le centre, un peu de côté pour que l'autre joueur doive bouger.
-            direction = radians(angle + 180 + randrange(-50, 51))
-            vx, vy = vitesse * sin(direction), -vitesse * cos(direction)
-            joueur = 1 - joueur
-            renvoyee = True
+            if ecart <= LONGUEUR / 2 + 1:
+                x, y = CENTRE + dx / distance * LIMITE, CENTRE + dy / distance * LIMITE
+                vitesse = min(vitesse * 1.06, 3 * VITESSE)
+                # Elle repart vers le centre, un peu de côté : l'autre joueur doit bouger.
+                direction = radians(angle + 180 + randrange(-50, 51))
+                vx, vy = vitesse * sin(direction), -vitesse * cos(direction)
+                joueur = 1 - joueur
+                renvoyee = True
+            else:
+                manquee = True  # elle continue tout droit et sort de l'écran
 
         for j in (VERT, JAUNE):
             if nouveaux[j] != arcs[j]:
                 deplacer(j, arcs[j], nouveaux[j])
         arcs = nouveaux
+
+        if manquee:  # en sortant, la balle passe sur les arcs
+            for j in (VERT, JAUNE):
+                colorier(j, cases_arc(arcs[j]), COULEURS[j])
 
         # La balle, et les lignes où elle était et où elle est.
         bas = max(haut, int(y) - R) + 2 * R
@@ -172,6 +178,8 @@ def jouer_balle(scores, joueur):
             ecrire_scores(scores)  # la balle a pu passer dessus
         ecran.circle(int(x), int(y), R, COULEURS[joueur], fill=True)
         ecran.show_rows(haut, bas - haut + 1)
+        if distance > CENTRE + R:  # la balle est sortie de l'écran
+            return joueur
         if renvoyee:
             tone(880 if joueur == VERT else 660, 30)
         sleep_ms(5)
