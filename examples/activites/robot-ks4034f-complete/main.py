@@ -4,10 +4,8 @@ Teste toutes les fonctions du robot : moteurs, mouvements, LED, servo, capteurs 
 ultrason, et deux démonstrations (évitement d'obstacles, suivi de ligne), 20 s chacune.
 Au démarrage, `run_all_tests()` enchaîne les six tests (moteurs, mouvements, LED, servo,
 capteurs de ligne, ultrason), environ 45 secondes en tout, sans les démos. Pour lancer un
-test ou une démo seul, importer le programme dans le REPL et appeler les fonctions :
-tester_moteurs(robot), tester_mouvements(robot),
-tester_leds(robot), tester_servo(robot), tester_suivi_ligne(robot),
-tester_ultrason(robot), demo_evitement(robot), demo_suivi_ligne(robot).
+test ou une démo seul, importer le programme dans le REPL et appeler sa fonction : le
+mode d'emploi affiché au lancement les liste.
 
 Le servo seul (sans robot) s'essaie avec servo.py : `Servo("P0").angle(0)`. Ce programme
 écrit aussi sur le bus I2C du robot (cleanup() arrête les moteurs) et échoue sans lui.
@@ -18,8 +16,8 @@ Le servo de la tourelle est sur P0, piloté en logiciel par servo.py (Timer 2).
 
 Lancer depuis le dossier du programme : `mpremote mount . repl`, puis `from main import *` et
 `main()` à l'invite.
-Ctrl-C arrête le programme, Ctrl-] quitte mpremote. Ctrl-C arrête le robot. Le pilote est
-ks4034f.py (avec servo.py), documenté dans sa docstring.
+Ctrl-C arrête le programme et le robot, Ctrl-] quitte mpremote. Le pilote est ks4034f.py
+(avec servo.py), documenté dans sa docstring.
 
 Firmware STeaMi MicroPython v0.63.3 ou plus récent.
 """
@@ -150,11 +148,8 @@ def demo_evitement(robot):
     print("\nDémonstration évitement d'obstacles (20 secondes)...")
     print('Le robot avance et évite les obstacles')
 
-    iterations = 0
-    max_iterations = 40  # Environ 20 secondes à 0.5s par itération
-
     try:
-        while iterations < max_iterations:
+        for _ in range(40):  # environ 20 secondes à 0,5 s par tour
             distance = robot.read_ultrasonic()
             print(f'Distance: {distance} cm')
 
@@ -169,7 +164,6 @@ def demo_evitement(robot):
                 robot.move_forward(40)
 
             sleep(0.5)
-            iterations += 1
         print('Démonstration terminée')
     finally:
         robot.stop()  # même après Ctrl-C
@@ -180,11 +174,8 @@ def demo_suivi_ligne(robot):
     print('\nDémonstration suivi de ligne (20 secondes)...')
     print('Le robot suit une ligne noire')
 
-    iterations = 0
-    max_iterations = 200  # Environ 20 secondes à 0,1 s par itération
-
     try:
-        while iterations < max_iterations:
+        for _ in range(200):  # environ 20 secondes à 0,1 s par tour
             left = robot.read_line_sensor(LineTrackingSensor.LEFT)
             center = robot.read_line_sensor(LineTrackingSensor.CENTER)
             right = robot.read_line_sensor(LineTrackingSensor.RIGHT)
@@ -205,7 +196,6 @@ def demo_suivi_ligne(robot):
                 robot.stop()
 
             sleep(0.1)
-            iterations += 1
         print('Démonstration terminée')
     finally:
         robot.stop()  # même après Ctrl-C
