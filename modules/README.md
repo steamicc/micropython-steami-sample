@@ -54,3 +54,39 @@ any failed write: the next lines are only printed.
   per block (a write costs about 150 ms per 30 bytes, full or not), shows « Enregistrement » with a
   percentage (`total`, or `len(rows)`; none for a generator without `total`), and returns the
   number of lines written. After a failed block it stops writing and only prints.
+
+## `suivi.py`
+
+`LongRecorder(name, header, screen, period_s=60)` paces the recordings that last hours or days, on
+top of `releve.py`: copy **both** files next to the `main.py`. It adds two columns before the ones
+of `header`: `temps_s`, the seconds since the start (pauses included, power cuts not included), and
+`reprise`, 0 then one more after each restart. The program keeps its loop, its sensors and its
+screen:
+
+```python
+suivi = LongRecorder('BRUIT', 'lieu;niveau_db', ecran)
+while True:
+    if suivi.update():
+        suivi.record(lieu, niveau)
+```
+
+- Empty file: A starts, and the first line is due at once. A then pauses and goes on.
+- File that already holds lines (restart, power cut): the recording goes on alone after 30 s, from
+  the time of the last complete line plus 1 s. A during these 30 s stops the countdown, the next A
+  goes on. The end of the file is found in about 15 sector reads (« Lecture du fichier »).
+- Disk that does not answer: tried for 10 s, then « Pas de disque » and `ready` is `False`.
+
+Attributes: `ready` (`False`: nothing is recorded until the restart, the program must keep saying
+so on the screen), `running`, `last` (the texts of the last line of the file at start-up, without
+the two common columns, or `None`), `waiting` (lines not written yet), `time_s`, `resume_in`
+(seconds left before the recording goes on alone, or 0) and `buttons`, the only `Buttons` object to
+use.
+
+- `update() -> bool`: call it at each turn of the loop. `True` when a line is due. The deadlines are
+  fixed; the missed ones are skipped.
+- `record(*values) -> bool`: writes a line; `nan` gives an empty cell. A refused line waits in
+  memory (10 lines at most, the oldest is dropped) and is tried again after 1, 2, then 5 periods. A
+  line may be written twice: `temps_s` tells. `False` while lines are waiting.
+- `restart_period()`: waits for a whole period from now, without writing.
+- `last_line(header) -> list | None`: the texts of the last complete line of the file, or `None`
+  (no disk, no line, file of another activity). `header` is the whole first line of the file.

@@ -1,0 +1,191 @@
+"""Relevés de plusieurs heures ou plusieurs jours : rythme, pause, reprise après une coupure.
+
+Module commun : la version de référence est dans `modules/`, chaque exemple en
+garde une copie, avec celle de `releve.py` qu'il utilise (voir `modules/README.md`).
+
+    from suivi import LongRecorder
+
+    suivi = LongRecorder('BRUIT', 'lieu;niveau_db', ecran, 60)
+    while True:
+        if suivi.update():
+            suivi.record(lieu, niveau)
+
+Le fichier commence par deux colonnes communes : `temps_s` (secondes depuis le départ, pauses
+comprises, durée des coupures non comprise) et `reprise` (0, puis 1 de plus à chaque redémarrage).
+"""
+
+from time import sleep_ms, ticks_diff, ticks_ms
+
+from releve import Recorder
+from steami import Buttons, Steami
+
+_SECTORS = 32752  # secteurs de 256 octets du fichier
+_DISK_MS = 10000
+_RESUME_MS = 30000
+_MAX_WAITING = 10
+_SKIPS = (0, 1, 4)  # périodes sans essai après 1, 2, puis 3 refus et plus
+
+
+def _sector(number):
+    """Lit un secteur ; essaie pendant 10 s, puis lève OSError."""
+    start = ticks_ms()
+    flash = None
+    while ticks_diff(ticks_ms(), start) < _DISK_MS:
+        try:
+            if flash is None:
+                # `Steami` retient une puce absente : attendre qu'elle réponde (WHO_AM_I) avant.
+                Steami.i2c().readfrom_mem(0x3B, 0x01, 1)
+                flash = Steami.daplink_flash()
+            if flash is not None:
+                return flash.read_sector(number)
+        except OSError:
+            pass
+        sleep_ms(500)
+    raise OSError('Pas de disque')
+
+
+def _find_last(header):
+    first = _sector(0)
+    start = header.encode()
+    end = len(start)
+    if not first.startswith(start) or first[end : end + 1] not in (b'\n', b'\r'):
+        return None
+    # Dichotomie : le premier secteur vide (inutile si le fichier finit dans le secteur 0).
+    low = 1
+    high = 1 if b'\xff' in first else _SECTORS
+    while low < high:
+        middle = (low + high) // 2
+        if _sector(middle)[0] == 0xFF:
+            high = middle
+        else:
+            low = middle + 1
+    # Du dernier secteur vers le premier, la dernière ligne finie qui a toutes ses colonnes.
+    columns = header.count(';') + 1
+    tail = b''  # fin d'une ligne commencée dans le secteur précédent
+    while low:
+        low -= 1
+        lines = (_sector(low).split(b'\xff')[0] + tail).split(b'\n')
+        lines.pop()  # sans saut de ligne : ligne coupée, ou rien
+        for i in range(len(lines) - 1, 0, -1):
+            values = lines[i].strip().split(b';')
+            if len(values) == columns and lines[i].strip():
+                return [value.decode() for value in values]
+        tail = lines[0] + b'\n' if lines else b''
+    return None
+
+
+def last_line(header):
+    """Les valeurs (textes) de la dernière ligne complète du fichier, ou None s'il n'y en a pas."""
+    try:
+        return _find_last(header)
+    except OSError:
+        return None
+
+
+class LongRecorder:
+    """Dit quand écrire une ligne, et l'écrit dans `<name>.CSV`.
+
+    `ready` : le fichier est ouvert ; faux, rien ne s'enregistre et l'écran doit le dire.
+    `running` : relevé en marche. `last` : valeurs de la dernière ligne du fichier au démarrage, sans
+    les colonnes communes, ou None. `buttons` : le seul objet `Buttons` à utiliser.
+    """
+
+    def __init__(self, name, header, screen, period_s=60):
+        screen.clear()
+        screen.title('Relevé')
+        screen.value('...')
+        screen.subtitle('Lecture', 'du fichier')
+        screen.show()
+        try:
+            _sector(0)  # attend le disque
+        except OSError:
+            pass  # `Recorder` le dit à l'écran
+        header = 'temps_s;reprise;' + header
+        self._recorder = Recorder(name, header, screen)
+        self.ready = self._recorder.ready
+        last = last_line(header) if self.ready else None
+        self.last = last[2:] if last else None
+        self.running = False
+        self._started = False
+        self._ms = (int(last[0]) + 1) * 1000 if last else 0
+        self._restart = int(last[1]) + 1 if last else 0
+        self._resume_ms = _RESUME_MS if last else 0
+        self._period = period_s * 1000
+        self._due = self._ms
+        self._lines = []  # lignes en attente
+        self._refusals = 0
+        self._skip = 0
+        self.buttons = Buttons()
+        self.buttons.begin()
+        self._ticks = ticks_ms()
+
+    @property
+    def waiting(self):
+        """Nombre de lignes en attente d'écriture."""
+        return len(self._lines)
+
+    @property
+    def time_s(self):
+        """Durée du relevé, en secondes."""
+        return self._ms // 1000
+
+    @property
+    def resume_in(self):
+        """Secondes avant la reprise automatique ; 0 sans décompte."""
+        return (self._resume_ms + 999) // 1000
+
+    def update(self):
+        """À appeler à chaque tour : traite A et le temps. Rend True quand une ligne est à écrire."""
+        now = ticks_ms()
+        step = ticks_diff(now, self._ticks)
+        self._ticks = now
+        if self._started:
+            self._ms += step
+        pressed = self.buttons.was_pressed('A')
+        if self._resume_ms:
+            self._resume_ms = 0 if pressed else max(0, self._resume_ms - step)
+            self.running = not pressed and not self._resume_ms
+        elif pressed:
+            self.running = not self.running
+        if not self.running:
+            return False
+        self._started = True
+        late = self._ms - self._due
+        if late < 0:
+            return False
+        self._due += (late // self._period + 1) * self._period  # échéances manquées sautées
+        return True
+
+    def restart_period(self):
+        """Repart pour une période entière, sans écrire. Sans effet avant le premier départ."""
+        if self._started:
+            self._due = self._ms + self._period
+
+    def record(self, *values):
+        """Écrit `temps_s;reprise;valeurs` (`nan` : case vide). Rend True si tout est écrit.
+
+        Une ligne refusée attend, avec les suivantes (10 au plus, les plus anciennes sont perdues) ;
+        nouvel essai après 1, 2, puis 5 périodes.
+        """
+        line = '{};{}'.format(self.time_s, self._restart)
+        for value in values:
+            value = str(value)
+            line += ';' + ('' if value == 'nan' else value)
+        if not self.ready:
+            return self._recorder.record(line)  # console seulement
+        lines = self._lines
+        lines.append(line)
+        if len(lines) > _MAX_WAITING:
+            lines.pop(0)
+        if self._skip:
+            self._skip -= 1
+            return False
+        self._recorder.retry()
+        while lines:
+            if not self._recorder.record(lines[0]):
+                self._skip = _SKIPS[min(self._refusals, 2)]
+                self._refusals += 1
+                return False
+            lines.pop(0)
+        self._refusals = 0
+        return True
