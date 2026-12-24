@@ -61,6 +61,7 @@ allumee = True
 souffle = 0
 print('Souffler pour éteindre')
 while True:
+    appui = steami_buttons.was_pressed('A')
     if allumee:
         if steami_microphone.is_loud(75):
             souffle = souffle + 1
@@ -72,7 +73,7 @@ while True:
             allumee = False
             print('Éteinte')
             dessiner(allumee, 0)
-    elif steami_buttons.was_pressed('A'):
+    elif appui:
         allumee = True
         souffle = 0
         print('Allumée')

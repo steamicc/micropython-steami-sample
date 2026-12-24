@@ -1,5 +1,5 @@
 """Sous-menu ÉCRAN : quatre démos graphiques, TEXTE (les caractères ASCII en couleurs), GRIS
-(bandes de gris), ANIM (cube 3D qui tourne) et STEAMI (un visage qui cligne de l'œil) ; MENU
+(bandes de gris), ANIM (cube 3D qui tourne) et STEAMI (un visage dont le regard bouge) ; MENU
 quitte une démo.
 
 Comme le croquis Arduino : chaque démo surveille un nouvel appui sur MENU (`was_pressed`),
@@ -110,7 +110,7 @@ def afficher_cube():
         ecran.show()
 
 
-# Les deux images du visage, 12 x 12 cases : yeux ouverts, puis clin d'œil.
+# Les deux images du visage, 12 x 12 cases : le regard d'un côté, puis de l'autre.
 VISAGE = (
     (
         '000000000000',

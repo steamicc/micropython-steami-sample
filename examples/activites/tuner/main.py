@@ -28,7 +28,8 @@ fausses notes.
            donc pas affiché.
   Stabilité  une note n'est affichée que si deux mesures consécutives donnent la même note
            (même nom et même octave) ; sinon l'écran montre « -- ». L'écart en cents est celui
-           de la dernière mesure. La stabilité ajoute une mesure de retard (32 ms).
+           de la dernière mesure. La stabilité ajoute une mesure de retard (un peu
+           plus de 130 ms, avec la pause et le dessin).
 
 Calcul : chaque demi-ton multiplie la fréquence par 2^(1/12). Le numéro de note MIDI
 `69 + 12 * log2(f / 440)` compte les demi-tons depuis A4 (69) ; son entier le plus proche

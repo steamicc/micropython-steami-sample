@@ -124,6 +124,7 @@ while True:
             afficher(NOMS[son_choix], texte, couleur)
             # Laisser à l'autre carte le temps d'entendre l'annonce
             sleep_ms(2500)
-            manche += 1
+            if a_deux:  # seules les manches à deux doivent rester d'accord
+                manche += 1
         inviter()
     sleep_ms(30)

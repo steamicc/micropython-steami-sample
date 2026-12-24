@@ -69,7 +69,7 @@ while True:
         numero = temps - 1
         prochain = ticks_ms()
         led.off()
-        print('Tempo', tempo, 'à', temps, 'temps' if actif else ': arrêt')
+        print('Tempo', tempo, 'à', temps, 'temps' if actif else 'temps : arrêt')
 
     if actif and ticks_diff(ticks_ms(), prochain) >= 0:
         numero = (numero + 1) % temps

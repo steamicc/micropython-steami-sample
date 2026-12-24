@@ -12,10 +12,6 @@ verte) jusqu'à 300 mm, 0 (LED rouge) au-delà ou quand le capteur ne voit rien 
 entendues et le courant de la batterie ; la console série (`mpremote`) suit le scan et les
 annonces.
 
-Différence avec Arduino : le croquis Arduino scenario-1-relay classe encore -1 comme
-« proche » (commande 1), voir https://github.com/steamicc/arduino-steami-sample/issues/131.
-Ici, -1 donne la commande 0, « loin ».
-
 Matériel : jauge de batterie BQ27441, LED, radio BLE et écran de la carte.
 
 Les trames sont celles des croquis Arduino de mêmes noms (nom complet, puis donnée

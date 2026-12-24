@@ -59,8 +59,8 @@ def meilleure_direction(distances):
     Trouve la meilleure direction (la plus dégagée)
     Returns: angle de la meilleure direction
     """
-    # Trouver l'angle avec la plus grande distance
-    best_angle = max(distances, key=distances.get)
+    # Trouver l'angle avec la plus grande distance ; à égalité, le premier de SCAN_ANGLES
+    best_angle = max(SCAN_ANGLES, key=distances.get)
     best_distance = distances[best_angle]
 
     print(f'\nMeilleure direction: {best_angle}° ({best_distance}cm)')
@@ -184,5 +184,4 @@ def main():
         print('Robot arrêté proprement')
 
 
-if __name__ == '__main__':
-    main()
+main()
