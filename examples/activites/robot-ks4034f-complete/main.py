@@ -16,7 +16,8 @@ Matériel : robot Keyestudio KS4034F (voiture 4 roues) branché sur le connecteu
 carte STeaMi.
 Le servo de la tourelle est sur P0, piloté en logiciel par servo.py (Timer 2).
 
-Lancer depuis le dossier du programme : `mpremote mount . repl`, puis `import main` à l'invite.
+Lancer depuis le dossier du programme : `mpremote mount . repl`, puis `from main import *` et
+`main()` à l'invite.
 Ctrl-C arrête le programme, Ctrl-] quitte mpremote. Ctrl-C arrête le robot. Le pilote est
 ks4034f.py (avec servo.py), documenté dans sa docstring.
 
@@ -38,17 +39,20 @@ def tester_moteurs(robot):
         ('Arrière-Droit', MotorPosition.LOWER_RIGHT),
     ]
 
-    for name, pos in positions:
-        print(f'Moteur {name} - Avant')
-        robot.motor(pos, MotorDirection.FORWARD, 50)
-        sleep(1)
+    try:
+        for name, pos in positions:
+            print(f'Moteur {name} - Avant')
+            robot.motor(pos, MotorDirection.FORWARD, 50)
+            sleep(1)
 
-        print(f'Moteur {name} - Arrière')
-        robot.motor(pos, MotorDirection.BACK, 50)
-        sleep(1)
+            print(f'Moteur {name} - Arrière')
+            robot.motor(pos, MotorDirection.BACK, 50)
+            sleep(1)
 
-        robot.stop()
-        sleep(0.5)
+            robot.stop()
+            sleep(0.5)
+    finally:
+        robot.stop()  # même après Ctrl-C
 
 
 def tester_mouvements(robot):
@@ -62,12 +66,15 @@ def tester_mouvements(robot):
         ('Tourner à droite', robot.turn_right),
     ]
 
-    for name, func in movements:
-        print(f'{name}...')
-        func(50)
-        sleep(2)
-        robot.stop()
-        sleep(1)
+    try:
+        for name, func in movements:
+            print(f'{name}...')
+            func(50)
+            sleep(2)
+            robot.stop()
+            sleep(1)
+    finally:
+        robot.stop()  # même après Ctrl-C
 
 
 def tester_leds(robot):
@@ -146,25 +153,26 @@ def demo_evitement(robot):
     iterations = 0
     max_iterations = 40  # Environ 20 secondes à 0.5s par itération
 
-    while iterations < max_iterations:
-        distance = robot.read_ultrasonic()
-        print(f'Distance: {distance} cm')
+    try:
+        while iterations < max_iterations:
+            distance = robot.read_ultrasonic()
+            print(f'Distance: {distance} cm')
 
-        if distance < 20 and distance > 0:  # Obstacle détecté
-            print('Obstacle! Reculer et tourner...')
-            robot.move_backward(40)
+            if distance < 20 and distance > 0:  # Obstacle détecté
+                print('Obstacle! Reculer et tourner...')
+                robot.move_backward(40)
+                sleep(0.5)
+                robot.turn_right(50)
+                sleep(0.8)
+            else:
+                print('Voie libre, avancer...')
+                robot.move_forward(40)
+
             sleep(0.5)
-            robot.turn_right(50)
-            sleep(0.8)
-        else:
-            print('Voie libre, avancer...')
-            robot.move_forward(40)
-
-        sleep(0.5)
-        iterations += 1
-
-    robot.stop()
-    print('Démonstration terminée')
+            iterations += 1
+        print('Démonstration terminée')
+    finally:
+        robot.stop()  # même après Ctrl-C
 
 
 def demo_suivi_ligne(robot):
@@ -173,33 +181,34 @@ def demo_suivi_ligne(robot):
     print('Le robot suit une ligne noire')
 
     iterations = 0
-    max_iterations = 40
+    max_iterations = 200  # Environ 20 secondes à 0,1 s par itération
 
-    while iterations < max_iterations:
-        left = robot.read_line_sensor(LineTrackingSensor.LEFT)
-        center = robot.read_line_sensor(LineTrackingSensor.CENTER)
-        right = robot.read_line_sensor(LineTrackingSensor.RIGHT)
+    try:
+        while iterations < max_iterations:
+            left = robot.read_line_sensor(LineTrackingSensor.LEFT)
+            center = robot.read_line_sensor(LineTrackingSensor.CENTER)
+            right = robot.read_line_sensor(LineTrackingSensor.RIGHT)
 
-        print(f'Capteurs - G:{left} C:{center} D:{right}')
+            print(f'Capteurs - G:{left} C:{center} D:{right}')
 
-        if center == 0:  # Ligne au centre
-            print('Ligne au centre - Avancer')
-            robot.move_forward(30)
-        elif left == 0:  # Ligne à gauche
-            print('Ligne à gauche - Tourner à gauche')
-            robot.turn_left(25)
-        elif right == 0:  # Ligne à droite
-            print('Ligne à droite - Tourner à droite')
-            robot.turn_right(25)
-        else:  # Pas de ligne détectée
-            print('Pas de ligne - Arrêt')
-            robot.stop()
+            if center == 0:  # Ligne au centre
+                print('Ligne au centre - Avancer')
+                robot.move_forward(30)
+            elif left == 0:  # Ligne à gauche
+                print('Ligne à gauche - Tourner à gauche')
+                robot.turn_left(25)
+            elif right == 0:  # Ligne à droite
+                print('Ligne à droite - Tourner à droite')
+                robot.turn_right(25)
+            else:  # Pas de ligne détectée
+                print('Pas de ligne - Arrêt')
+                robot.stop()
 
-        sleep(0.1)
-        iterations += 1
-
-    robot.stop()
-    print('Démonstration terminée')
+            sleep(0.1)
+            iterations += 1
+        print('Démonstration terminée')
+    finally:
+        robot.stop()  # même après Ctrl-C
 
 
 def main():

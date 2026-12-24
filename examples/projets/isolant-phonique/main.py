@@ -77,7 +77,7 @@ def afficher(reference, ecarts):
             x + 2, bas - hauteur, largeur - 4, hauteur, GREEN if meilleur else YELLOW, fill=True
         )
     if ecarts:
-        ecran.subtitle('No ' + str(len(ecarts)) + ' : -' + str(round(ecarts[-1])) + ' dB')
+        ecran.subtitle('No ' + str(len(ecarts)) + ' : ' + str(-round(ecarts[-1])) + ' dB')
     else:
         ecran.subtitle('B : avec isolant', color=RED)
     ecran.show()

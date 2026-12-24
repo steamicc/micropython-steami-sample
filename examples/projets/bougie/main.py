@@ -87,6 +87,7 @@ print('Souffler pour éteindre')
 
 while True:
     souffle = micro.is_loud(SEUIL_DB)
+    appui = boutons.was_pressed('A')  # lu à chaque image : un appui flamme allumée est oublié
     dessiner_cire()
     if allumee:
         images_fortes = images_fortes + 1 if souffle else 0
@@ -101,7 +102,7 @@ while True:
         else:
             ecran.title('A : rallumer')
         etape += 1
-        if boutons.was_pressed('A'):
+        if appui:
             allumee = True
             images_fortes = 0
             print('Allumée')

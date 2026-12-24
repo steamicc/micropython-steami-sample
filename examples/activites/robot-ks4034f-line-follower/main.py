@@ -125,5 +125,4 @@ def main():
         print('Robot arrêté proprement')
 
 
-if __name__ == '__main__':
-    main()
+main()

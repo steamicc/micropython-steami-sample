@@ -63,7 +63,9 @@ def afficher(reference, ecarts):
     if len(ecarts) == 0:
         steami_screen.subtitle('B : avec isolant')
     else:
-        steami_screen.subtitle('No ' + str(len(ecarts)) + ' : -' + str(round(ecarts[-1])) + ' dB')
+        steami_screen.subtitle(
+            'No ' + str(len(ecarts)) + ' : ' + str(0 - round(ecarts[-1])) + ' dB'
+        )
     steami_screen.show()
 
 
