@@ -121,13 +121,13 @@ def dessiner_terrain(scores, raquettes):
     ecran.rect(CENTRE - 1, ecran.height - 2 * COTE, 2, 2 * COTE, GRAY, fill=True)
 
 
-def choisir_curseur(joueur):
+def consigne(joueur):
     ecran.clear()
     ecran.title('GAUCHE' if joueur == VERT else 'DROITE')
     ecran.value(NOMS[joueur], color=COULEURS[joueur])
     ecran.subtitle('Bouger', 'son curseur')
     ecran.show()
-    return Slider.choose('Joueur {} : bouger son curseur'.format(NOMS[joueur].lower()))
+    return 'Joueur {} : bouger son curseur'.format(NOMS[joueur].lower())
 
 
 def jouer_balle(scores, joueur):
@@ -192,7 +192,7 @@ def jouer_balle(scores, joueur):
         sleep_ms(5)
 
 
-curseurs = [choisir_curseur(VERT), choisir_curseur(JAUNE)]
+curseurs = [Slider.choose(consigne(VERT)), Slider.choose(consigne(JAUNE))]
 
 while True:
     scores = [0, 0]
