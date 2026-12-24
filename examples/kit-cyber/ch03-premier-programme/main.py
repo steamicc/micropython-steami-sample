@@ -9,8 +9,9 @@ les icônes d'activité radio en haut (envoi et réception). Le groupe 0 est cel
 corrections du kit : pour que plusieurs équipes ne s'entendent pas, changer `GROUPE` (0 à 255)
 sur les cartes de chaque équipe.
 
-Un envoi bloque la carte de 1,6 à 3 s : le programme teste « a été appuyé » (le bouton
-appuyé depuis le dernier test), pas « est appuyé ».
+Un envoi bloque la carte environ 0,6 s par tranche de 22 octets, et jusqu'à 3 s de plus si
+d'autres cartes émettent : le programme teste « a été appuyé » (le bouton appuyé depuis le dernier
+test), pas « est appuyé ».
 
 Matériel : une carte STeaMi (3 cartes pour voir l'échange).
 

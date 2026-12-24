@@ -17,7 +17,7 @@ avec les blocs Bluetooth (`steami.Radio`) ; `main.py` est la version complète (
 asyncio). Les trames sont les mêmes (distance reçue sur 2 octets, code annoncé sur 1 octet) :
 ce relais parle au capteur et au second relais de `main.py` comme à ceux des blocs. Il
 diffère de `main.py` :
-  - la radio alterne d'elle-même écoute et annonce, environ 0,6 s par cycle, au lieu du
+  - la radio alterne d'elle-même écoute et annonce, de 0,2 à 0,7 s par cycle, au lieu du
     cycle 500 ms d'écoute, 550 ms de pause, 500 ms d'annonce, 200 ms de pause ; la console
     n'écrit plus les étapes de ce cycle (« Tâche BLE : ... », « Annonce ... ») ;
   - une distance nouvelle de STeaMi-S met à jour le code annoncé et allume la LED 500 ms ;

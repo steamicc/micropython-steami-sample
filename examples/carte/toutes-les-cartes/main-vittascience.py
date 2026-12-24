@@ -25,8 +25,8 @@ steami_pressure = Pressure()
 steami_distance = Distance()
 
 if steami_temperature.begin():
-    print('Capteur de température :', steami_temperature.chip())
     # BME280 sur une V1c
+    print('Capteur de température :', steami_temperature.chip())
 steami_pressure.begin()
 steami_distance.begin()
 

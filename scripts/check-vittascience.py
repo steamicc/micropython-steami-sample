@@ -41,8 +41,8 @@ required job `blocs` skips it and the workflow `blocs-simulator` measures it.
 
 INTERFACES_DIR is a checkout of steamicc/interfaces (py2vitta needs Node.js and Chrome).
 Exit codes: 0 report written (even with failures, unless --strict); 1 with --strict, at least
-one example does not round trip, fails to convert or opens with a generic block, or the raw pass
-was not measured; 2 bad exemption file or pin, or py2vitta gave no report.
+one example does not round trip, fails to convert, opens with a generic block or does not reopen the
+same, or the raw pass was not measured, or no example was checked; 2 bad exemption file or pin, or py2vitta gave no report.
 """
 
 from __future__ import annotations
@@ -344,9 +344,14 @@ def blocking(
 
     A round trip that is not equivalent, a conversion failure or an invalid regenerated Python
     (either conversion), a generic block on opening, and a generic block count that could not
-    be measured: the job must not pass when that check did not run.
+    be measured: the job must not pass when that check did not run, nor when every example is
+    exempted.
     """
     problems: list[str] = []
+    if not rows:
+        problems.append(
+            f'No example was checked: the job cannot pass without one. See `{EXEMPTIONS}`.'
+        )
     failed = sum(row.result != 'pass' for row in rows)
     if failed:
         problems.append(
@@ -545,6 +550,9 @@ def regenerated(entry: dict, lines: list[str] | None = None) -> tuple[str, str]:
 
 def opening_of(entry: dict, lines: list[str] | None = None) -> Opening:
     code, failure = regenerated(entry, lines)
+    if not failure:
+        # The project opens, but the blocks do not give the same project when it opens again.
+        failure = next((line[2:] for line in lines or [] if line.startswith('! sync diff')), '')
     return Opening(
         [' '.join(str(g).split()) for g in entry.get('generic') or []],
         not failure and not entry.get('equal'),

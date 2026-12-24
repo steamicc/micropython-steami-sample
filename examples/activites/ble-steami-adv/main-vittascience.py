@@ -10,7 +10,7 @@ avec les blocs Bluetooth (`steami.Radio`) ; `main.py` est la version complète (
 asyncio). La trame est la même (nom complet 0x09, puis la distance en mm sur 2 octets, int16
 petit-boutiste, sans identifiant de fabricant) : une carte avec ce programme et une carte avec
 `main.py`, ou avec le croquis Arduino, se voient. Il diffère de `main.py` :
-  - la radio alterne d'elle-même annonce (toutes les 150 ms) et écoute, environ 0,6 s par
+  - la radio alterne d'elle-même annonce (toutes les 150 ms) et écoute, de 0,2 à 0,7 s par
     cycle, au lieu du cycle 200 ms d'écoute, 250 ms de pause, 200 ms d'annonce, 200 ms de
     pause ; la console n'écrit plus les étapes de ce cycle (« Tâche BLE : ... ») ;
   - une seule boucle, toutes les 200 ms, lit le capteur, met à jour l'annonce, écrit les

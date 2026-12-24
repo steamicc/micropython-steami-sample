@@ -7,8 +7,9 @@ série (`mpremote`) :
 Puis le programme se termine.
 
 Il diffère de `main.py` : les boutons gardent le nom `steami_buttons` (au lieu de `boutons`), la
-pause utilise `utime.sleep` et le premier appel de `get_presses()` range son résultat dans `a`
-(le bloc d'un appel isolé n'existe pas).
+pause utilise `utime.sleep`, la boucle garde le nom `count` que lui donne son bloc (au lieu de `_`)
+et le premier appel de `get_presses()` range son résultat dans `a` (le bloc d'un appel isolé
+n'existe pas).
 
 Matériel : le bouton A et le D-PAD de la carte, sur toutes les révisions. Aucun montage.
 
@@ -23,7 +24,7 @@ import utime
 steami_buttons = Buttons()
 steami_buttons.begin()
 a = steami_buttons.get_presses('A')
-# premier appel : les appuis comptent à partir d'ici
+# ce premier appel remet les compteurs à zéro ; sa valeur, rangée dans a, ne sert pas
 
 print('Taper plusieurs fois sur A ou sur UP, pendant 10 secondes')
 for count in range(10):

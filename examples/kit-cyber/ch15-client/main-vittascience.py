@@ -6,10 +6,9 @@ Client du chapitre 15, qui vérifie le certificat. La clé publique de la CA est
 premier certificat `SCERTIFICAT` reçu qui est valide est gardé : la carte le découpe, déchiffre
 sa signature (le dernier champ) avec la clé de la CA et ne l'accepte que si le résultat est `SRV`.
 Un certificat sans signature, ou dont la signature ne se déchiffre pas en `SRV`, comme celui de la
-carte malveillante, est refusé : la raison s'écrit dans la console, l'écran montre seulement « Refuse »
-(sans défiler : un défilement long ferait manquer le bon certificat) et la carte attend le bon. Un
-certificat mal formé est refusé de même. Le reste
-est le client du chapitre 14 (boutons A et B, `CMDP_SET` et `CMDP_GET`).
+carte malveillante, est refusé : la raison s'écrit dans la console, l'écran montre seulement
+« Refuse » (sans défiler : un défilement long ferait manquer le bon certificat) et la carte attend
+le bon. Un certificat mal formé est refusé de même. Le reste est le client du chapitre 14 (boutons A et B, `CMDP_SET` et `CMDP_GET`).
 
 Le certificat est un texte plat : `SRV;n e` avant la validation, `SRV;n e;signature` après
 (l'identité `SRV`, la clé publique en deux nombres séparés par une espace, puis la signature de la
@@ -25,8 +24,9 @@ caractères au plus).
 L'écran affiche le titre « Client » et le nom radio de la carte, avec les icônes d'activité
 radio en haut.
 
-Un envoi bloque la carte de 1,6 à 3 s : le programme teste « a été appuyé » (le bouton
-appuyé depuis le dernier test), pas « est appuyé ».
+Un envoi bloque la carte environ 0,6 s par tranche de 22 octets, et jusqu'à 3 s de plus si
+d'autres cartes émettent : le programme teste « a été appuyé » (le bouton appuyé depuis le dernier
+test), pas « est appuyé ».
 
 Matériel : trois cartes STeaMi (CA, serveur et client ; la CA devient ensuite la malveillante).
 
