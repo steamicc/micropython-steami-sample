@@ -42,8 +42,9 @@ class Flash:
 
     reads: list[int] = []
     mute_until = 0
-    # The reads below are numbered from the first one of the search of the last line: how many
-    # reads Recorder makes before does not matter.
+    # The reads below are numbered from the first one of the search of the last line, so that the
+    # reads Recorder makes before do not matter; from the start-up when `from_start` is True.
+    from_start = False
     search_from = None  # number of reads before the search
     errors: list[int] = []  # numbers of the reads that fail once
     mute_at = None  # (number of the read, seconds): silent from this read, for this time
@@ -52,7 +53,8 @@ class Flash:
     def read_sector(self, sector):
         assert 0 <= sector < SECTORS
         Flash.reads.append(sector)
-        number = 0 if Flash.search_from is None else len(Flash.reads) - Flash.search_from
+        first = 0 if Flash.from_start else Flash.search_from
+        number = 0 if first is None else len(Flash.reads) - first
         if Flash.mute_at and number == Flash.mute_at[0]:
             Flash.mute_until = Clock.ms + Flash.mute_at[1] * 1000
         if number == Flash.press_at:
@@ -129,6 +131,7 @@ def suivi(monkeypatch):
     Flash.reads = []
     Flash.mute_until = 0
     Flash.errors = []
+    Flash.from_start = False
     Flash.search_from = None
     Flash.mute_at = None
     Flash.press_at = None
@@ -383,6 +386,53 @@ def test_search_that_never_ends_is_told_and_writes_nothing(suivi) -> None:
     assert Disk.writes == []  # never a line with a wrong time and a wrong restart number
 
 
+@pytest.mark.parametrize('number', range(1, 24))
+def test_resume_survives_a_failed_read_at_any_time(suivi, number) -> None:
+    Disk.put(FULL, *(f'{60 * i};0;3;{i}' for i in range(200)))
+    Flash.from_start = True
+    Flash.errors = [number]
+    recorder, _ = make(suivi)
+    assert (recorder.ready, recorder.last, recorder.resume_in) == (True, ['3', '199'], 30)
+    assert wait(recorder, 30) == 1
+    assert recorder.record(3, 200) is True
+    assert rows()[-1] == '11941;1;3;200'
+
+
+def test_resume_waits_for_a_disk_silent_while_the_file_is_opened(suivi) -> None:
+    Disk.put(FULL, *(f'{60 * i};0;3;{i}' for i in range(200)))
+    Flash.from_start = True
+    Flash.mute_at = (4, 25)
+    recorder, _ = make(suivi)
+    assert (recorder.ready, recorder.last, recorder.resume_in) == (True, ['3', '199'], 30)
+
+
+def test_file_that_never_opens_is_told_and_writes_nothing(suivi) -> None:
+    Disk.put(FULL, *(f'{60 * i};0;3;{i}' for i in range(200)))
+    Flash.from_start = True
+    Flash.mute_at = (4, 600)
+    start = Clock.ms
+    recorder, screen = make(suivi)
+    assert Clock.ms - start < 90_000
+    assert (recorder.ready, recorder.last, recorder.resume_in) == (False, None, 0)
+    assert 'Pas de disque' in screen.shown[-1]
+    wait(recorder, 600)
+    assert Disk.writes == []
+
+
+def test_refused_erasing_is_not_followed_by_a_resume(suivi, monkeypatch) -> None:
+    Disk.put(FULL, '120;0;3;61.2')
+    FakeButtons.held = {'B'}
+
+    def clear(self):
+        FakeButtons.held = set()  # B is released during the erasing
+        return False
+
+    monkeypatch.setattr(SlowUsbFile, 'clear', clear)
+    recorder, screen = make(suivi)
+    assert (recorder.ready, recorder.last, recorder.resume_in) == (False, None, 0)
+    assert 'impossible' in screen.shown[-1]
+
+
 def test_a_pressed_before_the_first_update_stops_the_resume(suivi) -> None:
     Disk.put(FULL, '120;0;3;61.2')
     recorder, _ = make(suivi)
@@ -394,6 +444,22 @@ def test_a_pressed_before_the_first_update_stops_the_resume(suivi) -> None:
 def test_a_pressed_during_the_search_stops_the_resume(suivi) -> None:
     Disk.put(FULL, *(f'{60 * i};0;3;{i}' for i in range(200)))
     Flash.press_at = 6
+    recorder, _ = make(suivi)
+    assert recorder.resume_in == 30
+    assert wait(recorder, 600) == 0
+
+
+def test_a_counts_as_soon_as_the_screen_says_reading(suivi, monkeypatch) -> None:
+    Disk.put(FULL, *(f'{60 * i};0;3;{i}' for i in range(200)))
+    Flash.from_start = True
+    show = FakeScreen.show
+
+    def press_next(self):
+        show(self)
+        if 'Lecture' in self.shown[-1]:
+            Flash.press_at = len(Flash.reads) + 1
+
+    monkeypatch.setattr(FakeScreen, 'show', press_next)
     recorder, _ = make(suivi)
     assert recorder.resume_in == 30
     assert wait(recorder, 600) == 0
@@ -442,6 +508,54 @@ def test_refused_lines_are_written_later_in_order(suivi, monkeypatch) -> None:
     next_line(recorder, 1, 20)
     next_line(recorder, 1, 21)
     assert tried == [20, 21]  # the spacing starts again after a success
+
+
+def test_pause_writes_the_waiting_lines_at_once(suivi) -> None:
+    recorder, _ = make(suivi)
+    press(recorder)
+    Disk.fail_after = len(Disk.writes)
+    recorder.record(1, 0)
+    for i in range(1, 6):  # the next attempt is now several periods away
+        next_line(recorder, 1, i)
+    Disk.fail_after = None
+    assert press(recorder) is False
+    assert (recorder.running, recorder.waiting, recorder.lost) == (False, 0, 0)
+    assert rows() == [f'{60 * i};0;1;{i}' for i in range(6)]
+
+
+def test_refused_lines_are_tried_again_during_a_pause(suivi, monkeypatch) -> None:
+    recorder, _ = make(suivi)
+    press(recorder)
+    Disk.fail_after = len(Disk.writes)
+    recorder.record(1, 0)
+    tried = []
+    write_line = SlowUsbFile.write_line
+
+    def spy(self, text):
+        tried.append(recorder.time_s // 60)
+        return write_line(self, text)
+
+    monkeypatch.setattr(SlowUsbFile, 'write_line', spy)
+    press(recorder)
+    assert wait(recorder, 900) == 0
+    assert tried == [0, 2, 7, 12]  # at the pause, then 2 and 5 periods between two attempts
+    Disk.fail_after = None
+    assert wait(recorder, 300) == 0
+    assert (recorder.waiting, rows()) == (0, ['0;0;1;0'])
+    assert press(recorder) is True  # the line missed during the pause is still due
+    assert recorder.record(1, 1) is True
+
+
+def test_full_file_during_a_pause_says_so(suivi) -> None:
+    nearly_full(7880)
+    recorder, screen = make(suivi)
+    wait(recorder, 30)
+    Disk.fail_after = len(Disk.writes)
+    recorder.record(3, 'y' * 70)
+    assert (recorder.full, recorder.waiting) == (False, 1)
+    assert press(recorder) is False  # the refused attempt counted in the size: no room is left
+    assert (recorder.full, recorder.ready, recorder.waiting, recorder.lost) == (True, False, 0, 1)
+    assert screen.shown[-1] == full_page('1')
 
 
 def test_a_lost_line_is_told_on_the_screen(suivi) -> None:

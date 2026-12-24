@@ -75,11 +75,12 @@ while True:
 - Empty file: A starts, and the first line is due at once. A then pauses and goes on.
 - File that already holds lines (restart, power cut): the recording goes on alone after 30 s, from
   the time of the last complete line plus 1 s. A during these 30 s stops the countdown, the next A
-  goes on; A during the search counts too. The end of the file is found in about 15 sector reads
-  (« Lecture du fichier »).
-- Disk that does not answer: tried for 10 s, then « Pas de disque » and `ready` is `False`. If it
-  stops answering during the search of the last line, the search is tried for about 1 min, with the
-  same end: a line written without it would have a wrong time.
+  goes on. A counts as soon as the screen says « Lecture du fichier » (search of the last line, about
+  15 sector reads), not before, during « Démarrage ».
+- Disk that does not answer: tried for 10 s, then « Pas de disque » and `ready` is `False`. If a
+  read fails later, while the file of this activity is opened, then during the search of the last
+  line, each step is tried 6 times (about 1 min on a silent disk), with the same end: a line written
+  without the last one would have a wrong time. With B held, the opening is tried once.
 
 **Full file.** With the limit of `releve.py` and lines of about 22 bytes, a file holds 6 h at one line
 per minute, 30 h at one line every 5 minutes: choose `period_s` for it. Then `full` is `True`, `ready`
@@ -98,8 +99,9 @@ the recording goes on alone, or 0) and `buttons`, the only `Buttons` object to u
   fixed; the missed ones are skipped.
 - `record(*values) -> bool`: writes a line; `nan` gives an empty cell. A refused line waits in
   memory (10 lines at most; then the oldest is lost, and the screen says so for 2 s) and is tried
-  again after 1, 2, then 5 periods. A line may be written twice: `temps_s` tells. `False` while
-  lines are waiting.
+  again after 1, 2, then 5 periods. A pause tries at once, then `update()` goes on at the same pace:
+  wait for `waiting` to be 0 before unplugging the board. A line may be written twice: `temps_s`
+  tells. `False` while lines are waiting.
 - `restart_period()`: waits for a whole period from now, without writing.
 - `last_line(header) -> list | None`: the texts of the last complete line of the file, or `None`
   (no disk, no line, file of another activity). `header` is the whole first line of the file.
