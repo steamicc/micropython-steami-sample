@@ -19,10 +19,14 @@ Chaque essai valable est écrit dans le fichier du disque USB de la carte, REACT
 console série : `essai;signal;distraction;temps_ms` (essai de 1 à 5 dans la série). La puce de la
 carte ne garde qu'un seul fichier, partagé avec les autres programmes : si un autre fichier est là,
 l'écran le dit (B l'efface, A continue sans fichier). Les nouveaux essais s'ajoutent à la suite, même
-après un redémarrage ; pour repartir d'un fichier vide, tenir le bouton B pendant le démarrage
+après un redémarrage (une ligne vide sépare les séries de deux démarrages) ; pour repartir d'un fichier vide, tenir le bouton B pendant le démarrage
 jusqu'au message « Effacement ». Pour voir le fichier sur le lecteur STEAMI, débrancher le câble USB,
 et aussi la batterie si elle est branchée, puis rebrancher (le bouton Reset ne suffit pas). Sans
-disque, « Pas de disque » s'affiche et les essais continuent, visibles sur la console.
+fichier (pas de disque, écriture refusée, ou choix « sans fichier »), l'écran indique « 3/5 sans
+fich. » et les essais continuent, visibles sur la console.
+
+Ne pas toucher la croix pendant un essai : le temps serait allongé de quelques dizaines de
+millisecondes (la lecture du bouton A attend alors la croix).
 
 Exactitude : le temps est celui que le programme voit en lisant le bouton, avec le délai du bip ou
 de la LED ; son exactitude reste à mesurer. Le temps de réaction varie d'un essai à l'autre : se fier
@@ -66,15 +70,12 @@ son = True
 distraction = False
 
 
-def reglages(signal, avec):
-    return f'{"son" if signal else "lumière"} / distraction {"oui" if avec else "non"}'
-
-
-def afficher(valeur, detail, unite=None, reglage=''):
+def afficher(signal, avec, valeur, detail, unite=None):
+    """Le signal est dans le titre, la distraction sur la dernière ligne (14 caractères au plus)."""
     ecran.clear()
-    ecran.title('Réaction')
+    ecran.title('Son' if signal else 'Lumière')
     ecran.value(valeur, unit=unite)
-    ecran.subtitle(detail, reglage)
+    ecran.subtitle(detail, f'distrait : {"oui" if avec else "non"}')
     ecran.show()
 
 
@@ -83,26 +84,26 @@ def repos():
     global son, distraction
     for nom in ('A', 'UP', 'DOWN', 'LEFT', 'RIGHT'):
         boutons.was_pressed(nom)
-    afficher('--', 'A : démarrer', reglage=reglages(son, distraction))
+    afficher(son, distraction, '--', 'A : démarrer')
     while not boutons.was_pressed('A'):
         if boutons.was_pressed('RIGHT') or boutons.was_pressed('LEFT'):
             son = not son
-            afficher('--', 'A : démarrer', reglage=reglages(son, distraction))
+            afficher(son, distraction, '--', 'A : démarrer')
         if boutons.was_pressed('UP') or boutons.was_pressed('DOWN'):
             distraction = not distraction
-            afficher('--', 'A : démarrer', reglage=reglages(son, distraction))
+            afficher(son, distraction, '--', 'A : démarrer')
         sleep_ms(PAUSE_MS * 10)
 
 
-def essai(signal):
+def essai(signal, avec):
     """Un essai : rend le temps en ms, ou None (« Trop tôt » ou « Pas de réponse » déjà dit)."""
     boutons.was_pressed('A')
-    afficher('...', 'Attendre le signal')
+    afficher(signal, avec, '...', 'Attendre...')
     debut = ticks_ms()
     attente = randint(ATTENTE_MIN_MS, ATTENTE_MAX_MS)
     while ticks_diff(ticks_ms(), debut) < attente:
         if boutons.was_pressed('A'):
-            return refus('Trop tôt')
+            return refus(signal, avec, 'Trop tôt')
         sleep_ms(PAUSE_MS)
     try:
         if signal:
@@ -115,7 +116,7 @@ def essai(signal):
             if boutons.was_pressed('A'):
                 temps = ticks_diff(ticks_ms(), depart)
                 if temps < REACTION_MIN_MS:
-                    return refus('Trop tôt')
+                    return refus(signal, avec, 'Trop tôt')
                 return temps
             if allumee and ticks_diff(ticks_ms(), depart) >= SIGNAL_MS:
                 led.off()
@@ -123,12 +124,12 @@ def essai(signal):
             sleep_ms(PAUSE_MS)
     finally:
         led.off()
-    return refus('Pas de réponse')
+    return refus(signal, avec, 'Pas de réponse')
 
 
-def refus(message):
+def refus(signal, avec, message):
     led.off()
-    afficher('--', message)
+    afficher(signal, avec, '--', message)
     print(message)
     sleep_ms(MESSAGE_MS)
 
@@ -136,24 +137,19 @@ def refus(message):
 def serie():
     signal = son
     avec = distraction
-    reglage = reglages(signal, avec)
     temps = []
     while len(temps) < ESSAIS_PAR_SERIE:
-        duree = essai(signal)
+        duree = essai(signal, avec)
         if duree is None:
             continue
         temps.append(duree)
         ecrit = releve.record(
             len(temps), 'son' if signal else 'lumiere', 'oui' if avec else 'non', duree
         )
-        afficher(
-            duree,
-            f'essai {len(temps)}/{ESSAIS_PAR_SERIE}' if ecrit else 'Pas de disque',
-            'ms',
-            reglage,
-        )
+        numero = f'{len(temps)}/{ESSAIS_PAR_SERIE}'
+        afficher(signal, avec, duree, numero if ecrit else numero + ' sans fich.', 'ms')
         sleep_ms(MESSAGE_MS)
-    afficher(sum(temps) // len(temps), 'moy. de la série', 'ms', reglage)
+    afficher(signal, avec, sum(temps) // len(temps), 'moyenne', 'ms')
     sleep_ms(FIN_MS)
 
 

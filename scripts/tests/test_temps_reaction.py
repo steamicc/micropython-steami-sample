@@ -13,6 +13,19 @@ import pytest
 FOLDER = Path(__file__).resolve().parents[2] / 'examples' / 'exao' / 'temps-reaction'
 
 
+MAX_LINE = 14  # characters per title or subtitle line: whole on 240 px and 128 px (checked with
+# the real steami_screen, see the report); a longer text is cut by the round screen.
+
+
+LONG_OK = ('A : sans fichier',)  # page « Autre fichier » of releve.py: whole on 240 px only
+
+
+def check_width(kind, text):
+    assert len(str(text)) <= MAX_LINE or text in LONG_OK, (
+        f'{kind} too long for the screen: {text!r}'
+    )
+
+
 class Stop(Exception):
     """Ends the simulated program."""
 
@@ -113,12 +126,15 @@ def run(monkeypatch):
                 self.cur = []
 
             def title(self, text):
+                check_width('title', text)
                 self.cur.append(str(text))
 
             def value(self, text, unit=None):
                 self.cur.append(str(text) + (' ' + unit if unit else ''))
 
             def subtitle(self, *texts):
+                for t in texts:
+                    check_width('subtitle', t)
                 self.cur.extend(str(t) for t in texts)
 
             def show(self):
@@ -189,7 +205,7 @@ def test_a_series_of_five_records_five_trials_and_shows_the_mean(run) -> None:
     assert [r[0] for r in rows] == ['1', '2', '3', '4', '5']
     assert all(r[1:3] == ['son', 'non'] for r in rows)
     assert all(245 <= int(r[3]) <= 260 for r in rows)
-    assert any(t.startswith('moy.') for t in text(world))
+    assert 'moyenne' in text(world)
     assert len(world.tones) == 5
     assert world.tones[0][:2] == (880, 200)
 
@@ -253,17 +269,36 @@ def test_the_led_is_off_on_keyboard_interrupt_while_lit(run) -> None:
     assert world.led is False
 
 
-def test_without_disk_the_result_page_says_so(run) -> None:
-    world = World([('react', 250)] * 5, events=[(50, 'A')])
+def test_the_signal_is_in_the_title_and_the_distraction_on_the_last_line(run) -> None:
+    world = run(World([('react', 250)] * 5, events=[(10, 'LEFT'), (20, 'UP'), (50, 'A')]))
+    assert ['Lumière', '--', 'A : démarrer', 'distrait : oui'] in world.pages
+    assert ['Lumière', '250 ms', '1/5', 'distrait : oui'] in [
+        [p[0], p[1].replace('251', '250').replace('252', '250'), *p[2:]] for p in world.pages
+    ]
+    assert all(page[0] in ('Son', 'Lumière') for page in world.pages)
+    assert all(page[-1].startswith('distrait : ') for page in world.pages)
+
+
+def test_without_disk_the_counter_stays_with_a_short_note(run) -> None:
+    world = World([('react', 250)] * 5, events=[(2500, 'A')])
     world.disk = False
     run(world)
-    assert 'Pas de disque' in text(world)
     assert world.lines == []
+    for k in range(1, 6):
+        assert f'{k}/5 sans fich.' in text(world)
 
 
-def test_a_failing_write_says_so_on_the_result_page(run) -> None:
-    world = World([('react', 250)] * 5, events=[(50, 'A')])
+def test_a_failing_write_keeps_the_counter_with_the_note(run) -> None:
+    world = World([('react', 250)] * 5, events=[(2500, 'A')])
     world.disk_fails = True
     run(world)
-    # the header is refused too: the recorder is not ready from the start
-    assert 'Pas de disque' in text(world)
+    assert '3/5 sans fich.' in text(world)
+
+
+def test_the_file_of_another_program_left_intact_keeps_the_counter(run) -> None:
+    world = World([('react', 250)] * 5, events=[(50, 'A')])
+    world.lines.append('autre;fichier')
+    world.events.append((0, 'A'))  # the recorder asks first: A means "sans fichier"
+    run(world)
+    assert world.lines == ['autre;fichier']
+    assert '2/5 sans fich.' in text(world)

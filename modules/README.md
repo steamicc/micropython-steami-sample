@@ -32,6 +32,12 @@ the recorder reads the start of the file:
 Failure messages stay on the screen for 2 s. `ready` is `False` when there is no disk and after
 any failed write: the next lines are only printed.
 
+- `retry() -> bool`: after a refused write, allows a new attempt and returns `ready`. No effect
+  when `ready` is already true. Returns `False` and changes nothing when start-up never opened the
+  file (no disk, « A : sans fichier », refused erase or header): the file of another activity is
+  never written. After a successful `retry()` the next write starts with a line break (the refused
+  line may have been written in part). It writes nothing itself. Without it, a failed write stops
+  the recording until the restart.
 - `record(*values) -> bool`: writes one line; `False` (nothing written) if a value is `nan` (or
   the text `'nan'`) or if the write failed.
 - `record_all(rows, total=None) -> int`: joins the lines in blocks of at most 240 bytes, one write
