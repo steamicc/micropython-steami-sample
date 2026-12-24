@@ -65,6 +65,7 @@ class Rig:
         self.receives = 0
         self.sent = []  # (text of the call, length of the body in bytes)
         self.scrolled = []
+        self.sleeps = []
         self.texts = []  # texts written at the center of the screen
         self.events = []  # 'face:<expression>' and 'show', in the order of the calls
         self.groups = []
@@ -272,6 +273,7 @@ def fake_time(rig, name):
     module = types.ModuleType(name)
 
     def sleep_ms(ms):
+        rig.sleeps.append(ms)
         rig.tick()
 
     module.sleep_ms = sleep_ms
@@ -612,6 +614,7 @@ def test_ch08_attacker_sends_the_50_words_in_order_then_stops(program):
     rig = run(KIT / 'ch08-attaquante' / program, [])
     assert sent_texts(rig) == DICTIONARY
     assert len(DICTIONARY) == 50
+    assert rig.sleeps == [50] * 50  # the pause between two words
     assert rig.texts == ['terminé']
 
 
@@ -1270,8 +1273,9 @@ def test_ch15_starters_still_trust_the_first_certificate(program):
 
 @pytest.mark.parametrize('program', PROGRAMS)
 def test_ch15_client_still_accepts_bob_after_more_than_8_refused_messages(program):
-    # Mallory keeps sending while the card handles each refusal: a refusal is quick (no scroll),
-    # so the 8-message queue of the radio does not push Bob's only reply out.
+    # Mallory keeps sending while the card handles each refusal. This run only checks that no
+    # refusal scrolls and that Bob is accepted at the end: the fake radio has neither the queue of
+    # 8 messages nor the duration of a scroll, which is why a refusal must be quick on a board.
     _request, _unsigned, signed = honest_server_chain(program)
     mallory = the_certificate(program, 'ch14-malveillante', 22)
     client = client_run(program, [mallory] * 12 + [signed], folder='ch15-client')

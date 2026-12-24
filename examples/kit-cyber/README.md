@@ -61,8 +61,8 @@ s'entendent, celles de deux groupes différents s'ignorent : pour faire travaill
 équipes dans la même salle, changer le groupe (0 à 255) sur les 3 cartes de chaque équipe, par
 exemple `GROUPE = 1` dans `main.py`, ou `set_group(1)` en première ligne du programme.
 
-Les messages du kit font 128 octets au plus. Un envoi bloque la carte de 1,6 à 3 s, d'où le
-test « bouton A a été appuyé » (depuis le dernier test) plutôt que « est appuyé ».
+Les messages du kit font 128 octets au plus. Un envoi bloque la carte environ 0,6 s par
+tranche de 22 octets, et jusqu'à 3 s de plus si d'autres cartes émettent, d'où le test « bouton A a été appuyé » (depuis le dernier test) plutôt que « est appuyé ».
 Le test `scripts/tests/test_kit_cyber_tailles.py` exécute chaque programme avec une radio simulée
 et vérifie la taille de chaque message envoyé.
 

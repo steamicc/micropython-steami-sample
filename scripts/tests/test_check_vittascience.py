@@ -336,6 +336,8 @@ for path in inputs:
     print(f'[{status}] {Path(path).name} -> {out_dir} (3 blocks, generic=0, synced=True)')
     if spec.get('regen_error'):
         print(f'    ! regen error: {spec["regen_error"]}')
+    if spec.get('sync_diff'):
+        print(f'    ! sync diff: {spec["sync_diff"]}')
 report_path.write_text(json.dumps(report))
 '''
 
@@ -682,6 +684,15 @@ def test_a_failed_regeneration_is_a_blocking_failure_not_a_rewrite(tmp_path, cap
     assert 'regen error: TypeError: x is undefined' in report
 
 
+def test_a_project_that_does_not_reopen_the_same_is_a_blocking_failure(tmp_path, capsys):
+    root = make_root(tmp_path, 'io/leds', 'io/buzzer')
+    interfaces = make_interfaces(tmp_path, raw={'io__leds.py': {'sync_diff': 'at 3: reload="a"'}})
+    code, report = run_check(tmp_path, interfaces, root, '--strict', capsys=capsys)
+    assert code == 1
+    assert '| Conversion failure or invalid Python | 1 |' in report
+    assert 'as written: sync diff: at 3: reload="a"' in report
+
+
 def test_an_empty_regenerated_program_is_a_blocking_failure_not_a_rewrite(tmp_path, capsys):
     root = make_root(tmp_path, 'io/leds')
     interfaces = make_interfaces(tmp_path, raw={'io__leds.py': {'equal': False, 'regen': ''}})
@@ -727,7 +738,8 @@ def test_nothing_checked_is_not_a_good_zero(tmp_path, capsys):
     (root / 'blocs-exemptes.txt').write_text('io  # nothing to check here\n')
     interfaces = make_interfaces(tmp_path)
     code, report = run_check(tmp_path, interfaces, root, '--strict', capsys=capsys)
-    assert code == 0
+    assert code == 1
+    assert 'No example was checked: the job cannot pass without one.' in report
     assert '| Round trip equivalent | nothing checked |' in report
     assert '| Rewritten on opening | nothing checked |' in report
     assert '0 of 0' not in report
