@@ -521,7 +521,8 @@
             "exao/eolienne-levage",
             "exao/acceleration-corps",
             "exao/pendule",
-            "exao/eolienne-tours"
+            "exao/eolienne-tours",
+            "exao/niveau-sonore"
           ]
         }
       ]
