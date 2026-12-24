@@ -313,6 +313,8 @@ the circle of the V1c.
   50 Hz recorded in the file of the USB disk (it writes; the board alone)
 - `pendule` — the period of a pendulum over 10 periods, a magnet on the bob passing the Jacdac
   Magnet Sensor, one line per series in the file of the USB disk (it writes)
+- `eolienne-tours` — the speed of a wind turbine or an anemometer in turns per minute, with a magnet
+  and the Jacdac Magnet Sensor, every 5 s in the file of the USB disk (it writes)
 - `temps-reaction` — measure one's reaction time to a sound or a light, with or without a
   distraction, series of 5 trials recorded in the file of the USB disk (it writes; the board alone)
 - `eolienne-levage` — measure the power of a wind turbine that lifts a mass: height from the distance
