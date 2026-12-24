@@ -104,7 +104,8 @@ def deplacer(joueur, avant, apres):
 
 def placer(joueur, position):
     """La case du milieu de la raquette, pour un curseur de 0 (en bas) à 100 (en haut)."""
-    chemin = int(position * (CASES // 2 - 2 * MARGE) / 100)
+    # Arrondi au plus proche : au bout de sa course, le curseur donne 99,6 et non 100.
+    chemin = int(position * (CASES // 2 - 2 * MARGE) / 100 + 0.5)
     if joueur == VERT:
         return CASES // 2 + MARGE + chemin
     return CASES // 2 - MARGE - chemin

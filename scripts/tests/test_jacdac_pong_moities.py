@@ -28,8 +28,8 @@ def game():
 
 
 def middles(game, player):
-    """The cells where a paddle can be, for the 256 positions of a slider."""
-    return {game['placer'](player, step * 100 / 255) for step in range(256)}
+    """The cells where a paddle can be, for the 256 positions of a slider (99.6 at its end)."""
+    return {game['placer'](player, step * 100 / 256) for step in range(256)}
 
 
 @pytest.mark.parametrize('player,first', ((0, 60), (1, 0)))
