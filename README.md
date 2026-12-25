@@ -337,6 +337,9 @@ the circle of the V1c.
 - `isolation-maquette` — compare how well several insulations keep the heat of a miniature house, with
   one or two Jacdac Env Sensors, one measure every 10 s and one series per insulation, recorded in the
   file of the USB disk (it writes; the `jacdac` library is not in the firmware)
+- `station-meteo` — a weather station for several days: temperature and humidity from the Jacdac Env
+  Sensor, air pressure from the board, mean wind and light if a Magnet Sensor and a Light Sensor are
+  plugged in, every 10 minutes in the file of the USB disk (it writes)
 
 `gc9a01`
 
