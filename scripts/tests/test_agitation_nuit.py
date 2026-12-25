@@ -35,6 +35,8 @@ def world(monkeypatch):
     world = World()
     world.norm = lambda second: 1.0  # length of the acceleration at a time, in g
     world.late = None  # (second, button): A is pressed just after the next reading of this button
+    world.reads = None  # a list: the turn of each reading of A
+    world.turn = 0
     world.step_ms = 0  # each pause of the program lasts at least this, to go faster
 
     class Buttons(PrimedButtons):
@@ -44,6 +46,8 @@ def world(monkeypatch):
 
         def was_pressed(self, name):
             world.tick()
+            if name == 'A' and world.reads is not None:
+                world.reads.append(world.turn)
             pressed = super().was_pressed(name)
             if world.late and world.now() >= world.late[0] and name == world.late[1]:
                 world.late = None
@@ -92,6 +96,7 @@ def world(monkeypatch):
 
     def sleep_ms(ms):
         Clock.sleep_ms(max(ms, world.step_ms))
+        world.turn += 1
         world.tick()
 
     monkeypatch.setattr(time, 'sleep_ms', sleep_ms, raising=False)
@@ -333,14 +338,22 @@ def test_a_press_on_a_while_b_is_read_makes_no_pause(world) -> None:
     assert len(world.rows()) == 9
 
 
-def test_a_pause_made_on_a_black_page_is_told(world) -> None:
-    # A pressed after the program reads it, and before suivi.py does.
+def test_a_press_just_after_a_is_read_makes_no_pause(world) -> None:
+    # A pressed after the program reads it: it waits for the next turn, and only lights the page.
     world.late = (300, 'A')
-    world.run(700, (5, 'A'), (400, 'A'))
-    assert world.page(302)[4] == 'A : reprendre'
-    assert world.page(399)[4] == 'A : reprendre'
-    assert world.page(450) == BLACK  # the second press goes on
-    assert moves(world)[5:] == ['', '0', '0', '0', '0']
+    world.run(500, (5, 'A'))
+    assert world.page(302)[4] == '4 min'
+    assert world.page(450) == BLACK
+    assert len(world.rows()) == 9
+
+
+def test_a_is_read_once_a_turn(world) -> None:
+    # Two readings in a turn leave a moment when a press on a black page makes a pause.
+    world.reads = []
+    world.run(100, (5, 'A'))
+    reads = [turn for turn in world.reads if turn]  # suivi.py reads it too, before the first turn
+    assert len(reads) > 100
+    assert len(reads) == len(set(reads))
 
 
 def test_b_on_a_lit_page_keeps_it_longer(world) -> None:

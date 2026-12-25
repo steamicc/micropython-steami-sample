@@ -96,8 +96,9 @@ so on the screen), `full`, `lost` (lines that will never be written, to show whe
 columns, or `None`), `waiting` (lines not written yet), `time_s`, `resume_in` (seconds left before
 the recording goes on alone, or 0) and `buttons`, the only `Buttons` object to use.
 
-- `update() -> bool`: call it at each turn of the loop. `True` when a line is due. The deadlines are
-  fixed; the missed ones are skipped.
+- `update(pressed=None) -> bool`: call it at each turn of the loop. A program that reads A itself
+  gives the press (`True` or `False`): A must be read only once a turn. Returns `True` when a line
+  is due. The deadlines are fixed; the missed ones are skipped.
 - `record(*values) -> bool`: writes a line; `nan` gives an empty cell. A refused line waits in
   memory (10 lines at most; then the oldest is lost, and the screen says so for 2 s) and is tried
   again after 1, 2, then 5 periods. A pause tries at once, then `update()` goes on at the same pace:

@@ -334,8 +334,8 @@ def test_a_press_during_a_write_lights_the_page_only(world) -> None:
     assert len(world.rows()) == 3
 
 
-def test_a_press_between_the_two_reads_of_a_is_seen(world) -> None:
-    # Too late to light the page, A makes the pause: the page must then say it.
+def test_a_press_just_after_a_is_read_makes_no_pause(world) -> None:
+    # It waits for the next turn, and only lights the page.
     reads = []
 
     def late_press():
@@ -357,7 +357,10 @@ def test_a_press_between_the_two_reads_of_a_is_seen(world) -> None:
     finally:
         PrimedButtons.was_pressed = original
     assert reads
-    assert world.page(199)[4] == 'A : reprendre'
+    assert world.page(102)[4] == '1 min'
+    assert world.page(199) == BLACK
+    world_rows = [row.split(';')[0] for row in world.rows()]
+    assert world_rows == ['0', '120']
 
 
 # --- the faults

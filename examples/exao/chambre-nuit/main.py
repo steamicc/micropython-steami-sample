@@ -308,16 +308,17 @@ lire()
 
 try:
     while True:
-        # Avant `suivi.update()`, qui lit A pour la pause : `was_pressed()` ne rend un appui qu'une fois,
-        # celui qui rallume la page est donc déjà pris. Un appui juste entre les deux lectures met en
-        # pause ; la page se rallume alors, et le dit.
+        # Page noire ou fichier plein : A rallume seulement. Il n'est lu qu'une fois par tour, ici : une
+        # seconde lecture dans `suivi.update()` prendrait parfois l'appui pour une pause.
+        pause = boutons.was_pressed('A')
         appui = boutons.was_pressed('B')
-        if ecran.veille or suivi.full:  # fichier plein : `suivi.update()` ne lit plus A
-            appui = boutons.was_pressed('A') or appui
+        if ecran.veille or suivi.full:
+            appui = pause or appui
+            pause = False
         if appui:
             allume = ticks_ms()
             rallumer()
-        a_ecrire = suivi.update()
+        a_ecrire = suivi.update(pause)
 
         if not suivi.full:
             ecouter()

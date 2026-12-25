@@ -20,10 +20,8 @@ La page devient noire 30 secondes après le départ, pour ne pas éclairer la ch
 garde une faible lueur, et une LED bleue s'allume à chaque écriture : placer un carton debout entre la
 carte et l'oreiller, sans enfermer la carte. **La nuit, appuyer sur B** : la page se rallume 30
 secondes, et le relevé continue. Sur une page noire, A la rallume aussi, sans mettre en pause : pour la
-pause, appuyer encore sur A. Très rarement, ce premier appui sur A met quand même en pause : si la page
-affiche « A : reprendre », appuyer encore sur A. Un appui secoue la carte et peut compter pour un
-mouvement. Un défaut pendant la nuit ne rallume pas la page : au matin, appuyer sur B pour lire les
-messages.
+pause, appuyer encore sur A. Un appui secoue la carte et peut compter pour un mouvement. Un défaut
+pendant la nuit ne rallume pas la page : au matin, appuyer sur B pour lire les messages.
 
 Ce qui est mesuré : immobile, la carte mesure environ 1 g, l'effet de la pesanteur, dans toutes les
 positions. Quand le matelas bouge, la valeur s'en écarte, en plus ou en moins. Mais aucun capteur n'est
@@ -279,15 +277,17 @@ def afficher():
 
 
 while True:
-    # Page noire : A est lu avant `suivi.update()`, qui prendrait l'appui pour une pause. B d'abord :
-    # sa lecture prend du temps, et un appui sur A entre les deux lectures de A met en pause.
+    # Page noire ou fichier plein : A rallume seulement. Il n'est lu qu'une fois par tour, ici : une
+    # seconde lecture dans `suivi.update()` prendrait parfois l'appui pour une pause.
+    pause = boutons.was_pressed('A')
     appui = boutons.was_pressed('B')
-    if nuit.noir or suivi.full:  # fichier plein : `suivi.update()` ne lit plus A
-        appui = boutons.was_pressed('A') or appui
+    if nuit.noir or suivi.full:
+        appui = pause or appui
+        pause = False
     if appui:
         nuit.allumer()
         page = None
-    a_ecrire = suivi.update()
+    a_ecrire = suivi.update(pause)
     mesurer()
     depart = suivi.running and not en_marche
     en_marche = suivi.running
@@ -305,9 +305,6 @@ while True:
             nuit.allumer()  # laisse le temps de lire « Fichier plein »
     if parti and (en_marche or suivi.full):
         nuit.eteindre()
-    elif nuit.noir:  # mis en pause juste après la lecture de A
-        nuit.allumer()
-        page = None
     if not suivi.full:  # sinon, l'écran garde « Fichier plein »
         afficher()
     sleep_ms(PAUSE_MS)
