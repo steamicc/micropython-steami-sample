@@ -322,6 +322,9 @@ the circle of the V1c.
   sensor, turns from a Jacdac Magnet Sensor (it writes to the file of the USB disk)
 - `niveau-sonore` — record the noise level of a place for hours, or compare several places: mean and
   loudest second of every 5 minutes, in the file of the USB disk (it writes; the board alone)
+- `confort-pieces` — temperature and humidity of a room every 10 minutes for up to two days and a
+  half, corrected for the heat of the board, recorded in the file of the USB disk (it writes; one
+  board per room)
 
 `gc9a01`
 
