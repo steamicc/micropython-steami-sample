@@ -9,8 +9,8 @@ donne la puissance mécanique utile : puissance = masse × 9,81 × hauteur / dur
 Régler d'abord `MASSE_KG`, en tête du programme : tout ce qui est soulevé, pesé ensemble. Le bouton A
 lance un essai : ne pas toucher la masse pendant « Ne pas bouger » (hauteur 0), puis allumer le
 ventilateur à « Lancer le vent ». L'essai s'arrête seul quand la hauteur ne change plus pendant 2 s,
-ou après 60 s ; A l'abandonne. L'écran dit « À recommencer » si le départ n'a pas été
-vu ou si la masse est redescendue. L'attente du vent et l'arrêt ne comptent pas dans la durée.
+ou après 60 s ; A l'abandonne. L'écran dit « À recommencer » si le départ n'a pas été vu ou si la
+masse est redescendue. L'attente du vent et l'arrêt ne comptent pas dans la durée.
 
 Montage : la carte immobile sous la masse, capteur de distance vers le haut, ou au-dessus, vers le
 bas ; la protéger d'une chute. Fixer à une petite masse un carton clair et plat, face au capteur, et
