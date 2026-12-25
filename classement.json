@@ -529,7 +529,8 @@
             "exao/chambre-nuit",
             "exao/agitation-nuit",
             "exao/isolation-maquette",
-            "exao/station-meteo"
+            "exao/station-meteo",
+            "exao/panneau-oriente"
           ]
         }
       ]
@@ -666,6 +667,7 @@
     "exao/chambre-nuit": "module Jacdac Light Sensor",
     "exao/isolation-maquette": "un ou deux modules Jacdac Env Sensor, une boîte à chaussures, une bouteille d'eau tiède et des isolants",
     "exao/station-meteo": "module Jacdac Env Sensor ; facultatifs : Light Sensor, et Magnet Sensor avec un aimant et un anémomètre",
+    "exao/panneau-oriente": "deux modules Jacdac Light Sensor, modules Servo et Power avec son chargeur, un servo et une lampe",
     "communication/jacdac-aimant": "module Jacdac Magnet Sensor",
     "communication/jacdac-anneau": "module Jacdac RGB Ring",
     "communication/jacdac-boite-rythmes": "modules Jacdac Keycap Button, RGB Ring, Rotary Button, Slider",
