@@ -526,7 +526,8 @@
             "exao/confort-pieces",
             "exao/position-temps",
             "exao/ressort",
-            "exao/chambre-nuit"
+            "exao/chambre-nuit",
+            "exao/agitation-nuit"
           ]
         }
       ]
