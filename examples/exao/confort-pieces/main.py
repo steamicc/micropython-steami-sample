@@ -64,7 +64,8 @@ Bibliothèque, sur V1a et V1b seulement : à partir de la v0.80.0, le firmware n
 L'installer une fois sur la carte, et de nouveau après chaque flash du firmware (il efface `/flash`) :
 `mpremote mip install github:steamicc/micropython-steami-lib/lib/wsen-hids`.
 
-Firmware STeaMi MicroPython v0.74.0 ou plus récent.
+Firmware STeaMi MicroPython v0.86.1 ou plus récent : avec une version plus ancienne, effacer un fichier
+presque plein avec B peut bloquer la carte (plus aucun capteur ne répond).
 
 Lancer depuis le dossier du programme : `mpremote mount . repl`, puis `import main` à l'invite.
 Ctrl-C arrête le programme, Ctrl-] quitte mpremote. Pour un relevé sans ordinateur, copier le programme
