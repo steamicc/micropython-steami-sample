@@ -596,7 +596,7 @@ def test_b_held_then_record_all_leaves_no_blank_line(releve) -> None:
 # --- the size limit (round 3, point 2) ---
 
 
-@pytest.mark.parametrize('size', [20, 255, 256, 257, 512, 1000, 7424, 7680, 7900])
+@pytest.mark.parametrize('size', [20, 255, 256, 257, 512, 1000, 7424, 7680, 7900, 15872, 15900])
 def test_the_size_of_an_existing_file_is_found(releve, size) -> None:
     Disk.data = file_of(size)
     assert len(Disk.data) == size
@@ -606,15 +606,15 @@ def test_the_size_of_an_existing_file_is_found(releve, size) -> None:
 
 
 def test_a_line_right_at_the_limit_is_written(releve) -> None:
-    Disk.data = file_of(7900)
+    Disk.data = file_of(15900)
     recorder, _ = make(releve)
     assert recorder.record('x' * 98) is True  # 1 + 98 + 1 = 100 bytes
-    assert len(Disk.data.encode()) == 8000
+    assert len(Disk.data.encode()) == 16000
     assert recorder.full is False
 
 
 def test_one_byte_over_the_limit_is_not_sent_and_says_full(releve) -> None:
-    Disk.data = file_of(7900)
+    Disk.data = file_of(15900)
     recorder, screen = make(releve)
     before = Disk.data
     assert recorder.record('x' * 99) is False
@@ -626,7 +626,7 @@ def test_one_byte_over_the_limit_is_not_sent_and_says_full(releve) -> None:
 
 
 def test_accents_count_as_bytes_against_the_limit(releve) -> None:
-    Disk.data = file_of(7900)
+    Disk.data = file_of(15900)
     recorder, _ = make(releve)
     assert recorder.record('é' * 49 + 'xx') is False  # 51 characters, but 100 bytes + 2 = 102''
 
@@ -634,24 +634,24 @@ def test_accents_count_as_bytes_against_the_limit(releve) -> None:
 
 
 def test_a_refused_write_counts_in_full_against_the_limit(releve) -> None:
-    Disk.data = file_of(7900)
+    Disk.data = file_of(15900)
     recorder, _ = make(releve)
     Disk.fail_after = len(Disk.writes)
     assert recorder.record('x' * 58) is False  # 1 + 58 + 1 = 60 bytes, refused but counted
     assert recorder.ready is False and recorder.full is False
     Disk.fail_after = None
     assert recorder.retry() is True
-    assert recorder.record('x' * 58) is False  # 7900 + 60 + 61 > 8000
+    assert recorder.record('x' * 58) is False  # 15900 + 60 + 61 > 16000
     assert recorder.full is True
 
 
 def test_record_all_writes_the_blocks_that_fit_then_stops(releve, capsys) -> None:
-    Disk.data = file_of(7800)
+    Disk.data = file_of(15800)
     recorder, screen = make(releve)
     rows = [(i, 1000 + i) for i in range(100)]
     written = recorder.record_all(rows)
     assert 0 < written < 100
-    assert len(Disk.data.encode()) <= 8000
+    assert len(Disk.data.encode()) <= 16000
     assert Disk.data.count(';') - 1 == written  # exact (the header holds one ';')
     assert recorder.full is True and recorder.ready is False
     assert screen.shown[-1][0] == 'Fichier plein'
@@ -659,24 +659,24 @@ def test_record_all_writes_the_blocks_that_fit_then_stops(releve, capsys) -> Non
 
 
 def test_record_all_counts_the_lead_line_break_against_the_limit(releve) -> None:
-    Disk.data = file_of(7900)
+    Disk.data = file_of(15900)
     recorder, _ = make(releve)
     row = ('x' * 8, 1)  # 'xxxxxxxx;1' = 10 bytes, 11 with its line break
     assert recorder.record_all([row] * 9) == 9  # 1 + 9 * 11 = 100 bytes: exactly the room
-    assert len(Disk.data.encode()) == 8000
+    assert len(Disk.data.encode()) == 16000
 
 
 def test_record_all_one_line_too_many_is_not_sent(releve) -> None:
-    Disk.data = file_of(7900)
+    Disk.data = file_of(15900)
     recorder, _ = make(releve)
     row = ('x' * 8, 1)
     assert recorder.record_all([row] * 10) == 9  # the tenth line does not fit
-    assert len(Disk.data.encode()) == 8000
+    assert len(Disk.data.encode()) == 16000
     assert recorder.full is True
 
 
 def test_retry_returns_false_when_full(releve) -> None:
-    Disk.data = file_of(7900)
+    Disk.data = file_of(15900)
     recorder, _ = make(releve)
     recorder.record('x' * 99)
     assert recorder.full is True
@@ -685,7 +685,7 @@ def test_retry_returns_false_when_full(releve) -> None:
 
 
 def test_a_file_already_full_asks_and_b_erases_it(releve) -> None:
-    Disk.data = file_of(7950)
+    Disk.data = file_of(15950)
     FakeButtons.pending = ['B']
     recorder, screen = make(releve)
     assert 'Fichier plein' in screen.texts()
@@ -695,7 +695,7 @@ def test_a_file_already_full_asks_and_b_erases_it(releve) -> None:
 
 
 def test_a_file_already_full_asks_and_a_goes_on_without_file(releve) -> None:
-    Disk.data = file_of(8100)
+    Disk.data = file_of(16100)
     before = Disk.data
     FakeButtons.pending = ['A']
     recorder, _ = make(releve)
@@ -705,14 +705,14 @@ def test_a_file_already_full_asks_and_a_goes_on_without_file(releve) -> None:
 
 
 def test_a_file_with_room_does_not_ask(releve) -> None:
-    Disk.data = file_of(7890)
+    Disk.data = file_of(15890)
     recorder, screen = make(releve)
     assert recorder.ready is True
     assert 'Fichier plein' not in screen.texts()
 
 
 def test_b_held_erases_a_full_file_without_asking(releve) -> None:
-    Disk.data = file_of(8100)
+    Disk.data = file_of(16100)
     FakeButtons.held = {'B'}
     recorder, screen = make(releve)
     assert 'Fichier plein' not in screen.texts()

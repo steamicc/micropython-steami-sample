@@ -20,7 +20,7 @@ suite régulière, de 3 périodes au moins, et convient à des périodes de 0,3 
 est accroché), T en secondes et k en newtons par mètre.
 
 Les mesures vont dans le fichier RESSORT.CSV du disque USB de la carte et sur la console série :
-`temps_ms;distance_mm`. Le temps repart de 0 à chaque série ; 3 séries complètes tiennent dans le
+`temps_ms;distance_mm`. Le temps repart de 0 à chaque série ; 6 séries complètes tiennent dans le
 fichier. La carte ne garde qu'un seul fichier : si celui d'un autre programme est là, B l'efface, A
 continue sans fichier. Tenir B au démarrage jusqu'au message « Effacement » pour repartir de zéro.
 Pour voir le fichier sur le lecteur STEAMI, débrancher le câble USB et la batterie, puis rebrancher.

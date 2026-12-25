@@ -35,9 +35,9 @@ si le courant est coupé avant l'appui sur A : vérifier le numéro pendant le d
 pendant ce décompte : attendre, jusqu'au prochain appui sur A. La durée de la coupure n'est pas
 comptée : noter l'heure de la reprise.
 
-Durée : le fichier est limité à 8 000 octets, soit environ 30 heures à une ligne toutes les 5
+Durée : le fichier est limité à 16 000 octets, soit environ 60 heures à une ligne toutes les 5
 minutes. `PERIODE_S` se règle en tête du programme : 10 pour des mesures courtes en plusieurs lieux
-(1 heure environ en tout). Ensuite l'écran garde « Fichier plein » : copier le fichier, puis tenir B
+(2 heures environ en tout). Ensuite l'écran garde « Fichier plein » : copier le fichier, puis tenir B
 pendant le démarrage, jusqu'au message « Effacement », pour repartir d'un fichier vide.
 
 Pour lire le fichier : A (pause), attendre qu'il n'y ait plus de ligne en attente, débrancher le

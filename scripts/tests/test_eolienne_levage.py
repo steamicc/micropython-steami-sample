@@ -550,14 +550,14 @@ def test_a_full_file_is_said_and_the_program_goes_on(run) -> None:
         presses=[1000, 26000],
         limit_ms=60000,
     )
-    world.lines = ['temps_ms;hauteur_mm;tours'] + ['1;2;3456789'] * 645  # 7 766 bytes
+    world.lines = ['temps_ms;hauteur_mm;tours'] + ['1;2;3456789'] * 1312  # 15 770 bytes
     run(world)
     results = [page for _, page in world.pages if page[1].endswith(' mW')]
     assert len(results) == 2  # the second run is measured too
     for page in results:
         assert milliwatts(page) == pytest.approx(24.5, rel=0.03)
         assert page[3] == 'fichier plein'
-    assert len('\n'.join(world.lines)) < 8000
+    assert len('\n'.join(world.lines)) < 16000
 
 
 @pytest.mark.parametrize('disk,fails', [(False, False), (True, True)])

@@ -306,7 +306,7 @@ def test_the_file_of_another_program_left_intact_keeps_the_counter(run) -> None:
 
 def test_a_full_file_keeps_the_counter_with_the_short_note(run) -> None:
     world = World([('react', 250)] * 5, events=[(50, 'A')])
-    world.lines.extend(['essai;signal;distraction;temps_ms'] + ['x' * 49] * 165)
+    world.lines.extend(['essai;signal;distraction;temps_ms'] + ['x' * 49] * 319)
     world.events.append((0, 'A'))  # "Fichier plein": A means "sans fichier"
     before = list(world.lines)
     run(world)

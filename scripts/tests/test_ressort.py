@@ -601,13 +601,13 @@ def test_a_refused_write_is_told_and_the_next_series_tries_again(run) -> None:
 
 
 def test_a_full_file_is_told_and_the_program_goes_on(run) -> None:
-    events = tuple(1000 + 30000 * k for k in range(3 + 2))
+    events = tuple(1000 + 30000 * k for k in range(6 + 2))
     world = run(World(spring, events=events, limit_ms=events[-1] + 29000))
     results = [page for page in world.pages if page[1].endswith(' s')]
-    assert len(results) == 3 + 2
+    assert len(results) == 6 + 2
     # The number of whole series the docstring gives.
-    assert [('fichier plein' in page) for page in results] == [False] * 3 + [True] * 2
-    assert 7700 < len(world.data) <= 8000
+    assert [('fichier plein' in page) for page in results] == [False] * 6 + [True] * 2
+    assert 15400 < len(world.data) <= 16000
 
 
 def test_the_series_follow_each_other_with_the_time_back_to_0(run) -> None:

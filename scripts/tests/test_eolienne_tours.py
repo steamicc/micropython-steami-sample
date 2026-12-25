@@ -310,10 +310,10 @@ def test_without_a_file_the_screen_says_so_and_the_measures_go_on(run, capsys, f
 
 def test_a_file_that_gets_full_is_told_and_the_measures_go_on(run, capsys) -> None:
     world = World(turns(300, 100000, 1000), limit_ms=100000)
-    world.lines = [HEADER, 'x' * (7890 - len(HEADER) - 2)]  # room for a few lines only
+    world.lines = [HEADER, 'x' * (15890 - len(HEADER) - 2)]  # room for a few lines only
     run(world)
     shown = [p for p in pages(world) if p[1].endswith(' tours/min')]
     assert shown[0][2] == '5 s'
     assert shown[-1][2:] == ['fichier plein', 'A : pause']
-    assert len(''.join(line + '\n' for line in world.lines)) <= 8000
+    assert len(''.join(line + '\n' for line in world.lines)) <= 16000
     assert '\n95;60.0' in capsys.readouterr().out

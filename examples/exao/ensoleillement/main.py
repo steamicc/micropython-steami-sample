@@ -17,10 +17,10 @@ nouveau sur A. Pour repartir d'un fichier vide, tenir le bouton B pendant le dé
 message « Effacement ». Pour voir le fichier sur le lecteur STEAMI, débrancher le câble USB, et aussi
 la batterie si elle est branchée, puis rebrancher (le bouton Reset ne suffit pas).
 
-Le fichier est limité à 8 000 octets, tous relevés cumulés : au moins 665 mesures (12 octets pour la
-ligne la plus longue), soit 22 heures sans interruption. Pour une journée entière, partir d'un fichier
-vide. Quand il est plein, l'écran indique « fichier plein », rien n'est réessayé, et les mesures
-continuent sur la console seulement : copier le fichier, puis l'effacer avec B au démarrage.
+Le fichier est limité à 16 000 octets, tous relevés cumulés : au moins 1 229 mesures (13 octets pour
+la ligne la plus longue), soit 40 heures sans interruption. Pour deux relevés d'une journée, partir
+d'un fichier vide. Quand il est plein, l'écran indique « fichier plein », rien n'est réessayé, et les
+mesures continuent sur la console seulement : copier le fichier, puis l'effacer avec B au démarrage.
 
 Sans fichier (pas de disque, écriture refusée, ou choix « sans fichier »), l'écran indique « sans
 fichier » et les mesures continuent sur la console. Après une écriture refusée, le programme essaie

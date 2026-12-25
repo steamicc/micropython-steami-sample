@@ -32,8 +32,8 @@ nouvel essai d'écriture, sauf si le programme appelle `retry()`.
 **Firmware v0.86.1 ou plus récent** : avant, effacer un fichier de plus de 4 Ko ou écrire vers 12 Ko
 pouvait bloquer le bus I2C interne (plus aucun capteur, jusqu'à la coupure de l'USB et de la batterie).
 
-**Taille limitée à 8 000 octets**, tous démarrages cumulés (de 400 à 800 lignes de 10 à 20 octets) :
-l'écriture ralentit avec la taille du fichier. La taille d'un fichier commencé est trouvée au
+**Taille limitée à 16 000 octets**, tous démarrages cumulés (de 800 à 1 600 lignes de 10 à 20 octets) :
+l'écriture ralentit avec la taille du fichier, et rien n'a été essayé au-delà de 16 320 octets. La taille d'un fichier commencé est trouvée au
 démarrage par dichotomie sur ses secteurs, et chaque écriture (même refusée) s'ajoute. Une écriture
 qui dépasserait la limite n'est pas envoyée : `ready` et `full` valent False et True, et l'écran
 garde « Fichier plein » (copier le fichier, puis B au démarrage pour effacer). Un fichier qui laisse
@@ -51,8 +51,9 @@ _MESSAGE_MS = 2000
 _BRIEF_MS = 500
 _ERASED = 0xFF
 _SECTOR = 256
-# Taille maximale du fichier, tous démarrages cumulés : l'écriture ralentit quand il grandit.
-_MAX_BYTES = 8000
+# Taille maximale du fichier, tous démarrages cumulés. Écrire et effacer 16 320 octets a été essayé
+# sur V1c ; vers 24 Ko, par calcul, le DAPLink 2026-11-29.5 peut répondre trop tard et bloquer le bus.
+_MAX_BYTES = 16000
 _FULL_MARGIN = 100  # moins d'octets libres que cela au démarrage : fichier déjà plein
 
 

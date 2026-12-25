@@ -20,7 +20,7 @@ garder le fil et les mains hors de sa vue. Coller un aimant sur l'axe, le Magnet
 console série : `temps_ms;hauteur_mm;tours`. La carte ne garde qu'un seul fichier : si celui d'un
 autre programme est là, B l'efface, A continue sans fichier. Tenir B au démarrage jusqu'au message
 « Effacement » pour repartir de zéro. Pour voir le fichier sur le lecteur STEAMI, débrancher le câble
-USB et la batterie, puis rebrancher. Il est plein après une dizaine d'essais courts.
+USB et la batterie, puis rebrancher. Il est plein après une vingtaine d'essais courts.
 
 Viser une montée de plusieurs secondes, à plus de 1 centimètre par seconde. Si la durée affichée
 dépasse la montée observée, mieux fixer le carton.

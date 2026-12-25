@@ -36,7 +36,7 @@ est lu après chaque mesure ; ne pas le supposer régulier. L'écriture prend pl
 pendant lesquelles A ne répond pas. `temps_ms` repart de 0 à chaque série : tracer chaque série à
 part, en nuage de points.
 
-Un fichier contient au plus 8 000 octets, soit environ 6 séries complètes. Au-delà, l'écran dit
+Un fichier contient au plus 16 000 octets, soit environ 13 séries complètes. Au-delà, l'écran dit
 « fichier plein » : la dernière série peut être coupée, les suivantes vont seulement sur la console.
 Pour repartir d'un fichier vide, tenir le bouton B pendant le démarrage jusqu'au message
 « Effacement ». La carte ne garde qu'un seul fichier, partagé avec les autres programmes : si un autre

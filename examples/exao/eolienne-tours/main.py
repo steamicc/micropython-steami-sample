@@ -25,8 +25,8 @@ de la carte ne garde qu'un seul fichier, partagé avec les autres programmes : s
 là, l'écran le dit (B l'efface, A continue sans fichier). Les nouveaux relevés s'ajoutent à la suite,
 même après un redémarrage (une ligne vide sépare deux démarrages, et le temps repart de zéro) ; pour
 repartir d'un fichier vide, tenir le bouton B pendant le démarrage jusqu'au message « Effacement ».
-Le fichier est limité à 8 000 octets : à environ 10 octets par ligne (`1235;85.7`), de l'ordre de
-800 relevés, soit un peu plus d'une heure de mesure ; ensuite, l'écran indique « fichier plein ».
+Le fichier est limité à 16 000 octets : à environ 10 octets par ligne (`1235;85.7`), de l'ordre de
+1 600 relevés, soit un peu plus de 2 heures de mesure ; ensuite, l'écran indique « fichier plein ».
 Pour voir le fichier sur le lecteur STEAMI, débrancher le câble USB, et aussi la batterie si elle est
 branchée, puis rebrancher (le bouton Reset ne suffit pas). Sans fichier (pas de disque, écriture
 refusée, ou choix « sans fichier »), l'écran indique « sans fichier ». Dans les deux cas, les mesures

@@ -33,8 +33,8 @@ l'écran le dit (B l'efface, A continue sans fichier). Pour voir le fichier sur 
 débrancher le câble USB, et aussi la batterie si elle est branchée, puis rebrancher (le bouton Reset ne
 suffit pas).
 
-Le fichier est limité à 8 000 octets, toutes séries cumulées. Une série de 2 secondes en prend 2 400 à
-2 900 selon les signes : 3 séries tiennent le plus souvent, 2 dans tous les cas en partant d'un fichier
+Le fichier est limité à 16 000 octets, toutes séries cumulées. Une série de 2 secondes en prend 2 400 à
+2 900 selon les signes : 6 séries tiennent le plus souvent, 5 dans tous les cas en partant d'un fichier
 vide. Une série plus longue (DUREE_S) laisse moins de séries par fichier. Quand il est plein, l'écran
 affiche « fichier plein », la dernière série est coupée ou absente du fichier, et rien n'est réessayé : copier
 le fichier, puis l'effacer avec B au démarrage. Les mesures restent affichées sur la console.
