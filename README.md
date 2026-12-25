@@ -289,7 +289,12 @@ the circle of the V1c.
   `jacdac-ventilation` (the relay starts a fan above a set temperature),
   `jacdac-thermometre-aiguille` (a servo is the needle of a thermometer)
 - Jacdac demos of the Climate Action Kit: `jacdac-plante` (a plant that asks for water),
-  `jacdac-radar` (a parking radar), `jacdac-chasse-soleil` (find the brightest direction)
+  `jacdac-radar` (a parking radar), `jacdac-chasse-soleil` (find the brightest direction),
+  `jacdac-cuve` (the level of a rainwater tank, a beep when it runs low), `jacdac-code-barres`
+  (roll the Line Sensor over a paper barcode to read a number from 0 to 15)
+- Jacdac projects that combine the Climate Action Kit and the kit B: `jacdac-arrosage` (waters a
+  plant in short doses, stops when the tank seems empty; never leave it unattended),
+  `jacdac-canne` (a cane that vibrates faster near an obstacle, a game for two)
 - Jacdac demos that combine modules of the KittenBot kits A and B; the servos, the LED strip and
   the relay need the Power module and its charger:
   `jacdac-barriere` (a car park barrier: the light sensor sees the car pass), `jacdac-serre` (a
