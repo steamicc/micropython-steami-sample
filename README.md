@@ -343,6 +343,9 @@ the circle of the V1c.
 - `panneau-oriente` — compare a panel that follows the light with a fixed one: two Jacdac Light
   Sensors on an arm turned by the Jacdac Servo and Power modules, one line every 2 s in the file of
   the USB disk (it writes)
+- `arrosage` — keep a soil moist without drowning it: the Moisture Sensor of the Climate Action Kit and
+  a small pump switched by the Jacdac Relay, in short doses between two thresholds, one line a minute
+  in the file of the USB disk (it writes)
 
 `gc9a01`
 
