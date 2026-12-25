@@ -37,6 +37,7 @@ def dessiner(page, courbe):
     elif page == 1:
         steami_screen.gauge(round(steami_humidity.read()), 0, 100)
         steami_screen.title('Humidité')
+        steami_screen.value(round(steami_humidity.read(), 1), unit='%')
     elif page == 2:
         steami_screen.graph(courbe, 950, 1050)
         steami_screen.subtitle('Pression (hPa)')
