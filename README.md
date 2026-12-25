@@ -340,6 +340,9 @@ the circle of the V1c.
 - `station-meteo` — a weather station for several days: temperature and humidity from the Jacdac Env
   Sensor, air pressure from the board, mean wind and light if a Magnet Sensor and a Light Sensor are
   plugged in, every 10 minutes in the file of the USB disk (it writes)
+- `panneau-oriente` — compare a panel that follows the light with a fixed one: two Jacdac Light
+  Sensors on an arm turned by the Jacdac Servo and Power modules, one line every 2 s in the file of
+  the USB disk (it writes)
 
 `gc9a01`
 
