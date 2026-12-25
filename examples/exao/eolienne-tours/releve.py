@@ -29,15 +29,17 @@ dans le fichier et sur la console série ; une ligne qui contient `nan` n'est ni
 **s'arrête jusqu'au redémarrage** : les lignes suivantes restent affichées sur la console, sans
 nouvel essai d'écriture, sauf si le programme appelle `retry()`.
 
+**Firmware v0.86.1 ou plus récent** : avant, effacer un fichier de plus de 4 Ko ou écrire vers 12 Ko
+pouvait bloquer le bus I2C interne (plus aucun capteur, jusqu'à la coupure de l'USB et de la batterie).
+
 **Taille limitée à 8 000 octets**, tous démarrages cumulés (de 400 à 800 lignes de 10 à 20 octets) :
-mesuré sur V1c le 2026-12-25, l'écriture ralentit avec la taille du fichier, échoue vers 12,3 Ko, puis
-le bus I2C interne reste bloqué (plus aucun capteur ne répond). La taille d'un fichier commencé est
-trouvée au démarrage par dichotomie sur ses secteurs, et chaque écriture (même refusée) s'ajoute. Une
-écriture qui dépasserait la limite n'est pas envoyée : `ready` et `full` valent False et True, et
-l'écran garde « Fichier plein » (copier le fichier, puis B au démarrage pour effacer). Un fichier qui
-laisse moins de 100 octets libres au démarrage donne le même choix que « Autre fichier » (B efface, A
-continue sans fichier, `full` vrai). À relever quand le DAPLink sera corrigé. L'écriture dure environ 6 ms par octet, et 150 ms par tranche de
-30 octets : `record_all()` regroupe les lignes pour l'accélérer.
+l'écriture ralentit avec la taille du fichier. La taille d'un fichier commencé est trouvée au
+démarrage par dichotomie sur ses secteurs, et chaque écriture (même refusée) s'ajoute. Une écriture
+qui dépasserait la limite n'est pas envoyée : `ready` et `full` valent False et True, et l'écran
+garde « Fichier plein » (copier le fichier, puis B au démarrage pour effacer). Un fichier qui laisse
+moins de 100 octets libres au démarrage donne le même choix que « Autre fichier » (B efface, A
+continue sans fichier, `full` vrai). L'écriture dure environ 6 ms par octet, et 150 ms par tranche
+de 30 octets : `record_all()` regroupe les lignes pour l'accélérer.
 """
 
 import time
@@ -49,9 +51,7 @@ _MESSAGE_MS = 2000
 _BRIEF_MS = 500
 _ERASED = 0xFF
 _SECTOR = 256
-# Taille maximale du fichier, tous démarrages cumulés. Mesuré sur V1c le 2026-12-25 : l'écriture
-# ralentit avec la taille du fichier, échoue vers 12,3 Ko, puis le bus I2C interne reste bloqué
-# (plus aucun capteur ne répond). À relever quand le DAPLink sera corrigé.
+# Taille maximale du fichier, tous démarrages cumulés : l'écriture ralentit quand il grandit.
 _MAX_BYTES = 8000
 _FULL_MARGIN = 100  # moins d'octets libres que cela au démarrage : fichier déjà plein
 

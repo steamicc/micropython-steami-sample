@@ -47,7 +47,7 @@ si le fichier est plein.
 Matériel : la carte seule (accéléromètre, bouton A, écran, disque USB), sur toutes les révisions.
 Une batterie évite d'être gêné par le câble.
 
-Firmware STeaMi MicroPython v0.74.0 ou plus récent.
+Firmware STeaMi MicroPython v0.86.1 ou plus récent.
 
 Lancer depuis le dossier du programme : `mpremote mount . repl`, puis `import main` à l'invite.
 Ctrl-C arrête le programme, Ctrl-] quitte mpremote. Pour bouger sans câble, copier le programme sur la

@@ -47,7 +47,7 @@ Reset ne suffit pas). « sans fichier » ou « incomplet » : l'écriture a éch
 Matériel : la carte seule, toutes révisions, et un mobile. Un carton clair fixé sur le mobile, face
 à la carte, aide le capteur à le voir.
 
-Firmware STeaMi MicroPython v0.86.0 ou plus récent.
+Firmware STeaMi MicroPython v0.86.1 ou plus récent.
 
 Lancer depuis le dossier du programme : `mpremote mount . repl`, puis `import main` à l'invite.
 Ctrl-C arrête le programme, Ctrl-] quitte mpremote.

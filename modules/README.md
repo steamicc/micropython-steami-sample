@@ -30,14 +30,15 @@ the recorder reads the start of the file:
   appears (erasing takes 0.4 s to 20 s).
 
 **The file is limited to 8,000 bytes**, all start-ups together (400 to 800 lines of 10 to 20 bytes).
-Measured on a V1c on 2026-12-25: writing slows down as the file grows, fails around 12.3 KB, and
-then the internal I2C bus stays blocked (no sensor answers any more). The recorder finds the size
+Writing slows down as the file grows. **Firmware v0.86.1 or later**: before it, erasing a file of
+more than 4 KB or writing around 12 KB could block the internal I2C bus (no sensor answers until
+both the USB cable and the battery are disconnected). The recorder finds the size
 of an existing file at start-up (binary search on its 256-byte sectors) and counts every write,
 refused ones included. A write that would go over the limit is not sent: `ready` is `False`, the
 public `full` is `True`, and the screen keeps « Fichier plein » (copy the file, then hold B at
 start-up to erase). A file with less than 100 bytes free at start-up gives the same choice as
 « Autre fichier » (B erases, A goes on without a file, `full` is `True`). `retry()` returns
-`False` when `full`. Raise the limit when the DAPLink is fixed.
+`False` when `full`.
 
 Failure messages stay on the screen for 2 s. `ready` is `False` when there is no disk and after
 any failed write: the next lines are only printed.
