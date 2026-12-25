@@ -1,6 +1,6 @@
 """Communication : thermomètre à aiguille Jacdac.
 
-Un servo sert d'aiguille : il tourne de 0 à 180 degrés quand la température passe de 10 à 40 °C.
+Un servo sert d'aiguille : il tourne de 180 à 0 degrés quand la température passe de 10 à 40 °C.
 Dessiner un cadran en demi-cercle sur du carton, le coller derrière le servo, et placer une
 graduation tous les 5 °C, soit tous les 30 degrés. L'écran affiche la même température, pour régler
 le cadran.

@@ -105,6 +105,12 @@ communication/jacdac-servo  # bibliothèque jacdac : aucun bloc Jacdac
 communication/jacdac-thermometre-aiguille  # bibliothèque jacdac : aucun bloc Jacdac
 communication/jacdac-ventilation  # bibliothèque jacdac : aucun bloc Jacdac
 communication/jacdac-vibreur  # bibliothèque jacdac : aucun bloc Jacdac
+communication/jacdac-chasse-soleil  # bibliothèque jacdac : aucun bloc Jacdac
+communication/jacdac-humidite-sol  # bibliothèque jacdac : aucun bloc Jacdac
+communication/jacdac-plante  # bibliothèque jacdac : aucun bloc Jacdac
+communication/jacdac-radar  # bibliothèque jacdac : aucun bloc Jacdac
+communication/jacdac-soleil  # bibliothèque jacdac : aucun bloc Jacdac
+communication/jacdac-sonar  # bibliothèque jacdac : aucun bloc Jacdac
 communication/spi2  # accès bas niveau au composant
 stockage/fichier-disque-usb  # accès bas niveau au composant
 
