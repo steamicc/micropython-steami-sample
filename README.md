@@ -343,6 +343,9 @@ the circle of the V1c.
 - `panneau-oriente` — compare a panel that follows the light with a fixed one: two Jacdac Light
   Sensors on an arm turned by the Jacdac Servo and Power modules, one line every 2 s in the file of
   the USB disk (it writes)
+- `assechement-sol` — follow the drying of a soil for several days with the Jacdac Moisture Sensor
+  (Climate Action Kit), and the temperature and humidity of the air, every 10 minutes in the file of
+  the USB disk (it writes; the `jacdac` library is not in the firmware)
 
 `gc9a01`
 
