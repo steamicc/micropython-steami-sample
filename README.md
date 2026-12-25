@@ -318,6 +318,8 @@ the circle of the V1c.
   and the Jacdac Magnet Sensor, every 5 s in the file of the USB disk (it writes)
 - `position-temps` — record the distance of a moving object for 5 s with the distance sensor and give
   its mean speed in the middle of the way (it writes the file of the USB disk; the board alone)
+- `ressort` — record the motion of a mass on a spring for 10 s with the distance sensor and give its
+  period (it writes the file of the USB disk; a spring and a mass)
 - `temps-reaction` — measure one's reaction time to a sound or a light, with or without a
   distraction, series of 5 trials recorded in the file of the USB disk (it writes; the board alone)
 - `eolienne-levage` — measure the power of a wind turbine that lifts a mass: height from the distance
