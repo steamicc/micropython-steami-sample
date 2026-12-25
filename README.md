@@ -343,6 +343,9 @@ the circle of the V1c.
 - `panneau-oriente` — compare a panel that follows the light with a fixed one: two Jacdac Light
   Sensors on an arm turned by the Jacdac Servo and Power modules, one line every 2 s in the file of
   the USB disk (it writes)
+- `inverse-carre` — how the light of a lamp decreases with the distance: one point per press, light
+  from the Jacdac Solar Sensor of the Climate Action Kit and distance from the board, in the file of
+  the USB disk (it writes)
 
 `gc9a01`
 
