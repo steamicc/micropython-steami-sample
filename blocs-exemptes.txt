@@ -105,6 +105,15 @@ communication/jacdac-servo  # bibliothèque jacdac : aucun bloc Jacdac
 communication/jacdac-thermometre-aiguille  # bibliothèque jacdac : aucun bloc Jacdac
 communication/jacdac-ventilation  # bibliothèque jacdac : aucun bloc Jacdac
 communication/jacdac-vibreur  # bibliothèque jacdac : aucun bloc Jacdac
+communication/jacdac-antivol  # bibliothèque jacdac : aucun bloc Jacdac
+communication/jacdac-baguette  # bibliothèque jacdac : aucun bloc Jacdac
+communication/jacdac-barriere  # bibliothèque jacdac : aucun bloc Jacdac
+communication/jacdac-bras  # bibliothèque jacdac : aucun bloc Jacdac
+communication/jacdac-minuterie  # bibliothèque jacdac : aucun bloc Jacdac
+communication/jacdac-oeuf  # bibliothèque jacdac : aucun bloc Jacdac
+communication/jacdac-serre  # bibliothèque jacdac : aucun bloc Jacdac
+communication/jacdac-tir-corde  # bibliothèque jacdac : aucun bloc Jacdac
+communication/jacdac-tresor-aveugle  # bibliothèque jacdac : aucun bloc Jacdac
 communication/jacdac-chasse-soleil  # bibliothèque jacdac : aucun bloc Jacdac
 communication/jacdac-humidite-sol  # bibliothèque jacdac : aucun bloc Jacdac
 communication/jacdac-ligne  # bibliothèque jacdac : aucun bloc Jacdac

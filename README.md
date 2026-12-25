@@ -290,6 +290,15 @@ the circle of the V1c.
   `jacdac-thermometre-aiguille` (a servo is the needle of a thermometer)
 - Jacdac demos of the Climate Action Kit: `jacdac-plante` (a plant that asks for water),
   `jacdac-radar` (a parking radar), `jacdac-chasse-soleil` (find the brightest direction)
+- Jacdac demos that combine modules of the KittenBot kits A and B; the servos, the LED strip and
+  the relay need the Power module and its charger:
+  `jacdac-barriere` (a car park barrier: the light sensor sees the car pass), `jacdac-serre` (a
+  greenhouse window opens with the heat), `jacdac-bras` (a two-servo arm records a gesture and
+  replays it), `jacdac-antivol` (an alarm for an object that is moved, a magnet is the key),
+  `jacdac-oeuf` (carry an egg without shaking it), `jacdac-tresor-aveugle` (find a magnet with
+  your eyes closed, guided by the vibrations), `jacdac-tir-corde` (a two-player tug of war on a
+  LED strip), `jacdac-baguette` (a magic wand: one gesture, one light effect),
+  `jacdac-minuterie` (a stairwell light that switches off by itself; 5 V at most, never the mains)
 - `console` — write to the console and send the temperature to the Vittascience graph every
   second (Vittascience blocks)
 
