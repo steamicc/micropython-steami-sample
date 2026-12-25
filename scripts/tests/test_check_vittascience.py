@@ -336,6 +336,8 @@ for path in inputs:
     print(f'[{status}] {Path(path).name} -> {out_dir} (3 blocks, generic=0, synced=True)')
     if spec.get('regen_error'):
         print(f'    ! regen error: {spec["regen_error"]}')
+    if spec.get('reload_error'):
+        print(f'    ! reload error: {spec["reload_error"]}')
     if spec.get('sync_diff'):
         print(f'    ! sync diff: {spec["sync_diff"]}')
 report_path.write_text(json.dumps(report))
@@ -691,6 +693,16 @@ def test_a_project_that_does_not_reopen_the_same_is_a_blocking_failure(tmp_path,
     assert code == 1
     assert '| Conversion failure or invalid Python | 1 |' in report
     assert 'as written: sync diff: at 3: reload="a"' in report
+
+
+def test_a_project_that_does_not_reopen_at_all_is_a_blocking_failure(tmp_path, capsys):
+    # py2vitta then prints the error of the editor, and no difference.
+    root = make_root(tmp_path, 'io/leds', 'io/buzzer')
+    interfaces = make_interfaces(tmp_path, raw={'io__leds.py': {'reload_error': 'Error: boom'}})
+    code, report = run_check(tmp_path, interfaces, root, '--strict', capsys=capsys)
+    assert code == 1
+    assert '| Conversion failure or invalid Python | 1 |' in report
+    assert 'as written: reload error: Error: boom' in report
 
 
 def test_an_empty_regenerated_program_is_a_blocking_failure_not_a_rewrite(tmp_path, capsys):
