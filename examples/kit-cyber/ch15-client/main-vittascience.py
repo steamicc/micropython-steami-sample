@@ -8,7 +8,8 @@ sa signature (le dernier champ) avec la clé de la CA et ne l'accepte que si le 
 Un certificat sans signature, ou dont la signature ne se déchiffre pas en `SRV`, comme celui de la
 carte malveillante, est refusé : la raison s'écrit dans la console, l'écran montre seulement
 « Refuse » (sans défiler : un défilement long ferait manquer le bon certificat) et la carte attend
-le bon. Un certificat mal formé est refusé de même. Le reste est le client du chapitre 14 (boutons A et B, `CMDP_SET` et `CMDP_GET`).
+le bon. Un certificat mal formé est refusé de même. Le reste est le client du chapitre 14
+(boutons A et B, `CMDP_SET` et `CMDP_GET`).
 
 Le certificat est un texte plat : `SRV;n e` avant la validation, `SRV;n e;signature` après
 (l'identité `SRV`, la clé publique en deux nombres séparés par une espace, puis la signature de la
