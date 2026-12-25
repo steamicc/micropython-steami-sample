@@ -3,53 +3,58 @@
 Activité nouvelle, qui prolonge la fiche Étudier l'énergie de la lumière du projet The Dexter Lab (Wiki@LAB), CC BY-SA 4.0.
 
 Un module Solar Sensor regarde la lampe, et le capteur de distance de la carte mesure à combien elle
-se trouve. Si la lumière reçue est divisée par 4 quand la distance double (loi en carré inverse), le
-produit lumière × distance² garde la même valeur à chaque point.
+se trouve. Si la lumière est divisée par 4 quand la distance double (loi en carré inverse), le produit
+lumière × distance² est le même à chaque point.
 
 Montage, dans une pièce sombre :
-- un carton clair, vertical et assez grand, dans le plan de la lampe, juste à côté d'elle. Le capteur
-  de distance vise ce carton, jamais la lampe ;
-- la carte debout, son capteur de distance face au carton, et le module Solar Sensor à côté d'elle,
-  dans le même plan, face à la lampe et à sa hauteur. Fixer les deux sur un même support, à déplacer
-  d'un bloc, en ligne droite. Rien ne doit se trouver entre eux et la lampe ou le carton ;
-- vérifier une distance avec une règle, du module Solar Sensor à la lampe. Si l'écran donne 2 cm de
-  trop peu, mettre `DECALAGE_MM = 20` (positif si le module est plus loin de la lampe que la carte).
+- un carton clair, vertical, dans le plan du filament ou de la LED de la lampe, qui touche son bord.
+  Le capteur de distance vise ce carton, jamais la lampe ;
+- la carte debout, face au carton, et le module Solar Sensor à côté d'elle, dans le même plan, face à
+  la lampe et à sa hauteur. Fixer les deux sur un même support, à déplacer en ligne droite ;
+- le capteur de distance voit un cône, large d'environ la moitié de la distance (calcul) : prendre si
+  possible un carton de cette largeur. Rien ne doit entrer dans le cône avant lui : la table peut
+  donner une distance trop courte, sans refus. Surélever le tout du quart de la plus grande distance ;
+- murs clairs loin de la lampe, table couverte de sombre ;
+- vérifier une distance à la règle, du module au centre de l'ampoule (ou à la LED). Si l'écran donne
+  2 cm de trop peu, mettre `DECALAGE_MM = 20`.
 
 Déroulé :
 1. Lampe éteinte, B mesure la lumière de fond : celle de la pièce et de l'écran de la carte.
-2. Allumer la lampe, et attendre que sa lumière soit stable.
-3. Placer le support : l'écran donne la distance et la lumière reçue. A enregistre un point. Retirer la
-   main tout de suite : la mesure commence après 2 secondes et en dure environ 4. A l'arrête.
+2. Allumer la lampe, et attendre une lumière stable.
+3. Placer le support : l'écran donne la distance et la lumière. A enregistre un point. Retirer la main :
+   la mesure commence après 2 secondes et en dure environ 4. A l'arrête.
 4. Recommencer à d'autres distances. Refaire le fond, lampe éteinte, si la lumière de la pièce change.
 
-Un point est la moyenne de 20 lectures de la lumière et de la distance. L'écran montre la lumière
-corrigée (reçue moins fond), puis la distance et le produit. La console donne aussi l'écart-type des
-lectures. Un point peut être refusé, avec sa raison ; il n'est alors ni écrit ni compté :
-- « Capteur saturé » : une lecture atteint le maximum. Éloigner le support ;
-- « Lumière varie », « Distance varie » : les lectures sont trop dispersées (réglages ECART_LUMIERE et
-  ECART_MM). Lampe instable, ombre qui passe, support qui bouge ;
+Un point est la moyenne de 20 lectures. L'écran montre la lumière corrigée (reçue moins fond), la
+distance et le produit ; la console, l'écart-type. Un point refusé n'est ni écrit ni compté :
+- « Capteur saturé » : une lecture atteint SATURATION, valeur provisoire. Éloigner le support. Si des
+  points proches donnent tous la même lumière, le module sature plus bas : baisser ce réglage ;
+- « Lumière varie », « Distance varie » : lectures trop dispersées (réglages ECART_LUMIERE et ECART_MM).
+  Lampe instable ou qui scintille sur le secteur, ombre qui passe, support qui bouge ;
 - « Carton non vu » : carton absent, trop petit ou trop loin (le capteur voit ici jusqu'à environ
-  1,3 m), ou capteur de distance qui ne répond pas ;
-- « Solar absent » : module débranché. Les mesures reprennent seules au rebranchement ;
-- « Trop sombre » : la lampe n'ajoute rien de net au fond. Elle est éteinte, trop loin, ou le fond a
-  été mesuré lampe allumée ;
+  1,3 m). Si le message reste, redémarrer la carte ;
+- « Solar absent » : module débranché ;
+- « Trop sombre » : la lampe n'ajoute rien de net au fond. Elle est éteinte ou trop loin ;
 - « Fond à mesurer » : faire d'abord l'étape 1, à refaire après chaque démarrage.
-Un fond peut être refusé pour les mêmes raisons : le précédent, s'il existe, reste alors en service.
+Un fond refusé laisse en service le précédent. Un fond pris par erreur lampe allumée n'est pas toujours
+refusé et fausse les points : vérifier sa valeur à l'écran.
 
 Ce que dit la mesure : le pourcentage est une fraction de la plus grande valeur du module, pas un
-éclairement en lux. On ne sait pas si cette valeur double quand la lumière double : un produit qui
-change peut venir du module autant que de la lampe. La loi vaut pour une petite source : près d'une
-lampe large ou longue, ou d'une lampe à réflecteur, le produit s'en écarte.
+éclairement en lux. On ne sait pas si cette valeur double quand la lumière double. Un produit qui
+change peut donc venir du module, mais aussi :
+- de la lampe : la loi vaut pour une petite source, pas près d'une lampe large ou à réflecteur ;
+- de la pièce : murs, table et carton renvoient la lumière de la lampe. Le fond pris lampe éteinte ne
+  la retire pas, et le produit monte de loin. Pour la retirer, à chaque distance : lampe allumée, un
+  petit cache entre elle et le module, B, puis enlever le cache et A.
 
-Chaque point est écrit dans le fichier du disque USB de la carte, CARRE.CSV, et sur la console série :
-`point;distance_cm;lumiere_pct;fond_pct;corrigee_pct;produit`. La puce de la carte ne garde qu'un seul
-fichier, partagé avec les autres programmes : si un autre fichier est là, l'écran le dit (B l'efface,
-A continue sans fichier). Après un redémarrage, les points s'ajoutent après une ligne vide et repartent
-de 1. Pour un fichier vide, tenir B pendant le démarrage jusqu'au message « Effacement ». Pour voir le
-fichier sur le lecteur STEAMI, débrancher le câble USB, et aussi la batterie si elle est branchée, puis
-rebrancher (le bouton Reset ne suffit pas). Le fichier contient au moins 400 points (16 000 octets) ;
-ensuite, « fichier plein ». « sans fichier » : pas de disque, choix « sans fichier », ou écriture
-refusée (nouvel essai au point suivant). Les points restent alors affichés sur la console.
+Chaque point est écrit sur la console série et dans le fichier du disque USB de la carte, CARRE.CSV :
+`point;distance_cm;lumiere_pct;fond_pct;corrigee_pct;produit`. La carte n'a qu'un fichier, partagé
+avec les autres programmes : si un autre est là, l'écran le dit (B l'efface, A continue sans fichier).
+Après un redémarrage, les points s'ajoutent après une ligne vide et repartent de 1. Pour vider le
+fichier, tenir B au démarrage jusqu'à « Effacement ». Pour le voir sur le lecteur STEAMI, débrancher
+l'USB et la batterie, puis rebrancher (Reset ne suffit pas). Il contient au moins 400 points ;
+ensuite, « fichier plein » : le copier, puis le vider. « sans fichier » : pas de disque, ou écriture
+refusée (nouvel essai au point suivant).
 
 Matériel : un module Solar Sensor du Climate Action Kit de Forward Education, branché sur le
 connecteur Jacdac de la carte (ne pas y brancher la Breakout Board du kit), une lampe et un carton.
@@ -78,19 +83,18 @@ boutons.begin()
 from jacdac import SolarSensor  # noqa: E402
 from releve import Recorder  # noqa: E402
 
-DECALAGE_MM = 0  # à ajouter à la distance : le module est plus loin de la lampe que la carte
+DECALAGE_MM = 0  # à ajouter à la distance
 LECTURES = 20  # par point
 ECART_LUMIERE = 5  # écart-type accepté, en % de la lumière moyenne
-ECART_PLANCHER = 0.3  # et toujours accepté jusque-là, en points de %
+ECART_PLANCHER = 0.3  # et toujours accepté, en points de %
 ECART_MM = 10  # écart-type accepté pour la distance
-SATURATION = 99  # en %, à partir de là le capteur est dit saturé
+SATURATION = 99  # en % ; valeur provisoire
 
 ATTENTE_MS = 2000  # le temps de retirer la main
-LECTURE_MS = 190  # d'une lecture à la suivante
-MANQUES_MAX = 5  # lectures sans réponse acceptées pendant une mesure
+LECTURE_MS = 203  # entre lectures (200 : piégé par une lampe à 100 Hz)
+MANQUES_MAX = 5  # lectures manquées acceptées
 RESULTAT_MS = 6000  # durée d'affichage d'un résultat
 AFFICHAGE_MS = 500
-REGLAGE = 10  # lectures sans distance avant de régler de nouveau le capteur
 PAUSE_MS = 20
 
 
@@ -138,32 +142,23 @@ def afficher(valeur, *details):
 
 
 def lire_distance():
-    """La distance de la lampe au module en mm, ou None ; règle le capteur s'il reste muet."""
-    global muettes
+    """La distance de la lampe au module en mm, ou None."""
     mm = distance.read()
-    if mm > 0:
-        muettes = 0
-        return mm + DECALAGE_MM
-    muettes += 1
-    if muettes % REGLAGE == 0:  # il a pu redémarrer
-        distance.set_fast()
-    return None
+    return mm + DECALAGE_MM if mm > 0 else None
 
 
 def attendre(depart, duree_ms):
-    """Attend la fin de la durée ; False si A est appuyé."""
+    """Attend la fin exacte de la durée ; False si A est appuyé."""
     while not boutons.was_pressed('A'):
-        if ticks_diff(ticks_ms(), depart) >= duree_ms:
+        reste = duree_ms - ticks_diff(ticks_ms(), depart)
+        if reste <= 0:
             return True
-        sleep_ms(PAUSE_MS)
+        sleep_ms(min(PAUSE_MS, reste))
     return False
 
 
 def mesurer(avec_distance):
-    """Rend (raison du refus ou None, lumière, son écart-type, distance, son écart-type).
-
-    Rend None si A arrête la mesure.
-    """
+    """Rend (raison du refus ou None, lumière, son écart-type, distance), ou None si A l'arrête."""
     # La même page pour le fond et pour un point : l'écran éclaire aussi le module.
     afficher('...', 'Mesure', 'A : arrêter')
     if not attendre(ticks_ms(), ATTENTE_MS):
@@ -181,7 +176,7 @@ def mesurer(avec_distance):
         if absent or mm is None:
             manques += 1
             if manques > MANQUES_MAX:
-                return 'Solar absent' if absent else 'Carton non vu', 0, 0, 0, 0
+                return 'Solar absent' if absent else 'Carton non vu', 0, 0, 0
         else:
             lumieres.append(lumiere)
             distances.append(mm)
@@ -189,11 +184,12 @@ def mesurer(avec_distance):
             return None
     lumiere, ecart = moyenne_et_ecart(lumieres)
     mm, ecart_mm = moyenne_et_ecart(distances)
-    print(f'Écart-type : lumière {ecart:.2f} point, distance {ecart_mm:.1f} mm')
+    detail = f', distance {ecart_mm:.1f} mm' if avec_distance else ''
+    print(f'Écart-type : lumière {ecart:.2f} point{detail}')
     refus = refus_lumiere(lumieres, lumiere, ecart)
     if not refus and ecart_mm > ECART_MM:
         refus = 'Distance varie'
-    return refus, lumiere, ecart, mm, ecart_mm
+    return refus, lumiere, ecart, mm
 
 
 def mesurer_fond():
@@ -219,16 +215,19 @@ def mesurer_point():
     mesure = mesurer(True)
     if not mesure:
         return False
-    refus, lumiere, ecart, mm, _ = mesure
-    if not refus and lumiere - fond <= max(ecart, 0.005):
+    refus, lumiere, ecart, mm = mesure
+    ligne = calculer(lumiere, fond, mm)
+    if not refus and (lumiere - fond <= max(ecart, 0.005) or ligne[4] <= 0):
         refus = 'Trop sombre'
     if refus:
         afficher('--', refus, 'point refusé')
         return True
     point += 1
-    ligne = calculer(lumiere, fond, mm)
     releve.retry()  # après une écriture refusée : un nouvel essai par point
+    plein = releve.full
     releve.record(point, *ligne)
+    if releve.full and not plein:
+        attendre(ticks_ms(), ATTENTE_MS)  # la consigne de releve.py
     afficher(ligne[3], f'{point} : {ligne[0]} cm', f'prod. {ligne[4]}')
     return True
 
@@ -258,7 +257,6 @@ distance.set_fast()  # une mesure en 40 ms, jusqu'à environ 1,3 m
 page = None
 fond = None  # lumière sans la lampe, en %
 point = 0
-muettes = 0
 resultat = False  # l'écran montre un résultat
 capteur.light_level()  # la recherche du module (0,6 s) se fait ici, avant la première page
 boutons.was_pressed('A')  # un appui pendant le démarrage ne compte pas

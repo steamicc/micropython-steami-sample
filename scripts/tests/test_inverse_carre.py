@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import importlib
+import math
 import re
 import runpy
 import sys
@@ -49,7 +50,7 @@ class World:
         self.mm = lambda now: 500  # -1: no target
         self.noise = lambda now: 0.0  # added to the light, in points
         self.unplugged = []  # (from, to): the Solar Sensor does not answer
-        self.stuck = None  # time from which the ToF needs a new set_fast()
+        self.stuck = None  # time from which the ToF is mute: set_fast() does not repair it
         self.has_tof = True
         self.fast = []  # times of set_fast()
         self.read_ms = 40
@@ -61,6 +62,7 @@ class World:
         self.write_ms = 0
         self.asleep = 0  # longest time without a read of A
         self.searched = None  # pages drawn before the first use of the Jacdac bus
+        self.search_ms = 0  # length of this first use
 
     def distance(self):
         if not self.has_tof or (self.stuck is not None and self.now >= self.stuck):
@@ -153,8 +155,6 @@ def run(monkeypatch):
         class Distance:
             def set_fast(self):
                 world.fast.append(world.now)
-                if world.stuck is not None and world.now >= world.stuck:
-                    world.stuck = None
                 return world.has_tof
 
             def read(self):
@@ -181,6 +181,7 @@ def run(monkeypatch):
             def light_level(self):
                 if world.searched is None:
                     world.searched = len(world.pages)
+                    world.now += world.search_ms
                 world.light_reads.append(world.now)
                 return world.light()
 
@@ -318,17 +319,51 @@ def test_the_points_follow_the_law_and_the_product_stays_constant(run) -> None:
 def test_a_point_is_the_mean_of_several_readings_after_the_hand_has_left(run) -> None:
     world = World(events=[FOND, (15000, 'A')], limit_ms=30000)
     world.noise = lambda now: 0.3 if (now // 50) % 2 else -0.3
-    # The hand hides the lamp for one second after the press.
-    world.unplugged = []
+    # The hand hides the lamp for almost two seconds after the press.
     light = world.light
-    world.light = lambda: 1.0 if 15000 <= world.now < 16000 else light()
+    world.light = lambda: 1.0 if 15000 <= world.now < 16950 else light()
     rows = run(world).rows()
     assert float(rows[0][2]) == pytest.approx(20, abs=0.31)
-    readings = int(setting('LECTURES'))
-    assert readings >= 10
-    measured = [at for at in world.light_reads if 16000 <= at <= 24000]
-    assert len(measured) >= readings
-    assert min(b - a for a, b in zip(measured, measured[1:])) >= setting('LECTURE_MS')
+
+
+def test_a_point_takes_the_time_and_the_readings_told(run) -> None:
+    """2 s of wait, then 20 readings in about 4 s: the numbers of the docstring."""
+    world = run(World(events=[FOND, (15000, 'A')], limit_ms=30000))
+    end = min(at for at, texts in world.pages if texts[1] == '18.00 %')
+    measured = [at for at in world.light_reads if 15100 <= at < end]
+    assert 2000 <= measured[0] - 15000 <= 2200
+    assert len(measured) == 20
+    assert 3500 <= end - measured[0] <= 4500
+
+
+def flickering(depth, phase):
+    """A lamp on the 50 Hz mains, whose light varies at 100 Hz by ± `depth`."""
+    world = World(events=[FOND, (15000, 'A')], limit_ms=30000)
+
+    def light():
+        wave = 1 + depth * math.sin(2 * math.pi * (world.now + phase) / 10)
+        return 2.0 + (18.0 * wave if world.now >= world.lamp_at else 0.0)
+
+    world.light = light
+    return world
+
+
+@pytest.mark.parametrize('read_ms', [30, 33, 38, 40, 43, 50])
+@pytest.mark.parametrize('phase', [0, 2.5, 7.5])
+def test_a_lamp_that_flickers_on_the_mains_is_refused(run, read_ms, phase) -> None:
+    world = flickering(0.3, phase)
+    world.read_ms = read_ms
+    run(world)
+    assert refused(world, 'Lumière varie')
+    assert world.lines == [HEADER]
+
+
+@pytest.mark.parametrize('read_ms', [30, 33, 38, 40, 43, 50])
+@pytest.mark.parametrize('phase', [0, 2.5, 7.5])
+def test_a_light_flicker_does_not_shift_the_mean(run, read_ms, phase) -> None:
+    world = flickering(0.06, phase)
+    world.read_ms = read_ms
+    assert int(run(world).rows()[0][5]) == pytest.approx(45000, rel=0.01)
 
 
 def test_the_two_measures_show_the_same_page(run) -> None:
@@ -340,7 +375,12 @@ def test_the_two_measures_show_the_same_page(run) -> None:
 
 def test_the_dispersion_is_told_in_the_console(run, capsys) -> None:
     run(World(events=[FOND, (15000, 'A')], limit_ms=30000))
-    assert 'Écart-type : lumière 0.00 point, distance 0.0 mm' in capsys.readouterr().out
+    told = [line for line in capsys.readouterr().out.split('\n') if 'Écart-type' in line]
+    # No distance is measured with the background.
+    assert told == [
+        'Écart-type : lumière 0.00 point',
+        'Écart-type : lumière 0.00 point, distance 0.0 mm',
+    ]
 
 
 def refused(world, reason, what='point refusé'):
@@ -412,6 +452,23 @@ def test_one_missed_reading_of_each_sensor_does_not_refuse_the_point(run) -> Non
     assert world.rows()[0][1:3] == ['50.0', '20.00']
 
 
+@pytest.mark.parametrize(('missed', 'rows'), [(5, 1), (6, 0)])
+def test_five_missed_readings_are_accepted_not_six(run, missed, rows) -> None:
+    world = World(events=[FOND, (15000, 'A')], limit_ms=30000)
+    left = [missed]
+    light = world.light
+
+    def some_missed():
+        if world.now >= 17000 and left[0]:
+            left[0] -= 1
+            return NAN
+        return light()
+
+    world.light = some_missed
+    assert len(run(world).rows()) == rows
+    assert refused(world, 'Solar absent') == (not rows)
+
+
 def test_a_lamp_left_off_refuses_the_point(run) -> None:
     world = World(events=[FOND, (15000, 'A')], limit_ms=30000)
     world.lamp_at = 1000000
@@ -426,6 +483,17 @@ def test_a_corrected_light_smaller_than_its_noise_refuses_the_point(run) -> None
     world.noise = lambda now: 0.2 if (now // 330) % 2 else -0.2
     run(world)
     assert refused(world, 'Trop sombre')
+
+
+@pytest.mark.parametrize(('back', 'light'), [(0.9951, 1.0049), (1.0049, 1.0051)])
+def test_a_steady_light_hardly_above_the_background_refuses_the_point(run, back, light) -> None:
+    """The first one would be written 1.00 - 1.00 = 0.00, the second one 0.01 for 0.0002."""
+    world = World(events=[FOND, (15000, 'A')], limit_ms=30000)
+    world.mm = lambda now: 1000
+    world.light = lambda: light if world.now > 10000 else back
+    run(world)
+    assert refused(world, 'Trop sombre')
+    assert world.lines == [HEADER]
 
 
 def test_the_background_needs_no_card(run) -> None:
@@ -505,25 +573,20 @@ def test_the_presses_during_the_start_up_do_not_count(run) -> None:
     assert not any(texts[1] in ('...', '--') for _, texts in world.pages)
 
 
-def test_the_distance_sensor_that_restarted_is_set_up_again(run) -> None:
+def test_a_press_during_the_search_of_the_module_does_not_count(run) -> None:
+    world = World(events=[(300, 'A')], limit_ms=5000)
+    world.search_ms = 600
+    run(world)
+    assert not any(texts[1] in ('...', '--') for _, texts in world.pages)
+
+
+def test_a_mute_distance_sensor_refuses_the_point_and_is_not_set_up_again(run) -> None:
+    """After a reset the driver needs a new VL53L1X object: set_fast() would not be enough."""
     world = World(events=[FOND, (40000, 'A')], limit_ms=55000)
     world.stuck = 12000
     run(world)
-    assert len(world.fast) >= 2
-    assert len(world.rows()) == 1
-
-
-def test_a_missing_card_does_not_set_up_the_sensor_at_every_reading(run) -> None:
-    world = World(limit_ms=60000)
-    world.mm = lambda now: -1
-    run(world)
-    assert 2 <= len(world.fast) <= 20
-
-
-def test_isolated_missed_distances_do_not_set_up_the_sensor_again(run) -> None:
-    world = World(limit_ms=60000)
-    world.mm = lambda now: -1 if (now // 1000) % 2 else 500
-    run(world)
+    assert refused(world, 'Carton non vu')
+    assert world.lines == [HEADER]
     assert len(world.fast) == 1
 
 
@@ -599,6 +662,22 @@ def test_a_full_file_is_said(run) -> None:
     run(world)
     assert len(world.data()) <= MAX_BYTES
     assert world.pages[-1][1][-1] == 'fichier plein'
+
+
+def test_a_file_that_becomes_full_leaves_the_time_to_read_what_to_do(run) -> None:
+    world = World(events=[FOND], limit_ms=70000)
+    world.events += [(15000 + 10000 * k, 'A') for k in range(5)]
+    world.lines = [HEADER, 'x' * (MAX_BYTES - 102 - len(HEADER))]  # room for three points
+    run(world)
+    full = ['Fichier plein', '--', 'Copier le CSV', 'puis B efface']
+    (shown,) = [k for k, (_, texts) in enumerate(world.pages) if texts == full]  # once
+    after, result = world.pages[shown + 1]
+    assert 1900 <= after - world.pages[shown][0] <= 2500
+    assert (result[1], result[-1]) == ('18.00 %', 'fichier plein')
+    # The next point does not wait any more: 2 s, then 20 readings.
+    last = [(at, texts[1]) for at, texts in world.pages if at >= 55000]
+    start, end = (min(at for at, value in last if value == v) for v in ('...', '18.00 %'))
+    assert end - start < 7000
 
 
 def test_the_file_holds_the_number_of_points_told(run) -> None:
