@@ -94,9 +94,9 @@ do, not by component or by origin: learn, explore the board, make a project, fol
   (`steami-micropython-firmware-vX.Y.Z.hex`), from the
   [micropython-steami-lib releases](https://github.com/steamicc/micropython-steami-lib/releases).
   It includes the drivers, the `steami` layer and `aioble`.
-- **Jacdac programs** (`communication/jacdac-*`): firmware v0.74.0 or later, and the `jacdac`
-  library, which is not frozen in the firmware. Install it once on the board, and again after
-  each firmware flash:
+- **Jacdac programs** (`communication/jacdac-*`): firmware v0.74.0 or later (v0.85.0 or later for
+  the modules of the kit B), and the `jacdac` library, which is not frozen in the firmware. Install
+  it once on the board, and again after each firmware flash:
   `mpremote mip install github:steamicc/micropython-steami-lib/lib/jacdac`.
 - **Tooling**: [mpremote](https://docs.micropython.org/en/latest/reference/mpremote.html), the
   official MicroPython tool.
@@ -257,6 +257,10 @@ the circle of the V1c.
 - `jacdac-lumiere`, `jacdac-anneau`, `jacdac-bouton`, `jacdac-bouton-rotatif`, `jacdac-curseur`,
   `jacdac-aimant` — one module of the KittenBot Jacdac kit A: the light level, the RGB ring, the
   presses of the keycap button, the rotary button, the slider on the ring, the magnet sensor
+- `jacdac-accelerometre`, `jacdac-environnement`, `jacdac-relais`, `jacdac-vibreur`, `jacdac-servo`,
+  `jacdac-bande`, `jacdac-alimentation` — one module of the KittenBot Jacdac kit B: the forces and
+  gestures, the temperature and humidity, the relay, the vibration motor, a servo, an LED strip, the
+  Power module. The relay, the servo and the strip need the Power module and its charger
 - `jacdac-lumiere-anneau` — the more light, the bluer the RGB ring
 - `jacdac-deux-boutons` — two keycap buttons, bound by pressing them (`choose()`)
 - `jacdac-modules` — list the Jacdac modules on the bus every two seconds
@@ -274,6 +278,10 @@ the circle of the V1c.
   `jacdac-boite-rythmes` (an 8-step sequencer),
   `jacdac-partition` (compose 8 notes), `jacdac-melangeur` (mix red, green and blue),
   `jacdac-vote` (a yes/no vote with a histogram)
+- Jacdac demos of the kit B: `jacdac-niveau` (a spirit level with the module on the end of its
+  cable), `jacdac-de` (shake the module to roll a die, the motor counts the points),
+  `jacdac-ventilation` (the relay starts a fan above a set temperature),
+  `jacdac-thermometre-aiguille` (a servo is the needle of a thermometer)
 - `console` — write to the console and send the temperature to the Vittascience graph every
   second (Vittascience blocks)
 
