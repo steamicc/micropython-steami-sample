@@ -114,6 +114,10 @@ communication/jacdac-oeuf  # bibliothèque jacdac : aucun bloc Jacdac
 communication/jacdac-serre  # bibliothèque jacdac : aucun bloc Jacdac
 communication/jacdac-tir-corde  # bibliothèque jacdac : aucun bloc Jacdac
 communication/jacdac-tresor-aveugle  # bibliothèque jacdac : aucun bloc Jacdac
+communication/jacdac-arrosage  # bibliothèque jacdac : aucun bloc Jacdac
+communication/jacdac-canne  # bibliothèque jacdac : aucun bloc Jacdac
+communication/jacdac-code-barres  # bibliothèque jacdac : aucun bloc Jacdac
+communication/jacdac-cuve  # bibliothèque jacdac : aucun bloc Jacdac
 communication/jacdac-chasse-soleil  # bibliothèque jacdac : aucun bloc Jacdac
 communication/jacdac-humidite-sol  # bibliothèque jacdac : aucun bloc Jacdac
 communication/jacdac-ligne  # bibliothèque jacdac : aucun bloc Jacdac
