@@ -577,6 +577,15 @@ def test_only_doses_without_effect_in_a_row_stop_the_watering(run):
     assert not any(texts[0] == 'Arrêt' for _, texts in world.pages)
 
 
+def test_a_tank_that_runs_dry_after_a_rise_stops_the_watering(run):
+    world = dry(limit_ms=2 * HOUR)
+    # One dose without effect, one that works, then nothing more.
+    world.forced = lambda now: LOW - 5.0 + (2 if len(world.runs) >= 2 else 0)
+    run(world)
+    assert len(world.runs) == 2 + USELESS
+    assert "Vérifier l'eau" in world.pages[-1][1]
+
+
 def test_a_soil_that_dries_during_the_doses_is_an_empty_tank(run):
     world = dry(limit_ms=2 * HOUR)
     world.gain, world.drying = 0.0, 5.0
