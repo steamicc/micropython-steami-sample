@@ -325,6 +325,26 @@ def test_a_press_lights_the_page_and_does_nothing_else(world, button) -> None:
     assert [int(cells(row)[0]) for row in world.rows()] == list(range(0, 481, 60))
 
 
+def test_the_morning_page_gives_the_total_of_the_night(world) -> None:
+    world.norm = shocks(20, 100, 110, 400)
+    world.run(1300, (5, 'A'), (1200, 'B'))
+    assert moves(world)[-1] == '0'  # the last minutes are calm
+    assert world.page(1202)[3:] == ['4 mouvements', '19 min']
+
+
+def test_the_total_drops_the_minute_of_a_pause_like_the_file(world) -> None:
+    world.norm = shocks(20, 80)
+    world.run(300, (5, 'A'), (90, 'B'), (91, 'A'), (120, 'A'), (250, 'B'))
+    assert sum(int(move) for move in moves(world) if move) == 1
+    assert world.page(252)[3] == '1 mouvement'
+
+
+def test_a_total_above_999_still_fits(world) -> None:
+    world.norm = lambda second: 1.2 if int(second * 10) % 30 == 0 else 1.0
+    world.run(2 * HOUR, (5, 'A'), (2 * HOUR - 10, 'B'), step_ms=99)
+    assert world.page(2 * HOUR - 5)[3].startswith('Total : ')
+
+
 def test_a_second_press_on_a_makes_the_pause(world) -> None:
     world.run(500, (5, 'A'), (300, 'A'), (303, 'A'))
     assert world.page(499)[4] == 'A : reprendre'
