@@ -40,7 +40,7 @@ reprise.
 La puce de la carte ne garde qu'un seul fichier, partagé avec les autres programmes : si un autre
 fichier est là, l'écran le dit (B l'efface, A continue sans fichier). Pendant un relevé, la carte ne
 sert donc à rien d'autre. Pour repartir d'un fichier vide, tenir le bouton B pendant le démarrage
-jusqu'au message « Effacement ». Le fichier est limité à 8 000 octets : environ deux jours et demi à
+jusqu'au message « Effacement ». Le fichier est limité à 16 000 octets : environ cinq jours à
 une mesure toutes les 10 minutes. Quand il est plein, l'écran affiche « Fichier plein » et le relevé
 s'arrête : copier le fichier, puis l'effacer avec B au démarrage.
 

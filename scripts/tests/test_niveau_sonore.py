@@ -395,9 +395,9 @@ def test_absent_disk_is_told_all_the_time(world) -> None:
 
 
 def test_full_file_keeps_its_message(world) -> None:
-    Disk.put(HEADER, *(f'{n * 300};0;1;60.0;60.0' for n in range(360)))
+    Disk.put(HEADER, *(f'{n * 300};0;1;60.0;60.0' for n in range(750)))
     world.run(15000)
-    assert len(Disk.data) <= 8000
+    assert len(Disk.data) <= 16000
     assert world.pages[-1][1][0] == 'Fichier plein'
     titles = [texts[0] for _, texts in world.pages]
     assert set(titles[titles.index('Fichier plein') :]) == {'Fichier plein'}

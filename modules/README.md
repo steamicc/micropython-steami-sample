@@ -29,8 +29,8 @@ the recorder reads the start of the file:
 - B held at start-up: the file is erased at once. Hold B **until the message « Effacement »**
   appears (erasing takes 0.4 s to 20 s).
 
-**The file is limited to 8,000 bytes**, all start-ups together (400 to 800 lines of 10 to 20 bytes).
-Writing slows down as the file grows. **Firmware v0.86.1 or later**: before it, erasing a file of
+**The file is limited to 16,000 bytes**, all start-ups together (800 to 1,600 lines of 10 to 20
+bytes). Writing slows down as the file grows, and nothing was tried on a board above 16,320 bytes. **Firmware v0.86.1 or later**: before it, erasing a file of
 more than 4 KB or writing around 12 KB could block the internal I2C bus (no sensor answers until
 both the USB cable and the battery are disconnected). The recorder finds the size
 of an existing file at start-up (binary search on its 256-byte sectors) and counts every write,

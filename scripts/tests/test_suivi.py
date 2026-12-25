@@ -547,7 +547,7 @@ def test_refused_lines_are_tried_again_during_a_pause(suivi, monkeypatch) -> Non
 
 
 def test_full_file_during_a_pause_says_so(suivi) -> None:
-    nearly_full(7880)
+    nearly_full(15880)
     recorder, screen = make(suivi)
     wait(recorder, 30)
     Disk.fail_after = len(Disk.writes)
@@ -597,8 +597,8 @@ def test_full_file_stops_the_record_and_says_so(suivi) -> None:
             written += recorder.record(1, 60.5)
         Clock.sleep_ms(1000)
         due = recorder.update()
-    assert 300 < written == len(rows())
-    assert 7900 < len(Disk.data) <= 8000
+    assert 600 < written == len(rows())
+    assert 15900 < len(Disk.data) <= 16000
     assert (recorder.ready, recorder.running, recorder.lost) == (False, False, 1)
     assert screen.shown[-1] == full_page('1')
     before, writes = Disk.data, len(Disk.writes)
@@ -616,7 +616,7 @@ def test_full_file_stops_the_record_and_says_so(suivi) -> None:
 
 
 def test_full_file_loses_the_waiting_lines_and_counts_them(suivi) -> None:
-    nearly_full(7880)
+    nearly_full(15880)
     recorder, screen = make(suivi)
     wait(recorder, 30)
     Disk.fail_after = len(Disk.writes)
@@ -630,7 +630,7 @@ def test_full_file_loses_the_waiting_lines_and_counts_them(suivi) -> None:
 
 
 def test_file_full_at_start_says_so_when_a_goes_on_without_it(suivi, monkeypatch) -> None:
-    nearly_full(7950)
+    nearly_full(15950)
     before = Disk.data
     show = FakeScreen.show
 

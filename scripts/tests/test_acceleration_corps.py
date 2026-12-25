@@ -20,7 +20,7 @@ TICKS_PERIOD = 1 << 30  # ticks_ms() of MicroPython wraps there
 MAX_LINE = 14  # characters per title or subtitle line: whole on 240 px and 128 px (checked with
 # the real steami_screen); a longer text is cut by the round screen.
 LONG_OK = ('A : sans fichier',)  # question pages of releve.py: whole on 240 px only
-MAX_BYTES = 8000  # the real limit of releve.py
+MAX_BYTES = 16000  # the real limit of releve.py
 
 
 def check_width(kind, text):
@@ -352,39 +352,40 @@ def test_two_series_are_both_in_the_file(run) -> None:
     assert stamps[100] == 0
 
 
-def test_three_usual_series_fit_in_one_file_and_the_fourth_is_told(run) -> None:
+def test_six_usual_series_fit_in_one_file_and_the_seventh_is_told(run) -> None:
     # Two negative values per line, more than a hand usually gives with three free axes.
     world = World(
-        events=[1000, 10000, 20000, 30000, 40000],
+        events=[1000 + 10000 * k for k in range(8)],
         force=lambda ms: (-0.12, 0.34, -1.02),
-        limit_ms=60000,
+        limit_ms=90000,
     )
     run(world)
     rows = world.rows()
-    assert 300 < len(rows) < 400
+    assert 600 < len(rows) < 700
     assert MAX_BYTES - 30 < len(world.data()) <= MAX_BYTES
     ends = [page[2:] for page in world.pages if page[-1] == 'A : démarrer']
     assert ends == [
         ['A : démarrer'],
-        ['maximum', 'A : démarrer'],
-        ['maximum', 'A : démarrer'],
-        ['maximum', 'A : démarrer'],
-        ['fichier plein', 'A : démarrer'],
-        ['fichier plein', 'A : démarrer'],
+        *[['maximum', 'A : démarrer']] * 6,
+        *[['fichier plein', 'A : démarrer']] * 2,
     ]
 
 
-def test_two_series_fit_even_with_the_longest_lines(run) -> None:
-    world = World(events=[1000, 10000, 20000], force=lambda ms: (-7.5, -7.5, -7.5), limit_ms=30000)
+def test_five_series_fit_even_with_the_longest_lines(run) -> None:
+    world = World(
+        events=[1000 + 10000 * k for k in range(6)],
+        force=lambda ms: (-7.5, -7.5, -7.5),
+        limit_ms=70000,
+    )
     run(world)
-    assert [int(r[0]) for r in world.rows()][100:200] == [20 * k for k in range(100)]
-    assert 200 < len(world.rows()) < 300
+    assert [int(r[0]) for r in world.rows()][400:500] == [20 * k for k in range(100)]
+    assert 500 < len(world.rows()) < 600
     assert 'fichier plein' in world.pages[-1]
 
 
 def test_a_file_already_full_at_start_is_told_before_a(run) -> None:
     world = World(events=[0], limit_ms=5000)
-    world.writes = [HEADER] + ['1980;-0.12;0.34;-1.02;1.08'] * 294
+    world.writes = [HEADER] + ['1980;-0.12;0.34;-1.02;1.08'] * 590
     run(world)
     assert world.pages[-1] == ['Accélération', '--', 'fichier plein', 'A : démarrer']
 

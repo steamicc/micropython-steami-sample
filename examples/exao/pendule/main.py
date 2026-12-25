@@ -31,7 +31,7 @@ de la carte ne garde qu'un seul fichier, partagé avec les autres programmes : s
 là, l'écran le dit (B l'efface, A continue sans fichier). Les nouveaux essais s'ajoutent à la suite,
 même après un redémarrage (une ligne vide sépare deux démarrages) ; pour repartir d'un fichier vide,
 tenir le bouton B pendant le démarrage jusqu'au message « Effacement ». Le fichier est limité à
-8 000 octets : à environ 12 octets par ligne (`12;21;1.403`), de l'ordre de 600 séries ; ensuite,
+16 000 octets : à environ 12 octets par ligne (`12;21;1.403`), de l'ordre de 1 200 séries ; ensuite,
 l'écran indique « fichier plein ». Pour voir le fichier sur le
 lecteur STEAMI, débrancher le câble USB, et aussi la batterie si elle est branchée, puis rebrancher
 (le bouton Reset ne suffit pas). Sans fichier (pas de disque, écriture refusée, ou choix « sans

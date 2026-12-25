@@ -19,7 +19,7 @@ TICKS_PERIOD = 1 << 30  # ticks_ms() of MicroPython wraps there
 MAX_LINE = 14  # characters per title or subtitle line: whole on 240 px and 128 px (checked with
 # the real steami_screen); a longer text is cut by the round screen.
 LONG_OK = ('A : sans fichier',)  # question pages of releve.py: whole on 240 px only
-MAX_BYTES = 8000  # the real limit of releve.py
+MAX_BYTES = 16000  # the real limit of releve.py
 
 
 def check_width(kind, text):
@@ -201,12 +201,12 @@ def test_the_next_deadline_is_the_next_whole_period(pure) -> None:
     assert pure(300000) == 360000
 
 
-def test_the_longest_lines_of_22_hours_fit_in_one_file() -> None:
+def test_the_longest_lines_of_40_hours_fit_in_one_file() -> None:
     source = (FOLDER / 'main.py').read_text(encoding='utf-8')
     period = int(re.search(r'^PERIODE_S = (\d+)', source, re.M).group(1))
-    lines = (MAX_BYTES - len(HEADER + '\n')) // len('86399;100.0\n')
-    assert lines == 665
-    assert 22 * 3600 <= lines * period < 23 * 3600
+    lines = (MAX_BYTES - len(HEADER + '\n')) // len('100000;100.0\n')
+    assert lines == 1229
+    assert 40 * 3600 <= lines * period < 41 * 3600
 
 
 def test_nothing_is_recorded_before_a(run) -> None:
@@ -313,7 +313,7 @@ def test_a_new_try_is_made_once_per_deadline_at_most(run) -> None:
 
 def nearly_full():
     lines = [HEADER]
-    while len(''.join(x + '\n' for x in lines)) <= 7880:
+    while len(''.join(x + '\n' for x in lines)) <= 15880:
         lines.append('43200;50.0')
     return lines
 

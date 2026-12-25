@@ -387,18 +387,18 @@ def test_without_a_file_the_screen_says_so_and_the_series_go_on(run, capsys, fau
 
 def test_a_file_that_gets_full_is_told_and_the_series_go_on(run, capsys) -> None:
     world = World(swings(1000, 600, half=400), presses=range(100, 200000, 18000), limit_ms=200000)
-    world.lines = [HEADER, 'x' * (7890 - len(HEADER) - 2)]  # room for a few series only
+    world.lines = [HEADER, 'x' * (15890 - len(HEADER) - 2)]  # room for a few series only
     run(world)
     results = [p for p in pages(world) if p[-1] == 'A : démarrer' and p[1].endswith(' s')]
     assert results[0][2] == 'essai 1'
     assert results[-1][2] == 'fichier plein'
-    assert len(''.join(line + '\n' for line in world.lines)) <= 8000
+    assert len(''.join(line + '\n' for line in world.lines)) <= 16000
     assert f'\n{len(results)};21;0.8' in capsys.readouterr().out
 
 
 def test_a_full_file_at_the_start_is_told(run) -> None:
     world = World(swings(3000, 40), presses=[100, 1000])
-    world.lines = [HEADER, 'x' * 7950]
+    world.lines = [HEADER, 'x' * 15950]
     run(world)
     assert len(world.lines) == 2
     assert 'fichier plein' in texts(world)
