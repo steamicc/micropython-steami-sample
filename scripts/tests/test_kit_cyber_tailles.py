@@ -604,6 +604,15 @@ def test_ch09_safe_starter_has_no_hash_yet_and_stays_closed(program):
 
 
 @pytest.mark.parametrize('program', PROGRAMS)
+def test_ch09_an_empty_text_opens_the_starter_only(program):
+    # The empty hash of the starter equals an empty text: its docstring says so.
+    starter = run(KIT / 'ch09-coffre-fort-depart' / program, [text('')])
+    assert starter.servo[0] == duty(-90) and set(starter.servo[1:]) == {duty(0)}
+    finished = run(KIT / 'ch09-coffre-fort' / program, [text('')])
+    assert set(finished.servo) == {duty(-90)}
+
+
+@pytest.mark.parametrize('program', PROGRAMS)
 def test_ch07_sender_sends_the_password_and_another_text(program):
     rig = run(KIT / 'ch07-emettrice' / program, [])
     assert set(sent_texts(rig)) == {'password', 'NIMPORTE QUOI'}
@@ -1260,6 +1269,29 @@ def test_ch15_client_refuses_mallory_then_keeps_the_signed_certificate_of_the_se
             'CMDP_SET',
             'CMDP_GET',
         }  # always the key of the server, never Mallory's
+
+
+@pytest.mark.parametrize('program', PROGRAMS)
+def test_ch15_signature_covers_the_identity_only(program):
+    # A known limit, as in the booklet, which the README of the kit gives as a topic for the class:
+    # the signature of Bob, copied behind the key of Mallory, is accepted by the client.
+    _request, _unsigned, signed = honest_server_chain(program)
+    mallory = the_certificate(program, 'ch14-malveillante', 22)
+    replayed = f'{mallory};{signed.split(";")[2]}'
+    client = client_run(program, [replayed], folder='ch15-client')
+    assert client.scrolled == ['certificat serveur valide']
+    mallory_private = private_key(parse_key(mallory.split(';')[1]))
+    assert ('CMDP_SET', 'saucisse') in [
+        (unrsa(n, mallory_private), unrsa(v, mallory_private)) for n, v in ciphered(client)
+    ]
+    # The server takes any SVALIDER as its certificate, even for the key of another board.
+    server = run(
+        KIT / 'ch15-serveur' / program,
+        [named('SVALIDER', replayed), named('CCERTIFICAT', '(3233, 17)')],
+        False,
+        seed=31,
+    )
+    assert sent_named(server, 'SCERTIFICAT') == [replayed]
 
 
 @pytest.mark.parametrize('program', PROGRAMS)

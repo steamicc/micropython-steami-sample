@@ -81,6 +81,16 @@ Au chapitre 14, la carte malveillante l'emporte à coup sûr seulement si le cli
 qu'elle envoie ses 10 certificats (16 à 30 s, l'icône d'envoi reste visible) : après, ses réponses
 et celles du vrai serveur arrivent dans un ordre qui dépend du hasard.
 
+Deux limites du chapitre 15, à discuter avec la classe :
+
+- la signature de la CA ne couvre que l'identité `SRV`, comme dans le livret, et pas la clé. Une
+  carte malveillante qui recopie la signature du vrai serveur derrière sa propre clé
+  (`SRV;<sa clé>;<signature du serveur>`) est donc acceptée par le client. Pour l'empêcher, la CA
+  devrait signer aussi la clé ;
+- le serveur prend pour certificat tout `SVALIDER` reçu, même s'il porte la clé d'une autre carte.
+  Avec 3 cartes, cela n'arrive pas ; avec plusieurs équipes dans la salle, donner à chacune son
+  groupe radio.
+
 ## Crédits et licence
 
 - Contenu des activités (scénarios, rôles, noms de requêtes, données) : adapté du livret

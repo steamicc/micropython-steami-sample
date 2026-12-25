@@ -5,7 +5,8 @@ D'après le livret Kit cybersécurité de Vittascience, chapitre 9, CC BY-NC-SA.
 Programme de départ de la carte coffre-fort : c'est le programme de comparaison du chapitre 7, mais
 la carte compare ce qu'elle reçoit à une empreinte (`EMPREINTE`) laissée vide. Il reste à calculer
 l'empreinte du mot de passe `password` avec la fonction `simple_hash` de la carte émettrice (en
-l'affichant à l'écran ou dans la console) et à l'écrire à la place du texte vide.
+l'affichant à l'écran ou dans la console) et à l'écrire à la place du texte vide. Tant que
+l'empreinte est vide, un texte vide reçu par radio ouvre le coffre.
 Correction : `../ch09-coffre-fort`.
 
 Un servomoteur sur P10 joue le verrou. Au démarrage, le verrou est fermé (servo à -90°) et
