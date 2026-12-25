@@ -523,7 +523,8 @@
             "exao/pendule",
             "exao/eolienne-tours",
             "exao/niveau-sonore",
-            "exao/confort-pieces"
+            "exao/confort-pieces",
+            "exao/position-temps"
           ]
         }
       ]
