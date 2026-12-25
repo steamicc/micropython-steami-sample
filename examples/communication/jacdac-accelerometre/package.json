@@ -1,0 +1,3 @@
+{
+  "deps": [["github:steamicc/micropython-steami-lib/lib/jacdac", "latest"]]
+}

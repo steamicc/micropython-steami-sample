@@ -94,6 +94,17 @@ communication/jacdac-telecran  # bibliothèque jacdac : aucun bloc Jacdac
 communication/jacdac-theremine  # bibliothèque jacdac : aucun bloc Jacdac
 communication/jacdac-un-deux-trois-soleil  # bibliothèque jacdac : aucun bloc Jacdac
 communication/jacdac-vote  # bibliothèque jacdac : aucun bloc Jacdac
+communication/jacdac-accelerometre  # bibliothèque jacdac : aucun bloc Jacdac
+communication/jacdac-alimentation  # bibliothèque jacdac : aucun bloc Jacdac
+communication/jacdac-bande  # bibliothèque jacdac : aucun bloc Jacdac
+communication/jacdac-de  # bibliothèque jacdac : aucun bloc Jacdac
+communication/jacdac-environnement  # bibliothèque jacdac : aucun bloc Jacdac
+communication/jacdac-niveau  # bibliothèque jacdac : aucun bloc Jacdac
+communication/jacdac-relais  # bibliothèque jacdac : aucun bloc Jacdac
+communication/jacdac-servo  # bibliothèque jacdac : aucun bloc Jacdac
+communication/jacdac-thermometre-aiguille  # bibliothèque jacdac : aucun bloc Jacdac
+communication/jacdac-ventilation  # bibliothèque jacdac : aucun bloc Jacdac
+communication/jacdac-vibreur  # bibliothèque jacdac : aucun bloc Jacdac
 communication/spi2  # accès bas niveau au composant
 stockage/fichier-disque-usb  # accès bas niveau au composant
 
