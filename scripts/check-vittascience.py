@@ -551,8 +551,10 @@ def regenerated(entry: dict, lines: list[str] | None = None) -> tuple[str, str]:
 def opening_of(entry: dict, lines: list[str] | None = None) -> Opening:
     code, failure = regenerated(entry, lines)
     if not failure:
-        # The project opens, but the blocks do not give the same project when it opens again.
-        failure = next((line[2:] for line in lines or [] if line.startswith('! sync diff')), '')
+        # The project does not open again (`reload error`), or its blocks then give another
+        # program (`sync diff`): py2vitta says `synced=False` in both cases.
+        unsynced = ('! reload error', '! sync diff')
+        failure = next((line[2:] for line in lines or [] if line.startswith(unsynced)), '')
     return Opening(
         [' '.join(str(g).split()) for g in entry.get('generic') or []],
         not failure and not entry.get('equal'),
@@ -712,7 +714,8 @@ def main(argv: list[str]) -> int:
     parser.add_argument(
         '--strict',
         action='store_true',
-        help='exit 1 if an example does not convert, or opens with a generic block',
+        help='exit 1 if an example does not convert, opens with a generic block or does not '
+        'reopen the same, or if no example was checked',
     )
     parser.add_argument(
         '--no-simulator',
