@@ -107,6 +107,7 @@ communication/jacdac-ventilation  # bibliothèque jacdac : aucun bloc Jacdac
 communication/jacdac-vibreur  # bibliothèque jacdac : aucun bloc Jacdac
 communication/jacdac-chasse-soleil  # bibliothèque jacdac : aucun bloc Jacdac
 communication/jacdac-humidite-sol  # bibliothèque jacdac : aucun bloc Jacdac
+communication/jacdac-ligne  # bibliothèque jacdac : aucun bloc Jacdac
 communication/jacdac-plante  # bibliothèque jacdac : aucun bloc Jacdac
 communication/jacdac-radar  # bibliothèque jacdac : aucun bloc Jacdac
 communication/jacdac-soleil  # bibliothèque jacdac : aucun bloc Jacdac

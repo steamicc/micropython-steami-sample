@@ -95,7 +95,8 @@ do, not by component or by origin: learn, explore the board, make a project, fol
   [micropython-steami-lib releases](https://github.com/steamicc/micropython-steami-lib/releases).
   It includes the drivers, the `steami` layer and `aioble`.
 - **Jacdac programs** (`communication/jacdac-*`): firmware v0.74.0 or later (v0.85.0 or later for
-  the modules of the kit B, v0.87.0 or later for those of the Climate Action Kit), and the `jacdac`
+  the modules of the kit B, v0.87.0 or later for those of the
+  Climate Action Kit, v0.88.0 for its Line Sensor), and the `jacdac`
   library, which is not frozen in the firmware. Install it once on the board, and again after each
   firmware flash:
   `mpremote mip install github:steamicc/micropython-steami-lib/lib/jacdac`.
@@ -262,8 +263,10 @@ the circle of the V1c.
   `jacdac-bande`, `jacdac-alimentation` — one module of the KittenBot Jacdac kit B: the forces and
   gestures, the temperature and humidity, the relay, the vibration motor, a servo, an LED strip, the
   Power module. The relay, the servo and the strip need the Power module and its charger
-- `jacdac-humidite-sol`, `jacdac-soleil`, `jacdac-sonar` — one sensor of the Climate Action Kit
-  (Forward Education): the moisture of the soil, the light, the distance
+- `jacdac-humidite-sol`, `jacdac-soleil`, `jacdac-sonar`, `jacdac-ligne` — one sensor of the Climate
+  Action Kit (Forward Education): the moisture of the soil, the light, the distance, a line on the
+  ground. Its Dial Button, Touch Sensor and LED Lights run the programs `jacdac-bouton-rotatif`,
+  `jacdac-bouton` and `jacdac-anneau`
 - `jacdac-lumiere-anneau` — the more light, the bluer the RGB ring
 - `jacdac-deux-boutons` — two keycap buttons, bound by pressing them (`choose()`)
 - `jacdac-modules` — list the Jacdac modules on the bus every two seconds
