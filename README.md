@@ -334,6 +334,9 @@ the circle of the V1c.
   writes; Jacdac Light Sensor)
 - `agitation-nuit` — count the movements of a mattress every minute for a whole night with the
   accelerometer, with a black screen, in the file of the USB disk (it writes; a second board)
+- `isolation-maquette` — compare how well several insulations keep the heat of a miniature house, with
+  one or two Jacdac Env Sensors, one measure every 10 s and one series per insulation, recorded in the
+  file of the USB disk (it writes; the `jacdac` library is not in the firmware)
 
 `gc9a01`
 
