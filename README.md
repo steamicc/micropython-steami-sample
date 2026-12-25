@@ -327,7 +327,7 @@ the circle of the V1c.
 - `menu` — a menu whose selection moves by itself
 - `boussole` — a compass rose
 - `montre` — an analogue watch
-- `visages` — a custom pixel-art face
+- `visages` — the sixteen built-in faces and signs, then a custom 8x8 drawing
 - `titre-valeur-barre` — the distance as a title, a value and a bar
 
 `environnement`
