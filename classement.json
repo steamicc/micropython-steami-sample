@@ -527,7 +527,8 @@
             "exao/position-temps",
             "exao/ressort",
             "exao/chambre-nuit",
-            "exao/agitation-nuit"
+            "exao/agitation-nuit",
+            "exao/isolation-maquette"
           ]
         }
       ]
@@ -662,6 +663,7 @@
     "exao/eolienne-tours": "module Jacdac Magnet Sensor, un aimant et une éolienne ou un anémomètre",
     "exao/ressort": "un ressort, un support et une masse",
     "exao/chambre-nuit": "module Jacdac Light Sensor",
+    "exao/isolation-maquette": "un ou deux modules Jacdac Env Sensor, une boîte à chaussures, une bouteille d'eau tiède et des isolants",
     "communication/jacdac-aimant": "module Jacdac Magnet Sensor",
     "communication/jacdac-anneau": "module Jacdac RGB Ring",
     "communication/jacdac-boite-rythmes": "modules Jacdac Keycap Button, RGB Ring, Rotary Button, Slider",
