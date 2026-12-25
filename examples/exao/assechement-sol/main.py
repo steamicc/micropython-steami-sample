@@ -5,46 +5,57 @@ D'après la fiche Automatiser l'arrosage d'une plante du projet The Dexter Lab (
 Le module Moisture Sensor, planté dans un pot de terre, suit l'humidité du sol pendant plusieurs jours.
 La carte mesure la température et l'humidité de l'air, dont dépend le séchage.
 
-1. Peser le pot rempli de terre sèche, l'arroser avec une quantité d'eau mesurée, puis attendre que
-   l'eau ne s'écoule plus.
+1. Peser le pot rempli de terre sèche, avec la sonde posée dessus (et le paillage, s'il y en a) : c'est
+   la première masse. Arroser avec une quantité d'eau mesurée, puis attendre que l'eau ne s'écoule plus.
 2. Planter la sonde, sa partie électronique hors de la terre et au sec. Ne plus la bouger ensuite :
    la mesure dépend de la profondeur et du contact avec la terre.
 3. Attendre que la température de l'air affichée ne change plus (la carte chauffe), puis appuyer sur A :
    une ligne tout de suite, puis une toutes les 10 minutes (PERIODE_S). A met en pause, puis reprend ;
    le temps continue pendant la pause.
 
+Durée du séchage : choisir avant le premier essai ce qui marque la fin, et le garder pour tous. Par
+exemple, le temps que met l'humidité affichée pour passer d'une valeur à une autre, ou celui que met
+le pot pour perdre la moitié de l'eau qu'il contient au départ (pesées ci-dessous). Le relevé, lui,
+s'arrête quand le fichier est plein, que le sol soit sec ou non. Si la durée du séchage est inconnue,
+mettre PERIODE_S à 1800 dès le premier essai.
+
 Pour savoir ce qui accélère le séchage, recommencer en ne changeant qu'une chose : soleil ou ombre,
-ventilateur, paillage, sorte de terre. Garder le même pot, la même quantité d'eau et la même
+ventilateur, paillage. Garder le même pot, la même terre, la même quantité d'eau et la même
 profondeur de sonde. Copier le fichier après chaque essai, puis l'effacer avant le suivant.
 
 Humidité du sol : le « % » est l'échelle du capteur, de 0 (sec) à 100 (mouillé). Ce n'est **pas** une
-quantité d'eau dans la terre, et deux sols différents ne se comparent pas directement. Pour relier
-cette valeur à l'eau perdue, peser le pot :
+quantité d'eau dans la terre : deux terres différentes se comparent par la masse d'eau perdue, jamais
+par le « % ». Pour connaître cette masse, peser le pot :
 
 1. peser le pot avec sa sonde, module débranché du câble, juste avant le départ, puis une ou deux fois
    par jour ; rebrancher, la mesure reprend seule ;
 2. noter à chaque fois l'heure, la masse et la dernière humidité affichée avant de débrancher ;
-3. tracer la masse en fonction de l'humidité affichée. La masse perdue est celle de l'eau évaporée
-   (1 g pour 1 mL). Cette courbe ne vaut que pour ce pot, cette terre et cette place de la sonde.
+3. calculer : eau restante = masse du jour - première masse (1 g pour 1 mL), et tracer cette eau en
+   fonction de l'humidité affichée. La courbe ne vaut que pour ce pot, cette terre et cette place de
+   la sonde.
 
 Air : la carte chauffe, et son capteur indique plus que l'air. Le programme retire ECART_C : 4,7 °C est
 un ordre de grandeur mesuré sur V1c, à régler carte par carte. Poser un thermomètre à côté, attendre
 que l'affichage ne change plus, et ajouter à ECART_C la différence « affichée moins thermomètre ». C'est
 la seule correction : l'étalonnage gardé par la carte est ignoré, sans être effacé. L'humidité de l'air
 est recalculée à la température corrigée (formule de Magnus). Tant que la carte n'est pas chaude,
-ces deux mesures sont fausses, aussi sur les premières lignes après une coupure de courant.
+ces deux mesures sont fausses, aussi sur les premières lignes après une coupure de courant. Un courant
+d'air refroidit la carte : ECART_C est alors trop grand, et l'air paraît plus froid et plus humide
+qu'il n'est. Poser la carte hors du courant d'air du ventilateur, à la même place pour tous les essais ;
+si cette place change, refaire le réglage.
 
 Chaque ligne est écrite dans le fichier du disque USB de la carte, SOL.CSV, et sur la console série :
 `temps_s;reprise;humidite_sol_pct;temperature_c;humidite_air_pct`. `temps_s` compte les secondes depuis
 le premier appui sur A, pauses comprises ; `reprise` vaut 0, puis 1 de plus à chaque redémarrage. Noter
-l'heure du départ. Après une coupure de courant, le relevé reprend seul au bout de 30 secondes, et la
-durée de la coupure n'est pas comptée : noter aussi l'heure de la reprise. A pendant ces 30 secondes
-arrête la reprise.
+l'heure du départ. Après une coupure de courant, le relevé reprend seul au bout de 30 secondes (A
+pendant ce temps arrête la reprise), et le temps repart de la dernière ligne écrite : la coupure, ces 30
+secondes et le temps passé depuis cette ligne (jusqu'à une période) ne sont pas comptés. Noter aussi
+l'heure de la reprise : c'est celle de la première ligne où `reprise` a augmenté.
 
 La puce de la carte ne garde qu'un seul fichier, partagé avec les autres programmes : si un autre
 fichier est là, l'écran le dit (B l'efface, A continue sans fichier). Pour repartir d'un fichier vide,
 tenir le bouton B pendant le démarrage jusqu'au message « Effacement ». Le fichier est limité à
-16 000 octets, soit trois jours et demi au moins. Pour une dizaine de jours, mettre PERIODE_S à 1800
+16 000 octets, soit trois jours et demi au moins, ou une dizaine de jours avec PERIODE_S à 1800
 (30 minutes). Quand il est plein, l'écran affiche « Fichier plein » et le relevé s'arrête.
 
 Pour copier le fichier : appuyer sur A (pause), attendre que l'écran n'indique plus de ligne en
@@ -60,9 +71,9 @@ console seulement, jusqu'au redémarrage).
 
 Matériel : le module Moisture Sensor du Climate Action Kit de Forward Education, branché directement à
 la carte par un câble Jacdac (**ne pas brancher la Breakout Board de ce kit sur la carte**), un pot de
-terre et une balance. Poser la carte à l'écart de l'eau et du soleil, plus haut que le pot, et
-l'alimenter par un chargeur USB. Toutes les révisions de la carte conviennent ; sur V1a et V1b, le
-capteur de l'air demande aussi
+terre et une balance. Poser la carte à l'écart de l'eau, du soleil et du ventilateur, plus haut que
+le pot, et l'alimenter par un chargeur USB. Toutes les révisions de la carte conviennent ; sur V1a et
+V1b, le capteur de l'air demande aussi
 `mpremote mip install github:steamicc/micropython-steami-lib/lib/wsen-hids`.
 
 Bibliothèque : `jacdac`, qui n'est pas dans le firmware. L'installer une fois sur la carte, et
@@ -102,6 +113,7 @@ hygrometre = Humidity()
 
 sol = float('nan')  # dernière humidité du sol, et son instant
 sol_ms = 0
+nul = False  # la dernière réponse du module était 0
 
 
 def retirer_etalonnage():
@@ -128,8 +140,12 @@ def humidite_corrigee(humidite, lue_c, air_c):
 
 def lire():
     """Humidité du sol, température et humidité de l'air ; nan pour ce qui ne répond pas."""
-    global sol, sol_ms
+    global sol, sol_ms, nul
     mesure = sonde.moisture()
+    deja_nul = nul
+    nul = mesure == 0
+    if nul and not deja_nul:
+        mesure = float('nan')  # un module qui se réveille peut répondre 0 : attendre la suivante
     if mesure == mesure:
         sol = mesure
         sol_ms = ticks_ms()

@@ -4,6 +4,7 @@ fakes and the virtual clock of test_suivi.py (ticks_ms() wraps after 45 s in eve
 
 from __future__ import annotations
 
+import ast
 import re
 import sys
 import time
@@ -31,6 +32,7 @@ class World:
     soil = 45.32
     air = {'temperature': 24.7, 'humidity': 38.0}
     probe = True  # the Moisture Sensor is plugged in
+    false_zeros = 0  # reads that give 0 before the first measure, as a module that wakes up slowly
     board = True  # the sensors of the board answer
     chip = CHIPS['bme280']
     offset = 0.0  # the correction kept by the board
@@ -38,7 +40,12 @@ class World:
 
 class MoistureSensor:
     def moisture(self):
-        return World.soil if World.probe else NAN
+        if not World.probe:
+            return NAN
+        if World.false_zeros:
+            World.false_zeros -= 1
+            return 0.0
+        return World.soil
 
 
 class Driver:
@@ -109,7 +116,7 @@ def run(suivi, monkeypatch):
     jacdac.MoistureSensor = MoistureSensor
     monkeypatch.setitem(sys.modules, 'jacdac', jacdac)
     monkeypatch.setattr(World, 'air', dict(World.air))
-    for name in ('soil', 'probe', 'board', 'chip', 'offset'):
+    for name in ('soil', 'probe', 'false_zeros', 'board', 'chip', 'offset'):
         monkeypatch.setattr(World, name, getattr(World, name))
 
     def go(seconds, *events, step_ms=0, **constants):
@@ -217,6 +224,38 @@ def test_a_module_that_restarts_does_not_empty_the_cell(run) -> None:
     assert all(page[0] != 'Capteur absent' for _, page in Screen.pages)
 
 
+def test_an_old_measure_is_not_written_for_long(run) -> None:
+    # Unplugged 10 s before the second line (30 s + 600 s).
+    run(700, (30, 'A'), (620, change(probe=False)))
+    assert soils() == ['45.3', '']
+
+
+def test_a_module_that_wakes_up_does_not_show_a_false_zero(run) -> None:
+    World.false_zeros = 1
+    run(60, (30, change(probe=False)), (45, change(probe=True, false_zeros=1)))
+    assert last_page()[1] == '45.3 %'
+    assert all(page[1] != '0.0 %' for _, page in Screen.pages)
+
+
+def test_a_module_that_wakes_up_does_not_write_a_false_zero(run) -> None:
+    # Plugged in again just before the third line: the line gets the first read.
+    run(
+        20,
+        (0, 'A'),
+        (4, change(probe=False)),
+        (15.3, change(probe=True, false_zeros=1)),
+        PERIODE_S=5,
+    )
+    assert soils() == ['45.3', '45.3', '', '']  # unknown, not dry
+    assert last_page()[1] == '45.3 %'
+
+
+def test_a_module_that_restarts_unseen_does_not_write_a_false_zero(run) -> None:
+    # No nan between the last measure and the 0.
+    run(12, (0, 'A'), (10.3, change(false_zeros=1)), PERIODE_S=5)
+    assert soils() == ['45.3', '45.3', '45.3']
+
+
 def test_an_old_measure_does_not_come_back_after_two_weeks(run) -> None:
     # ticks_diff() is wrong beyond 6 days.
     run(14 * 86400, (30, change(probe=False)), step_ms=5000)
@@ -290,6 +329,16 @@ def test_a_lost_line_stays_on_the_screen(run) -> None:
     assert len(rows()) == 10
 
 
+def test_the_screen_comes_back_after_each_lost_line(run) -> None:
+    Disk.put(HEADER)
+    Disk.fail_after = 0
+    run(200, (30, 'A'), PERIODE_S=5)
+    texts = [page for _, page in Screen.pages]
+    lost = [i for i, page in enumerate(texts) if 'Écriture refusée' in page]
+    assert len(lost) > 5
+    assert all(texts[i + 1][0] == '10 en attente' for i in lost[:-1])
+
+
 def test_no_disk_is_told_as_long_as_it_lasts(run) -> None:
     Disk.disk = False
     run(300, (200, 'A'))
@@ -316,6 +365,23 @@ def test_the_longest_lines_fit_for_the_days_told(run, period, days) -> None:
     assert re.fullmatch(r'1000001;1;100\.0;-10\.5;100\.0', longest)
     room = sys.modules['releve']._MAX_BYTES - len(HEADER) - 1
     assert room // (len(longest) + 1) * period >= days * 86400
+
+
+@pytest.mark.parametrize(
+    'advice',
+    [
+        "deux terres différentes se comparent par la masse d'eau perdue, jamais par le « % »",
+        'choisir avant le premier essai ce qui marque la fin',
+        'Si la durée du séchage est inconnue, mettre PERIODE_S à 1800',
+        "hors du courant d'air du ventilateur",
+        'eau restante = masse du jour - première masse',
+        'le temps repart de la dernière ligne écrite',
+    ],
+)
+def test_the_method_is_in_the_documentation(advice) -> None:
+    # The docstring is the only guide of the experiment: these points change its conclusion.
+    text = ' '.join(ast.get_docstring(ast.parse(MAIN.read_text(encoding='utf-8'))).split())
+    assert advice in text
 
 
 def test_the_program_stays_small() -> None:
