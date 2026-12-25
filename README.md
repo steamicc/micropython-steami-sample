@@ -332,6 +332,8 @@ the circle of the V1c.
 - `chambre-nuit` — light, estimated sound level, temperature and humidity of a bedroom every 2 minutes
   for a whole night, with a black screen and no sound recorded, in the file of the USB disk (it
   writes; Jacdac Light Sensor)
+- `agitation-nuit` — count the movements of a mattress every minute for a whole night with the
+  accelerometer, with a black screen, in the file of the USB disk (it writes; a second board)
 
 `gc9a01`
 
