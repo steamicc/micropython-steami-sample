@@ -53,7 +53,8 @@ son qui arrive pendant l'écriture d'une ligne (1 à 2 secondes) n'est compté q
 Matériel : la carte seule (microphone, écran, boutons A et B, disque USB), sur toutes les
 révisions, et une alimentation par USB pour un long relevé.
 
-Firmware STeaMi MicroPython v0.74.0 ou plus récent.
+Firmware STeaMi MicroPython v0.86.1 ou plus récent : avec une version plus ancienne, effacer un fichier
+presque plein avec B peut bloquer la carte (plus aucun capteur ne répond).
 
 Lancer depuis le dossier du programme : `mpremote mount . repl`, puis `import main` à l'invite.
 Ctrl-C arrête le programme, Ctrl-] quitte mpremote. Pour un relevé qui reprend seul après une
