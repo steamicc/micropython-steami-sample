@@ -6,76 +6,33 @@ L'éolienne enroule un fil et soulève une masse. Le capteur de distance de la c
 de la masse, un module Jacdac Magnet Sensor compte les tours de l'axe. À la fin de la montée, l'écran
 donne la puissance mécanique utile : puissance = masse × 9,81 × hauteur / durée.
 
-Régler d'abord `MASSE_KG`, en tête du programme : tout ce qui est soulevé, pesé ensemble (masse,
-crochet et carton). Le bouton A lance un essai. Ne pas toucher la masse pendant que l'écran affiche
-« Ne pas bouger » : sa position devient la hauteur 0. Quand il affiche « Lancer le vent », allumer le
-ventilateur. L'écran suit la hauteur en millimètres et le nombre de tours. L'essai s'arrête seul
-quand la hauteur ne change plus pendant 2 secondes, une fois la montée commencée, ou après 60
-secondes. Un appui sur A pendant l'essai l'abandonne : rien n'est écrit. L'écran dit « À recommencer »
-et ne donne pas de puissance si la masse est revenue à son point de départ, si elle est redescendue de
-plus de 3 centimètres (`SEUIL_DEPART_MM`) avant de s'arrêter, ou si le départ n'a pas été vu (main
-dans le champ, montée trop courte). Si elle monte encore après 60 secondes, il dit « Durée max. ».
+Régler d'abord `MASSE_KG`, en tête du programme : tout ce qui est soulevé, pesé ensemble. Le bouton A
+lance un essai : ne pas toucher la masse pendant « Ne pas bouger » (hauteur 0), puis allumer le
+ventilateur à « Lancer le vent ». L'essai s'arrête seul quand la hauteur ne change plus pendant 2 s,
+ou après 60 s ; A l'abandonne. L'écran dit « À recommencer » si le départ n'a pas été vu ou si la
+masse est redescendue. L'attente du vent et l'arrêt ne comptent pas dans la durée.
 
-Un petit décalage avant la montée (fil qui se tend, carton poussé) ne compte pas : le départ est pris
-au dernier repos d'au moins 1 seconde (`REPOS_MS`) avant la montée. Un décalage de plus de 3
-centimètres passe, lui, pour la montée : appuyer sur A et recommencer.
+Montage : la carte immobile sous la masse, capteur de distance vers le haut, ou au-dessus, vers le
+bas ; la protéger d'une chute. Fixer à une petite masse un carton clair et plat, face au capteur, et
+garder le fil et les mains hors de sa vue. Coller un aimant sur l'axe, le Magnet Sensor juste à côté.
 
-Le résultat reste affiché jusqu'à l'essai suivant : la puissance en milliwatts, la hauteur et la
-durée qui ont servi au calcul, et les tours comptés entre les deux. L'attente du vent et les 2 secondes
-d'immobilité ne comptent pas dans la durée. Les premiers et les derniers millimètres
-(`TOLERANCE_MM`) sont laissés de côté, en hauteur comme en durée : le bruit du capteur y cache le
-mouvement. La hauteur affichée est donc un peu plus petite que la montée totale.
+À la fin de l'essai, les mesures vont dans le fichier LEVAGE.CSV du disque USB de la carte et sur la
+console série : `temps_ms;hauteur_mm;tours`. La carte ne garde qu'un seul fichier : si celui d'un
+autre programme est là, B l'efface, A continue sans fichier. Tenir B au démarrage jusqu'au message
+« Effacement » pour repartir de zéro. Pour voir le fichier sur le lecteur STEAMI, débrancher le câble
+USB et la batterie, puis rebrancher. Il est plein après une dizaine d'essais courts.
 
-Montage : placer la carte immobile sous la masse, capteur de distance vers le haut, ou au-dessus,
-capteur vers le bas (la hauteur est la variation de la distance, dans un sens ou dans l'autre).
-Protéger la carte d'une chute de la masse. Une petite masse se voit mal : lui fixer un carton clair et plat,
-face au capteur, et garder le fil, le support et les mains hors de sa vue. Coller un aimant sur l'axe
-qui enroule le fil, et fixer le Magnet Sensor juste à côté : un passage de l'aimant compte pour un
-tour. Vérifier à la main, en tournant l'axe pendant un essai, que chaque tour est compté.
-
-Chaque mesure (environ 5 par seconde) est gardée en mémoire, puis écrite à la fin de l'essai dans le
-fichier du disque USB de la carte, LEVAGE.CSV, et sur la console série :
-`temps_ms;hauteur_mm;tours`. Le temps et les tours repartent de 0 à chaque essai ; une hauteur
-négative est sous la position de départ. L'écriture prend
-plusieurs secondes : attendre le résultat, le bouton A ne répond pas pendant ce temps. La puissance
-s'affiche à l'écran et sur la console, pas dans le fichier. Un essai sans montée n'est pas écrit.
-
-La puce de la carte ne garde qu'un seul fichier, partagé avec les autres programmes : si un autre
-fichier est là, l'écran le dit (B l'efface, A continue sans fichier). Les essais s'ajoutent à la
-suite, même après un redémarrage ; pour repartir d'un fichier vide, tenir le bouton B pendant le
-démarrage jusqu'au message « Effacement ». Pour voir le fichier sur le lecteur STEAMI, débrancher le
-câble USB, et aussi la batterie si elle est branchée, puis rebrancher (le bouton Reset ne suffit pas).
-Sans fichier, l'écran dit « sans fichier » et la puissance s'affiche quand même.
-
-Le fichier est limité à 8 000 octets. Une ligne en prend une douzaine : il contient environ 600
-lignes, soit 2 minutes de mesures en tout, une dizaine d'essais d'une douzaine de secondes. Au-delà,
-l'écran dit « fichier plein », la fin de l'essai manque dans le fichier, et les essais suivants
-s'affichent sans être écrits : copier le fichier, puis l'effacer avec B au démarrage.
-
-Sans Magnet Sensor, l'essai ne démarre pas. S'il est débranché pendant un essai, l'écran affiche
-« tours : -- » et les mesures faites sans lui ne sont pas écrites. Le compte reprend seul au
-rebranchement, mais les tours manqués ne sont pas rattrapés ; la puissance reste valable, elle ne
-dépend pas des tours. La coupure n'est vue qu'après 2 secondes environ : les tours écrits juste avant
-n'avancent plus, et un débranchement plus court n'est pas vu et peut fausser le compte : refaire
-l'essai. Si le capteur ne voit plus la masse, la hauteur devient « -- » et rien n'est noté.
-
-Limites : avec environ 5 mesures par seconde, la durée d'une montée rapide est mal connue ; viser une
-montée de plusieurs secondes. Une montée de moins de 1 centimètre par seconde peut passer pour un arrêt.
-L'exactitude de la hauteur et le nombre de tours par seconde que le module peut suivre restent à
-mesurer. Si l'essai ne s'arrête jamais seul, ou si la durée affichée est plus longue que la montée
-observée, la mesure est trop agitée et la puissance trop faible : mieux fixer le carton, ou augmenter
-`TOLERANCE_MM`, et alors aussi `SEUIL_DEPART_MM`, qui doit rester plus de deux fois plus grand.
+Viser une montée de plusieurs secondes, à plus de 1 centimètre par seconde. Si la durée affichée
+dépasse la montée observée, mieux fixer le carton.
 
 Matériel : une éolienne qui enroule un fil, une masse (50 g dans la fiche d'origine), un ventilateur,
-un carton clair, un aimant et le module Magnet Sensor du kit Jacdac A de KittenBot, branché sur le
-connecteur Jacdac de la carte ; le capteur de distance est sur toutes les révisions.
+un carton clair, un aimant et le module Magnet Sensor du kit Jacdac A de KittenBot.
 
 Bibliothèque : `jacdac`, qui n'est pas dans le firmware. L'installer une fois sur la carte, et
 de nouveau après chaque flash du firmware (il efface `/flash`) :
 `mpremote mip install github:steamicc/micropython-steami-lib/lib/jacdac`.
 
-Firmware STeaMi MicroPython v0.81.2 ou plus récent, à jour : `mip` installe la bibliothèque de la
-dernière release, compilée pour le firmware de cette release (sinon message J03, plus lent).
+Firmware STeaMi MicroPython v0.81.2 ou plus récent, à jour, comme la bibliothèque.
 
 Lancer depuis le dossier du programme : `mpremote mount . repl`, puis `import main` à l'invite.
 Ctrl-C arrête le programme, Ctrl-] quitte mpremote.
