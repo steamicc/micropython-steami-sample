@@ -226,6 +226,18 @@ def test_pause_counts_in_the_time(suivi) -> None:
     assert rows() == ['0;0;1;60', '120;0;1;61', '180;0;1;62']
 
 
+def test_a_program_that_reads_a_itself_gives_the_press(suivi) -> None:
+    recorder, _ = make(suivi)
+    assert recorder.update(True) is True
+    recorder.record(1, 60)
+    FakeButtons.pending = ['A']
+    assert recorder.update(False) is False
+    assert recorder.running is True
+    assert FakeButtons.pending == ['A']  # left for the program
+    recorder.update(True)
+    assert recorder.running is False
+
+
 def test_time_stays_right_beyond_the_ticks_limit(suivi) -> None:
     recorder, _ = make(suivi, period_s=600)
     press(recorder)

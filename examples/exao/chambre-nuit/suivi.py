@@ -196,8 +196,12 @@ class LongRecorder:
         """Secondes avant la reprise automatique ; 0 sans décompte."""
         return (self._resume_ms + 999) // 1000
 
-    def update(self):
-        """À appeler à chaque tour : traite A et le temps. Rend True quand une ligne est à écrire."""
+    def update(self, pressed=None):
+        """À appeler à chaque tour : traite A et le temps. Rend True quand une ligne est à écrire.
+
+        `pressed` : appui sur A (True ou False), pour un programme qui lit A lui-même. Lire A deux fois
+        par tour laisserait passer ici des appuis destinés au programme.
+        """
         now = ticks_ms()
         if self.full:
             # Redessiné sans fin : le programme a pu dessiner par-dessus.
@@ -209,7 +213,8 @@ class LongRecorder:
         self._ticks = now
         if self._started:
             self._ms += step
-        pressed = self.buttons.was_pressed('A')
+        if pressed is None:
+            pressed = self.buttons.was_pressed('A')
         if self._resume_ms:
             self._resume_ms = 0 if pressed else max(0, self._resume_ms - step)
             self.running = not pressed and not self._resume_ms
