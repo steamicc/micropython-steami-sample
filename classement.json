@@ -525,7 +525,8 @@
             "exao/niveau-sonore",
             "exao/confort-pieces",
             "exao/position-temps",
-            "exao/ressort"
+            "exao/ressort",
+            "exao/chambre-nuit"
           ]
         }
       ]
@@ -659,6 +660,7 @@
     "exao/pendule": "module Jacdac Magnet Sensor, un aimant et un pendule",
     "exao/eolienne-tours": "module Jacdac Magnet Sensor, un aimant et une éolienne ou un anémomètre",
     "exao/ressort": "un ressort, un support et une masse",
+    "exao/chambre-nuit": "module Jacdac Light Sensor",
     "communication/jacdac-aimant": "module Jacdac Magnet Sensor",
     "communication/jacdac-anneau": "module Jacdac RGB Ring",
     "communication/jacdac-boite-rythmes": "modules Jacdac Keycap Button, RGB Ring, Rotary Button, Slider",
