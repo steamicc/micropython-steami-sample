@@ -1,17 +1,17 @@
 """Écran : les visages.
 
-Affiche un visage en pixel art, au centre de l'écran. Le bouton A passe au visage suivant, le
-bouton B au précédent, en faisant le tour de la galerie : les six visages intégrés (HAPPY, SAD,
-SURPRISED, SLEEPING, ANGRY, LOVE, ce dernier en rouge), puis un dessin personnel (SOURIRE, 8
-octets, un par ligne de haut en bas, le bit 0x80 à gauche). La console série (`mpremote`) écrit le
-nom du visage à chaque changement. Boucle sans fin (Ctrl-C pour arrêter).
+Affiche un visage au centre de l'écran. Le bouton A passe au visage suivant, le bouton B au
+précédent, en faisant le tour de la galerie : les treize visages et les trois signes intégrés (un
+cœur, dessiné en rouge, une coche et une croix), puis un dessin personnel (SOURIRE, 8 octets, un
+par ligne de haut en bas, le bit 0x80 à gauche). La console série (`mpremote`) écrit le nom du
+visage à chaque changement. Boucle sans fin (Ctrl-C pour arrêter).
 
 Matériel : écran et boutons A et B de la carte, aucun montage.
 
 Selon la révision : GC9A01 rond couleur de 240 px sur une V1c, SSD1327 rond de 128 px à 16
 niveaux de gris sur une V1a ou une V1b. Le dessin s'adapte à l'écran de la carte.
 
-Firmware STeaMi MicroPython v0.63.3 ou plus récent.
+Firmware STeaMi MicroPython v0.89.0 ou plus récent.
 
 Lancer depuis le dossier du programme : `mpremote mount . repl`, puis `import main` à l'invite.
 Ctrl-] quitte mpremote.
@@ -25,8 +25,26 @@ from steami_screen import RED
 # Un dessin personnel : 8 octets, un par ligne de haut en bas, le bit 0x80 à gauche
 SOURIRE = (0x00, 0x24, 0x24, 0x00, 0x00, 0x42, 0x3C, 0x00)
 
-# Les six visages intégrés (noms de `steami_screen`), puis le dessin personnel
-NOMS = ['HAPPY', 'SAD', 'SURPRISED', 'SLEEPING', 'ANGRY', 'LOVE', 'SOURIRE']
+# Les visages et les signes intégrés (noms de `steami_screen`), puis le dessin personnel
+NOMS = [
+    'HAPPY',
+    'SAD',
+    'SURPRISED',
+    'SLEEPING',
+    'ANGRY',
+    'LOVE',
+    'NEUTRAL',
+    'WINK',
+    'JOY',
+    'SILLY',
+    'CONFUSED',
+    'COOL',
+    'SKULL',
+    'YES',
+    'NO',
+    'HEART',
+    'SOURIRE',
+]
 NOMBRE = len(NOMS)
 
 screen = Screen()
@@ -46,11 +64,11 @@ while True:
         print(NOMS[choix])
 
     screen.clear()
-    if choix == 5:
-        screen.face('love', color=RED)  # un cœur rouge
-    elif choix < 5:
-        screen.face(NOMS[choix].lower())  # un des six visages intégrés
-    else:
+    if NOMS[choix] == 'HEART':
+        screen.face('heart', color=RED)  # un cœur rouge
+    elif NOMS[choix] == 'SOURIRE':
         screen.face(SOURIRE)  # le dessin personnel
+    else:
+        screen.face(NOMS[choix].lower())  # un visage ou un signe intégré
     screen.show()
     sleep_ms(50)
