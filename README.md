@@ -14,9 +14,9 @@ Three pages have no twin sketch yet:
   [Bases de Python](https://wiki.steami.cc/docs/software/micropython/apprendre/bases/);
 - `examples/projets/`: 26 small games, tools and models that need no wiring, explained in
   [Petits projets](https://wiki.steami.cc/docs/software/micropython/projets/);
-- `examples/exao/`: experiments for science teachers (ExAO), one activity per folder, adapted
-  from The Dexter Lab and SteamCity; each records its measures with the shared module `releve` (and
-  `suivi` for the recordings that last hours).
+- `examples/exao/`: experiments for science teachers (ExAO), one activity per folder, most
+  adapted from The Dexter Lab and SteamCity; each records its measures with the shared module
+  `releve` (and `suivi` for the recordings that last hours).
 
 The wiki gives a challenge and its solution for each program of `bases` and `projets`: when one of
 these programs changes, check that its solution there still applies.
@@ -316,6 +316,8 @@ the circle of the V1c.
   Magnet Sensor, one line per series in the file of the USB disk (it writes)
 - `eolienne-tours` — the speed of a wind turbine or an anemometer in turns per minute, with a magnet
   and the Jacdac Magnet Sensor, every 5 s in the file of the USB disk (it writes)
+- `position-temps` — record the distance of a moving object for 5 s with the distance sensor and give
+  its mean speed in the middle of the way (it writes the file of the USB disk; the board alone)
 - `temps-reaction` — measure one's reaction time to a sound or a light, with or without a
   distraction, series of 5 trials recorded in the file of the USB disk (it writes; the board alone)
 - `eolienne-levage` — measure the power of a wind turbine that lifts a mass: height from the distance
