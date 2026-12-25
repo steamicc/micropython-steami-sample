@@ -32,7 +32,7 @@ Bibliothèque : `jacdac`, qui n'est pas dans le firmware. L'installer une fois s
 de nouveau après chaque flash du firmware (il efface `/flash`) :
 `mpremote mip install github:steamicc/micropython-steami-lib/lib/jacdac`.
 
-Firmware STeaMi MicroPython v0.81.2 ou plus récent, à jour, comme la bibliothèque.
+Firmware STeaMi MicroPython v0.86.1 ou plus récent, à jour, comme la bibliothèque.
 
 Lancer depuis le dossier du programme : `mpremote mount . repl`, puis `import main` à l'invite.
 Ctrl-C arrête le programme, Ctrl-] quitte mpremote.

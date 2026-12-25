@@ -27,7 +27,7 @@ Pour voir le fichier sur le lecteur STEAMI, débrancher le câble USB et la batt
 
 Matériel : un ressort, un support, des masses, une balance, un carton clair.
 
-Firmware STeaMi MicroPython v0.86.0 ou plus récent.
+Firmware STeaMi MicroPython v0.86.1 ou plus récent.
 
 Lancer depuis le dossier du programme : `mpremote mount . repl`, puis `import main` à l'invite.
 Ctrl-C arrête le programme, Ctrl-] quitte mpremote.

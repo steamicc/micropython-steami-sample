@@ -35,7 +35,7 @@ de la LED ; son exactitude reste à mesurer. Le temps de réaction varie d'un es
 Matériel : la carte seule (bouton A, croix directionnelle, LED, buzzer, écran, disque USB), sur
 toutes les révisions.
 
-Firmware STeaMi MicroPython v0.74.0 ou plus récent.
+Firmware STeaMi MicroPython v0.86.1 ou plus récent.
 
 Lancer depuis le dossier du programme : `mpremote mount . repl`, puis `import main` à l'invite.
 Ctrl-C arrête le programme (la LED est éteinte), Ctrl-] quitte mpremote.
