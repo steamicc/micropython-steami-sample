@@ -376,6 +376,9 @@ the circle of the V1c.
 - `assechement-sol` — follow the drying of a soil for several days with the Jacdac Moisture Sensor
   (Climate Action Kit), and the temperature and humidity of the air, every 10 minutes in the file of
   the USB disk (it writes; the `jacdac` library is not in the firmware)
+- `inverse-carre` — how the light of a lamp decreases with the distance: one point per press, light
+  from the Jacdac Solar Sensor of the Climate Action Kit and distance from the board, in the file of
+  the USB disk (it writes)
 
 `gc9a01`
 
