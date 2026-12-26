@@ -563,7 +563,8 @@
             "exao/station-meteo",
             "exao/panneau-oriente",
             "exao/assechement-sol",
-            "exao/inverse-carre"
+            "exao/inverse-carre",
+            "exao/arrosage"
           ]
         }
       ]
@@ -704,6 +705,7 @@
     "communication/jacdac-accelerometre": "module Jacdac Accelerometer",
     "exao/assechement-sol": "module Jacdac Moisture Sensor (Climate Action Kit), un pot de terre et une balance",
     "exao/inverse-carre": "module Jacdac Solar Sensor du Climate Action Kit, une lampe et un carton clair",
+    "exao/arrosage": "module Moisture Sensor du Climate Action Kit, modules Jacdac Relay et Power avec son chargeur, une petite pompe avec sa propre alimentation, un réservoir et une plante",
     "communication/jacdac-aimant": "module Jacdac Magnet Sensor",
     "communication/jacdac-alimentation": "module Jacdac Power",
     "communication/jacdac-anneau": "module Jacdac RGB Ring",
