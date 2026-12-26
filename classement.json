@@ -562,7 +562,8 @@
             "exao/isolation-maquette",
             "exao/station-meteo",
             "exao/panneau-oriente",
-            "exao/assechement-sol"
+            "exao/assechement-sol",
+            "exao/inverse-carre"
           ]
         }
       ]
@@ -702,6 +703,7 @@
     "exao/panneau-oriente": "deux modules Jacdac Light Sensor, modules Servo et Power avec son chargeur, un servo et une lampe",
     "communication/jacdac-accelerometre": "module Jacdac Accelerometer",
     "exao/assechement-sol": "module Jacdac Moisture Sensor (Climate Action Kit), un pot de terre et une balance",
+    "exao/inverse-carre": "module Jacdac Solar Sensor du Climate Action Kit, une lampe et un carton clair",
     "communication/jacdac-aimant": "module Jacdac Magnet Sensor",
     "communication/jacdac-alimentation": "module Jacdac Power",
     "communication/jacdac-anneau": "module Jacdac RGB Ring",
