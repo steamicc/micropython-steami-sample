@@ -10,31 +10,35 @@ le plus fort.
 Installation : la carte et sa batterie sont dans un boîtier rigide et fermé, tenu au poignet par un
 bracelet qui s'ouvre si l'on tire dessus. Serrer juste assez pour que le boîtier ne glisse pas : une
 carte qui ballotte compte ses propres secousses. **Aucun câble la nuit** : charger la batterie dans la
-journée, boîtier retiré du poignet, puis débrancher. Ne jamais porter au lit une carte nue, une
-batterie qui dépasse, ni une batterie gonflée, abîmée ou chaude. Retirer le bracelet s'il chauffe ou
-s'il gêne. Demander l'autorisation des parents avant de mesurer une nuit.
+journée, bracelet retiré, puis débrancher. Ne jamais porter au lit une carte nue, une batterie qui
+dépasse, ni une batterie gonflée, abîmée, mouillée ou chaude. Retirer le bracelet s'il chauffe, s'il
+gêne ou s'il marque la peau, et le poser hors du lit. Demander l'autorisation des parents avant de
+mesurer une nuit.
 
-Essayer d'abord en classe, éveillé, avec le bras posé sur la table : le programme est le même.
+**Pas encore essayé au poignet** : ni la chaleur du boîtier fermé, ni la durée de la batterie, ni le
+seuil. Essayer d'abord éveillé, avec le bras posé sur la table : le programme est le même.
 
 Le bouton A démarre le relevé, puis le met en pause et le reprend. Noter sur papier l'heure du départ,
 puis, au matin, ce dont on se souvient (heure du coucher, réveils) pour le comparer à la courbe.
 
 La page devient noire 30 secondes après le départ, pour ne pas gêner le sommeil. L'écran de la V1c
-garde une faible lueur, et une LED bleue s'allume à chaque écriture : les cacher sous une manche fine
-ou sous le couvercle du boîtier. **La nuit, appuyer sur B** : la page se rallume 30 secondes, et le
+garde une faible lueur, et une LED bleue s'allume à chaque écriture : les couvrir d'une manche fine ou
+d'un cache. **La nuit, appuyer sur B** : la page se rallume 30 secondes, et le
 relevé continue. Sur une page noire, A la rallume aussi, sans mettre en pause : pour la pause, appuyer
 encore sur A. Un appui secoue la carte et peut compter pour un mouvement. Un défaut pendant la nuit ne
 rallume pas la page : au matin, appuyer sur B pour lire les messages.
 
-Pendant le relevé, l'écran donne le total des mouvements écrits depuis le départ, puis la durée. Ce
+Pendant le relevé, l'écran donne le total des mouvements, minute en cours comprise, puis la durée. Ce
 total repart de 0 quand la carte redémarre ; le fichier, lui, garde toutes ses lignes.
 
 Ce qui est mesuré : immobile, la carte mesure environ 1 g, l'effet de la pesanteur, dans toutes les
 positions. Quand le bras bouge, la valeur s'en écarte, en plus ou en moins. Mais aucun capteur n'est
 parfait : une carte immobile peut lire un peu plus ou un peu moins que 1, selon la carte et selon sa
 position. Si cette erreur dépassait le seuil, elle ferait croire à un mouvement sans fin. Le programme
-retire donc la valeur au repos de cette carte, qu'il calcule en continu : la moyenne des dernières
-dizaines de secondes. Quand le poignet change de position, la valeur au repos se corrige seule.
+retire donc la valeur au repos de cette carte, qu'il calcule en continu : une moyenne sur
+LECTURES_REPOS lectures environ. Quand le poignet change de position, la valeur au repos se corrige
+seule : par calcul, il reste environ un tiers de l'erreur après 30 secondes, presque rien après deux
+minutes.
 
 Un mouvement est un écart plus grand que SEUIL_G. Les secousses séparées de moins de 2 secondes
 comptent pour un seul mouvement : se retourner en compte un, et non dix. Chaque minute compte à part :
@@ -45,9 +49,10 @@ Régler le seuil : SEUIL_G = 0.05 est **une valeur provisoire**, qui dépend du 
 de le serrer. Avant le départ, l'écran montre en direct le plus grand écart de la dernière seconde, et
 « Mouvement » quand il dépasse le seuil :
 
-1. mettre le bracelet, s'allonger ou poser le bras sur une table, et attendre une minute ;
+1. mettre le bracelet, s'allonger ou poser le bras sur une table, et attendre deux minutes ;
 2. ne pas bouger : quelqu'un d'autre lit l'écran et note le plus grand écart ;
-3. tourner le poignet, attendre 30 secondes sans bouger, noter encore ; essayer trois ou quatre positions ;
+3. tourner le poignet, attendre deux minutes sans bouger, noter encore ; essayer trois ou quatre
+   positions ;
 4. se retourner plusieurs fois, et noter les écarts ;
 5. choisir un seuil entre les deux, au moins deux fois plus grand que l'écart au repos ;
 6. le changer en tête du programme, et garder le même seuil pour toutes les nuits à comparer.
@@ -60,7 +65,7 @@ pause n'est pas enregistrée. Écarter les premières minutes : ce sont celles d
 
 « Capteur muet » : l'accéléromètre ne répond pas. Quand il manque plus de la moitié des mesures d'une
 minute, les deux cases restent **vides** : une case vide ne veut pas dire « aucun mouvement ». Si le
-message est là dès le démarrage, débrancher la carte puis la rebrancher.
+message est là dès le démarrage, débrancher la carte (câble et batterie), puis la rebrancher.
 
 L'écran signale aussi : « 2 en attente » (lignes refusées par le disque, que le programme essaie de
 nouveau d'écrire), « 1 perdue » (ligne qui ne sera jamais écrite), « Non enregistré » (pas de disque,
@@ -77,7 +82,8 @@ comptés. Un poignet immobile ne prouve pas que l'on dort : ce relevé n'est pas
 Après une coupure (batterie vide, puis rechargée), le relevé continue seul au bout de 30 secondes, et
 `reprise` augmente de 1. La page s'éclaire alors une à deux minutes. Un appui sur A pendant ces 30
 secondes annule la reprise : rien n'est enregistré tant que l'on n'appuie pas encore sur A. La durée de
-la coupure n'est pas comptée : noter l'heure de la reprise.
+la coupure n'est pas comptée : noter l'heure de la reprise. En rechargeant une batterie vidée pendant
+la nuit, appuyer sur A pendant ce décompte : sinon, le relevé continue sur la table.
 
 Le fichier est limité à 16 000 octets, soit environ 15 heures : une seule nuit par fichier. Quand il
 est plein, le relevé s'arrête, et la page rallumée affiche « Fichier plein ». Pour l'effacer après
@@ -85,10 +91,11 @@ l'avoir copié, tenir B pendant le démarrage, jusqu'au message « Effacement »
 garde qu'un seul fichier, partagé avec les autres programmes : si un autre fichier est là, l'écran le
 dit (B l'efface, A continue sans fichier).
 
-Pour lire le fichier : retirer le bracelet, B (rallumer la page), A (pause), attendre qu'il n'y ait plus
-de ligne en attente, puis brancher le câble USB à l'ordinateur. Le fichier est sur le lecteur STEAMI. Si
-le câble était déjà branché, le débrancher et le rebrancher (le bouton Reset ne suffit pas). Si la carte
-redémarre, appuyer sur A pendant le décompte pour que rien ne s'ajoute.
+Pour lire le fichier : B (rallumer la page), A (pause), attendre qu'il n'y ait plus de ligne en attente,
+puis retirer le bracelet. Débrancher la batterie, et le câble USB s'il est branché : sans cela,
+l'ordinateur ne voit pas les nouvelles lignes, et le bouton Reset ne suffit pas. Brancher ensuite le
+câble USB à l'ordinateur : le fichier est sur le lecteur STEAMI. La carte redémarre : appuyer sur A
+pendant le décompte pour que rien ne s'ajoute.
 
 Matériel : la carte seule (accéléromètre, écran, boutons A et B, disque USB), sur toutes les
 révisions, sa batterie, un boîtier fermé et un bracelet.
