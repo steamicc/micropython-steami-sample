@@ -379,6 +379,9 @@ the circle of the V1c.
 - `inverse-carre` — how the light of a lamp decreases with the distance: one point per press, light
   from the Jacdac Solar Sensor of the Climate Action Kit and distance from the board, in the file of
   the USB disk (it writes)
+- `arrosage` — keep a soil moist without drowning it: the Moisture Sensor of the Climate Action Kit and
+  a small pump switched by the Jacdac Relay, in short doses between two thresholds, one line a minute
+  in the file of the USB disk (it writes)
 
 `gc9a01`
 
