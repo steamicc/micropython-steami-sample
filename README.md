@@ -40,9 +40,9 @@ scripts/        the repository checks
   blocks are listed in `blocs-exemptes.txt`).
 - An example is standalone: it runs from its own folder and needs nothing outside it. The
   modules it imports (a BLE helper, the software servo...) are copied next to its `main.py`.
-  The Jacdac programs are the exception: they import the `jacdac` library, installed once on the
-  board (see [Requirements](#requirements)), and `scripts/check-imports.py` checks that their
-  docstring gives the command that installs it.
+  The Jacdac programs and `exao/co2-aeration` are the exception: they import the `jacdac` or the
+  `scd4x` library, installed once on the board (see [Requirements](#requirements)), and
+  `scripts/check-imports.py` checks that their docstring gives the command that installs it.
 - An example that needs such a library declares it in a `package.json` next to its `main.py`,
   in the format of `mip`:
   `{"deps": [["github:steamicc/micropython-steami-lib/lib/jacdac", "latest"]]}`. The wiki and
@@ -100,6 +100,8 @@ do, not by component or by origin: learn, explore the board, make a project, fol
   library, which is not frozen in the firmware. Install it once on the board, and again after each
   firmware flash:
   `mpremote mip install github:steamicc/micropython-steami-lib/lib/jacdac`.
+- **CO2 program** (`exao/co2-aeration`): the `scd4x` library, not frozen either and installed the
+  same way: `mpremote mip install github:steamicc/micropython-steami-lib/lib/scd4x`.
 - **Tooling**: [mpremote](https://docs.micropython.org/en/latest/reference/mpremote.html), the
   official MicroPython tool.
 
@@ -369,6 +371,9 @@ the circle of the V1c.
   writes; Jacdac Light Sensor)
 - `agitation-nuit` — count the movements of a mattress every minute for a whole night with the
   accelerometer, with a black screen, in the file of the USB disk (it writes; a second board)
+- `co2-aeration` — CO2, temperature and humidity of a classroom every minute, to measure how fast an
+  open window renews the air, in the file of the USB disk (it writes; SCD41 or SCD40 module on the
+  Qwiic port; the `scd4x` library is not in the firmware; not tried on a real sensor yet)
 - `isolation-maquette` — compare how well several insulations keep the heat of a miniature house, with
   one or two Jacdac Env Sensors, one measure every 10 s and one series per insulation, recorded in the
   file of the USB disk (it writes; the `jacdac` library is not in the firmware)

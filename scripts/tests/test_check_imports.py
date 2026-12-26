@@ -81,6 +81,16 @@ def test_installed_library_is_accepted_with_its_install_command(tmp_path: Path) 
     assert problems(tmp_path) == []
 
 
+def test_co2_library_is_installed_too(tmp_path: Path) -> None:
+    source = 'github:steamicc/micropython-steami-lib/lib/scd4x'
+    write(
+        tmp_path,
+        'exao/co2/main.py',
+        f'"""CO2.\n\n`mpremote mip install {source}`\n"""\n\nfrom scd4x import SCD4X\n',
+    )
+    assert problems(tmp_path) == []
+
+
 def test_installed_library_is_refused_without_its_install_command(tmp_path: Path) -> None:
     write(
         tmp_path,
