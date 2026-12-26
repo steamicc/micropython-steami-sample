@@ -1,7 +1,7 @@
 """Microphone : la fréquence dominante.
 
-Écrit cinq fois par seconde, sur la console série (`mpremote`), la fréquence du son le plus
-fort entendu, en hertz :
+Écrit environ quatre fois par seconde, sur la console série (`mpremote`), la fréquence du son
+le plus fort entendu, en hertz :
   440 Hz
 ou `son trop faible` quand le niveau est inférieur à 50 dB SPL (estimation sans étalonnage).
 Boucle sans fin (Ctrl-C pour arrêter).

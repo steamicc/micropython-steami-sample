@@ -1,7 +1,7 @@
 """Microphone : la fréquence dominante, version en blocs Vittascience.
 
 Le programme de la page Blocs du wiki. Il diffère de `main.py` : la console écrit chaque
-seconde (et non cinq fois par seconde) la valeur brute de `frequency()`, sans « Hz » ni
+seconde (et non quatre fois par seconde) la valeur brute de `frequency()`, sans « Hz » ni
 message `son trop faible` : sous 50 dB SPL, la valeur est `nan`.
 
 Matériel : le microphone PDM de la carte, sur toutes les révisions. Avec un son pur de 1000 Hz

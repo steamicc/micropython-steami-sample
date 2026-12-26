@@ -20,10 +20,10 @@ Principe :
   Mesure   après 100 ms pour que le son s'installe, `micro.frequency()` est appelé trois
            fois (32 ms de son chacun) et la médiane est gardée : une mesure perturbée ne
            fait pas échouer le son.
-  Plage    le buzzer est un petit piézo qui résonne vers 3 kHz. Sous 2 kHz, une de ses
-           harmoniques sort plus fort que le son joué (1000 Hz s'entend à 3000 Hz), donc le
-           test reste entre 2000 et 4000 Hz. Quand la fréquence mesurée est un multiple de
-           celle jouée, le programme dit quelle harmonique il a entendue.
+  Plage    le buzzer est un petit transducteur électromagnétique qui résonne vers 3 kHz. Sous
+           2 kHz, une de ses harmoniques sort plus fort que le son joué (1000 Hz s'entend à
+           3000 Hz), donc le test reste entre 2000 et 4000 Hz. Quand la fréquence mesurée est
+           un multiple de celle jouée, le programme dit quelle harmonique il a entendue.
 
 Sortie sur la console série (`mpremote`) : le niveau de fond, une ligne par son et un bilan
 (niveaux en dB SPL, estimations sans étalonnage) :
