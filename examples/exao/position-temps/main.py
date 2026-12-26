@@ -4,22 +4,22 @@ Un mobile (chariot, balle qui roule, personne qui marche) se déplace en ligne d
 carte. Le capteur mesure la distance qui les sépare ; le fichier donne le graphique position-temps.
 
 Poser la carte debout, le capteur de distance vers le mobile, sans objet entre les deux. Le bouton
-A lance une série de 5 secondes (`DUREE_S`) : lancer le mobile après l'appui, et laisser la main
-derrière la carte. Un nouvel appui sur A arrête la mesure plus tôt et garde les mesures déjà faites.
+A lance une série de 5 secondes (`DUREE_S`) : lancer le mobile après l'appui, la main derrière la
+carte. Un nouvel appui sur A arrête plus tôt et garde les mesures déjà faites.
 
 Le résultat est la vitesse moyenne **au milieu du trajet**, en cm/s, avec le sens : « s'éloigne » ou
 « s'approche ». Les premiers et les derniers 20 % du trajet ne comptent pas : le départ et l'arrêt,
-souvent lents, s'y confondent avec le repos. Un arrêt au milieu du trajet, lui, compte dans la durée.
+souvent lents, s'y confondent avec le repos. Un arrêt au milieu, lui, compte dans la durée.
 L'écran donne les deux points de la courbe qui servent au calcul, à 20 % et à 80 % du trajet : par
 exemple « 420 à 780 mm » et « 1900 à 3700 ms », soit 360 mm en 1,8 s, donc 20 cm/s. Refaire le calcul
-sur le graphique. La console les donne aussi, seule quand l'écran a trop à dire.
+sur le graphique. La console les donne toujours.
 
 Pour un bon résultat, faire un trajet d'au moins 30 cm, en une seconde ou plus.
 
 Autres réponses de l'écran, sans vitesse :
 - « Immobile » : du début à la fin, la distance a changé de moins de `SEUIL_MM` (5 cm) ;
 - « Trop agité » : les mesures varient trop pour y voir un trajet ;
-- « Aller-retour » : le mobile a fait 5 cm ou plus dans chaque sens (un rebond suffit) ;
+- « Aller-retour » : le mobile a fait 5 cm ou plus dans chaque sens (rebond) ;
 - « Trop rapide » : le geste est trop vif, ou la distance a sauté (une main retirée de devant le
   capteur, un mur vu quand le mobile est sorti du champ) ;
 - « Trop loin » : le capteur n'a pas vu le mobile pendant un moment (`TROU_MAX_MS`). Il voit ici
@@ -44,8 +44,8 @@ est là, l'écran le dit (B l'efface, A continue sans fichier). Pour voir le fic
 STEAMI, débrancher le câble USB, et la batterie si elle est branchée, puis rebrancher (le bouton
 Reset ne suffit pas). « sans fichier » ou « incomplet » : l'écriture a échoué.
 
-Matériel : la carte seule, toutes révisions, et un mobile. Un carton clair fixé sur le mobile, face
-à la carte, aide le capteur à le voir.
+Matériel : la carte seule et un mobile. Un carton clair fixé sur le mobile, face à la carte, aide le
+capteur à le voir.
 
 Firmware STeaMi MicroPython v0.86.1 ou plus récent.
 
@@ -155,8 +155,9 @@ def analyser(ts, ds, n):
 def afficher(valeur, *details, unite=None):
     """14 caractères au plus par ligne de détail, pour l'écran rond."""
     ecran.clear()
-    ecran.title('Position-temps')
-    ecran.value(valeur, unit=unite)
+    petit = ecran.width < 200  # V1a, V1b
+    ecran.title('Position' if petit else 'Position-temps')
+    ecran.value(valeur, unit=unite, y_offset=-10 if petit else 0)
     ecran.subtitle(*details)
     ecran.show()
 

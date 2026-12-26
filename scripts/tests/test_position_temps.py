@@ -55,6 +55,7 @@ class World:
         self.writes = 0
         self.fail_after = None  # writes accepted before a refusal
         self.disk = True
+        self.width = 240
 
     def rows(self):
         lines = self.data.decode().split('\n')
@@ -116,6 +117,8 @@ def run(monkeypatch):
                 return mm
 
         class Screen:
+            width = world.width
+
             def begin(self):
                 return True
 
@@ -126,7 +129,8 @@ def run(monkeypatch):
                 check_width('title', text)
                 self.cur.append(str(text))
 
-            def value(self, text, unit=None):
+            def value(self, text, unit=None, y_offset=0):
+                assert y_offset == (-10 if self.cur[0] == 'Position' else 0)  # clear of the title
                 assert len(unit or '') <= 15  # the widest line of the round screen on 128 px
                 self.cur.append(str(text) + (' ' + unit if unit else ''))
 
@@ -505,6 +509,15 @@ def points_of(page):
     ways, times = page[2], page[3]
     assert ways.endswith(' mm') and times.endswith(' ms')
     return [int(x) for x in ways[:-3].split(' à ') + times[:-3].split(' à ')]
+
+
+def test_the_title_is_shorter_on_a_small_screen(run) -> None:
+    world = World(leaving)
+    world.width = 128
+    run(world)
+    titles = {page[0] for page in world.pages}
+    assert 'Position' in titles
+    assert 'Position-temps' not in titles
 
 
 def test_a_series_gives_the_speed_and_the_file(run, capsys) -> None:
