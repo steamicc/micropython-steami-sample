@@ -40,7 +40,7 @@ ecran.begin()
 
 from jacdac import Accelerometer, RgbStrip  # noqa: E402
 
-LONGUEUR = 30  # LED de la bande, 75 au plus
+LONGUEUR = 30  # LED de la bande, 32 au plus
 QUEUE = 8  # LED de la queue des comètes
 PAS = 2  # LED parcourues par une comète à chaque image
 PERIODE_MS = 100  # dix images par seconde

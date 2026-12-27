@@ -36,7 +36,7 @@ ecran.begin()
 
 from jacdac import KeycapButton, RgbStrip, RotaryButton  # noqa: E402
 
-LONGUEUR = 30  # LED de la bande, 75 au plus
+LONGUEUR = 30  # LED de la bande, 32 au plus
 
 rouge = KeycapButton()
 bleu = RotaryButton()
