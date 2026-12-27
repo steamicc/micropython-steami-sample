@@ -267,6 +267,7 @@ the circle of the V1c.
   Action Kit (Forward Education): the moisture of the soil, the light, the distance, a line on the
   ground. Its Dial Button, Touch Sensor and LED Lights run the programs `jacdac-bouton-rotatif`,
   `jacdac-bouton` and `jacdac-anneau`
+- `jacdac-ph` — the pH of a liquid, with the pH Sensor of Forward Education and its probe
 - `jacdac-lumiere-anneau` — the more light, the bluer the RGB ring
 - `jacdac-deux-boutons` — two keycap buttons, bound by pressing them (`choose()`)
 - `jacdac-modules` — list the Jacdac modules on the bus every two seconds
