@@ -1,7 +1,7 @@
 """Communication : module Jacdac RGB Strip.
 
 Fait courir un point bleu le long d'une bande de LED, trois fois, puis l'éteint. Mettre dans
-`LONGUEUR` le nombre de LED de la bande, 75 au plus.
+`LONGUEUR` le nombre de LED de la bande, 32 au plus.
 
 Matériel : les modules RGB Strip et Power du kit Jacdac B de KittenBot, branchés sur le connecteur
 Jacdac de la carte, et une bande de LED sur le module RGB Strip. Le module demande plus de courant
