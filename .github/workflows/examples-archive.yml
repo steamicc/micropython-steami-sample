@@ -22,7 +22,7 @@ name: Examples archive
 # write; a manual run with dry_run stops there.
 #
 # Downstream: once the release is published, the wiki bot that pins the
-# archive (steamicc/wiki_steami, suivre-programmes-sample.yml) is triggered
+# archive (steamicc/wiki_steami, epinglages.yml) is triggered
 # with an App token limited to wiki_steami (Actions: write). A missing token
 # or a failed trigger only warns: the bot's daily cron takes over.
 
@@ -235,7 +235,7 @@ jobs:
             exit 0
           fi
           # One target per "<repo> <bot>" string; a failed target does not stop the next ones.
-          for target in "wiki_steami suivre-programmes-sample.yml"; do
+          for target in "wiki_steami epinglages.yml"; do
             read -r repo workflow <<<"$target"
             gh workflow run "$workflow" -R "steamicc/$repo" \
               || echo "::warning::Bot $workflow of steamicc/$repo not triggered: its cron will take over (check the App's Actions write permission and its installation on this repository)."
