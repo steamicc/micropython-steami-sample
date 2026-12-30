@@ -1,23 +1,27 @@
-"""D-PAD : le code Morse.
+"""D-PAD : le décodeur Morse.
 
-Saisie de texte en code Morse avec le D-PAD :
-  RIGHT appui court -> point
-  RIGHT appui long  -> tiret (400 ms ou plus)
-  LEFT              -> valider la lettre en cours
-  UP                -> ajouter une espace (nouveau mot)
-  DOWN              -> effacer le symbole en cours
-La console série (`mpremote`) écrit chaque point ou tiret avec le symbole en cours, puis la
-lettre décodée et le texte entier :
-  Point -> .-
+Écrire un texte en code Morse avec la croix, l'écran sous les yeux :
+  RIGHT appui court : un point
+  RIGHT appui long  : un tiret (400 ms ou plus)
+  LEFT              : terminer la lettre, la carte la traduit
+  UP                : ajouter une espace (nouveau mot)
+  DOWN              : effacer les signes en cours ; s'il n'y en a pas, la dernière lettre
+Au centre de l'écran, les points et les tirets de la lettre en cours, un tiret long comme trois
+points (les cinq derniers seulement : une lettre n'en a jamais plus de quatre) ; en dessous, la fin
+du texte déjà écrit. Au départ, l'écran rappelle le rôle de la croix.
+
+La console série (`mpremote`) écrit la même chose, avec le texte entier :
+  Point -> .
+  Tiret -> .-
   Lettre : A
   Texte  : A
-Un symbole inconnu donne `?`. Boucle sans fin (Ctrl-C pour arrêter).
+Un code inconnu donne `?`. Boucle sans fin (Ctrl-C pour arrêter).
 
-Matériel : le D-PAD de la carte (expandeur MCP23009E sur le bus I2C interne, `0x20`), sur toutes
-les révisions. Aucun montage. Si l'expandeur ne répond pas, le programme l'écrit et s'arrête.
+Matériel : la croix (D-PAD) et l'écran de la carte, sur toutes les révisions. Aucun montage. Si
+la croix ne répond pas, le programme l'écrit et s'arrête.
 
-`Buttons` lit le D-PAD de la couche steami, avec un anti-rebond de 20 ms : la durée de l'appui
-est mesurée entre la détection de l'appui et celle du relâchement.
+`was_pressed()` retient un appui fait pendant que l'écran se dessine : un point très bref n'est pas
+perdu. La durée est mesurée ensuite, tant que `is_pressed()` est vrai.
 
 Firmware STeaMi MicroPython v0.63.3 ou plus récent.
 
@@ -27,19 +31,18 @@ Ctrl-] quitte mpremote.
 
 from time import sleep_ms, ticks_diff, ticks_ms
 
-from steami import Buttons
+from steami import Buttons, Screen
+from steami_screen import LIGHT, WHITE
 
+ecran = Screen()
+ecran.begin()
 boutons = Buttons()
 if not boutons.begin():
     print('D-PAD absent :', boutons.error())  # un SystemExit n'afficherait rien
     raise SystemExit
 
-BOUTON_POINT_TIRET = 'RIGHT'
-BOUTON_VALIDER = 'LEFT'
-BOUTON_ESPACE = 'UP'
-BOUTON_EFFACER = 'DOWN'
-
 APPUI_LONG_MS = 400
+LETTRES_VISIBLES = 11  # la fin du texte, qui tient en bas de l'écran rond
 
 TABLE_MORSE = {
     '.-': 'A',
@@ -70,60 +73,86 @@ TABLE_MORSE = {
     '--..': 'Z',
 }
 
-symbole_en_cours = ''
-texte_decode = ''
+symbole = ''  # les points et les tirets de la lettre en cours
+texte = ''
 
 
-def attendre_appui_et_relachement(nom):
-    # Rend la durée de l'appui, en millisecondes.
-    while not boutons.is_pressed(nom):
-        sleep_ms(10)
+def dessiner_symbole():
+    """Un rond par point, une barre par tiret, centrés sur l'écran."""
+    signes = symbole[-5:]
+    cx, cy = ecran.center
+    r = ecran.radius // 20  # le rayon d'un point
+    largeur = 2 * r * (len(signes) - 1)  # les vides entre les signes
+    for signe in signes:
+        largeur += 6 * r if signe == '-' else 2 * r
+    x = cx - largeur // 2
+    for signe in signes:
+        if signe == '-':
+            ecran.rect(x, cy - r, 6 * r, 2 * r, WHITE, fill=True)
+            x += 8 * r
+        else:
+            ecran.circle(x + r, cy, r, WHITE, fill=True)
+            x += 4 * r
 
+
+def afficher():
+    ecran.clear()
+    ecran.title('MORSE')
+    if symbole or texte:
+        dessiner_symbole()
+        ecran.subtitle(texte[-LETTRES_VISIBLES:], color=LIGHT)
+    else:
+        ecran.text('DROITE : . -')
+        ecran.subtitle('GAUCHE:lettre', 'HAUT:espace', 'BAS:effacer')
+    ecran.show()
+
+
+def duree_appui(nom):
+    """Attend que le bouton soit relâché ; rend la durée de l'appui, en millisecondes."""
     debut = ticks_ms()
-
     while boutons.is_pressed(nom):
         sleep_ms(10)
-
-    fin = ticks_ms()
-    return ticks_diff(fin, debut)
+    return ticks_diff(ticks_ms(), debut)
 
 
-print('=================================')
 print('Saisie en code Morse')
-print('=================================\n')
 print('RIGHT court = point')
 print('RIGHT long  = tiret')
 print('LEFT        = valider la lettre')
 print('UP          = espace')
-print('DOWN        = effacer le symbole en cours')
-print()
+print('DOWN        = effacer le symbole en cours, sinon la dernière lettre')
+afficher()
 
 while True:
-    if boutons.is_pressed(BOUTON_POINT_TIRET):
-        duree = attendre_appui_et_relachement(BOUTON_POINT_TIRET)
-        if duree >= APPUI_LONG_MS:
-            symbole_en_cours += '-'
-            print('Tiret ->', symbole_en_cours)
+    if boutons.was_pressed('RIGHT'):
+        if duree_appui('RIGHT') >= APPUI_LONG_MS:
+            symbole += '-'
+            print('Tiret ->', symbole)
         else:
-            symbole_en_cours += '.'
-            print('Point ->', symbole_en_cours)
+            symbole += '.'
+            print('Point ->', symbole)
+        afficher()
 
-    elif boutons.is_pressed(BOUTON_VALIDER):
-        attendre_appui_et_relachement(BOUTON_VALIDER)
-        lettre = TABLE_MORSE.get(symbole_en_cours, '?')
-        texte_decode += lettre
+    if boutons.was_pressed('LEFT') and symbole:
+        lettre = TABLE_MORSE.get(symbole, '?')
+        texte += lettre
+        symbole = ''
         print('Lettre :', lettre)
-        print('Texte  :', texte_decode)
-        symbole_en_cours = ''
+        print('Texte  :', texte)
+        afficher()
 
-    elif boutons.is_pressed(BOUTON_ESPACE):
-        attendre_appui_et_relachement(BOUTON_ESPACE)
-        texte_decode += ' '
-        print('Texte  :', texte_decode)
+    if boutons.was_pressed('UP'):
+        texte += ' '
+        print('Texte  :', texte)
+        afficher()
 
-    elif boutons.is_pressed(BOUTON_EFFACER):
-        attendre_appui_et_relachement(BOUTON_EFFACER)
-        symbole_en_cours = ''
-        print('Symbole en cours effacé')
+    if boutons.was_pressed('DOWN'):
+        if symbole:
+            symbole = ''
+            print('Symbole en cours effacé')
+        else:
+            texte = texte[:-1]
+            print('Texte  :', texte)
+        afficher()
 
     sleep_ms(10)

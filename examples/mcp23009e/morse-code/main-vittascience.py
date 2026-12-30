@@ -1,8 +1,8 @@
 """D-PAD : écrire en Morse, version en blocs.
 
 Écrit comme les blocs le régénèrent. Droite brève : un point. Droite longue : un trait. Gauche
-valide la lettre, haut ajoute une espace, bas efface le signe. Avec l'écran et le buzzer, au lieu
-de la console de `main.py`.
+valide la lettre, haut ajoute une espace, bas efface le signe. Le buzzer sonne pendant l'appui, et la
+console n'écrit que le texte.
 
 Matériel : la croix, l'écran et le buzzer de la carte. Aucun montage, toutes les révisions.
 
