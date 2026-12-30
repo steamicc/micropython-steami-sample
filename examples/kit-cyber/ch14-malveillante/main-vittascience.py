@@ -5,9 +5,11 @@ D'après le livret Kit cybersécurité de Vittascience, chapitre 14, CC BY-NC-SA
 Carte Mallory du chapitre 14. Elle se comporte comme le serveur du chapitre 14, avec son propre
 couple de clés, et se fait passer pour lui : au démarrage, elle envoie 10 fois son certificat
 `SRV;n e` dans des requêtes `SCERTIFICAT`, puis répond aussi à chaque `CCERTIFICAT`. Le client
-garde le premier certificat reçu : la carte malveillante l'emporte à coup sûr si le client démarre
-pendant qu'elle envoie ses 10 certificats (16 à 30 s, l'icône d'envoi reste visible) ; après, ses
-réponses et celles du vrai serveur arrivent dans un ordre qui dépend du hasard. Quand elle
+garde le premier certificat reçu. Pour que l'attaque réussisse à chaque fois, démarrer la carte
+malveillante seule, attendre qu'elle ait envoyé ses 10 certificats (environ 14 s, l'icône d'envoi
+reste visible), puis démarrer le client, et le vrai serveur en dernier. Si le client démarre pendant
+cette rafale, la carte malveillante, qui n'écoute pas quand elle envoie, peut manquer sa clé. Si le
+vrai serveur est déjà allumé, les réponses arrivent dans un ordre qui dépend du hasard. Quand elle
 l'emporte, le mot de passe du client arrive chiffré avec la clé de Mallory, et `CMDP_SET` le fait
 défiler sur son écran. Le vrai serveur ne comprend plus rien.
 

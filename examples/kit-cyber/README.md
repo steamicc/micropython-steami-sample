@@ -61,15 +61,18 @@ s'entendent, celles de deux groupes différents s'ignorent : pour faire travaill
 équipes dans la même salle, changer le groupe (0 à 255) sur les 3 cartes de chaque équipe, par
 exemple `GROUPE = 1` dans `main.py`, ou `set_group(1)` en première ligne du programme.
 
-Les messages du kit font 128 octets au plus. Un envoi bloque la carte environ 0,6 s par
-tranche de 22 octets, et jusqu'à 3 s de plus si d'autres cartes émettent, d'où le test « bouton A a été appuyé » (depuis le dernier test) plutôt que « est appuyé ».
+Les messages du kit font 128 octets au plus. Un envoi bloque la carte environ 0,8 s
+pour un message de 22 octets au plus, puis 0,6 s par tranche de 22 octets en plus (3,8 s pour 128
+octets), et jusqu'à 3 s de plus si d'autres cartes émettent, d'où le test « bouton A a été appuyé »
+(depuis le dernier test) plutôt que « est appuyé ».
 Le test `scripts/tests/test_kit_cyber_tailles.py` exécute chaque programme avec une radio simulée
 et vérifie la taille de chaque message envoyé.
 
 Les cartes coffre-fort (chapitres 7 à 9) pilotent un servomoteur : fil rouge sur la broche `3V`, fil
 noir sur `GND`, fil jaune sur `P10`. Les angles sont ceux du bloc de servo, de -90° à 90° : -90°
 pour le verrou fermé et 0° pour le verrou ouvert (le livret donne 0° et 90° pour la micro:bit).
-Une attaque par dictionnaire (chapitre 8) dure environ 35 s, car chaque envoi prend environ 0,6 s.
+Une attaque par dictionnaire (chapitre 8) dure environ 41 s, car chaque envoi prend environ 0,8 s. Le
+coffre s'ouvre dès que le bon mot arrive, environ 6 s après le début de l'attaque.
 
 Les chapitres 13 à 15 échangent des clés RSA à 8 bits. Une clé reçue se relit avec le bloc
 « convertir le texte en clé », jamais avec `exec`. Au chapitre 13, l'étape 1 (`-cles`) échange les
@@ -77,9 +80,17 @@ clés et l'étape 2 envoie des messages chiffrés. Les certificats des chapitres
 textes plats : `SRV;n e` au chapitre 14, `SRV;n e;signature` au chapitre 15 (la demande à la CA
 est `SRV;n e;mot de passe`). Le chapitre 15 se joue à 3 cartes : la CA signe le serveur, puis elle
 est reprogrammée avec `ch14-malveillante` pour essayer de se faire passer pour lui.
-Au chapitre 14, la carte malveillante l'emporte à coup sûr seulement si le client démarre pendant
-qu'elle envoie ses 10 certificats (16 à 30 s, l'icône d'envoi reste visible) : après, ses réponses
-et celles du vrai serveur arrivent dans un ordre qui dépend du hasard.
+Au chapitre 14, l'attaque réussit à chaque fois dans cet ordre : la carte malveillante seule, jusqu'à
+la fin de l'envoi de ses 10 certificats (environ 14 s, l'icône d'envoi reste visible), puis le
+client, puis le vrai serveur. Un client démarré pendant cette rafale peut ne pas être entendu : la
+carte malveillante n'écoute pas quand elle envoie. Si le vrai serveur est déjà allumé, les réponses
+arrivent dans un ordre qui dépend du hasard.
+Au chapitre 15, le client reçoit le certificat du vrai serveur même pendant la rafale, environ 5 s
+après son démarrage, et refuse avant lui 3 ou 4 certificats de la carte malveillante.
+
+Ces durées ont été mesurées avec MicroPython v0.96.4, sur deux cartes V1c, et une V1b pour le client du
+chapitre 15, posées côte à côte. Avec d'autres équipes qui émettent dans la salle, elles sont plus
+longues.
 
 Deux limites du chapitre 15, à discuter avec la classe :
 
