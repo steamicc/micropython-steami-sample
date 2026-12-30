@@ -6,7 +6,8 @@ Every example `examples/<page>/<example>/` that `blocs-exemptes.txt` does not ex
 to py2vitta (`.github/scripts/py2vitta.py` of steamicc/interfaces, at the commit pinned by
 `interfaces.json`), with `--strict --require-equal`: the example converts when py2vitta builds
 blocks with no generic block, the project reopens in block mode, and the blocks regenerate the
-program exactly (once py2vitta has normalized it).
+program (once py2vitta has normalized it), exactly or as an equivalent one: py2vitta accepts only
+the writings that do not change what the program does (`print(a, b)` as one text, `int()` added...).
 
 The program given to py2vitta is `main-vittascience.py` when the example has one (a variant
 written the way the blocks regenerate it), else `main.py`, without its leading docstring and
@@ -249,7 +250,8 @@ def classify(entry: dict, output: tuple[str, list[str]] | None) -> tuple[str, li
         # A generic block can span several lines of code: one line each in the table.
         generic = [' '.join(str(g).split()) for g in entry['generic']]
         return 'generic blocks', shorten(generic + diff)
-    if not entry.get('equal'):
+    # An editor older than `equivalent` only says `equal`.
+    if not entry.get('equal') and not entry.get('equivalent'):
         return 'differs', shorten(diff or messages)
     if status != 'OK':
         return 'not synced', shorten(messages)
