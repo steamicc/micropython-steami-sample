@@ -266,6 +266,7 @@
           "niveau": "debutant",
           "programmes": [
             "projets/de",
+            "projets/reflexes",
             "projets/pierre-feuille-ciseaux",
             "projets/boule-magique",
             "projets/quiz-tables",
