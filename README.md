@@ -323,6 +323,7 @@ the circle of the V1c.
 - `premier-programme` — a title, a value and a subtitle on the screen
 - `formes`, `texte`, `couleurs` — shapes, centred text and colour bands
 - `humidite` — the humidity as a title, a value and a bar
+- `deux-valeurs` — the temperature and the humidity side by side, with a comfort verdict
 - `jauge` — the distance on a ring gauge
 - `graphe` — the last 30 distances as a curve
 - `menu` — a menu whose selection moves by itself
