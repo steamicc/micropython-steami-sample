@@ -9,17 +9,26 @@ l'affichant à l'écran ou dans la console) et à l'écrire à la place du texte
 l'empreinte est vide, un texte vide reçu par radio ouvre le coffre.
 Correction : `../ch09-coffre-fort`.
 
-Un servomoteur sur P10 joue le verrou. Au démarrage, le verrou est fermé (servo à -90°) et
-l'écran affiche « fermé » ; quand l'empreinte reçue est la bonne, le servo passe à 0° (verrou
-ouvert) et l'écran affiche « ouvert ». Le verrou ne se referme pas seul : appuyer sur RESET. L'écran
-affiche aussi le titre « Coffre-fort » et le nom radio de la carte, avec les icônes d'activité
-radio en haut.
+Un servomoteur, sur la sortie 1 du module Jacdac Servo, joue le verrou. Au démarrage, le verrou est
+fermé (servo à 0°) et l'écran affiche « fermé » ; quand l'empreinte reçue est la bonne, le servo
+passe à 90° (verrou ouvert) et l'écran affiche « ouvert ». Le verrou ne se referme pas seul :
+appuyer sur RESET. L'écran affiche aussi le titre « Coffre-fort » et le nom radio de la carte, avec
+les icônes d'activité radio en haut.
 
-Câblage du servomoteur : fil rouge sur 3V, fil noir sur GND, fil jaune sur P10.
+Matériel : deux cartes STeaMi (coffre-fort et émettrice), les modules Servo et Power du kit Jacdac B
+de KittenBot et un servomoteur.
 
-Matériel : deux cartes STeaMi (coffre-fort et émettrice) et un servomoteur.
+Branchement : les deux modules sur le connecteur Jacdac de la carte, le servomoteur sur la sortie 1
+du module Servo, le chargeur sur le module Power. Le connecteur de la carte ne fournit pas assez de
+courant pour un servomoteur : sans le module Power, le programme affiche une ligne J05.
 
-Firmware STeaMi MicroPython v0.70.0 ou plus récent.
+Bibliothèque : `jacdac`, qui n'est pas dans le firmware. L'installer une fois sur la carte, et
+de nouveau après chaque flash du firmware (il efface `/flash`) :
+`mpremote mip install github:steamicc/micropython-steami-lib/lib/jacdac`. L'éditeur
+Vittascience l'installe lui-même.
+
+Firmware STeaMi MicroPython v0.85.0 ou plus récent, à jour : `mip` installe la bibliothèque de la
+dernière release, compilée pour le firmware de cette release (sinon message J03, plus lent).
 
 Lancer depuis le dossier du programme : `mpremote mount . repl`, puis
 `exec(open('main-vittascience.py').read())` à l'invite. Ctrl-C arrête le programme, Ctrl-] quitte
@@ -27,14 +36,14 @@ mpremote.
 """
 
 from steami import Radio
-import machine
+from jacdac import Servo
 from steami import Screen
 import utime
 
 steami_screen = Screen()
 steami_screen.begin()
 steami_radio = Radio()
-servo_p10 = machine.PWM(machine.Pin('P10'), freq=50, duty_u16=0)
+jacdac_servo_1 = Servo(output=1)
 
 def steami_radio_take(want):
     if not steami_radio_pending:
@@ -76,10 +85,10 @@ def afficher(etat):
     steami_screen.show()
 
 steami_radio.set_group(0)
-FERME = -90
-OUVERT = 0
+FERME = 0
+OUVERT = 90
 hash_mdp = ''
-servo_p10.duty_u16(int((1550 + min(max(FERME, -90), 90) * 950 / 90) * 65535 / 20000))
+jacdac_servo_1.set_angle(FERME)
 afficher('fermé')
 steami_radio.show_activity(steami_screen)
 
@@ -87,6 +96,6 @@ while True:
     stringData = steami_radio_take(0)
     if stringData != None:
         if stringData == hash_mdp:
-            servo_p10.duty_u16(int((1550 + min(max(OUVERT, -90), 90) * 950 / 90) * 65535 / 20000))
+            jacdac_servo_1.set_angle(OUVERT)
             afficher('ouvert')
     utime.sleep_ms(50)
