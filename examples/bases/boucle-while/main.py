@@ -36,5 +36,5 @@ while distance < 0 or distance > 200:
 
 print('Une main à', distance, 'mm')
 ecran.clear()
-ecran.face('happy')
+ecran.face('happy', compact=False)
 ecran.show()
