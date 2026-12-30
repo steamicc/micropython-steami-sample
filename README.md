@@ -435,7 +435,7 @@ the circle of the V1c.
 - `dpad-piano` — the D-PAD buttons play notes on the buzzer
 - `i2c-scan` — scan the internal and external I2C buses, after a reset of the expander
 - `menu-navigation` — a three-line menu on the screen, moved with the D-PAD
-- `morse-code` — type text in Morse code with the D-PAD
+- `morse-code` — type text in Morse code with the D-PAD, on the screen
 - `music-player` — a D-PAD button plays a video-game tune
 - `reaction-timer` — a reflex game timed by the interrupt of the expander
 - `simon` — a memory game on the D-PAD
