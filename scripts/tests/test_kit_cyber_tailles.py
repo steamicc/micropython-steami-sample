@@ -69,7 +69,7 @@ class Rig:
         self.texts = []  # texts written at the center of the screen
         self.events = []  # 'face:<expression>' and 'show', in the order of the calls
         self.groups = []
-        self.servo = []  # duty_u16 values written to the servo on P10
+        self.servo = []  # angles given to the Servo module
         self.pressed = {'A': 0, 'B': 0}
         self.over = threading.Event()
         self.error = None
@@ -247,25 +247,18 @@ def fake_steami(rig):
     return module
 
 
-def fake_machine(rig):
-    """A `machine` module with the Pin and the PWM of the servo on P10."""
+def fake_jacdac(rig):
+    """A `jacdac` module with the Servo of the kit B, the bolt of the safe being on output 1."""
 
-    class Pin:
-        def __init__(self, name, *args):
-            self.name = name
+    class Servo:
+        def __init__(self, number=0, output=1):
+            assert (number, output) == (0, 1), (number, output)
 
-    class PWM:
-        def __init__(self, pin, freq=0, duty_u16=0):
-            assert pin.name == 'P10', pin.name
-            assert freq == 50, freq
+        def set_angle(self, degrees):
+            rig.servo.append(degrees)
 
-        def duty_u16(self, value=None):
-            if value is not None:
-                rig.servo.append(value)
-
-    module = types.ModuleType('machine')
-    module.Pin = Pin
-    module.PWM = PWM
+    module = types.ModuleType('jacdac')
+    module.Servo = Servo
     return module
 
 
@@ -294,7 +287,7 @@ def run(path, incoming=INCOMING, repeat=True, seed=None):
         random.seed(seed)
     fakes = {
         'steami': fake_steami(rig),
-        'machine': fake_machine(rig),
+        'jacdac': fake_jacdac(rig),
         'time': fake_time(rig, 'time'),
         'utime': fake_time(rig, 'utime'),
     }
@@ -550,11 +543,6 @@ def test_the_fake_screen_refuses_unknown_methods(tmp_path):
         run(path)
 
 
-def duty(angle):
-    """The duty_u16 the servo block writes for an angle of -90 to 90."""
-    return int((1550 + min(max(angle, -90), 90) * 950 / 90) * 65535 / 20000)
-
-
 def sent_texts(rig):
     return [what for what, _size in rig.sent if isinstance(what, str)]
 
@@ -564,6 +552,7 @@ def text(value):
     return (0, None, value, 'AAAA')
 
 
+CLOSED, OPEN = 0, 90  # angles of the bolt
 HASH_PASSWORD = '77323989'
 HASH_WRONG = '74364386'
 DICTIONARY = (
@@ -583,10 +572,10 @@ DICTIONARY = (
 def test_safe_opens_only_with_the_right_secret(folder, secret, program):
     # Starts closed and shows it, ignores a wrong text and a value, opens on the right text.
     closed = run(KIT / folder / program, [text('autre'), named('password', 'x')])
-    assert set(closed.servo) == {duty(-90)}
+    assert set(closed.servo) == {CLOSED}
     assert 'ouvert' not in closed.texts and closed.texts[0] == 'fermé'
     opened = run(KIT / folder / program, [text('autre'), text(secret)])
-    assert opened.servo[0] == duty(-90) and set(opened.servo[1:]) == {duty(0)}
+    assert opened.servo[0] == CLOSED and set(opened.servo[1:]) == {OPEN}
     assert opened.texts[0] == 'fermé' and 'ouvert' in opened.texts
     assert not opened.sent
 
@@ -594,22 +583,22 @@ def test_safe_opens_only_with_the_right_secret(folder, secret, program):
 @pytest.mark.parametrize('program', PROGRAMS)
 def test_ch09_safe_stays_closed_for_the_clear_password(program):
     rig = run(KIT / 'ch09-coffre-fort' / program, [text('password'), text(HASH_WRONG)])
-    assert set(rig.servo) == {duty(-90)}
+    assert set(rig.servo) == {CLOSED}
 
 
 @pytest.mark.parametrize('program', PROGRAMS)
 def test_ch09_safe_starter_has_no_hash_yet_and_stays_closed(program):
     rig = run(KIT / 'ch09-coffre-fort-depart' / program, [text(HASH_PASSWORD), text('password')])
-    assert set(rig.servo) == {duty(-90)}
+    assert set(rig.servo) == {CLOSED}
 
 
 @pytest.mark.parametrize('program', PROGRAMS)
 def test_ch09_an_empty_text_opens_the_starter_only(program):
     # The empty hash of the starter equals an empty text: its docstring says so.
     starter = run(KIT / 'ch09-coffre-fort-depart' / program, [text('')])
-    assert starter.servo[0] == duty(-90) and set(starter.servo[1:]) == {duty(0)}
+    assert starter.servo[0] == CLOSED and set(starter.servo[1:]) == {OPEN}
     finished = run(KIT / 'ch09-coffre-fort' / program, [text('')])
-    assert set(finished.servo) == {duty(-90)}
+    assert set(finished.servo) == {CLOSED}
 
 
 @pytest.mark.parametrize('program', PROGRAMS)

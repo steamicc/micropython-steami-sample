@@ -3,7 +3,7 @@
 Programmes MicroPython du kit cybersécurité sur carte STeaMi. C'est le portage du
 [kit cybersécurité de Vittascience](https://fr.vittascience.com/), prévu pour 3 micro:bit, vers 3 cartes
 STeaMi. Les scénarios, les rôles et les noms de requêtes du livret sont gardés : seuls
-changent ce que la carte impose (radio BLE, écran rond, servomoteur sur P10).
+changent ce que la carte impose (radio BLE, écran rond, servomoteur sur un module Jacdac).
 
 Chaque programme existe sous deux formes, dans un dossier par chapitre et par rôle :
 
@@ -68,9 +68,9 @@ octets), et jusqu'à 3 s de plus si d'autres cartes émettent, d'où le test « 
 Le test `scripts/tests/test_kit_cyber_tailles.py` exécute chaque programme avec une radio simulée
 et vérifie la taille de chaque message envoyé.
 
-Les cartes coffre-fort (chapitres 7 à 9) pilotent un servomoteur : fil rouge sur la broche `3V`, fil
-noir sur `GND`, fil jaune sur `P10`. Les angles sont ceux du bloc de servo, de -90° à 90° : -90°
-pour le verrou fermé et 0° pour le verrou ouvert (le livret donne 0° et 90° pour la micro:bit).
+Les cartes coffre-fort (chapitres 7 à 9) pilotent un servomoteur par le module Servo du kit Jacdac B
+de KittenBot (sortie 1), alimenté par le module Power du même kit et son chargeur. Les angles sont
+ceux du livret : 0° pour le verrou fermé et 90° pour le verrou ouvert.
 Une attaque par dictionnaire (chapitre 8) dure environ 41 s, car chaque envoi prend environ 0,8 s. Le
 coffre s'ouvre dès que le bon mot arrive, environ 6 s après le début de l'attaque.
 
