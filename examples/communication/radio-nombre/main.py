@@ -23,6 +23,16 @@ from steami import Buttons, Radio, Screen
 
 GROUPE = 2
 
+
+def effacer_sous_icones():
+    """Efface l'écran sauf la bande du haut (un dixième de la hauteur), où la radio dessine.
+
+    ecran.clear() effacerait aussi l'icône de réception.
+    """
+    bande = ecran.height // 10
+    ecran.rect(0, bande, ecran.width, ecran.height - bande, color=(0, 0, 0), fill=True)
+
+
 # L'écran d'abord : la radio réserve de la mémoire vive sur le tas.
 ecran = Screen()
 ecran.begin()
@@ -47,7 +57,7 @@ while True:
         # Nombre seul : genre 1 (entier) ou 2 (flottant), avec nom vide.
         if genre in (1, 2) and nom == '':
             print(expediteur, ':', valeur)
-            ecran.clear()
+            effacer_sous_icones()
             ecran.title('Dé radio')
             ecran.value(valeur)
             ecran.subtitle('De ' + expediteur)

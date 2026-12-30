@@ -112,6 +112,15 @@ def dechiffrer(texte, cle):
     return ''.join(chr(puissance_modulo(int(nombre), exposant, n)) for nombre in texte.split())
 
 
+def effacer_sous_icones():
+    """Efface l'écran sauf la bande du haut (un dixième de la hauteur), où la radio dessine.
+
+    ecran.clear() effacerait aussi l'icône de réception.
+    """
+    bande = ecran.height // 10
+    ecran.rect(0, bande, ecran.width, ecran.height - bande, color=(0, 0, 0), fill=True)
+
+
 # L'écran d'abord : la radio prend de la mémoire.
 ecran = Screen()
 ecran.begin()
@@ -155,7 +164,7 @@ while True:
                     ecran.scroll('certificat serveur valide')
                 else:
                     print('certificat refuse : ' + str(valeur))
-                    ecran.clear()
+                    effacer_sous_icones()
                     ecran.title('Refuse')
                     ecran.show()
         elif nom:
