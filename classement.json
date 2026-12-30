@@ -313,6 +313,7 @@
             "mcp23009e/dpad-piano",
             "inovmicro/i08-theremine-ecran",
             "activites/tuner",
+            "projets/instrument-air",
             "projets/metronome",
             "inovmicro/i06-code-morse"
           ]
