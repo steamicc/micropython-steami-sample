@@ -21,6 +21,7 @@ s'entendent pendant leur scan. Il diffère de `main.py` :
     seul scan de 20 s), et la valeur reçue d'une carte s'écrit au plus une fois par mesure
     (toutes les 0,5 s), avec son nom pris tel quel (une carte dont le nom commence par
     STeaMi et qui annonce une valeur) ;
+  - l'écoute est arrêtée avant le premier témoin ;
   - les mesures attendent dans une fonction ordinaire au lieu d'une tâche asyncio ;
   - les lignes de l'écran sont écrites par le bloc « sous-titre » (une ligne par argument)
     au lieu de `show_lines()` ;
@@ -82,6 +83,7 @@ if not batterie.begin():
 nom_carte = radio.name()
 print('Nom de la carte : ' + nom_carte)
 radio.set_interval(150)
+radio.listen(False)
 while True:
     print('Tâche BLE : début du scan...')
     ecran.clear()

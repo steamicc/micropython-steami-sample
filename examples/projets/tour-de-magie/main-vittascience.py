@@ -85,6 +85,7 @@ while True:
         for hauteur in range(-9, 24, 3):
             dessiner(hauteur)
             tone(int(700 + 20 * hauteur), int(40))
+            utime.sleep_ms(40)
         utime.sleep(1)
     if sorti and (not aimant):
         sorti = False

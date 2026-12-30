@@ -33,8 +33,8 @@ def deplacer(i, etat):
         les_x[int(i)] = max([34, min([94, les_x[int(i)] + random.randint(-4, 4)])])
         les_y[int(i)] = max([70, min([94, les_y[int(i)] + random.randint(-4, 4)])])
     else:
-        les_x[int(i)] = les_x[int(i)] + les_vx[int(i)]
-        les_y[int(i)] = les_y[int(i)] + les_vy[int(i)]
+        les_x[int(i)] = max([37, min([91, les_x[int(i)] + les_vx[int(i)]])])
+        les_y[int(i)] = max([37, min([91, les_y[int(i)] + les_vy[int(i)]])])
         if les_x[int(i)] < 38 or les_x[int(i)] > 90:
             les_vx[int(i)] = 0 - les_vx[int(i)]
         if les_y[int(i)] < 38 or les_y[int(i)] > 90:
