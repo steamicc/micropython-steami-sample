@@ -64,6 +64,13 @@ def afficher(chiffre, trouves, message):
     ecran.show()
 
 
+def afficher_ouvert():
+    ecran.clear()
+    ecran.face('happy', color=GREEN)
+    ecran.subtitle('OUVERT !', color=GREEN)
+    ecran.show()
+
+
 def anneau_molette(position, couleur):
     """Une seule LED allumée, qui tourne avec la molette."""
     for i in range(N):
@@ -112,16 +119,15 @@ try:
                 afficher(trouves[-1], trouves, 'Approcher la clé')
             sleep_ms(50)
 
-        ecran.clear()
-        ecran.face('happy', color=GREEN)
-        ecran.subtitle('OUVERT !', color=GREEN)
-        ecran.show()
+        afficher_ouvert()
         for t, note in enumerate(MELODIE * 2):
             anneau_molette(t, (0, 255, 0))
             tone(note, 120)
             sleep_ms(130)
         anneau.fill((0, 255, 0))
         while not molette.was_pressed():  # un appui relance une partie
+            if attendre(molette, 'Bouton rotatif'):
+                afficher_ouvert()
             sleep_ms(50)
 finally:
     anneau.clear()
