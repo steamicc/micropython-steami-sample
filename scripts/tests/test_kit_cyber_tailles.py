@@ -148,6 +148,9 @@ def fake_steami(rig):
         def begin(self):
             return True
 
+        def u(self, v):
+            return int(v * self.width / 128)
+
         def text_height(self, scale=1):
             return 8 * scale
 
