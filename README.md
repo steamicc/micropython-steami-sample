@@ -12,7 +12,7 @@ Three pages have no twin sketch yet:
 
 - `examples/bases/`: 18 very short programs, one notion of Python each, explained in
   [Bases de Python](https://wiki.steami.cc/docs/software/micropython/apprendre/bases/);
-- `examples/projets/`: 28 small games, tools and models that need no wiring, explained in
+- `examples/projets/`: 29 small games, tools and models that need no wiring, explained in
   [Petits projets](https://wiki.steami.cc/docs/software/micropython/projets/);
 - `examples/exao/`: experiments for science teachers (ExAO), one activity per folder, most
   adapted from The Dexter Lab and SteamCity; each records its measures with the shared module
