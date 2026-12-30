@@ -15,7 +15,6 @@ FOLDER = ROOT / 'examples' / 'exao' / 'niveau-sonore'
 HEADER = 'temps_s;reprise;lieu;niveau_db;max_db'
 START_MS = 2**30 - 45_000  # ticks_ms() wraps early in every test
 MAX_LINE = 14  # characters of a title or a subtitle, whole on the round screen and on 128 px
-LONG_OK = ('A : sans fichier', 'Écriture refusée')  # pages of releve.py and suivi.py
 
 
 class Stop(Exception):
@@ -143,6 +142,8 @@ def world(monkeypatch):
             return super().was_pressed(name)
 
     class Screen(FakeScreen):
+        width = 128  # V1a, V1b: the shortest texts
+
         def begin(self):
             world.order.append('ecran')
             return True
@@ -156,7 +157,7 @@ def world(monkeypatch):
             self._current.append(unit)
 
         def subtitle(self, *texts):
-            assert all(len(text) <= MAX_LINE or text in LONG_OK for text in texts), texts
+            assert all(len(text) <= MAX_LINE for text in texts), texts
             super().subtitle(*texts)
 
         def show(self):

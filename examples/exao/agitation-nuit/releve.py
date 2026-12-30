@@ -137,7 +137,9 @@ class Recorder:
             if self._size > _MAX_BYTES - _FULL_MARGIN:
                 title = 'Fichier plein'
         if title and not erase:
-            self._message('?', 'B : effacer', 'A : sans fichier', title=title)
+            # 128 px : trop long, sur le « ? ».
+            other = 'A : continuer' if screen.width < 200 else 'A : sans fichier'
+            self._message('?', 'B : effacer', other, title=title)
             while True:
                 if buttons.was_pressed('B'):
                     erase = True

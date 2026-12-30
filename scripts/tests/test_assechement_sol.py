@@ -19,7 +19,6 @@ FOLDER = ROOT / 'examples' / 'exao' / 'assechement-sol'
 MAIN = FOLDER / 'main.py'
 HEADER = 'temps_s;reprise;humidite_sol_pct;temperature_c;humidite_air_pct'
 MAX_LINE = 14  # characters per title or subtitle line, as in test_temps_reaction.py
-MODULE_TEXTS = ('A : sans fichier', 'Écriture refusée')
 # The names given by `chip()`, for each driver of `Steami`.
 CHIPS = {'bme280': 'BME280', 'wsen_hids': 'WSEN-HIDS', 'wsen_pads': 'WSEN-PADS'}
 
@@ -77,6 +76,8 @@ def sensor(name):
 class Screen(FakeScreen):
     """Keeps every page with its time, and refuses the texts the round screen would cut."""
 
+    width = 128  # V1a, V1b: the shortest texts
+
     pages: list[tuple[float, list[str]]] = []
 
     def begin(self):
@@ -92,7 +93,7 @@ class Screen(FakeScreen):
     def subtitle(self, *texts):
         assert len(texts) <= 2
         for text in texts:
-            assert len(text) <= MAX_LINE or text in MODULE_TEXTS, text
+            assert len(text) <= MAX_LINE, text
         super().subtitle(*texts)
 
     def show(self):
@@ -334,7 +335,7 @@ def test_the_screen_comes_back_after_each_lost_line(run) -> None:
     Disk.fail_after = 0
     run(200, (30, 'A'), PERIODE_S=5)
     texts = [page for _, page in Screen.pages]
-    lost = [i for i, page in enumerate(texts) if 'Écriture refusée' in page]
+    lost = [i for i, page in enumerate(texts) if 'refusée' in page]
     assert len(lost) > 5
     assert all(texts[i + 1][0] == '10 en attente' for i in lost[:-1])
 
