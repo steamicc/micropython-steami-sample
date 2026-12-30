@@ -12,9 +12,9 @@ avec l'expression `3*(2+7)`. Quand la réponse `RESULTAT` arrive, le résultat d
 les autres messages sont ignorés. L'écran affiche le titre « Malveillante » et le nom radio de la
 carte, avec les icônes d'activité radio en haut.
 
-Un envoi bloque la carte environ 0,6 s par tranche de 22 octets, et jusqu'à 3 s de plus si
-d'autres cartes émettent : le programme teste « a été appuyé » (le bouton appuyé depuis le dernier
-test), pas « est appuyé ».
+Un envoi bloque la carte environ 0,8 s pour un message de 22 octets au plus, puis 0,6 s par tranche
+de 22 octets en plus (mesuré sur V1c), et jusqu'à 3 s de plus si d'autres cartes émettent : le
+programme teste « a été appuyé » (le bouton appuyé depuis le dernier test), pas « est appuyé ».
 
 Matériel : deux cartes STeaMi (serveur du chapitre 10 et malveillante).
 
