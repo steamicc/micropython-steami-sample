@@ -16,6 +16,7 @@ mpremote.
 import math
 from steami import Buttons
 from steami import Screen
+import utime
 
 steami_screen = Screen()
 steami_screen.begin()
@@ -42,6 +43,7 @@ def avancer(longueur, couleur):
         color=couleur,
     )
     steami_screen.show()
+    utime.sleep_ms(50)
     x = fin_x
     y = fin_y
 

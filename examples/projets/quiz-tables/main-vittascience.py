@@ -36,7 +36,7 @@ for count in range(10):
     a = random.randint(2, 9)
     b = random.randint(2, 9)
     produit = a * b
-    erreur = produit + random.choice([-1, 1]) * a
+    erreur = produit + random.choice([-1, 1]) * random.choice([a, b])
     bonne = random.choice(['A', 'B'])
     if bonne == 'A':
         reponse = poser(str(a) + ' x ' + str(b), produit, erreur)
