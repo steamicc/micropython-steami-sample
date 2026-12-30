@@ -115,6 +115,8 @@ try:
         tone(150, 600)
         afficher(len(sequence) - 1, 'Perdu ! Appuyer')
         while not molette.was_pressed():
+            if attendre(molette, 'Bouton rotatif'):
+                afficher(len(sequence) - 1, 'Perdu ! Appuyer')
             sleep_ms(50)
 finally:
     anneau.clear()

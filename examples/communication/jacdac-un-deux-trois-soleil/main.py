@@ -59,6 +59,13 @@ def afficher(avance, feu):
     ecran.show()
 
 
+def afficher_gagne():
+    ecran.clear()
+    ecran.face('happy', color=GREEN)
+    ecran.subtitle('GAGNÉ !', color=GREEN)
+    ecran.show()
+
+
 def crans_tournes(avant):
     """Rend (crans tournés depuis `avant`, position actuelle) ; 0 si la molette est absente."""
     maintenant = molette.position()
@@ -106,15 +113,14 @@ try:
                     position = molette.position()  # oublier les crans de la pause
                     break
                 sleep_ms(30)
-        ecran.clear()
-        ecran.face('happy', color=GREEN)
-        ecran.subtitle('GAGNÉ !', color=GREEN)
-        ecran.show()
+        afficher_gagne()
         for note in (523, 659, 784, 1047):
             tone(note, 150)
             sleep_ms(160)
         molette.was_pressed()
         while not molette.was_pressed():
+            if attendre(molette, 'Bouton rotatif'):
+                afficher_gagne()
             sleep_ms(50)
 finally:
     anneau.clear()
