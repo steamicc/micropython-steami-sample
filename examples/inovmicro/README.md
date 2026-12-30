@@ -41,5 +41,7 @@ Les deux ont le même comportement. Les croquis jumeaux en Arduino sont dans
 | i13 | Animer avec un servomoteur | `i13-servomoteur` | servomoteur | présent |
 | i14 | Fabriquer un minuteur électronique | `i14-minuteur` | aucun | présent |
 | i15 | Collecter des données avec la STeaMi | `i15-collecte-donnees` | aucun | présent |
+| i16 | Créer une station météo à plusieurs cartes : carte émettrice | `i16-station-emettrice` | aucun, 2 à 4 cartes | présent |
+| i16 | Créer une station météo à plusieurs cartes : carte collectrice | `i16-station-collectrice` | aucun, 2 à 4 cartes | présent |
 | t03, t04, t05 | Premier programme avec Thonny, VS Code et Vittascience | `premier-programme` | aucun | présent |
 | t06 | Découvrir les bases de MicroPython | `t06-bases-micropython` | aucun | présent |
