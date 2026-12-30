@@ -222,6 +222,15 @@ def test_classify_a_difference_only():
     )
 
 
+def test_classify_accepts_an_equivalent_program():
+    status = ('OK', ['! regenerated code differs:', "  -print('a', x)", "  +print('a ' + str(x))"])
+    equivalent = entry('x.py', equal=False) | {'equivalent': True}
+    assert check.classify(equivalent, status) == ('pass', [])
+    # Another program, or blocks that do not open the same: still a failure.
+    assert check.classify(equivalent | {'equivalent': False}, status)[0] == 'differs'
+    assert check.classify(equivalent, ('WARN', ['! sync diff: at 3']))[0] == 'not synced'
+
+
 def test_classify_keeps_the_details_short():
     lines = ['! regenerated code differs:'] + [f'  -line {i} ' + 'x' * 300 for i in range(30)]
     _, details = check.classify(entry('x.py', equal=False), ('WARN', lines))
