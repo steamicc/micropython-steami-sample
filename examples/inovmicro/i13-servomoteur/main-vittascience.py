@@ -2,44 +2,42 @@
 
 D'après la fiche Animer avec un servomoteur du wiki du LAB (I-Novmicro #2), adaptée de Let's STEAM, CC BY-SA 4.0.
 
-Même programme que `main.py`, écrit comme les blocs le régénèrent : le servo sur P10 (bloc servo,
-50 Hz, impulsions de 0,6 ms à -90° à 2,5 ms à +90°) va de -90° à +90° avec une pause d'une
-seconde à chaque bout, sans fin, et écrit chaque angle sur la console. À l'arrêt (Ctrl-C), il
-revient au centre (0°) et y reste : contrairement à `main.py`, il ne relâche pas le servo, car
-le bloc servo n'a pas de pendant pour couper le signal (`servo_p10.duty_u16(0)` reste un appel
-générique pour py2vitta).
+Même programme que `main.py`, écrit comme les blocs le régénèrent : le servomoteur va de 0° à 180°
+avec une pause d'une seconde à chaque bout, sans fin, et chaque angle s'écrit sur la console. À
+l'arrêt (Ctrl-C), il revient au centre (90°) et y reste.
 
-Le bloc servo borne l'angle reçu entre -90° et +90° : c'est le rôle de `min(max(angle, -90), 90)`.
-Il écrit cette formule même quand l'angle est une constante, d'où `min(max(-90, -90), 90)`, qui
-vaut simplement -90.
+Matériel : les modules Servo et Power du kit Jacdac B de KittenBot et un servomoteur.
 
-Matériel : un servomoteur (par exemple SG90) dont :
-  fil de signal      sur P10
-  fil d'alimentation sur une alimentation externe de 5 V (par exemple un boîtier de 4 piles AA)
-  fil de masse       à la masse de l'alimentation, elle-même reliée au GND de la carte
-Le connecteur de la carte ne fournit que du 3,3 V : le servo ne s'alimente pas dessus. La masse
-commune est indispensable. Même montage sur toutes les révisions.
+Branchement : les deux modules sur le connecteur Jacdac de la carte, le servomoteur sur la sortie 1
+du module Servo, le chargeur sur le module Power. Le connecteur de la carte ne fournit pas assez de
+courant pour un servomoteur : sans le module Power, le programme affiche une ligne J05.
 
-Firmware STeaMi MicroPython v0.70.0 ou plus récent.
+Bibliothèque : `jacdac`, qui n'est pas dans le firmware. L'installer une fois sur la carte, et
+de nouveau après chaque flash du firmware (il efface `/flash`) :
+`mpremote mip install github:steamicc/micropython-steami-lib/lib/jacdac`. L'éditeur
+Vittascience l'installe lui-même.
+
+Firmware STeaMi MicroPython v0.85.0 ou plus récent, à jour : `mip` installe la bibliothèque de la
+dernière release, compilée pour le firmware de cette release (sinon message J03, plus lent).
 
 Lancer depuis le dossier du programme : `mpremote mount . repl`, puis
-`exec(open('main-vittascience.py').read())` à l'invite. Ctrl-] quitte mpremote.
+`exec(open('main-vittascience.py').read())` à l'invite. Ctrl-C arrête le programme, Ctrl-] quitte
+mpremote.
 """
 
-import machine
+from jacdac import Servo
 import utime
 
-servo_p10 = machine.PWM(machine.Pin('P10'), freq=50, duty_u16=0)
+jacdac_servo_1 = Servo(output=1)
 
 try:
     while True:
-        servo_p10.duty_u16(int((1550 + min(max(-90, -90), 90) * 950 / 90) * 65535 / 20000))
-        print(str(-90))
+        jacdac_servo_1.set_angle(0)
+        print(str(0))
         utime.sleep_ms(1000)
-        servo_p10.duty_u16(int((1550 + min(max(90, -90), 90) * 950 / 90) * 65535 / 20000))
-        print(str(90))
+        jacdac_servo_1.set_angle(180)
+        print(str(180))
         utime.sleep_ms(1000)
 finally:
-    servo_p10.duty_u16(int((1550 + min(max(0, -90), 90) * 950 / 90) * 65535 / 20000))
-    print(str(0))
-    utime.sleep_ms(500)
+    jacdac_servo_1.set_angle(90)
+    print(str(90))

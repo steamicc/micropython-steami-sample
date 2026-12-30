@@ -187,7 +187,7 @@ the circle of the V1c.
 - `dino-steam` — an endless runner game
 - `led-basic-toggle` — light the three LEDs one after the other, once
 - `led-blink` — blink every combination of the RGB LED, with the screen
-- `pwm-servo-sweep` — sweep a servo motor from -90 to +90 degrees on P0
+- `pwm-servo-sweep` — sweep a servo motor from 0 to 180 degrees with the Jacdac Servo module
 - `robot-ks4034f-*` (6) — drive the Keyestudio KS4034F robot car (basic moves, motors, line
   follower, ultrasonic obstacle avoidance, servo radar, full test bench)
 - `scenario-1-*`, `scenario-2-*`, `scenario-3-*` (3 + 4 + 6 folders) — multi-board BLE scenarios
