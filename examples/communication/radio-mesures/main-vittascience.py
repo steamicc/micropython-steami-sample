@@ -5,6 +5,9 @@ Même programme que `main.py`, écrit comme les blocs le régénèrent avec les 
 bouton B envoie l'humidité sous le nom `hum` ; à la réception, la carte affiche la mesure avec
 son unité sur l'écran et dans la console.
 
+Le rectangle noir efface l'écran sauf la bande du haut, où la radio dessine ses icônes : « effacer
+l'écran » effacerait aussi l'icône de réception.
+
 Matériel : deux cartes STeaMi ou plus, équipées de la pile radio BLE HCI Layer.
 
 Firmware STeaMi MicroPython v0.70.0 ou plus récent.
@@ -76,12 +79,12 @@ while True:
     if name != None:
         print(str(name) + ' : ' + str(value))
         if name == 'temp':
-            steami_screen.clear()
+            steami_screen.rect(steami_screen.u(0), steami_screen.u(13), steami_screen.u(128), steami_screen.u(115), color=(0, 0, 0), fill=True)
             steami_screen.title('Température')
             steami_screen.value(value, unit='C')
             steami_screen.show()
         elif name == 'hum':
-            steami_screen.clear()
+            steami_screen.rect(steami_screen.u(0), steami_screen.u(13), steami_screen.u(128), steami_screen.u(115), color=(0, 0, 0), fill=True)
             steami_screen.title('Humidité')
             steami_screen.value(value, unit='%')
             steami_screen.show()

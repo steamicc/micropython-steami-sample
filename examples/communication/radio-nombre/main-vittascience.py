@@ -4,6 +4,9 @@ Même programme que `main.py`, écrit comme les blocs le régénèrent avec les 
 (`steami.Radio`). Un appui sur le bouton A tire un nombre entier entre 1 et 6 et l'envoie aux
 cartes du groupe 2 ; chaque carte affiche le nombre reçu sur l'écran et dans la console.
 
+Le rectangle noir efface l'écran sauf la bande du haut, où la radio dessine ses icônes : « effacer
+l'écran » effacerait aussi l'icône de réception.
+
 Matériel : deux cartes STeaMi ou plus, équipées de la pile radio BLE HCI Layer.
 
 Firmware STeaMi MicroPython v0.70.0 ou plus récent.
@@ -71,7 +74,7 @@ while True:
     numberData = steami_radio_take(1)
     if numberData != None:
         print(str(numberData))
-        steami_screen.clear()
+        steami_screen.rect(steami_screen.u(0), steami_screen.u(13), steami_screen.u(128), steami_screen.u(115), color=(0, 0, 0), fill=True)
         steami_screen.title('Dé radio')
         steami_screen.value(numberData, unit='')
         steami_screen.show()

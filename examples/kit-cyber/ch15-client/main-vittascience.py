@@ -29,6 +29,9 @@ Un envoi bloque la carte environ 0,8 s pour un message de 22 octets au plus, pui
 de 22 octets en plus (mesuré sur V1c), et jusqu'à 3 s de plus si d'autres cartes émettent : le
 programme teste « a été appuyé » (le bouton appuyé depuis le dernier test), pas « est appuyé ».
 
+Le rectangle noir efface l'écran sauf la bande du haut, où la radio dessine ses icônes : « effacer
+l'écran » effacerait aussi l'icône de réception.
+
 Matériel : trois cartes STeaMi (CA, serveur et client ; la CA devient ensuite la malveillante).
 
 Firmware STeaMi MicroPython v0.70.0 ou plus récent.
@@ -231,7 +234,7 @@ while True:
                     steami_screen.scroll('certificat serveur valide')
                 else:
                     print('certificat refuse : ' + str(value))
-                    steami_screen.clear()
+                    steami_screen.rect(steami_screen.u(0), steami_screen.u(13), steami_screen.u(128), steami_screen.u(115), color=(0, 0, 0), fill=True)
                     steami_screen.title('Refuse')
                     steami_screen.show()
         else:
