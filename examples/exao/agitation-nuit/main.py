@@ -117,6 +117,7 @@ class EcranDeNuit:
     """L'écran, sauf quand la page est noire : les dessins et les messages de `suivi` sont alors ignorés."""
 
     def __init__(self):
+        self.width = ecran.width
         self.noir = False
         self._depuis = 0
 

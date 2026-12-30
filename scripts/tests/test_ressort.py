@@ -22,13 +22,10 @@ TICKS_PERIOD = 1 << 30  # ticks_ms() of MicroPython wraps there
 
 MAX_LINE = 14  # characters per title or subtitle line: whole on 240 px and 128 px (checked with
 # the real steami_screen); a longer text is cut by the round screen.
-LONG_OK = ('A : sans fichier',)  # page « Autre fichier » of releve.py: whole on 240 px only
 
 
 def check_width(kind, text):
-    assert len(str(text)) <= MAX_LINE or text in LONG_OK, (
-        f'{kind} too long for the screen: {text!r}'
-    )
+    assert len(str(text)) <= MAX_LINE, f'{kind} too long for the screen: {text!r}'
 
 
 class Stop(Exception):
@@ -117,6 +114,8 @@ def run(monkeypatch):
                 return mm
 
         class Screen:
+            width = 128  # V1a, V1b: the shortest texts
+
             def begin(self):
                 return True
 

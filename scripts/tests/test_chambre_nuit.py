@@ -9,7 +9,7 @@ import types
 
 import pytest
 from test_confort_pieces import CHIPS, Sensor, driver_of, sensor
-from test_niveau_sonore import LONG_OK, MAX_LINE, START_MS, Stop, World, make_microphone
+from test_niveau_sonore import MAX_LINE, START_MS, Stop, World, make_microphone
 from test_releve import NAN, ROOT, Disk, FakeButtons, FakeScreen
 from test_suivi import Clock, FakeSteami, Flash, PrimedButtons, SlowUsbFile
 
@@ -53,6 +53,8 @@ def world(monkeypatch):
             return super().was_pressed(name)
 
     class Screen(FakeScreen):
+        width = 128  # V1a, V1b: the shortest texts
+
         def begin(self):
             world.order.append('ecran')
             return True
@@ -67,7 +69,7 @@ def world(monkeypatch):
 
         def subtitle(self, *texts):
             assert len(texts) <= 2
-            assert all(len(text) <= MAX_LINE or text in LONG_OK for text in texts), texts
+            assert all(len(text) <= MAX_LINE for text in texts), texts
             super().subtitle(*texts)
 
         def show(self):

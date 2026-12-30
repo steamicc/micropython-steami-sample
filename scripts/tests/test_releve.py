@@ -102,6 +102,8 @@ class FakeButtons:
 
 
 class FakeScreen:
+    width = 240
+
     def __init__(self):
         self.shown = []
         self._current = []
@@ -218,6 +220,19 @@ def test_file_of_another_activity_asks_and_b_erases_it(releve) -> None:
     assert recorder.ready is True
     assert Disk.lines() == [HEADER]
     assert Disk.name == ('REACTION', 'CSV')
+
+
+@pytest.mark.parametrize('title', ['Autre fichier', 'Fichier plein'])
+def test_the_question_is_shorter_on_a_small_screen(releve, monkeypatch, title) -> None:
+    # On 128 px, a line of 16 characters fits on the row of the centre only: over the « ? ».
+    monkeypatch.setattr(FakeScreen, 'width', 128)
+    if title == 'Autre fichier':
+        Disk.put('essai;signal;distraction;temps_ms')
+    else:
+        Disk.put(HEADER, 'x' * 15950)
+    FakeButtons.pending = ['A']
+    _, screen = make(releve)
+    assert screen.shown[-1] == [title, '?', 'B : effacer', 'A : continuer']
 
 
 def test_file_of_another_activity_asks_and_a_leaves_it_intact(releve, capsys) -> None:

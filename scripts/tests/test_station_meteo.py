@@ -18,7 +18,6 @@ FOLDER = ROOT / 'examples' / 'exao' / 'station-meteo'
 MAIN = FOLDER / 'main.py'
 HEADER = 'temps_s;reprise;temperature_c;humidite_pct;pression_hpa;vent_tr_min;lumiere_pct'
 MAX_LINE = 14  # characters per title or subtitle line, as in test_temps_reaction.py
-MODULE_TEXTS = ('A : sans fichier', 'Écriture refusée')
 ALL = {'env', 'magnet', 'light', 'pressure'}
 
 
@@ -83,6 +82,8 @@ class MagnetSensor:
 class Screen(FakeScreen):
     """Keeps every page with its time, and refuses the texts the round screen would cut."""
 
+    width = 128  # V1a, V1b: the shortest texts
+
     pages: list[tuple[float, list[str]]] = []
 
     def begin(self):
@@ -98,7 +99,7 @@ class Screen(FakeScreen):
     def subtitle(self, *texts):
         assert len(texts) <= 2
         for text in texts:
-            assert len(text) <= MAX_LINE or text in MODULE_TEXTS, text
+            assert len(text) <= MAX_LINE, text
         super().subtitle(*texts)
 
     def show(self):

@@ -15,7 +15,6 @@ FOLDER = Path(__file__).resolve().parents[2] / 'examples' / 'exao' / 'isolation-
 HEADER = 'serie;temps_s;dedans_c;dehors_c'
 TICKS_PERIOD = 1 << 30  # ticks_ms() of MicroPython wraps there
 MAX_LINE = 14  # characters per line: whole on 240 px and 128 px with the real steami_screen
-LONG_OK = ('A : sans fichier',)  # question page of releve.py: whole on 240 px only
 MAX_BYTES = 16000  # the real limit of releve.py
 MAX_MAIN = 12288  # half of the RAM disk of the button of the wiki that runs the program
 NAN = float('nan')
@@ -109,6 +108,8 @@ def run(monkeypatch):
                 return pressed
 
         class Screen:
+            width = 128  # V1a, V1b: the shortest texts
+
             def begin(self):
                 return True
 
@@ -126,7 +127,7 @@ def run(monkeypatch):
 
             def subtitle(self, *texts):
                 for text in texts:
-                    assert len(text) <= MAX_LINE or text in LONG_OK, text
+                    assert len(text) <= MAX_LINE, text
                 self.cur.extend(texts)
 
             def show(self):

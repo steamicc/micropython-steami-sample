@@ -15,13 +15,10 @@ FOLDER = Path(__file__).resolve().parents[2] / 'examples' / 'exao' / 'eolienne-t
 HEADER = 'temps_s;tours_min'
 
 MAX_LINE = 14  # characters per title or subtitle line, as in test_temps_reaction.py
-LONG_OK = ('A : sans fichier',)  # page « Autre fichier » of releve.py
 
 
 def check_width(kind, text):
-    assert len(str(text)) <= MAX_LINE or text in LONG_OK, (
-        f'{kind} too long for the screen: {text!r}'
-    )
+    assert len(str(text)) <= MAX_LINE, f'{kind} too long for the screen: {text!r}'
 
 
 SEARCH_MS = 600  # the first call to a module looks for the Jacdac bus (DISCOVERY_MS)
@@ -97,6 +94,8 @@ def run(monkeypatch):
                 return came and world.connected()
 
         class Screen:
+            width = 128  # V1a, V1b: the shortest texts
+
             def begin(self):
                 return True
 

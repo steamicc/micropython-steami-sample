@@ -22,15 +22,12 @@ GONE_MS = 2000  # the real library still believes in an unplugged module for tha
 HOUR = 3600 * 1000
 
 MAX_LINE = 14  # characters per title or subtitle line: whole on 240 px and 128 px
-LONG_OK = ('A : sans fichier',)  # question pages of releve.py: whole on 240 px only
 MAX_BYTES = 16000  # the real limit of releve.py
 MAX_RAM = 24576  # the RAM disk where the wiki copies the program, by blocks of 512 bytes
 
 
 def check_width(kind, text):
-    assert len(str(text)) <= MAX_LINE or text in LONG_OK, (
-        f'{kind} too long for the screen: {text!r}'
-    )
+    assert len(str(text)) <= MAX_LINE, f'{kind} too long for the screen: {text!r}'
 
 
 class Stop(Exception):
@@ -206,6 +203,8 @@ def run(monkeypatch):
                 return bool(due)
 
         class Screen:
+            width = 128  # V1a, V1b: the shortest texts
+
             def begin(self):
                 return True
 

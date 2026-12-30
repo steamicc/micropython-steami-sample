@@ -18,7 +18,6 @@ HEADER = 'temps_s;reprise;temperature_c;humidite_pct'
 MAX_LINE = 14  # characters per title or subtitle line, as in test_temps_reaction.py
 # The names given by `chip()`, for each driver of `Steami`.
 CHIPS = {'bme280': 'BME280', 'wsen_hids': 'WSEN-HIDS', 'wsen_pads': 'WSEN-PADS'}
-MODULE_TEXTS = ('A : sans fichier', 'Écriture refusée')
 
 
 class Stop(Exception):
@@ -73,6 +72,8 @@ def sensor(name):
 class Screen(FakeScreen):
     """Keeps every page with its time, and refuses the texts the round screen would cut."""
 
+    width = 128  # V1a, V1b: the shortest texts
+
     pages: list[tuple[float, list[str]]] = []
 
     def begin(self):
@@ -88,7 +89,7 @@ class Screen(FakeScreen):
     def subtitle(self, *texts):
         assert len(texts) <= 2
         for text in texts:
-            assert len(text) <= MAX_LINE or text in MODULE_TEXTS, text
+            assert len(text) <= MAX_LINE, text
         super().subtitle(*texts)
 
     def show(self):

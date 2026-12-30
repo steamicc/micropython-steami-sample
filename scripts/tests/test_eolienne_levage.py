@@ -15,13 +15,10 @@ import pytest
 
 FOLDER = Path(__file__).resolve().parents[2] / 'examples' / 'exao' / 'eolienne-levage'
 MAX_LINE = 14  # characters per line: whole on 240 px and 128 px, as in test_temps_reaction.py
-LONG_OK = ('A : sans fichier',)  # page « Autre fichier » of releve.py: whole on 240 px only
 
 
 def check_width(kind, text):
-    assert len(str(text)) <= MAX_LINE or text in LONG_OK, (
-        f'{kind} too long for the screen: {text!r}'
-    )
+    assert len(str(text)) <= MAX_LINE, f'{kind} too long for the screen: {text!r}'
 
 
 # --- the calculation alone -------------------------------------------------------------------
@@ -246,6 +243,8 @@ def program(world, monkeypatch):
             return world.distance(world.now)
 
     class Screen:
+        width = 128  # V1a, V1b: the shortest texts
+
         def begin(self):
             return True
 

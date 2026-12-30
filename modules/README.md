@@ -25,7 +25,8 @@ the recorder reads the start of the file:
 - empty: it writes the header;
 - same header: the lines are appended, even after a restart;
 - another file: the screen says « Autre fichier »; B erases it and creates the new one, A goes on
-  without a file (console only) and leaves the old file intact;
+  without a file (console only) and leaves the old file intact (« A : sans fichier », or
+  « A : continuer » on the 128 px screen of the V1a and V1b);
 - B held at start-up: the file is erased at once. Hold B **until the message « Effacement »**
   appears (erasing takes 0.4 s to 20 s).
 

@@ -587,6 +587,19 @@ def test_a_lost_line_is_told_on_the_screen(suivi) -> None:
         assert screen.shown[-1] == ['Relevé', str(i), 'Écriture refusée']
 
 
+def test_a_lost_line_is_told_on_two_lines_on_a_small_screen(suivi, monkeypatch) -> None:
+    # On 128 px, « Écriture refusée » fits on the row of the centre only: over the number.
+    monkeypatch.setattr(FakeScreen, 'width', 128)
+    recorder, screen = make(suivi)
+    press(recorder)
+    Disk.fail_after = len(Disk.writes)
+    recorder.record(1, 0)
+    for i in range(1, 11):
+        next_line(recorder, 1, i)
+    assert recorder.lost == 1
+    assert screen.shown[-1] == ['Relevé', '1', 'Écriture', 'refusée']
+
+
 def full_page(lost):
     return ['Fichier plein', lost, 'Copier le CSV', 'puis B efface']
 

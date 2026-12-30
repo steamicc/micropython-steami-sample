@@ -258,7 +258,11 @@ class LongRecorder:
         if len(lines) > _MAX_WAITING:
             lines.pop(0)
             self.lost += 1
-            self._message_lost('Relevé', 'Écriture refusée')
+            # Deux lignes sur 128 px (V1a, V1b) : une seule y passerait sur le nombre.
+            if self._screen.width < 200:
+                self._message_lost('Relevé', 'Écriture', 'refusée')
+            else:
+                self._message_lost('Relevé', 'Écriture refusée')
             sleep_ms(_MESSAGE_MS)
         return self._write()
 
