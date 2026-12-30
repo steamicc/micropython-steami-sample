@@ -315,7 +315,8 @@
             "activites/tuner",
             "projets/instrument-air",
             "projets/metronome",
-            "inovmicro/i06-code-morse"
+            "inovmicro/i06-code-morse",
+            "projets/morse-micro"
           ]
         },
         {
