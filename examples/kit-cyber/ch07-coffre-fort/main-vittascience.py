@@ -10,6 +10,9 @@ seul : appuyer sur RESET pour le refermer. Les angles sont ceux du livret : 0° 
 affiche aussi le titre « Coffre-fort » et le nom radio de la carte, avec les icônes d'activité radio
 en haut.
 
+Le rectangle noir efface l'écran sauf la bande du haut, où la radio dessine ses icônes : « effacer
+l'écran » effacerait aussi l'icône de réception.
+
 Matériel : deux cartes STeaMi (coffre-fort et émettrice), les modules Servo et Power du kit Jacdac B
 de KittenBot et un servomoteur.
 
@@ -73,7 +76,7 @@ steami_radio_seen = []
 steami_radio_asked.append(0)
 
 def afficher(etat):
-    steami_screen.clear()
+    steami_screen.rect(steami_screen.u(0), steami_screen.u(13), steami_screen.u(128), steami_screen.u(115), color=(0, 0, 0), fill=True)
     steami_screen.title('Coffre-fort')
     steami_screen.subtitle(*str(steami_radio.name()).split('\n'))
     steami_screen.text(str(etat), at='CENTER')

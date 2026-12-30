@@ -39,9 +39,18 @@ FERME = 0
 OUVERT = 90
 
 
+def effacer_sous_icones():
+    """Efface l'écran sauf la bande du haut (un dixième de la hauteur), où la radio dessine.
+
+    ecran.clear() effacerait aussi l'icône de réception.
+    """
+    bande = ecran.height // 10
+    ecran.rect(0, bande, ecran.width, ecran.height - bande, color=(0, 0, 0), fill=True)
+
+
 def afficher(etat):
     """Redessine l'écran : le rôle, le nom radio de la carte et l'état du verrou."""
-    ecran.clear()
+    effacer_sous_icones()
     ecran.title('Coffre-fort')
     ecran.subtitle(*radio.name().split('\n'))
     ecran.text(etat, at='CENTER')

@@ -20,6 +20,16 @@ from steami import Buttons, Humidity, Radio, Screen, Temperature
 
 GROUPE = 3
 
+
+def effacer_sous_icones():
+    """Efface l'écran sauf la bande du haut (un dixième de la hauteur), où la radio dessine.
+
+    ecran.clear() effacerait aussi l'icône de réception.
+    """
+    bande = ecran.height // 10
+    ecran.rect(0, bande, ecran.width, ecran.height - bande, color=(0, 0, 0), fill=True)
+
+
 # L'écran d'abord : la radio réserve de la mémoire vive sur le tas.
 ecran = Screen()
 ecran.begin()
@@ -49,14 +59,14 @@ while True:
         _genre, nom, valeur, expediteur = recu
         if nom == 'temp':
             print(expediteur, 'temp :', valeur, '°C')
-            ecran.clear()
+            effacer_sous_icones()
             ecran.title('Température')
             ecran.value(valeur, unit='C')
             ecran.subtitle('De ' + expediteur)
             ecran.show()
         elif nom == 'hum':
             print(expediteur, 'hum :', valeur, '%')
-            ecran.clear()
+            effacer_sous_icones()
             ecran.title('Humidité')
             ecran.value(valeur, unit='%')
             ecran.subtitle('De ' + expediteur)
