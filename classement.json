@@ -114,6 +114,7 @@
             "ecran/formes",
             "ecran/couleurs",
             "ecran/titre-valeur-barre",
+            "ecran/deux-valeurs",
             "ecran/jauge",
             "ecran/graphe",
             "ecran/montre",
