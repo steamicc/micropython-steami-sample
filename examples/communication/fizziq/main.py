@@ -17,8 +17,8 @@ la LED de ce module, pour le retrouver sur la table. Un module débranché garde
 redémarrer la carte pour l'oublier. Le titre « PILOTES ? » demande d'installer la bibliothèque
 `jacdac` (voir plus bas).
 
-FizziQ choisit les noms et les unités : la lumière d'un module, en pourcentage, y est affichée en
-lux ; l'humidité du sol y est appelée « Humidité » ; un aimant, une molette, un curseur ou un pH y
+FizziQ choisit les noms et les unités : la lumière d'un module, en pourcentage, y est un
+« Éclairement » en lux ; l'humidité du sol y est appelée « Humidité » ; un aimant, une molette, un curseur ou un pH y
 sont « Analogique ».
 
 Matériel : la carte seule, avec sa pile radio pour le Bluetooth ; en option, des modules Jacdac

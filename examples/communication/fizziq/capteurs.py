@@ -17,7 +17,7 @@ from fizziq import (
     CANAUX,
     DISTANCE,
     HUMIDITE,
-    LUMINOSITE,
+    ECLAIREMENT,
     PRESSION,
     TEMPERATURE,
 )
@@ -32,7 +32,7 @@ ATTENTE = 1500  # ms ; chaque module s'annonce deux fois par seconde
 # affiche en lux ; ce qu'il ne connaît pas part en « Analogique ».
 SERVICES = {
     0x141A6B8A: ('SonarSensor', 'distance', 'sonar', DISTANCE, 10, 'mm'),
-    0x17DC9A1C: ('SolarSensor', 'light_level', 'lumière', LUMINOSITE, 1, '%'),
+    0x17DC9A1C: ('SolarSensor', 'light_level', 'lumière', ECLAIREMENT, 1, '%'),
     0x1D4AA3B3: ('MoistureSensor', 'moisture', 'sol', HUMIDITE, 1, '%'),
     0x1421BAC7: ('EnvSensor', 'temperature', 'air', TEMPERATURE, 1, '°C'),
     0x16C810B8: ('EnvSensor', 'humidity', 'air', HUMIDITE, 1, '%'),

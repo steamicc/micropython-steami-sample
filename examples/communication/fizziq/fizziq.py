@@ -20,12 +20,13 @@ import bluetooth
 
 CANAUX = 6  # de 0 à 5
 
-# Grandeur : numéro (Bluetooth), code et nombre de décimales (USB), nom affiché par FizziQ
+# Grandeur : numéro (Bluetooth), code et nombre de décimales (USB), nom affiché par FizziQ Web
+# (« Accélération absolue » est abrégé, pour tenir sur l'écran de la carte)
 TEMPERATURE = (1, 'Tem', 1, 'Température')  # °C
-PRESSION = (2, 'Pre', 1, 'Pression')  # hPa
+PRESSION = (2, 'Pre', 1, 'Pression atm')  # hPa
 HUMIDITE = (4, 'Hum', 1, 'Humidité')  # %
 DISTANCE = (5, 'Dis', 0, 'Distance')  # mm
-LUMINOSITE = (6, 'Lum', 0, 'Luminosité')  # lux
+ECLAIREMENT = (6, 'Lum', 0, 'Éclairement')  # lux
 ACCELERATION = (18, 'Acc', 1, 'Accélération')  # m/s²
 ANALOGIQUE = (31, 'an', 1, 'Analogique')  # sans unité
 

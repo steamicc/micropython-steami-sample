@@ -129,7 +129,7 @@ def test_the_board_alone(example, capsys):
         'Accélération',
         'Température',
         'Humidité',
-        'Pression',
+        'Pression atm',
     ]
     fizziq = example.fizziq.FizziQ()
     capsys.readouterr()
@@ -144,7 +144,7 @@ def test_two_modules_of_a_kind_keep_the_order_of_their_ids(example):
     BUS.plug(9, [LIGHT], light_level=80)
     BUS.plug(3, [LIGHT], light_level=20)
     sensors = example.capteurs.Capteurs()
-    assert names(example, sensors)[:2] == ['Luminosité', 'Luminosité (1)']
+    assert names(example, sensors)[:2] == ['Éclairement', 'Éclairement (1)']
     assert [sensors.mesurer(c) for c in sensors.liste[:2]] == [20, 80]
 
 
@@ -155,7 +155,7 @@ def test_a_module_replaces_the_sensor_of_the_board(example):
         'Accélération',
         'Distance',
         'Humidité',
-        'Pression',
+        'Pression atm',
         'Température',
     ]
     values = {c.grandeur[3]: sensors.mesurer(c) for c in sensors.liste}
@@ -169,7 +169,7 @@ def test_a_module_keeps_its_name_when_unplugged(example):
     BUS.plugged.remove(first)
     BUS.plug(1, [LIGHT], light_level=50)
     sensors.chercher()
-    assert names(example, sensors)[:2] == ['Luminosité', 'Luminosité (1)']
+    assert names(example, sensors)[:2] == ['Éclairement', 'Éclairement (1)']
     assert [sensors.mesurer(c) for c in sensors.liste[:2]] == [None, 50]
     BUS.plugged.append(first)
     sensors.chercher()
