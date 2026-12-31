@@ -502,6 +502,8 @@ The CI runs these checks on every pull request:
   `classement.json`), `scripts/check-imports.py` (every import resolves on the board), `scripts/sync-modules.py --check` (the copies of the shared modules).
 - `tests`: `pytest` (the tests of the scripts).
 - `blocs`: which examples convert to Vittascience blocks (`scripts/check-vittascience.py`).
+- `ci-ok`: green when the three jobs above are.
+- `check-commit-messages`: the name of the branch and the messages of the commits.
 - `pr-title`: the title follows Conventional Commits (`scripts/check-pr-title.sh`), with a scope of
   `commitlint.config.js`.
 
