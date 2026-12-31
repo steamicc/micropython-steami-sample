@@ -78,10 +78,10 @@ après chaque flash du firmware (il efface `/flash`) :
 Firmware STeaMi MicroPython v0.86.1 ou plus récent : avec une version plus ancienne, effacer un fichier
 presque plein avec B peut bloquer la carte (plus aucun capteur ne répond).
 
-Lancer depuis le dossier du programme : `mpremote mount . repl`, puis `import main` à l'invite.
-Ctrl-C arrête le programme, Ctrl-] quitte mpremote. Pour une nuit sans ordinateur, copier le programme
-sur la carte (`mpremote cp main.py releve.py suivi.py :`) : il démarre alors avec elle, et reprend
-seul après une coupure.
+Lancer depuis le dossier du programme : `mpremote soft-reset mount . repl`, puis `import main` à
+l'invite. Ctrl-C arrête le programme, Ctrl-] quitte mpremote. Pour une nuit sans ordinateur, copier
+le programme sur la carte (`mpremote cp main.py releve.py suivi.py :`) : il démarre alors avec
+elle, et reprend seul après une coupure.
 """
 
 from math import exp, log10

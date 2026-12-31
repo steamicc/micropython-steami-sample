@@ -13,8 +13,8 @@ Matériel : aucun, le résultat s'affiche dans la console. Toutes les révisions
 
 Firmware STeaMi MicroPython v0.70.0 ou plus récent.
 
-Lancer depuis le dossier du programme : `mpremote mount . repl`, puis `import main` à l'invite.
-Ctrl-C arrête le programme, Ctrl-] quitte mpremote.
+Lancer depuis le dossier du programme : `mpremote soft-reset mount . repl`, puis `import main` à
+l'invite. Ctrl-C arrête le programme, Ctrl-] quitte mpremote.
 """
 
 textes = ['12', 'douze', '30', '4.5', '8']

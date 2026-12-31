@@ -6,7 +6,7 @@ plat, écran vers le haut). Un appui sur A mesure l'écart
 
 Matériel : l'accéléromètre et l'écran de la carte, sur toutes les révisions.
 
-Lancer depuis le dossier du programme : `mpremote mount . repl`, puis
+Lancer depuis le dossier du programme : `mpremote soft-reset mount . repl`, puis
 `exec(open('main-vittascience.py').read())` à l'invite. Ctrl-C arrête le programme, Ctrl-] quitte
 mpremote.
 """

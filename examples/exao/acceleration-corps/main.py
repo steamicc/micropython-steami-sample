@@ -49,9 +49,9 @@ Une batterie évite d'être gêné par le câble.
 
 Firmware STeaMi MicroPython v0.86.1 ou plus récent.
 
-Lancer depuis le dossier du programme : `mpremote mount . repl`, puis `import main` à l'invite.
-Ctrl-C arrête le programme, Ctrl-] quitte mpremote. Pour bouger sans câble, copier le programme sur la
-carte (`mpremote cp main.py releve.py :`) : il démarre alors avec elle.
+Lancer depuis le dossier du programme : `mpremote soft-reset mount . repl`, puis `import main` à
+l'invite. Ctrl-C arrête le programme, Ctrl-] quitte mpremote. Pour bouger sans câble, copier le
+programme sur la carte (`mpremote cp main.py releve.py :`) : il démarre alors avec elle.
 """
 
 from array import array

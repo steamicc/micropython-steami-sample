@@ -14,8 +14,8 @@ Matériel : le buzzer et les boutons A et B de la carte, sur toutes les révisio
 
 Firmware STeaMi MicroPython v0.70.0 ou plus récent.
 
-Lancer depuis le dossier du programme : `mpremote mount . repl`, puis `import main` à l'invite.
-Ctrl-] quitte mpremote.
+Lancer depuis le dossier du programme : `mpremote soft-reset mount . repl`, puis `import main` à
+l'invite. Ctrl-] quitte mpremote.
 """
 
 from time import sleep_ms

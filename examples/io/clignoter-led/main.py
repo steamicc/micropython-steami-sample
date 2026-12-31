@@ -5,8 +5,8 @@ console, sans fin.
 
 Matériel : la LED RVB de la carte. Aucun montage.
 
-Lancer depuis le dossier du programme : `mpremote mount . repl`, puis `import main` à l'invite.
-Ctrl-C arrête le programme, Ctrl-] quitte mpremote.
+Lancer depuis le dossier du programme : `mpremote soft-reset mount . repl`, puis `import main` à
+l'invite. Ctrl-C arrête le programme, Ctrl-] quitte mpremote.
 """
 
 from steami import Led

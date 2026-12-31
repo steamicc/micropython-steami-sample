@@ -50,8 +50,8 @@ Bibliothèque `jacdac`, à installer une fois, et après chaque flash du firmwar
 `mpremote mip install github:steamicc/micropython-steami-lib/lib/jacdac`.
 Firmware STeaMi MicroPython v0.89.2 ou plus récent, et `jacdac` de la même version.
 
-Lancer depuis ce dossier : `mpremote mount . repl`, puis `import main`. Ctrl-C arrête le programme, puis
-Ctrl-] quitte mpremote.
+Lancer depuis ce dossier : `mpremote soft-reset mount . repl`, puis `import main`. Ctrl-C arrête le
+programme, Ctrl-] quitte mpremote.
 """
 
 from time import sleep_ms, ticks_diff, ticks_ms

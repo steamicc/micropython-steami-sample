@@ -9,8 +9,8 @@ suivi de la cause et se termine. Même programme sur toutes les révisions.
 
 Firmware STeaMi MicroPython v0.63.3 ou plus récent.
 
-Lancer depuis le dossier du programme : `mpremote mount . repl`, puis `import main` à l'invite.
-Ctrl-] quitte mpremote.
+Lancer depuis le dossier du programme : `mpremote soft-reset mount . repl`, puis `import main` à
+l'invite. Ctrl-] quitte mpremote.
 """
 
 from time import sleep

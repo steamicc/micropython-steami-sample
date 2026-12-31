@@ -14,10 +14,9 @@ Matériel : robot Keyestudio KS4034F (voiture 4 roues) branché sur le connecteu
 carte STeaMi.
 Le servo de la tourelle est sur P0, piloté en logiciel par servo.py (Timer 2).
 
-Lancer depuis le dossier du programme : `mpremote mount . repl`, puis `from main import *` et
-`main()` à l'invite.
-Ctrl-C arrête le programme et le robot, Ctrl-] quitte mpremote. Le pilote est ks4034f.py
-(avec servo.py), documenté dans sa docstring.
+Lancer depuis le dossier du programme : `mpremote soft-reset mount . repl`, puis
+`from main import *` et `main()` à l'invite. Ctrl-C arrête le programme et le robot, Ctrl-] quitte
+mpremote. Le pilote est ks4034f.py (avec servo.py), documenté dans sa docstring.
 
 Firmware STeaMi MicroPython v0.63.3 ou plus récent.
 """

@@ -3,7 +3,7 @@ connecteur de la carte STeaMi.
 
 Module commun : la version de référence est dans `modules/`, chaque exemple en garde une
 copie (voir `modules/README.md`). Copier `ks4034f.py` et `servo.py` sur la carte (ou
-monter le dossier avec `mpremote mount .`).
+monter le dossier avec `mpremote soft-reset mount .`).
 
 Licence GPL-3.0-or-later, comme le reste du dépôt. Écrit en s'inspirant de la bibliothèque
 MakeCode de Keyestudio, citée en référence : ce code s'en inspire, ce n'en est pas un

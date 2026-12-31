@@ -29,8 +29,7 @@ Matériel : un ressort, un support, des masses, une balance, un carton clair.
 
 Firmware STeaMi MicroPython v0.86.1 ou plus récent.
 
-Lancer depuis le dossier du programme : `mpremote mount . repl`, puis `import main` à l'invite.
-Ctrl-C arrête le programme, Ctrl-] quitte mpremote.
+Lancer depuis le dossier : `mpremote soft-reset mount . repl`, puis `import main` à l'invite. Ctrl-C arrête le programme, Ctrl-] quitte mpremote.
 """
 
 from array import array

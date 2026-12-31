@@ -149,7 +149,7 @@ mpremote reset
 Ainsi le programme démarre seul à chaque mise sous tension, sans ordinateur. Pour un essai sans copie, ouvrir la console avec le dossier monté, puis lancer le programme à l'invite (Ctrl-C l'arrête, Ctrl-] quitte mpremote) :
 
 ```sh
-mpremote mount . repl
+mpremote soft-reset mount . repl
 ```
 
 ```text

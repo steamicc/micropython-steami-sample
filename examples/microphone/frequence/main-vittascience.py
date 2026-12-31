@@ -7,7 +7,7 @@ message `son trop faible` : sous 50 dB SPL, la valeur est `nan`.
 Matériel : le microphone PDM de la carte, sur toutes les révisions. Avec un son pur de 1000 Hz
 joué à côté, la console écrit environ 1000.
 
-Lancer depuis le dossier du programme : `mpremote mount . repl`, puis
+Lancer depuis le dossier du programme : `mpremote soft-reset mount . repl`, puis
 `exec(open('main-vittascience.py').read())` à l'invite. Ctrl-C arrête le programme, Ctrl-] quitte
 mpremote.
 """

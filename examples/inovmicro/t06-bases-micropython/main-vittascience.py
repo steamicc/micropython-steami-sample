@@ -10,7 +10,7 @@ Matériel : les boutons A et B et la LED de la carte, sur toutes les révisions.
 
 Firmware STeaMi MicroPython v0.70.0 ou plus récent.
 
-Lancer depuis le dossier du programme : `mpremote mount . repl`, puis
+Lancer depuis le dossier du programme : `mpremote soft-reset mount . repl`, puis
 `exec(open('main-vittascience.py').read())` à l'invite. Ctrl-] quitte mpremote.
 """
 

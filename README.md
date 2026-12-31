@@ -136,17 +136,20 @@ the circle of the V1c.
 
    ```bash
    cd examples/activites/led-blink
-   mpremote mount . repl
+   mpremote soft-reset mount . repl
    ```
 
    ```text
    >>> import main
    ```
 
+   `soft-reset` clears the modules already imported: without it, mpremote 1.30 and later run the
+   previous version of a file changed since.
+
    `Ctrl+C` stops the program, `Ctrl+]` quits mpremote. Do not use
-   `mpremote mount . run main.py` for a program that never ends: with mpremote 1.29, `Ctrl+C`
-   then hangs mpremote, which tries to unmount the folder while the board is still running the
-   program. If it hangs, close the terminal or press RESET on the board.
+   `mpremote soft-reset mount . run main.py` for a program that never ends: `Ctrl+C` then hangs
+   mpremote, which tries to unmount the folder while the board is still running the program.
+   If it hangs, close the terminal or press RESET on the board.
 
 3. Or install it, so that it runs on every boot:
 
