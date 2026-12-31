@@ -14,7 +14,9 @@
 #   - no "!" after the type: the angular preset does not read it, so the
 #     commit would silently produce no release;
 #   - description: starts with an uppercase letter, ends with a period;
-#   - one line of at most 100 characters.
+#   - one line of at most 78 characters, as in commitlint.config.js.
+#
+# The scope itself is checked by commitlint, in pr-title.yml.
 #
 # Exception: when PR_AUTHOR is dependabot[bot] (set by pr-title.yml from the
 # pull request author, which cannot be impersonated), a one-line
@@ -27,7 +29,7 @@ set -euo pipefail
 
 [ "$#" -eq 1 ] || { echo "Usage: check-pr-title.sh <title>" >&2; exit 2; }
 title=$1
-max=100
+max=78
 types='build|chore|ci|docs|feat|fix|perf|refactor|revert|style|test'
 example='fix(io): Debounce the button in the tap counter.'
 

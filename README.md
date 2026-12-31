@@ -501,7 +501,8 @@ The CI runs two checks on every pull request:
   identifiers of the examples), `scripts/check-classement.py` (every example has a place in
   `classement.json`), `scripts/check-imports.py` (every import resolves on the board), `scripts/sync-modules.py --check` (the copies of the shared modules) and
   `pytest` (the tests of the scripts).
-- `pr-title`: the title follows Conventional Commits (`scripts/check-pr-title.sh`).
+- `pr-title`: the title follows Conventional Commits (`scripts/check-pr-title.sh`), with a scope of
+  `commitlint.config.js`.
 
 To run them locally (the tool versions are pinned in `pyproject.toml`):
 
@@ -526,6 +527,7 @@ python -m pytest -q
   commitlint (`commitlint.config.js` lists the scopes): `type(scope): Description.`, with an
   uppercase first letter, a final period and a header of at most 78 characters. The pull request
   is squash-merged, so its title is the commit message and follows the same format.
+- A new folder of `examples/` is also a new scope: add it to `commitlint.config.js`.
 - [husky](https://typicode.github.io/husky/) runs the checks of the branch name and of the
   commit message on your machine: run `npm ci` once after cloning.
 

@@ -2,10 +2,10 @@ name: PR title
 
 # Pull requests are squash-merged: their title becomes the commit header on
 # main (and, once semantic-release is set up, decides the release). This check
-# runs scripts/check-pr-title.sh on the title (rules in the script).
+# runs scripts/check-pr-title.sh on the title (rules in the script), then
+# commitlint, which knows the allowed scopes (commitlint.config.js).
 #
-# The commit messages are checked locally by the commit-msg hook (husky and
-# commitlint.config.js, which also lists the allowed scopes).
+# The commit messages are checked locally by the commit-msg hook (husky).
 
 on:
   pull_request:
@@ -35,3 +35,24 @@ jobs:
           PR_TITLE: ${{ github.event.pull_request.title }}
           PR_AUTHOR: ${{ github.event.pull_request.user.login }}
         run: bash scripts/check-pr-title.sh "$PR_TITLE"
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.13.1
+          cache: npm
+
+      - name: Install commitlint
+        run: npm ci --ignore-scripts
+
+      # The title that Dependabot writes was accepted above. Retitled by hand,
+      # it is checked like any other.
+      - name: Check the scope of the title
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+        run: |
+          if [ "$PR_AUTHOR" = "dependabot[bot]" ] && [[ "$PR_TITLE" == 'chore(deps): bump '* ]]; then
+            echo "Dependabot title: $PR_TITLE"
+            exit 0
+          fi
+          printf '%s\n' "$PR_TITLE" | npx --no-install commitlint --verbose
