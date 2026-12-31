@@ -8,7 +8,7 @@ Ne modifie rien sur la carte.
 Matériel : le capteur de température et l'écran de la carte, sur toutes les révisions, et un
 thermomètre.
 
-Lancer depuis le dossier du programme : `mpremote mount . repl`, puis
+Lancer depuis le dossier du programme : `mpremote soft-reset mount . repl`, puis
 `exec(open('main-vittascience.py').read())` à l'invite. Ctrl-C arrête le programme, Ctrl-] quitte
 mpremote.
 """

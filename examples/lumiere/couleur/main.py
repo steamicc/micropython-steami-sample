@@ -9,8 +9,8 @@ Sur une V1c, qui n'a pas de capteur de lumière ni de couleur, le programme affi
 
 Firmware STeaMi MicroPython v0.63.3 ou plus récent.
 
-Lancer depuis le dossier du programme : `mpremote mount . repl`, puis `import main` à l'invite.
-Ctrl-] quitte mpremote.
+Lancer depuis le dossier du programme : `mpremote soft-reset mount . repl`, puis `import main` à
+l'invite. Ctrl-] quitte mpremote.
 """
 
 from time import sleep_ms

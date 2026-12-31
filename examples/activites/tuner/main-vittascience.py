@@ -26,7 +26,7 @@ passe le seuil).
 Matériel : microphone PDM IMP34DT05 et écran de la carte, sur toutes les révisions. Écran créé
 avant le microphone, comme dans `main.py`. Une source sonore : voix, sifflet, instrument.
 
-Lancer depuis le dossier du programme : `mpremote mount . repl`, puis
+Lancer depuis le dossier du programme : `mpremote soft-reset mount . repl`, puis
 `exec(open('main-vittascience.py').read())` à l'invite. Ctrl-C arrête le programme, Ctrl-] quitte
 mpremote.
 """

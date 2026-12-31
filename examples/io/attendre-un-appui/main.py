@@ -12,8 +12,8 @@ bout de 10 s. Les appuis faits avant l'appel sont ignorés.
 
 Firmware STeaMi MicroPython v0.63.3 ou plus récent.
 
-Lancer depuis le dossier du programme : `mpremote mount . repl`, puis `import main` à l'invite.
-Ctrl-C arrête le programme, Ctrl-] quitte mpremote.
+Lancer depuis le dossier du programme : `mpremote soft-reset mount . repl`, puis `import main` à
+l'invite. Ctrl-C arrête le programme, Ctrl-] quitte mpremote.
 """
 
 from steami import Buttons

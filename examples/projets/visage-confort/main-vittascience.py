@@ -11,7 +11,7 @@ révisions. Sur V1a et V1b, installer le pilote du capteur comme pour `main.py`.
 
 Firmware STeaMi MicroPython v0.89.0 ou plus récent.
 
-Lancer depuis le dossier du programme : `mpremote mount . repl`, puis
+Lancer depuis le dossier du programme : `mpremote soft-reset mount . repl`, puis
 `exec(open('main-vittascience.py').read())` à l'invite. Ctrl-C arrête le programme, Ctrl-] quitte
 mpremote.
 """

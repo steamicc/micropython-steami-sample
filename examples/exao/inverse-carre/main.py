@@ -66,8 +66,8 @@ L'installer une fois sur la carte, et de nouveau après chaque flash du firmware
 Firmware STeaMi MicroPython v0.89.2 ou plus récent, à jour : `mip` installe la bibliothèque de la
 dernière release, compilée pour le firmware de cette release (sinon message J03, plus lent).
 
-Lancer depuis le dossier du programme : `mpremote mount . repl`, puis `import main` à l'invite.
-Ctrl-C arrête le programme, Ctrl-] quitte mpremote.
+Lancer depuis le dossier du programme : `mpremote soft-reset mount . repl`, puis `import main` à
+l'invite. Ctrl-C arrête le programme, Ctrl-] quitte mpremote.
 """
 
 from math import sqrt

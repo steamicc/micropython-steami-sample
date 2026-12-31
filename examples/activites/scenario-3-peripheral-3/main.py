@@ -42,8 +42,8 @@ réceptions. Exemple :
 
 Matériel : capteur de distance VL53L1X, LED, radio BLE et écran de la carte.
 
-Lancer depuis le dossier du programme : `mpremote mount . repl`, puis `import main` à l'invite.
-Ctrl-C arrête le programme, Ctrl-] quitte mpremote.
+Lancer depuis le dossier du programme : `mpremote soft-reset mount . repl`, puis `import main` à
+l'invite. Ctrl-C arrête le programme, Ctrl-] quitte mpremote.
 
 Firmware STeaMi MicroPython v0.63.3 ou plus récent.
 """

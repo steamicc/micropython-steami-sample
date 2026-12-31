@@ -22,8 +22,8 @@ les révisions.
 
 Firmware STeaMi MicroPython v0.86.0 ou plus récent.
 
-Lancer depuis le dossier du programme : `mpremote mount . repl`, puis `import main` à l'invite.
-Ctrl-C arrête le programme et coupe le son, Ctrl-] quitte mpremote.
+Lancer depuis le dossier du programme : `mpremote soft-reset mount . repl`, puis `import main` à
+l'invite. Ctrl-C arrête le programme et coupe le son, Ctrl-] quitte mpremote.
 """
 
 from steami import Accelerometer, Distance, Screen, no_tone, tone

@@ -30,7 +30,7 @@ Matériel : jauge de batterie BQ27441, radio BLE et écran de la carte.
 
 Firmware STeaMi MicroPython v0.64.0 ou plus récent.
 
-Lancer depuis le dossier du programme : `mpremote mount . repl`, puis
+Lancer depuis le dossier du programme : `mpremote soft-reset mount . repl`, puis
 `exec(open('main-vittascience.py').read())` à l'invite. Ctrl-C arrête le programme, Ctrl-] quitte
 mpremote.
 """

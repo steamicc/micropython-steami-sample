@@ -6,8 +6,8 @@ dans la console, sans fin.
 Matériel : le capteur de température et l'écran de la carte, sur toutes les révisions. Aucun
 montage.
 
-Lancer depuis le dossier du programme : `mpremote mount . repl`, puis `import main` à l'invite.
-Ctrl-C arrête le programme, Ctrl-] quitte mpremote.
+Lancer depuis le dossier du programme : `mpremote soft-reset mount . repl`, puis `import main` à
+l'invite. Ctrl-C arrête le programme, Ctrl-] quitte mpremote.
 """
 
 from time import sleep

@@ -19,7 +19,7 @@ Il diffère de `main.py` :
 Matériel : jauge de batterie BQ27441, capteur de température et d'humidité (WSEN-HIDS sur V1a
 et V1b, BME280 sur V1c) et écran de la carte.
 
-Lancer depuis le dossier du programme : `mpremote mount . repl`, puis
+Lancer depuis le dossier du programme : `mpremote soft-reset mount . repl`, puis
 `exec(open('main-vittascience.py').read())` à l'invite. Ctrl-C arrête le programme, Ctrl-] quitte
 mpremote.
 """

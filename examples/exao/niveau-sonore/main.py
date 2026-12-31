@@ -56,9 +56,9 @@ révisions, et une alimentation par USB pour un long relevé.
 Firmware STeaMi MicroPython v0.86.1 ou plus récent : avec une version plus ancienne, effacer un fichier
 presque plein avec B peut bloquer la carte (plus aucun capteur ne répond).
 
-Lancer depuis le dossier du programme : `mpremote mount . repl`, puis `import main` à l'invite.
-Ctrl-C arrête le programme, Ctrl-] quitte mpremote. Pour un relevé qui reprend seul après une
-coupure, copier les trois fichiers sur la carte : `mpremote cp main.py releve.py suivi.py :`.
+Lancer depuis le dossier du programme : `mpremote soft-reset mount . repl`, puis `import main` à
+l'invite. Ctrl-C arrête le programme, Ctrl-] quitte mpremote. Pour un relevé qui reprend seul après
+une coupure, copier les trois fichiers sur la carte : `mpremote cp main.py releve.py suivi.py :`.
 """
 
 from math import log10

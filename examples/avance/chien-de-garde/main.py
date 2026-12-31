@@ -12,12 +12,12 @@ Matériel : le bouton A de la carte, sur toutes les révisions. Aucun montage.
 
 Firmware STeaMi MicroPython v0.70.0 ou plus récent.
 
-Lancer depuis le dossier du programme : `mpremote mount . repl`, puis `import main` à l'invite.
-Ctrl-C arrête le programme, Ctrl-] quitte mpremote.
+Lancer depuis le dossier du programme : `mpremote soft-reset mount . repl`, puis `import main` à
+l'invite. Ctrl-C arrête le programme, Ctrl-] quitte mpremote.
 
 Après le redémarrage de la carte, quitter mpremote et relancer avec `mpremote resume mount . repl`,
-puis `import main`. Sans `resume`, mpremote fait d'abord un redémarrage logiciel, et la carte oublie
-que le chien de garde l'a redémarrée.
+puis `import main`. `soft-reset` ferait d'abord un redémarrage logiciel, et la carte oublierait que
+le chien de garde l'a redémarrée ; `resume` l'évite avec les versions de mpremote avant la 1.30.
 """
 
 from time import sleep_ms, ticks_diff, ticks_ms
