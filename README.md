@@ -494,13 +494,14 @@ the circle of the V1c.
 
 ## Checks
 
-The CI runs two checks on every pull request:
+The CI runs these checks on every pull request:
 
 - `lint`: `ruff check`, `ruff format --check`, `mpy-cross` on every `.py` outside `scripts/`
   (the file must compile for the firmware), `scripts/check-layout.py` (the layout and the
   identifiers of the examples), `scripts/check-classement.py` (every example has a place in
-  `classement.json`), `scripts/check-imports.py` (every import resolves on the board), `scripts/sync-modules.py --check` (the copies of the shared modules) and
-  `pytest` (the tests of the scripts).
+  `classement.json`), `scripts/check-imports.py` (every import resolves on the board), `scripts/sync-modules.py --check` (the copies of the shared modules).
+- `tests`: `pytest` (the tests of the scripts).
+- `blocs`: which examples convert to Vittascience blocks (`scripts/check-vittascience.py`).
 - `pr-title`: the title follows Conventional Commits (`scripts/check-pr-title.sh`), with a scope of
   `commitlint.config.js`.
 
