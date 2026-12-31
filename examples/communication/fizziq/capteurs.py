@@ -21,7 +21,7 @@ from fizziq import (
     PRESSION,
     TEMPERATURE,
 )
-from steami import Accelerometer, Distance, Humidity, Pressure, Temperature
+from steami import Accelerometer, Distance, Humidity, Pressure, Steami, Temperature
 
 G = 9.81  # m/s² pour 1 g
 SONAR_MAX = 4000  # mm ; au-delà, le sonar n'a pas reçu d'écho
@@ -77,6 +77,12 @@ class Capteur:
         return self.valeur
 
 
+def lecteur_carte(capteur):
+    if isinstance(capteur, Accelerometer):
+        return lambda: capteur.strength() * G
+    return capteur.read
+
+
 def lecteur(module, methode, facteur):
     lire = getattr(module, methode)
     if methode != 'distance':
@@ -101,17 +107,23 @@ class Capteurs:
         # Les messages de la bibliothèque contiennent « : », FizziQ Web les prendrait pour des
         # mesures. L'écran montre déjà les modules présents.
         jacdac._say = lambda *_: None
-        acceleration = Accelerometer()
-        self._carte = [
-            Capteur('carte', DISTANCE, 'mm', Distance().read),
-            Capteur('carte', ACCELERATION, 'm/s2', lambda: acceleration.strength() * G),
-            Capteur('carte', TEMPERATURE, '°C', Temperature().read),
-            Capteur('carte', HUMIDITE, '%', Humidity().read),
-            Capteur('carte', PRESSION, 'hPa', Pressure().read),
-        ]
+        Steami.report = lambda qui, code, _: print(f'[STeaMi] {qui} ({code})')
+        self.pilotes_absents = False
+        self._carte = []
+        for classe, grandeur, unite in (
+            (Distance, DISTANCE, 'mm'),
+            (Accelerometer, ACCELERATION, 'm/s2'),
+            (Temperature, TEMPERATURE, '°C'),
+            (Humidity, HUMIDITE, '%'),
+            (Pressure, PRESSION, 'hPa'),
+        ):
+            capteur = classe()
+            if capteur.begin():
+                self._carte.append(Capteur('carte', grandeur, unite, lecteur_carte(capteur)))
+            else:
+                self.pilotes_absents = True
         self._modules = []
         self._connus = set()
-        self.pilotes_absents = False
         self.liste = []
         # Attendre toutes les annonces : les canaux suivent ainsi les identifiants, et non l'ordre
         # d'arrivée, qui change à chaque démarrage.

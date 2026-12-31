@@ -67,7 +67,18 @@ def example(monkeypatch):
     BUS.reset()
 
     def sensor(value):
-        return lambda: SimpleNamespace(read=lambda: value, strength=lambda: value)
+        class Sensor:
+            present = True
+
+            def begin(self):
+                return self.present
+
+            def read(self):
+                return value
+
+            strength = read
+
+        return Sensor
 
     fakes = [
         fake('bluetooth', UUID=str),
@@ -88,6 +99,7 @@ def example(monkeypatch):
         ),
         fake(
             'steami',
+            Steami=SimpleNamespace(report=print),
             Accelerometer=sensor(1),
             Distance=sensor(250),
             Humidity=sensor(45),
@@ -200,6 +212,19 @@ def test_a_missing_driver(example):
     sensors = example.capteurs.Capteurs()
     assert sensors.pilotes_absents
     assert len(sensors.liste) == 5  # the board still measures
+
+
+def test_a_board_without_the_driver_of_a_sensor(example):
+    sys.modules['steami'].Temperature.present = False
+    sensors = example.capteurs.Capteurs()
+    assert sensors.pilotes_absents
+    assert names(example, sensors) == ['Distance', 'Accélération', 'Humidité', 'Pression atm']
+
+
+def test_no_message_looks_like_a_measurement(example, capsys):
+    example.capteurs.Capteurs()
+    sys.modules['steami'].Steami.report('Temperature', 'E21', 'the driver: https://x')
+    assert capsys.readouterr().out == '[STeaMi] Temperature (E21)\n'
 
 
 def test_the_library_writes_nothing(example, capsys):

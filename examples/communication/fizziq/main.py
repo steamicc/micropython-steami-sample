@@ -14,8 +14,8 @@ capteur de la carte qui mesure la même grandeur. Avec deux modules de même gra
 L'écran donne la liste des noms de FizziQ. Haut et bas choisissent une ligne : en dessous
 s'affichent le module, son identifiant (XA37 par exemple) et sa mesure. Le bouton A fait clignoter
 la LED de ce module, pour le retrouver sur la table. Un module débranché garde son nom ;
-redémarrer la carte pour l'oublier. Le titre « PILOTES ? » demande d'installer la bibliothèque
-`jacdac` (voir plus bas).
+redémarrer la carte pour l'oublier. Le titre « PILOTES ? » signale un
+capteur que le programme ne peut pas lire : installer les bibliothèques ci-dessous.
 
 FizziQ choisit les noms et les unités : la lumière d'un module, en pourcentage, y est un
 « Éclairement » en lux ; l'humidité du sol y est appelée « Humidité » ; un aimant, une molette, un
@@ -28,11 +28,16 @@ Bibliothèque : `jacdac`, dont les pilotes ne sont pas dans le firmware. Avec de
 l'installer une fois sur la carte, et de nouveau après chaque flash du firmware (il efface
 `/flash`) : `mpremote mip install github:steamicc/micropython-steami-lib/lib/jacdac`.
 
+Sur une V1a ou une V1b, la température, l'humidité et la pression demandent deux autres pilotes :
+`mpremote mip install github:steamicc/micropython-steami-lib/lib/wsen-hids` et
+`mpremote mip install github:steamicc/micropython-steami-lib/lib/wsen-pads`.
+
 Copier les trois fichiers sur la carte (`mpremote cp main.py fizziq.py capteurs.py :`), quitter
 mpremote (un seul programme à la fois peut ouvrir le port série), puis redémarrer la carte.
 """
 
 import asyncio
+from time import ticks_add, ticks_diff, ticks_ms
 
 from steami import Buttons, Screen
 from steami_screen import GRAY, GREEN, RED, WHITE
@@ -81,16 +86,23 @@ def afficher():
 
 async def mesurer():
     tour = 0
+    prochain = ticks_ms()
     while True:
         if tour == 0:
             capteurs.chercher()
         for capteur in capteurs.liste:
-            if tour == 0 or capteur.grandeur not in LENTES:
+            # Une grandeur lente par tour : en Bluetooth, deux envois qui se suivent font attendre.
+            if capteur.grandeur not in LENTES or LENTES.index(capteur.grandeur) == tour:
                 valeur = capteurs.mesurer(capteur)
                 if valeur is not None:
                     fizziq.envoyer(capteur.grandeur, valeur, capteur.canal)
         tour = (tour + 1) % 5
-        await asyncio.sleep_ms(200)
+        # Viser l'heure du tour suivant : la durée des mesures ne s'ajoute pas à l'attente.
+        prochain = ticks_add(prochain, 200)
+        reste = ticks_diff(prochain, ticks_ms())
+        if reste < -1000:
+            prochain = ticks_ms()  # trop de retard : ne pas chercher à le rattraper
+        await asyncio.sleep_ms(max(0, reste))
 
 
 async def montrer():
