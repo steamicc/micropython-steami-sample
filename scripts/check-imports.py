@@ -156,7 +156,7 @@ FROZEN = frozenset(
 # student installs them on the board, so the program must say how, in its module
 # docstring, with this command.
 INSTALL_COMMAND = 'mpremote mip install github:steamicc/micropython-steami-lib/lib/{}'
-INSTALLED = frozenset({'jacdac'})
+INSTALLED = frozenset({'jacdac', 'scd4x'})
 # The declaration of a library in the package.json of an example (format of `mip`).
 SOURCE = 'github:steamicc/micropython-steami-lib/lib/{}'
 VERSION = 'latest'
