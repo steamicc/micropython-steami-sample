@@ -74,6 +74,8 @@ DEPENDABOT_TITLES = [
     'chore(deps): bump the npm group with 2 updates',
     'chore(deps): bump lodash from 4.17.20 to 4.17.21',
     'chore(deps): bump husky from 9.1.6 to 9.1.7 in the npm group across 1 directory',
+    # Dependabot takes the capital letter of the commits of the repository.
+    'chore(deps): Bump js-yaml from 4.3.2 to 4.3.3',
 ]
 
 
@@ -87,6 +89,12 @@ def test_dependabot_prefix_matches_the_script() -> None:
 def test_workflow_passes_the_author() -> None:
     text = (WORKFLOWS / 'pr-title.yml').read_text(encoding='utf-8')
     assert 'PR_AUTHOR: ${{ github.event.pull_request.user.login }}' in text
+
+
+def test_workflow_and_script_accept_the_same_dependabot_titles() -> None:
+    pattern = "== 'chore(deps): '[![:space:]]* ]]"
+    assert pattern in SCRIPT.read_text(encoding='utf-8')
+    assert pattern in (WORKFLOWS / 'pr-title.yml').read_text(encoding='utf-8')
 
 
 def test_each_folder_of_examples_is_a_scope() -> None:
