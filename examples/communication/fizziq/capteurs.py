@@ -26,22 +26,22 @@ G = 9.81  # m/s² pour 1 g
 SONAR_MAX = 4000  # mm ; au-delà, le sonar n'a pas reçu d'écho
 ATTENTE = 1500  # ms ; chaque module s'annonce deux fois par seconde
 
-# Pour chaque service Jacdac : le pilote et sa méthode, le nom à l'écran, la grandeur de FizziQ,
-# le facteur vers l'unité envoyée, et cette unité. Ce que FizziQ ne connaît pas part en
+# Pour chaque service Jacdac : son numéro, le pilote et sa méthode, le nom à l'écran, la grandeur
+# de FizziQ, le facteur vers l'unité envoyée, et cette unité. Ce que FizziQ ne connaît pas part en
 # « Analogique », sans unité : la lumière aussi, car il l'attend en lux et le module donne un
-# pourcentage.
-SERVICES = {
-    0x141A6B8A: ('SonarSensor', 'distance', 'sonar', DISTANCE, 10, 'mm'),
-    0x17DC9A1C: ('SolarSensor', 'light_level', 'lumière', ANALOGIQUE, 1, '%'),
-    0x1D4AA3B3: ('MoistureSensor', 'moisture', 'sol', HUMIDITE, 1, '%'),
-    0x1421BAC7: ('EnvSensor', 'temperature', 'air', TEMPERATURE, 1, '°C'),
-    0x16C810B8: ('EnvSensor', 'humidity', 'air', HUMIDITE, 1, '%'),
-    0x1F140409: ('Accelerometer', 'strength', 'accéléro', ACCELERATION, G, 'm/s2'),
-    0x12FE180F: ('MagnetSensor', 'strength', 'aimant', ANALOGIQUE, 1, '%'),
-    0x10FA29C9: ('RotaryButton', 'position', 'molette', ANALOGIQUE, 1, 'crans'),
-    0x1F274746: ('Slider', 'position', 'curseur', ANALOGIQUE, 1, '%'),
-    0x1E9778C5: ('PhSensor', 'ph', 'pH', ANALOGIQUE, 1, ''),
-}
+# pourcentage. Une liste et non un dictionnaire, dont MicroPython ne garde pas l'ordre.
+SERVICES = (
+    (0x141A6B8A, 'SonarSensor', 'distance', 'sonar', DISTANCE, 10, 'mm'),
+    (0x17DC9A1C, 'SolarSensor', 'light_level', 'lumière', ANALOGIQUE, 1, '%'),
+    (0x1D4AA3B3, 'MoistureSensor', 'moisture', 'sol', HUMIDITE, 1, '%'),
+    (0x1421BAC7, 'EnvSensor', 'temperature', 'air', TEMPERATURE, 1, '°C'),
+    (0x16C810B8, 'EnvSensor', 'humidity', 'air', HUMIDITE, 1, '%'),
+    (0x1F140409, 'Accelerometer', 'strength', 'accéléro', ACCELERATION, G, 'm/s2'),
+    (0x12FE180F, 'MagnetSensor', 'strength', 'aimant', ANALOGIQUE, 1, '%'),
+    (0x10FA29C9, 'RotaryButton', 'position', 'molette', ANALOGIQUE, 1, 'crans'),
+    (0x1F274746, 'Slider', 'position', 'curseur', ANALOGIQUE, 1, '%'),
+    (0x1E9778C5, 'PhSensor', 'ph', 'pH', ANALOGIQUE, 1, ''),
+)
 
 
 def id_court(identifiant):
@@ -145,10 +145,9 @@ class Capteurs:
 
     def _ajouter(self, bus, appareil):
         modules = {}  # l'Env Sensor donne deux mesures avec un seul objet
-        for service in SERVICES:
+        for service, pilote, methode, nom, grandeur, facteur, unite in SERVICES:
             if service not in appareil.services:
                 continue
-            pilote, methode, nom, grandeur, facteur, unite = SERVICES[service]
             occupes = [c.canal for c in self._modules if c.grandeur is grandeur]
             libres = [canal for canal in range(CANAUX) if canal not in occupes]
             if not libres:
