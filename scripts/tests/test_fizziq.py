@@ -60,6 +60,7 @@ class Bus:
 
 
 BUS = Bus()
+LOGGERS = []
 
 
 @pytest.fixture
@@ -99,7 +100,7 @@ def example(monkeypatch):
         ),
         fake(
             'steami',
-            Steami=SimpleNamespace(report=print),
+            Steami=SimpleNamespace(set_logger=LOGGERS.append),
             Accelerometer=sensor(1),
             Distance=sensor(250),
             Humidity=sensor(45),
@@ -223,8 +224,9 @@ def test_a_board_without_the_driver_of_a_sensor(example):
 
 def test_no_message_looks_like_a_measurement(example, capsys):
     example.capteurs.Capteurs()
-    sys.modules['steami'].Steami.report('Temperature', 'E21', 'the driver: https://x')
-    assert capsys.readouterr().out == '[STeaMi] Temperature (E21)\n'
+    LOGGERS[-1]('[STeaMi] Temperature: see https://python.steami.cc (E21)')
+    out = capsys.readouterr().out
+    assert 'Temperature' in out and ':' not in out
 
 
 def test_the_library_writes_nothing(example, capsys):

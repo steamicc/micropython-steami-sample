@@ -105,9 +105,9 @@ def lecteur(module, methode, facteur):
 class Capteurs:
     def __init__(self):
         # Les messages de la bibliothèque contiennent « : », FizziQ Web les prendrait pour des
-        # mesures. L'écran montre déjà les modules présents.
+        # mesures. Ceux de Jacdac sont inutiles, l'écran montre les modules présents.
         jacdac._say = lambda *_: None
-        Steami.report = lambda qui, code, _: print(f'[STeaMi] {qui} ({code})')
+        Steami.set_logger(lambda message: print(message.replace(':', ' ')))
         self.pilotes_absents = False
         self._carte = []
         for classe, grandeur, unite in (
