@@ -21,7 +21,7 @@ from fizziq import (
     PRESSION,
     TEMPERATURE,
 )
-from steami import Accelerometer, Distance, Humidity, Pressure, Steami, Temperature
+from steami import Accelerometer, Distance, Humidity, Pressure, Temperature
 
 G = 9.81  # m/s² pour 1 g
 SONAR_MAX = 4000  # mm ; au-delà, le sonar n'a pas reçu d'écho
@@ -105,9 +105,8 @@ def lecteur(module, methode, facteur):
 class Capteurs:
     def __init__(self):
         # Les messages de la bibliothèque contiennent « : », FizziQ Web les prendrait pour des
-        # mesures. Ceux de Jacdac sont inutiles, l'écran montre les modules présents.
+        # mesures. Ils sont inutiles ici : l'écran montre les modules présents.
         jacdac._say = lambda *_: None
-        Steami.set_logger(lambda message: print(message.replace(':', ' ')))
         self.pilotes_absents = False
         self._carte = []
         for classe, grandeur, unite in (

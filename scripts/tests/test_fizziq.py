@@ -60,7 +60,6 @@ class Bus:
 
 
 BUS = Bus()
-LOGGERS = []
 
 
 @pytest.fixture
@@ -100,7 +99,6 @@ def example(monkeypatch):
         ),
         fake(
             'steami',
-            Steami=SimpleNamespace(set_logger=LOGGERS.append),
             Accelerometer=sensor(1),
             Distance=sensor(250),
             Humidity=sensor(45),
@@ -257,11 +255,10 @@ def test_a_board_without_the_driver_of_a_sensor(example):
     assert names(example, sensors) == ['Distance', 'Accélération', 'Humidité', 'Pression atm']
 
 
-def test_no_message_looks_like_a_measurement(example, capsys):
-    example.capteurs.Capteurs()
-    LOGGERS[-1]('[STeaMi] Temperature: see https://python.steami.cc (E21)')
-    out = capsys.readouterr().out
-    assert 'Temperature' in out and ':' not in out
+def test_the_messages_of_the_board_are_changed_before_the_first_one():
+    # FizziQ Web takes any line with a colon for a measurement; begin() writes the first message.
+    code = (EXAMPLE / 'main.py').read_text(encoding='utf-8')
+    assert code.index('Steami.set_logger(') < code.index('ecran.begin()\n')
 
 
 def test_the_library_writes_nothing(example, capsys):

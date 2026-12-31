@@ -39,8 +39,12 @@ mpremote (un seul programme à la fois peut ouvrir le port série), puis redéma
 import asyncio
 from time import ticks_add, ticks_diff, ticks_ms
 
-from steami import Buttons, Screen
+from steami import Buttons, Screen, Steami
 from steami_screen import GRAY, GREEN, RED, WHITE
+
+# FizziQ Web prend toute ligne qui contient « : » pour une mesure : l'enlever des messages de la
+# carte, avant le premier, écrit au démarrage de l'écran.
+Steami.set_logger(lambda message: print(message.replace(':', ' ')))
 
 # L'écran en premier : son image est allouée par begin(), avant que le tas se morcelle.
 ecran = Screen()
