@@ -17,9 +17,9 @@ la LED de ce module, pour le retrouver sur la table. Un module débranché garde
 redémarrer la carte pour l'oublier. Le titre « PILOTES ? » signale un
 capteur que le programme ne peut pas lire : installer les bibliothèques ci-dessous.
 
-FizziQ choisit les noms et les unités : la lumière d'un module, en pourcentage, y est un
-« Éclairement » en lux ; l'humidité du sol y est appelée « Humidité » ; un aimant, une molette, un
-curseur ou un pH y sont « Analogique ».
+FizziQ choisit les noms et les unités : l'humidité du sol y est appelée « Humidité » ; la lumière,
+un aimant, une molette, un curseur ou un pH y sont « Analogique », sans unité. L'écran de la carte
+dit de quel module il s'agit.
 
 Matériel : la carte seule, avec sa pile radio pour le Bluetooth ; en option, des modules Jacdac
 des kits A et B de KittenBot ou du Climate Action Kit de Forward Education.

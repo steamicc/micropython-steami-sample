@@ -11,7 +11,8 @@ import pytest
 
 EXAMPLE = Path(__file__).parents[2] / 'examples/communication/fizziq'
 NAN = float('nan')
-SONAR, LIGHT, TEMPERATURE, HUMIDITY = 0x141A6B8A, 0x17DC9A1C, 0x1421BAC7, 0x16C810B8
+SONAR, LIGHT, MAGNET = 0x141A6B8A, 0x17DC9A1C, 0x12FE180F
+TEMPERATURE, HUMIDITY = 0x1421BAC7, 0x16C810B8
 
 
 def fake(name, **content):
@@ -95,6 +96,7 @@ def example(monkeypatch):
             _say=print,
             SonarSensor=driver('distance'),
             SolarSensor=driver('light_level'),
+            MagnetSensor=driver('strength'),
             EnvSensor=driver('temperature', 'humidity'),
         ),
         fake(
@@ -190,8 +192,16 @@ def test_two_modules_of_a_kind_keep_the_order_of_their_ids(example):
     BUS.plug(9, [LIGHT], light_level=80)
     BUS.plug(3, [LIGHT], light_level=20)
     sensors = example.capteurs.Capteurs()
-    assert names(example, sensors)[:2] == ['Éclairement', 'Éclairement (1)']
+    assert names(example, sensors)[:2] == ['Analogique', 'Analogique (1)']
     assert [sensors.mesurer(c) for c in sensors.liste[:2]] == [20, 80]
+
+
+def test_the_screen_tells_the_analog_modules_apart(example):
+    BUS.plug(1, [LIGHT], light_level=80)
+    BUS.plug(2, [MAGNET], strength=5)
+    sensors = example.capteurs.Capteurs()
+    assert names(example, sensors)[:2] == ['Analogique', 'Analogique (1)']
+    assert [c.nom.split()[0] for c in sensors.liste[:2]] == ['lumière', 'aimant']
 
 
 def test_a_module_replaces_the_sensor_of_the_board(example):
@@ -215,7 +225,7 @@ def test_a_module_keeps_its_name_when_unplugged(example):
     BUS.plugged.remove(first)
     BUS.plug(1, [LIGHT], light_level=50)
     sensors.chercher()
-    assert names(example, sensors)[:2] == ['Éclairement', 'Éclairement (1)']
+    assert names(example, sensors)[:2] == ['Analogique', 'Analogique (1)']
     assert [sensors.mesurer(c) for c in sensors.liste[:2]] == [None, 50]
     BUS.plugged.append(first)
     sensors.chercher()

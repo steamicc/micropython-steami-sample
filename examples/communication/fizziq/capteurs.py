@@ -17,7 +17,6 @@ from fizziq import (
     CANAUX,
     DISTANCE,
     HUMIDITE,
-    ECLAIREMENT,
     PRESSION,
     TEMPERATURE,
 )
@@ -28,11 +27,12 @@ SONAR_MAX = 4000  # mm ; au-delà, le sonar n'a pas reçu d'écho
 ATTENTE = 1500  # ms ; chaque module s'annonce deux fois par seconde
 
 # Pour chaque service Jacdac : le pilote et sa méthode, le nom à l'écran, la grandeur de FizziQ,
-# le facteur vers l'unité envoyée, et cette unité. La lumière est un pourcentage, que FizziQ
-# affiche en lux ; ce qu'il ne connaît pas part en « Analogique ».
+# le facteur vers l'unité envoyée, et cette unité. Ce que FizziQ ne connaît pas part en
+# « Analogique », sans unité : la lumière aussi, car il l'attend en lux et le module donne un
+# pourcentage.
 SERVICES = {
     0x141A6B8A: ('SonarSensor', 'distance', 'sonar', DISTANCE, 10, 'mm'),
-    0x17DC9A1C: ('SolarSensor', 'light_level', 'lumière', ECLAIREMENT, 1, '%'),
+    0x17DC9A1C: ('SolarSensor', 'light_level', 'lumière', ANALOGIQUE, 1, '%'),
     0x1D4AA3B3: ('MoistureSensor', 'moisture', 'sol', HUMIDITE, 1, '%'),
     0x1421BAC7: ('EnvSensor', 'temperature', 'air', TEMPERATURE, 1, '°C'),
     0x16C810B8: ('EnvSensor', 'humidity', 'air', HUMIDITE, 1, '%'),

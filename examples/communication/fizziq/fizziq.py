@@ -27,7 +27,6 @@ TEMPERATURE = (1, 'Tem', 1, 'Température')  # °C
 PRESSION = (2, 'Pre', 1, 'Pression atm')  # hPa
 HUMIDITE = (4, 'Hum', 1, 'Humidité')  # %
 DISTANCE = (5, 'Dis', 0, 'Distance')  # mm
-ECLAIREMENT = (6, 'Lum', 0, 'Éclairement')  # lux
 ACCELERATION = (18, 'Acc', 1, 'Accélération')  # m/s²
 ANALOGIQUE = (31, 'an', 1, 'Analogique')  # sans unité
 
