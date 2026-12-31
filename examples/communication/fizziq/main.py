@@ -91,11 +91,12 @@ async def mesurer():
         if tour == 0:
             capteurs.chercher()
         for capteur in capteurs.liste:
-            # Une grandeur lente par tour : en Bluetooth, deux envois qui se suivent font attendre.
+            # Une grandeur lente par tour, pour des envois Bluetooth courts.
             if capteur.grandeur not in LENTES or LENTES.index(capteur.grandeur) == tour:
                 valeur = capteurs.mesurer(capteur)
                 if valeur is not None:
                     fizziq.envoyer(capteur.grandeur, valeur, capteur.canal)
+        fizziq.expedier()
         tour = (tour + 1) % 5
         # Viser l'heure du tour suivant : la durée des mesures ne s'ajoute pas à l'attente.
         prochain = ticks_add(prochain, 200)

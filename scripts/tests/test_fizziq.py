@@ -130,9 +130,44 @@ def names(example, sensors):
 def test_the_line_and_the_frame(example):
     fizziq = example.fizziq
     assert fizziq.ligne_usb(fizziq.TEMPERATURE, 21.04, 0, 1234) == 'FZ0:Tem:21.0:1234'
-    frame = fizziq.trame_ble(fizziq.DISTANCE, 250, 1, 1234)
+    (frame,) = fizziq.trames_ble([fizziq.bloc_ble(fizziq.DISTANCE, 250, 1, 1234)], None)
     assert struct.unpack('<BBBfI', frame) == (ord('&'), 1, 5, 250, 1234)
     assert len(frame) == 11
+
+
+@pytest.mark.parametrize(
+    'mtu,sizes',
+    [
+        (None, [11] * 7),  # nothing agreed: one measurement per notification
+        (23, [11] * 7),
+        (24, [21, 21, 21, 11]),
+        (33, [21, 21, 21, 11]),
+        (34, [31, 31, 11]),
+        (185, [71]),
+        (256, [71]),
+    ],
+)
+def test_the_frames_fit_the_connection(example, mtu, sizes):
+    blocks = [bytes([n] * 10) for n in range(7)]
+    frames = example.fizziq.trames_ble(blocks, mtu)
+    assert [len(f) for f in frames] == sizes
+    assert all(len(f) <= (mtu or 23) - 3 for f in frames)
+    assert b''.join(f[1:] for f in frames) == b''.join(blocks)
+
+
+def test_the_measurements_of_a_round_leave_together(example):
+    fizziq = example.fizziq.FizziQ()
+    sent = []
+    fizziq._mesures.notify = lambda connection, data: sent.append(data)
+    fizziq.envoyer(example.fizziq.DISTANCE, 250)
+    fizziq.expedier()
+    assert sent == []  # nobody connected: nothing kept for later
+    fizziq._connexion = SimpleNamespace(is_connected=lambda: True, mtu=185)
+    fizziq.envoyer(example.fizziq.DISTANCE, 250)
+    fizziq.envoyer(example.fizziq.TEMPERATURE, 21)
+    fizziq.expedier()
+    fizziq.expedier()
+    assert [len(d) for d in sent] == [21]
 
 
 def test_the_board_alone(example, capsys):

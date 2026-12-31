@@ -7,6 +7,7 @@ Utilisation :
     asyncio.create_task(fizziq.annoncer())
     fizziq.envoyer(DISTANCE, 250)         # en mm, affiché « Distance »
     fizziq.envoyer(DISTANCE, 400, 1)      # canal 1, affiché « Distance (1) »
+    fizziq.expedier()                     # par Bluetooth, les mesures partent ici, groupées
 
 FizziQ Web lit toute ligne qui contient « : » comme une mesure : le programme ne doit rien écrire
 d'autre avec ce signe dans la console.
@@ -45,9 +46,20 @@ def ligne_usb(grandeur, valeur, canal, temps):
     return f'FZ{canal}:{grandeur[1]}:{valeur:.{grandeur[2]}f}:{temps}'
 
 
-def trame_ble(grandeur, valeur, canal, temps):
-    """11 octets : `&`, canal, grandeur, valeur (float32) et temps (uint32), petit-boutistes."""
-    return struct.pack('<BBBfI', ord('&'), canal, grandeur[0], valeur, temps)
+def bloc_ble(grandeur, valeur, canal, temps):
+    """10 octets : canal, grandeur, valeur (float32) et temps (uint32), petit-boutistes."""
+    return struct.pack('<BBfI', canal, grandeur[0], valeur, temps)
+
+
+def trames_ble(blocs, mtu):
+    """Groupe les blocs en envois : `&`, puis autant de blocs que l'appareil relié en accepte.
+
+    Chaque envoi fait attendre 50 à 75 ms : un seul pour toutes les mesures garde le rythme.
+    `mtu` est la taille convenue avec l'appareil, dont 3 octets d'en-tête ; None tant que rien n'est
+    convenu : elle vaut alors 23, soit un bloc par envoi, le seul format que FizziQ documente.
+    """
+    par_envoi = max(1, ((mtu or 23) - 4) // 10)
+    return [b'&' + b''.join(blocs[i : i + par_envoi]) for i in range(0, len(blocs), par_envoi)]
 
 
 class FizziQ:
@@ -59,6 +71,7 @@ class FizziQ:
         aioble.Characteristic(service, _COMMANDES_UUID, write=True, write_no_response=True)
         aioble.register_services(service)
         self._connexion = None
+        self._blocs = []
 
     def est_connecte(self):
         """Vrai si un appareil est relié par Bluetooth."""
@@ -68,10 +81,18 @@ class FizziQ:
         temps = ticks_ms() % 1_000_000_000
         print(ligne_usb(grandeur, valeur, canal, temps))
         if self.est_connecte():
+            self._blocs.append(bloc_ble(grandeur, valeur, canal, temps))
+
+    def expedier(self):
+        """Envoie par Bluetooth les mesures données à `envoyer()` depuis le dernier appel."""
+        blocs, self._blocs = self._blocs, []
+        if not blocs or not self.est_connecte():
+            return
+        for trame in trames_ble(blocs, self._connexion.mtu):
             try:
-                self._mesures.notify(self._connexion, trame_ble(grandeur, valeur, canal, temps))
+                self._mesures.notify(self._connexion, trame)
             except OSError:
-                pass  # file d'envoi pleine ou déconnexion : cette mesure est perdue
+                pass  # file d'envoi pleine ou déconnexion : ces mesures sont perdues
 
     async def annoncer(self):
         """Tâche sans fin : rend la carte visible, et de nouveau après chaque déconnexion."""
