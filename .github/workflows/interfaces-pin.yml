@@ -37,6 +37,7 @@ jobs:
   pin:
     name: Pin steamicc/interfaces
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     env:
       COMMIT: ${{ inputs.commit }}
       REPO: ${{ github.repository }}
