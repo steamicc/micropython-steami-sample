@@ -7,14 +7,12 @@ directement : les programmes sont ici réécrits avec la couche portable `steami
 l'identique sur les révisions V1a, V1b et V1c. Le scénario, les durées et les constantes de chaque
 fiche sont gardés.
 
-Chaque programme existe sous deux formes, dans un dossier par fiche :
+Chaque programme a son dossier. `main.py` est le programme en MicroPython idiomatique, à lire et à
+modifier. Certains dossiers contiennent aussi `main-vittascience.py`, le même programme dans la forme
+que génèrent les blocs : c'est lui que montrent et expliquent les pages « Blocs ». La CI vérifie que le
+programme montré s'ouvre en blocs et revient au même programme (`scripts/check-vittascience.py`).
 
-- `main-vittascience.py` : la forme exacte que génèrent les blocs Vittascience de STeaMi. Elle sert de
-  référence pour les blocs, et la CI vérifie qu'elle revient en blocs à l'identique
-  (`scripts/check-vittascience.py`) ;
-- `main.py` : le même programme en MicroPython idiomatique, à lire et à modifier.
-
-Les deux ont le même comportement. Les croquis jumeaux en Arduino sont dans
+Les croquis jumeaux en Arduino sont dans
 [arduino-steami-sample](https://github.com/steamicc/arduino-steami-sample).
 
 ## Les fiches et leurs dossiers
