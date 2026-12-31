@@ -18,8 +18,8 @@ redémarrer la carte pour l'oublier. Le titre « PILOTES ? » demande d'installe
 `jacdac` (voir plus bas).
 
 FizziQ choisit les noms et les unités : la lumière d'un module, en pourcentage, y est un
-« Éclairement » en lux ; l'humidité du sol y est appelée « Humidité » ; un aimant, une molette, un curseur ou un pH y
-sont « Analogique ».
+« Éclairement » en lux ; l'humidité du sol y est appelée « Humidité » ; un aimant, une molette, un
+curseur ou un pH y sont « Analogique ».
 
 Matériel : la carte seule, avec sa pile radio pour le Bluetooth ; en option, des modules Jacdac
 des kits A et B de KittenBot ou du Climate Action Kit de Forward Education.
