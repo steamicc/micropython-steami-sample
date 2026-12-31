@@ -64,6 +64,7 @@ carte/drivers-partages  # accès bas niveau au composant
 carte/mes-drivers  # accès bas niveau au composant
 carte/forcer-release  # révision imposée à la main : aucun bloc
 communication/bme280-externe  # accès bas niveau au composant
+communication/fizziq  # bibliothèques jacdac et aioble : aucun bloc
 communication/i2c-externe  # accès bas niveau au composant
 communication/i2c-interne  # accès bas niveau au composant
 communication/jacdac  # accès bas niveau au composant

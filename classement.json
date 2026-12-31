@@ -572,7 +572,8 @@
             "exao/panneau-oriente",
             "exao/assechement-sol",
             "exao/inverse-carre",
-            "exao/arrosage"
+            "exao/arrosage",
+            "communication/fizziq"
           ]
         }
       ]

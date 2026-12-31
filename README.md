@@ -271,6 +271,8 @@ the circle of the V1c.
   ground. Its Dial Button, Touch Sensor and LED Lights run the programs `jacdac-bouton-rotatif`,
   `jacdac-bouton` and `jacdac-anneau`
 - `jacdac-ph` — the pH of a liquid, with the pH Sensor of Forward Education and its probe
+- `fizziq` — the board and any Jacdac sensor plugged in, shown and recorded in FizziQ (USB or
+  Bluetooth), with nothing to change in the program
 - `jacdac-lumiere-anneau` — the more light, the bluer the RGB ring
 - `jacdac-deux-boutons` — two keycap buttons, bound by pressing them (`choose()`)
 - `jacdac-modules` — list the Jacdac modules on the bus every two seconds
