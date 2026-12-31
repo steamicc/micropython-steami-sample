@@ -34,7 +34,7 @@ def check(title: str, author: str | None = None) -> subprocess.CompletedProcess[
         'ci: Check the imports of the examples against the frozen modules.',
         'test: Cover the module synchronisation with temporary projects.',
         'docs: Explain the release.',
-        'chore: ' + 'A' * 92 + '.',
+        'chore: ' + 'A' * 70 + '.',
     ],
 )
 def test_valid_titles(title: str) -> None:
@@ -56,7 +56,7 @@ def test_valid_titles(title: str) -> None:
         ('feat(io): Add an example', 'period'),
         ('feat(io): Add an example .', 'space'),
         ('feat(io): ', 'uppercase'),
-        ('chore: ' + 'A' * 93 + '.', 'at most 100'),
+        ('chore: ' + 'A' * 71 + '.', 'at most 78'),
         ('feat: Add an example.\nSecond line.', 'one line'),
     ],
 )
@@ -87,6 +87,13 @@ def test_dependabot_prefix_matches_the_script() -> None:
 def test_workflow_passes_the_author() -> None:
     text = (WORKFLOWS / 'pr-title.yml').read_text(encoding='utf-8')
     assert 'PR_AUTHOR: ${{ github.event.pull_request.user.login }}' in text
+
+
+def test_each_folder_of_examples_is_a_scope() -> None:
+    config = (ROOT / 'commitlint.config.js').read_text(encoding='utf-8')
+    scopes = set(re.findall(r"^        '([a-z0-9-]+)',$", config, re.MULTILINE))
+    folders = {path.name for path in (ROOT / 'examples').iterdir() if path.is_dir()}
+    assert folders - scopes == set(), 'folders of examples/ missing from commitlint.config.js'
 
 
 @pytest.mark.parametrize('title', DEPENDABOT_TITLES)
